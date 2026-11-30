@@ -624,8 +624,15 @@ class _LiveIterator:
     single-pass generator) and indexing/length keep working.
     """
 
-    def __init__(self, live: Any, on_finish: Any = None, wrap_namespaces: bool = False) -> None:
+    def __init__(
+        self,
+        live: Any,
+        on_finish: Any = None,
+        wrap_namespaces: bool = False,
+        control: Any = None,
+    ) -> None:
         self._live = live
+        self._control = control
         self._on_finish = on_finish
         # `subgraphs=True` reports every chunk as `(namespace, payload)`; the engine already wraps
         # subgraph chunks, so parent ones get the empty namespace here.
@@ -682,8 +689,18 @@ class _LiveIterator:
         return chunk
 
     def close(self) -> None:
-        """Stop iterating; the run itself is abandoned (a worker thread cannot be interrupted)."""
+        """Stop iterating and ask the run to stop at its next superstep boundary.
+
+        The engine cannot be interrupted mid-node (the node runs on a worker thread), so the
+        request is cooperative: completed supersteps are kept and no further work is scheduled.
+        """
         self._done = True
+        control = self._control
+        if control is not None:
+            try:
+                control.request_drain("stream closed")
+            except Exception:  # pragma: no cover - the run may already have finished
+                pass
 
     def _materialize(self) -> None:
         while self._pump():
@@ -1056,6 +1073,9 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             return await future
         except asyncio.CancelledError:
             if control is not None:
+                # LangGraph discards the in-flight superstep when a run is cancelled, so keep that
+                # (parity) rather than draining. Callers that want a graceful stop call
+                # `RunControl.request_drain(...)` before cancelling.
                 control.abort()
             raise
 
@@ -1091,6 +1111,11 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             }
             # Namespaced chunks need the `(namespace, payload)` wrapper on the live path too.
             live_call["wrap_subgraphs"] = subgraphs
+            # `close()` on the returned iterator drains this control, so walking away from a
+            # stream stops the run instead of letting it finish unattended.
+            control = call.get("control") or _new_run_control()
+            if control is not None:
+                live_call["control"] = control
             if thread is not None:
                 live_call["thread_id"] = thread
             if config is not None:
@@ -1102,7 +1127,9 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             if live is not None:
                 # Lifecycle events are recorded during the run, so they are drained once it ends.
                 return _LiveIterator(
-                    live, lambda: _dispatch_lifecycle(self._inner, config)
+                    live,
+                    lambda: _dispatch_lifecycle(self._inner, config),
+                    control=control,
                 )
         try:
             chunks = self._inner.stream(input, **call)

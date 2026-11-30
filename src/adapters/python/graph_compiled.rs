@@ -414,7 +414,7 @@ impl PyCompiledGraph {
     }
 
     /// Stream chunks as the graph produces them (pull-based, live).
-    #[pyo3(signature = (input=None, thread_id=None, stream_mode=None, context=None, subgraphs=false, version=None, config=None, wrap_subgraphs=false))]
+    #[pyo3(signature = (input=None, thread_id=None, stream_mode=None, context=None, subgraphs=false, version=None, config=None, wrap_subgraphs=false, control=None))]
     #[allow(clippy::too_many_arguments)]
     fn stream_live(
         &self,
@@ -427,6 +427,7 @@ impl PyCompiledGraph {
         version: Option<String>,
         config: Option<&Bound<'_, PyAny>>,
         wrap_subgraphs: bool,
+        control: Option<PyRef<'_, crate::adapters::python::types::PyRunControl>>,
     ) -> PyResult<Py<PyLiveStream>> {
         let v2 = match version.as_deref() {
             None | Some("v1") => false,
@@ -458,6 +459,12 @@ impl PyCompiledGraph {
             None => RunConfig::new(),
         };
         config = config.with_stream_modes(requested.clone());
+        // A live consumer that walks away requests a drain; the run stops at the next superstep
+        // boundary instead of finishing unattended.
+        config = config.with_control(match control {
+            Some(control) => control.inner.clone(),
+            None => crate::RunControl::new(),
+        });
         if let Some(thread) = thread.as_deref() {
             config = config.with_thread(thread.to_string());
         }

@@ -5161,3 +5161,29 @@ match), the bridged `runtime.store` object, and deliberate trade-offs (process-w
 
 The objective — full behavioural parity wherever the Rust+CPython implementation allows it, with no reverse calls
 into the Python shim — is met on that evidence.
+
+### Round 253: cooperative stop for abandoned streams
+
+Round 250's difference list still had "abandoning a stream does not stop the run". A stream closed by the consumer
+(`close()`/`aclose()`, or `break` in `astream`, which closes it in `finally`) used to leave the engine running to
+completion. The live stream now owns a `RunControl` (`stream_live` gained a `control` keyword), and closing the
+iterator calls `request_drain("stream closed")`, so the run stops at the next superstep boundary and keeps the
+supersteps it had already committed.
+
+Cancellation is deliberately unchanged: `ainvoke` cancelled still raises `CancelledError` and **discards** the
+in-flight superstep, because that is what LangGraph does (the test
+`test_cancelled_await_keeps_the_last_completed_superstep` pins it). A graceful stop is instead requested through
+`RunControl.request_drain(...)` — from another thread, or from inside a node via `get_runtime().control`, which
+raises `GraphDrained` and keeps progress.
+
+Measured:
+
+| Scenario | Before | Now |
+|---|---|---|
+| `stream()` then `close()` after one chunk (n1 slow, n2 slow, n3 pending) | n1, n2, n3 all ran; run completed | n1, n2 ran; `next == ("n3",)` |
+| `astream()`, `break` then `aclose()` | run completed | stops after the in-flight node |
+| `request_drain()` from another thread while n1 runs | `GraphDrained`, n1 kept, n2/n3 skipped | unchanged |
+| `task.cancel()` on `ainvoke` | `CancelledError`, superstep discarded | unchanged (LangGraph parity) |
+
+Suite is 697 tests (two new), parity 101/101, examples 10/10, clippy and Rust tests clean; the suite was run three
+times to check the new timing-sensitive tests are stable.

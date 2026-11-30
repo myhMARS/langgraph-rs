@@ -9,8 +9,8 @@
 
 | 差异 | 说明 |
 |---|---|
-| 取消不能中断工作线程 | `ainvoke`/`astream` 取消后，正在执行的节点会跑完，结果被丢弃，恢复时该节点重跑；LG 是立即停止 |
-| 放弃迭代不会停止运行 | 关闭流（`close()`/`aclose()`）不复位引擎；LG 会取消运行 |
+| 取消不能中断工作线程 | `ainvoke`/`astream` 取消后，正在执行的节点会跑完，结果被丢弃，恢复时该节点重跑；LG 是立即停止。需要优雅停手时改用协作式停止（见下节） |
+| ~~放弃迭代不会停止运行~~ | 已改为**协作式停止**（2026-11-30）：`close()`/`aclose()` 会让运行在下一个 superstep 边界停手，已完成的 superstep 保留。LG 是立即取消（在飞节点被丢弃） |
 
 ### B. 本扩展自有 API（LG 没有对应物）
 
@@ -38,6 +38,33 @@
 | `debug` 与 `tasks` 块的先后 | 两者内容一致，`["debug","tasks"]` 时我们 debug 在前，LG 相反 |
 | 多模式 `values`/`tasks`/`debug` 的交错 | `updates`+`tasks` 已对齐；三模式组合的 debug/values 相对位置仍有差异 |
 | `get_delta_channel_history` 的 `writes` | 扩展通常为空（引擎按步快照，不保留每步写入明细） |
+
+### 协作式停止（cooperative stop，2026-11-30 加入）
+
+引擎无法在节点执行中途打断（节点跑在工作线程上），因此"停止"提供两条路径：
+
+**1. 主动停止（推荐）** —— 持有 `RunControl`，从任意线程请求停手：
+
+```python
+ctl = langgraph_rs.RunControl()
+threading.Thread(target=app.invoke, args=(input, cfg), kwargs={"control": ctl}).start()
+...
+ctl.request_drain("用户点了停止")      # 在下一个 superstep 边界停手
+# 运行抛 GraphDrained("Graph drained: 用户点了停止")，已完成 superstep 的写入保留，
+# next 指向剩余的节点，线程可直接 ainvoke(None) 续跑
+```
+
+节点内部也可以停手：`get_runtime().control.request_drain("原因")`（每次运行都有默认 control，
+无需调用方传入）。
+
+**2. 放弃流** —— `stream()`/`astream()` 的迭代器 `close()`/`aclose()`（`break` 出循环后会由
+`astream` 自动调用）会让运行在下一个边界停手；已完成的 superstep 保留。
+
+**3. 取消 await** —— 保持与 LG 一致：抛 `CancelledError`，并**丢弃**在飞的 superstep（恢复时该节点重跑）。
+想要"优雅取消"时，请先 `request_drain(...)` 再取消。
+
+注意：若 drain 在第一个 superstep 之前就到达，运行会直接抛 `GraphDrained` 且不写检查点
+（LG 会先写一行输入检查点，这是已知差异）。
 
 ### 未复现的记录
 

@@ -45,3 +45,73 @@ class RegressionGuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CooperativeStopTest(unittest.TestCase):
+    """Walking away from a stream, or requesting a drain, stops the run at a boundary."""
+
+    @staticmethod
+    def _app(slow_nodes=(), delay=0.3):
+        """n1 -> n2 -> n3, with `slow_nodes` sleeping so the run cannot finish instantly."""
+        import time
+
+        ran = []
+
+        def make(name):
+            def node(state):
+                ran.append(name)
+                if name in slow_nodes:
+                    time.sleep(delay)
+                return {"value": int(name[1:])}
+
+            return node
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        for name in ("n1", "n2", "n3"):
+            graph.add_node(name, make(name))
+        graph.add_edge(langgraph_rs.START, "n1")
+        graph.add_edge("n1", "n2")
+        graph.add_edge("n2", "n3")
+        graph.add_edge("n3", langgraph_rs.END)
+        return graph.compile(checkpointer=langgraph_rs.InMemorySaver()), ran
+
+    def test_closing_a_stream_stops_the_run(self):
+        import time
+
+        # Take one chunk (n1 is slow, so the run is mid-flight) and then walk away.
+        app, ran = self._app(slow_nodes=("n1", "n2"))
+        config = {"configurable": {"thread_id": "coop-stream"}}
+        stream = app.stream({"value": 0}, config, stream_mode="updates")
+        next(iter(stream))
+        stream.close()
+        time.sleep(1.2)
+        self.assertIn("n1", ran)
+        self.assertNotIn("n3", ran)
+        snapshot = app.get_state(config)
+        self.assertEqual(snapshot["next"], ("n3",))
+
+    def test_request_drain_stops_at_a_superstep_boundary(self):
+        import threading
+        import time
+
+        app, ran = self._app(slow_nodes=("n1", "n2"))
+        config = {"configurable": {"thread_id": "coop-drain"}}
+        control = langgraph_rs.RunControl()
+        result = {}
+
+        def run():
+            try:
+                app.invoke({"value": 0}, config, control=control)
+                result["outcome"] = "completed"
+            except BaseException as exc:  # noqa: BLE001 - reported to the assertion below
+                result["outcome"] = type(exc).__name__
+
+        thread = threading.Thread(target=run)
+        thread.start()
+        time.sleep(0.1)  # let n1 start, so the drain lands mid-run
+        control.request_drain("user stop")
+        thread.join(timeout=10)
+        self.assertEqual(result["outcome"], "GraphDrained")
+        snapshot = app.get_state(config)
+        self.assertIn("n1", ran)
+        self.assertEqual(snapshot["next"], ("n2",))
