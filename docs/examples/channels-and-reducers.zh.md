@@ -34,7 +34,7 @@ print(g2.compile().invoke({"total": 10}))        # {'total': 15}
 
 ## 变体
 
-把输入换成 `{"items": []}`，reducer 就没有可扩展的内容。把 `operator.add` 换成 `max` 之类的函数，就会保留
+把输入换成 `{"items": []}`，reducer 就没有可扩展的内容。把 `operator.add` 换成 `max` 一类的函数，就会保留
 最大的写入而不是最后一个 —— 任何同签名的可调用对象都能当 reducer。
 
 ## 下一步

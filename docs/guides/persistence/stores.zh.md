@@ -82,7 +82,7 @@ print(store.get(("a", "b"), "k1"))                       # None
 
 ## 列出命名空间
 
-`search(prefix)` 遍历子树，`list_namespaces` 枚举命名空间本身 —— 在你事先不知道用户 id 时很有用：
+`search(prefix)` 遍历子树，`list_namespaces` 枚举命名空间本身 —— 在用户 id 事先未知时很有用：
 
 ```python
 import langgraph_rs as lg

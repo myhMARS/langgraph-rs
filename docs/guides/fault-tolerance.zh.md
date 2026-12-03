@@ -31,7 +31,7 @@ print(graph.compile().invoke({"n": 0}))          # {'n': 3}
 ```
 
 `RetryPolicy` 的字段：`max_attempts`、`initial_interval`、`backoff_factor`、`max_interval`、`jitter`
-与 `retry_on`。不写 `retry_on` 就不会重试 —— 与 LangGraph 一致 —— 所以要列出你确实想吸收的异常类型。
+与 `retry_on`。不写 `retry_on` 就不会重试 —— 与 LangGraph 一致 —— 因此需要列出要吸收的异常类型。
 中断永远不会被重试。
 
 ## 超时

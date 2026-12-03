@@ -50,7 +50,7 @@ print("bump" in mermaid and "double" in mermaid)   # True
 ## PNG 与 DOT
 
 `draw_png()` 需要 `PATH` 上有 Graphviz 的 `dot`；没有时调用会失败，并在错误信息里指出缺少的程序。
-`draw_dot()` 返回 DOT 源码，你可以自己渲染。
+`draw_dot()` 返回 DOT 源码，供自行渲染。
 
 ```python
 import langgraph_rs as lg

@@ -7,7 +7,7 @@
 - **Rust 1.85+**（本 crate 使用 edition 2024）。
 - 想用 Python 绑定则需要 **Python 3.9+**；扩展是基于 PyO3 0.29 的 `cdylib`。
 - C 工具链（Windows 用 MSVC，Linux 用 `build-essential`，macOS 用 Xcode CLT）。
-- SQLite / Redis / Postgres 都是可选的 —— 只有你启用的 feature 才需要对应依赖。
+- SQLite / Redis / Postgres 都是可选的 —— 仅启用的 feature 需要对应依赖。
 
 ## Rust
 
