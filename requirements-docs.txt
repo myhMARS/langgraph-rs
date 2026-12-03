@@ -1,0 +1,5 @@
+# Documentation build dependencies.
+#   pip install -r requirements-docs.txt
+#   mkdocs serve            # http://127.0.0.1:8000/langgraph-rs/
+mkdocs-material>=9.5,<10
+mkdocs-static-i18n>=1.2,<2

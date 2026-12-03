@@ -49,16 +49,42 @@ markdown_extensions:
 
 plugins:
   - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: zh
+          name: 简体中文
+          build: true
+          nav_translations:
+            Overview: 概览
+            Getting started: 快速开始
+            Installation: 安装
+            Quick start: 快速上手
+            Examples: 示例
+            Architecture: 架构
+            Compatibility: 兼容性
+            Audit log: 兼容性审计记录
+            Performance: 性能
+            Report: 性能报告
+            Audit: 性能审计
 
 nav:
-  - 概览: index.md
-  - 示例: examples.md
-  - 架构:
-      - 架构总览: architecture.md
-      - 中文摘要: architecture.zh-CN.md
-  - LangGraph 兼容性:
-      - 迁移与已知差异: langgraph-compat.md
-      - 逐轮审计记录: compatibility-audit.md
-  - 性能:
-      - 性能报告: performance-report.md
-      - 性能审计: performance-audit.md
+  - Overview: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Quick start: getting-started/quickstart.md
+  - Examples: examples/index.md
+  - Architecture: architecture.md
+  - Compatibility:
+      - Compatibility: compatibility.md
+      - Audit log: compatibility-audit.md
+  - Performance:
+      - Report: performance-report.md
+      - Audit: performance-audit.md

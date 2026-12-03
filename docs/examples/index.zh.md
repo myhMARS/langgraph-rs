@@ -190,7 +190,7 @@ print(asyncio.run(main()))                        # [{'n': {'value': 1}}]
 ```
 
 `async` 节点用 `StateGraph` 即可；`AsyncStateGraph` 是本扩展额外的构建器（其 `astream` 为收集式，
-见[兼容性页](langgraph-compat.md)）。
+见[兼容性页](../compatibility.md)）。
 
 ## 10. 协作式停止
 

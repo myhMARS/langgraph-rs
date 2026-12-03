@@ -1,7 +1,5 @@
 # Architecture
 
-English | [简体中文](architecture.zh-CN.md)
-
 How `langgraph-rs` executes a graph: modules, the superstep loop, channel merging,
 scheduling, checkpoints, interrupts and streaming. It describes the code in `src/` (crate
 version 0.1.0) for contributors who need to reason about execution semantics.
@@ -430,8 +428,9 @@ synchronous and hold a `Mutex` around their connection.
 
 ## Known limitations and divergences
 
-> 与 LangGraph 的行为差异以 [`langgraph-compat.md`](langgraph-compat.md) 顶部的「当前已知差异」为准
-> ——那一节按"语言限制 / 自有 API / 数据形态 / 明确取舍"分类，并且每条都实测过。下面是实现层面的补充说明。
+> Behavioural differences are tracked in [Compatibility](compatibility.md); the list there is
+> grouped by language limits / extension-only API / data shapes / deliberate trade-offs and every
+> entry was measured. The notes below are implementation-level additions.
 
 - **Sync engine is thread-local.** The default engine runs sync nodes; parallel superstep
   workers inherit the run/step/collector context, but user code that spawns its own threads

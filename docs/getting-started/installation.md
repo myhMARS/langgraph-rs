@@ -1,0 +1,79 @@
+# Installation
+
+## Requirements
+
+- **Rust 1.85+** (the crate uses edition 2024).
+- **Python 3.9+** if you want the bindings; the extension is a `cdylib` built with PyO3 0.29.
+- A C toolchain (MSVC on Windows, `build-essential` on Linux, Xcode CLT on macOS).
+- SQLite, Redis or Postgres are optional — only the features you enable need them.
+
+## Rust
+
+```toml
+[dependencies]
+langgraph-rs = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+```
+
+Features (all optional):
+
+| Feature | Adds |
+|---|---|
+| `async` | Tokio adapter: `AsyncStateGraph`, async nodes, async savers |
+| `sqlite` | `SqliteSaver`, `SqliteStore`, `SqliteCache` (bundled SQLite) |
+| `redis` | `RedisSaver`, `RedisStore`, `RedisCache` |
+| `postgres` | `PostgresSaver`, `PostgresStore` |
+| `msgpack` | LangGraph-compatible MessagePack checkpoint bytes |
+| `python` | PyO3 bindings (`langgraph_rs`) |
+| `python-async` | `AsyncStateGraph` and async helpers on the Python side |
+
+```bash
+cargo build --release --features "async sqlite msgpack"
+```
+
+## Python
+
+The bindings are a native extension plus a pure-Python package; both are assembled by a helper
+script. **Always build in release mode** — a debug build of the engine is 4–5× slower, which
+makes every benchmark and timing-sensitive test meaningless.
+
+```powershell
+cargo build --release --features "python python-async sqlite redis postgres msgpack"
+python python/build_package.py --release      # writes target/python/langgraph_rs
+$env:PYTHONPATH = "<repo>\target\python"
+```
+
+```python
+import langgraph_rs
+from langgraph_rs.graph import StateGraph, START, END
+from langgraph_rs.checkpoint.memory import InMemorySaver
+```
+
+Two module layouts are available: the flat one (`langgraph_rs.StateGraph`) and the LangGraph
+one (`langgraph_rs.graph.StateGraph`, `langgraph_rs.checkpoint.memory.InMemorySaver`, …). The
+second is what makes “rewrite only the import line” work.
+
+### With maturin
+
+```bash
+pip install maturin
+maturin develop --release --features "python python-async"
+```
+
+## Verifying the installation
+
+```powershell
+python -m unittest discover -s python\tests    # ~700 tests
+python benchmarks\parity.py                    # diff against real LangGraph
+python examples\quickstart\compare.py --check-only
+```
+
+## Troubleshooting
+
+| Symptom | Cause |
+|---|---|
+| `import langgraph_rs` finds the `.so` but `langgraph_rs.graph` is missing | The package was not assembled: run `python python/build_package.py --release` instead of copying the shared library |
+| Timings are 4–5× slower than the README | A debug build is in place; rebuild with `--release` |
+| `cargo build` fails on `libsqlite3-sys` | Enable the bundled SQLite (default) or install the system library and set `SQLITE3_LIB_DIR` |
+| Two `langgraph` packages collide | `langgraph_rs` is deliberately **not** named `langgraph`, so both can be installed side by side |

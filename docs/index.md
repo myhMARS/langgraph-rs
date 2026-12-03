@@ -1,30 +1,33 @@
 # langgraph-rs
 
-**用 Rust 实现的 LangGraph 运行时** —— 同步、状态图驱动的 LLM agent/workflow 编排引擎。
+**A Rust implementation of LangGraph's runtime** — a synchronous, state-graph engine for
+orchestrating LLM agents and workflows.
 
-- 节点是普通函数（Rust 里 `Fn(&State) -> Result<NodeOutput>`，Python 里 `def node(state)`）；
-- 引擎负责通道合并、条件路由、superstep 之间的检查点、人工中断与恢复；
-- 默认无线程池、无隐藏全局状态；需要异步时用 `AsyncStateGraph`；
-- 附带 Python 绑定：`import langgraph_rs` 即可替换 `import langgraph`（API 与 LangGraph 1.2.22 对齐）。
+- Nodes are ordinary functions (`Fn(&State) -> Result<NodeOutput>` in Rust, `def node(state)` in Python).
+- The engine merges channel writes, evaluates conditional edges, checkpoints between
+  supersteps, and can pause for a human and resume where it stopped.
+- No hidden globals in the default path; async is opt-in (`AsyncStateGraph` / the `async` feature).
+- Python bindings ship with it: `import langgraph_rs` replaces `import langgraph` (API aligned
+  with LangGraph 1.2.22).
 
-## 安装
+## Install
 
-Rust（`Cargo.toml`）：
+Rust (`Cargo.toml`):
 
 ```toml
 [dependencies]
 langgraph-rs = "0.1"
 ```
 
-Python：扩展必须用 **release** 构建，然后组装成可导入的包：
+Python: the extension must be built in **release** mode, then assembled into an importable package.
 
 ```powershell
 cargo build --release --features "python python-async sqlite redis postgres msgpack"
-python python/build_package.py --release     # 产出 target/python/langgraph_rs
+python python/build_package.py --release     # produces target/python/langgraph_rs
 $env:PYTHONPATH = "<repo>\target\python"
 ```
 
-## 最小示例（Python）
+## Minimal example (Python)
 
 ```python
 import langgraph_rs as lg
@@ -38,23 +41,25 @@ app = graph.compile(checkpointer=lg.InMemorySaver())
 print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 ```
 
-从 LangGraph 迁移只需改 import 行：`from langgraph...` → `from langgraph_rs...`。
+Switching from LangGraph is an import-only change: `from langgraph...` → `from langgraph_rs...`.
 
-## 文档
+## Documentation
 
-| 页面 | 内容 |
+| Page | Contents |
 |---|---|
-| [示例](examples.md) | 十个可直接运行的片段：状态图、reducer、路由、中断恢复、流式、检查点、`Send`、store、异步、协作式停止 |
-| [架构](architecture.md) | 模块地图、superstep 算法、微内核与六边形架构 |
-| [架构（中文摘要）](architecture.zh-CN.md) | 上面那篇的中文要点 |
-| [与 LangGraph 的兼容性](langgraph-compat.md) | 迁移步骤、逐项对齐情况、**当前已知差异** |
-| [逐轮审计记录](compatibility-audit.md) | 每个差异的定位过程与修复证据 |
-| [性能报告](performance-report.md) | 测量方法、优化项、结果 |
-| [性能审计](performance-audit.md) | 未采用的优化及其原因 |
+| [Getting started](getting-started/quickstart.md) | Installation and a first graph in Rust and Python |
+| [Examples](examples/index.md) | Ten runnable snippets: state, reducers, routing, interrupts, streaming, checkpoints, `Send`, store, async, cooperative stop |
+| [Architecture](architecture.md) | Module map, the superstep algorithm, microkernel and hexagonal layout |
+| [Compatibility](compatibility.md) | Migration steps, per-feature alignment, **current known differences** |
+| [Compatibility audit](compatibility-audit.md) | Per-round investigation log and the evidence behind each fix |
+| [Performance](performance-report.md) | Measurement method, optimisations, results |
+| [Performance audit](performance-audit.md) | Optimisations considered and why they were not applied |
 
-## 校验
+## Verification
 
-仓库自带三层验证：Python 测试套件、与真实 LangGraph 1.2.22 的 parity 场景对照、以及 `examples/` 下每个功能的三份等价实现（LangGraph / Python 绑定 / Rust 原生）对比。
+The repository ships three layers of verification: the Python test suite, parity scenarios
+diffed against real LangGraph 1.2.22, and `examples/` with three equivalent implementations per
+feature (LangGraph / Python bindings / native Rust) plus a comparison script.
 
 ```powershell
 python -m unittest discover -s python\tests

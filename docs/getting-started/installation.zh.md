@@ -1,0 +1,78 @@
+# 安装
+
+## 环境要求
+
+- **Rust 1.85+**（本 crate 使用 edition 2024）。
+- 想用 Python 绑定则需要 **Python 3.9+**；扩展是基于 PyO3 0.29 的 `cdylib`。
+- C 工具链（Windows 用 MSVC，Linux 用 `build-essential`，macOS 用 Xcode CLT）。
+- SQLite / Redis / Postgres 都是可选的 —— 只有你启用的 feature 才需要对应依赖。
+
+## Rust
+
+```toml
+[dependencies]
+langgraph-rs = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+```
+
+可用 feature（全部可选）：
+
+| Feature | 增加的能力 |
+|---|---|
+| `async` | Tokio 适配层：`AsyncStateGraph`、异步节点、异步 saver |
+| `sqlite` | `SqliteSaver`、`SqliteStore`、`SqliteCache`（内置 SQLite） |
+| `redis` | `RedisSaver`、`RedisStore`、`RedisCache` |
+| `postgres` | `PostgresSaver`、`PostgresStore` |
+| `msgpack` | 与 LangGraph 兼容的 MessagePack 检查点字节 |
+| `python` | PyO3 绑定（`langgraph_rs`） |
+| `python-async` | Python 侧的 `AsyncStateGraph` 与异步辅助 |
+
+```bash
+cargo build --release --features "async sqlite msgpack"
+```
+
+## Python
+
+绑定由"原生扩展 + 纯 Python 包"两部分组成，用一个脚本组装。**务必使用 release 构建** ——
+debug 版引擎慢 4–5 倍，会让所有基准和时序测试失去意义。
+
+```powershell
+cargo build --release --features "python python-async sqlite redis postgres msgpack"
+python python/build_package.py --release      # 产出 target/python/langgraph_rs
+$env:PYTHONPATH = "<repo>\target\python"
+```
+
+```python
+import langgraph_rs
+from langgraph_rs.graph import StateGraph, START, END
+from langgraph_rs.checkpoint.memory import InMemorySaver
+```
+
+两种模块布局都可用：扁平式（`langgraph_rs.StateGraph`）与 LangGraph 式
+（`langgraph_rs.graph.StateGraph`、`langgraph_rs.checkpoint.memory.InMemorySaver`……）。
+后者正是"只改 import 行"能成立的原因。
+
+### 使用 maturin
+
+```bash
+pip install maturin
+maturin develop --release --features "python python-async"
+```
+
+## 验证安装
+
+```powershell
+python -m unittest discover -s python\tests    # 约 700 个测试
+python benchmarks\parity.py                    # 与真实 LangGraph 逐项比对
+python examples\quickstart\compare.py --check-only
+```
+
+## 常见问题
+
+| 现象 | 原因 |
+|---|---|
+| `import langgraph_rs` 能找到 `.so`，但没有 `langgraph_rs.graph` | 没有组装成包：应运行 `python python/build_package.py --release`，而不是直接拷贝动态库 |
+| 耗时比 README 慢 4–5 倍 | 用了 debug 构建；改用 `--release` |
+| `libsqlite3-sys` 编译失败 | 启用内置 SQLite（默认）或安装系统库并设置 `SQLITE3_LIB_DIR` |
+| 两个 `langgraph` 包冲突 | `langgraph_rs` 刻意**不叫** `langgraph`，两者可以共存 |
