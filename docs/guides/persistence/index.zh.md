@@ -48,6 +48,77 @@ compiled = graph.compile(checkpointer=lg.InMemorySaver())
 print(compiled.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))   # {'value': 1}
 ```
 
+## 检查点里有什么
+
+三样东西一起落盘：**通道值**（你的状态）、**待执行任务**（下一个 super-step 要跑什么）与**元数据**
+（step、source、parents、时间戳）。恢复就是加载值、执行待执行任务 —— 所以检查点是对"运行停在哪"的完整描述。
+
+对从未运行过的线程调用 `get_state` 返回空快照，而不是报错：
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"v": "last_value"})
+graph.add_node("a", lambda state: {"v": state["v"] + 1})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+
+snapshot = app.get_state({"configurable": {"thread_id": "never-used"}})
+print(snapshot.values, snapshot.next)      # {} ()
+```
+
+## 线程之间彼此独立
+
+`thread_id` 是持久化的单位：同一个 id 接着跑，换一个 id 从头开始。
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"v": "last_value"})
+graph.add_node("a", lambda state: {"v": state["v"] + 1})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+
+first = {"configurable": {"thread_id": "t1"}}
+second = {"configurable": {"thread_id": "t2"}}
+app.invoke({"v": 0}, first)
+app.invoke({"v": 100}, second)
+print(app.get_state(first).values, app.get_state(second).values)   # {'v': 1} {'v': 101}
+```
+
+## 没有 checkpointer 就无法恢复
+
+没有 checkpointer 的运行**可以暂停** —— `interrupt()` 照样把载荷交出来 —— 但没有可回来的地方，所以
+`Command(resume=...)` 会直接拒绝启动：
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("go?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+
+app = graph.compile()                                  # 不配 checkpointer
+print(app.invoke({"answer": None}))                    # 暂停，返回 __interrupt__
+
+try:
+    app.invoke(lg.Command(resume="yes"))
+except RuntimeError as error:
+    print(error)          # Cannot use Command(resume=...) without checkpointer
+```
+
+## 怎么选
+
+| 你需要 | 用哪一层 |
+|---|---|
+| 崩溃后恢复运行 | Checkpointer |
+| 展示进度、查看历史、分叉 | Checkpointer |
+| 跨线程共享的事实 | Store |
+| 都不需要（纯函数） | 都不用 —— 两个都不配编译即可 |
+
 ## 下一步
 
 - [Checkpointers](checkpointers.md) —— 线程、`get_state`、持久化强度与 LangGraph 互通。

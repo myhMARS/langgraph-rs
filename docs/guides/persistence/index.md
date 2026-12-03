@@ -48,6 +48,79 @@ compiled = graph.compile(checkpointer=lg.InMemorySaver())
 print(compiled.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))   # {'value': 1}
 ```
 
+## What a checkpoint holds
+
+Three things travel together: the **channel values** (your state), the **pending tasks** (what the
+next super-step will run), and **metadata** (step, source, parents, timestamp). Resuming loads the
+values and executes the pending tasks, so a checkpoint is a complete description of where a run
+stopped.
+
+`get_state` on a thread that never ran returns an empty snapshot rather than an error:
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"v": "last_value"})
+graph.add_node("a", lambda state: {"v": state["v"] + 1})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+
+snapshot = app.get_state({"configurable": {"thread_id": "never-used"}})
+print(snapshot.values, snapshot.next)      # {} ()
+```
+
+## Threads are independent
+
+The `thread_id` is the unit of persistence: the same id continues, a different id starts clean.
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"v": "last_value"})
+graph.add_node("a", lambda state: {"v": state["v"] + 1})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+
+first = {"configurable": {"thread_id": "t1"}}
+second = {"configurable": {"thread_id": "t2"}}
+app.invoke({"v": 0}, first)
+app.invoke({"v": 100}, second)
+print(app.get_state(first).values, app.get_state(second).values)   # {'v': 1} {'v': 101}
+```
+
+## You need a checkpointer to resume
+
+A run can *pause* without one — `interrupt()` still returns its payload — but there is nothing to
+come back to, so `Command(resume=...)` refuses to start:
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("go?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+
+app = graph.compile()                                  # no checkpointer
+print(app.invoke({"answer": None}))                    # pauses, returns __interrupt__
+
+try:
+    app.invoke(lg.Command(resume="yes"))
+except RuntimeError as error:
+    print(error)          # Cannot use Command(resume=...) without checkpointer
+```
+
+## Choosing a layer
+
+| You need | Layer |
+|---|---|
+| Resume a run after a crash | Checkpointer |
+| Show progress, inspect history, fork | Checkpointer |
+| Facts shared across threads | Store |
+| Neither (a pure function) | Nothing — compile without both |
+
 ## Next steps
 
 - [Checkpointers](checkpointers.md) — threads, `get_state`, durability and LangGraph interop.
