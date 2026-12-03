@@ -1,5 +1,7 @@
 # Async
 
+<p class="subtitle">Await async nodes, run supersteps concurrently, and cancel safely.</p>
+
 Async is opt-in. The same `StateGraph` accepts `async def` nodes; the engine awaits them on the
 calling event loop, so a superstep's nodes really run concurrently.
 

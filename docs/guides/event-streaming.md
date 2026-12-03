@@ -1,0 +1,118 @@
+# Event streaming
+
+`stream` delivers raw chunks: one value per stream mode. `stream_events` delivers a **run object**
+whose attributes are typed projections over the same run — `run.values`, `run.messages`,
+`run.subgraphs`, `run.interrupts`, `run.output`.
+
+## The run object
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("bump", lambda state: {"n": state["n"] + 1})
+graph.add_edge(lg.START, "bump")
+graph.add_edge("bump", lg.END)
+
+app = graph.compile()
+
+with app.stream_events({"n": 0}, version="v3") as run:
+    print([state["n"] for state in run.values])   # [0, 1]
+    print(run.output)                             # {'n': 1}
+    print(run.interrupted)                        # False
+```
+
+`stream_events` returns a context manager. Nothing runs until a projection is iterated, and each
+projection is **single-consumer** — iterating `run.values` twice raises. Use `run.tee(n)` to fan out to
+`n` readers.
+
+| Projection | Yields |
+|---|---|
+| `run.values` | The state after each super-step |
+| `run.messages` | Message tokens as a model streams them |
+| `run.subgraphs` | Child runs, namespaced by the subgraph's path |
+| `run.lifecycle` | Run lifecycle events (`on_chain_start` / `on_chain_end` shapes) |
+| `run.output` | The final state |
+| `run.interrupts`, `run.interrupted` | Interrupt payloads, and whether the run paused |
+
+## Interrupts as data
+
+A paused run is not an exception here: iterate the projections, then read `run.interrupts`.
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "events"}}
+
+with app.stream_events({"answer": ""}, config, version="v3") as run:
+    print(run.interrupted)                       # True
+    print(run.interrupts[0].value)               # approve?
+```
+
+> Resuming with `stream_events(Command(resume=...))` currently reports an empty `values` /
+> `output` projection; use `invoke`, `stream` or `get_state` for the resumed state until this is
+> fixed. The run itself is correct — the projections are what is incomplete.
+
+## Tool calls
+
+Register `ToolCallTransformer` to get a `tool_calls` projection — one handle per tool call, with
+`tool_name`, `input`, `output` and `completed`.
+
+```python
+import langgraph_rs as lg
+from langgraph_rs.graph.message import add_messages
+from langgraph_rs.prebuilt import ToolCallTransformer, ToolNode
+from langchain_core.messages import AIMessage
+
+def add(a: int, b: int) -> int:
+    """Add two numbers."""
+    return a + b
+
+graph = lg.StateGraph({"messages": add_messages})
+graph.add_node("tools", ToolNode([add]))
+graph.add_edge(lg.START, "tools")
+graph.add_edge("tools", lg.END)
+
+app = graph.compile()
+call = AIMessage(content="", tool_calls=[{"name": "add", "args": {"a": 1, "b": 2}, "id": "c1"}])
+
+with app.stream_events({"messages": [call]}, version="v3", transformers=[ToolCallTransformer]) as run:
+    handles = list(run.tool_calls)                     # drain the projection first
+    print(handles[0].tool_name, handles[0].output.content)     # add 3
+```
+
+## LangChain-style events
+
+`astream_events(version="v2")` yields the classic `on_chain_start` / `on_chain_stream` /
+`on_chain_end` dictionaries, for integrations that already consume them:
+
+```python
+import asyncio
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("bump", lambda state: {"n": state["n"] + 1})
+graph.add_edge(lg.START, "bump")
+graph.add_edge("bump", lg.END)
+app = graph.compile()
+
+async def main():
+    names = []
+    async for event in app.astream_events({"n": 0}, version="v2"):
+        names.append(event["event"])
+    return names
+
+print(asyncio.run(main())[:2])      # ['on_chain_start', 'on_chain_start']
+```
+
+## Next steps
+
+- [Streaming](streaming.md) — the raw chunk modes.
+- [Interrupts](interrupts.md) — pausing and resuming in general.
+- [Cooperative stop](cooperative-stop.md) — stopping a run from inside a node.

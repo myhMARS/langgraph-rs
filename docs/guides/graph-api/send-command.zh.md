@@ -1,5 +1,7 @@
 # 使用 `Send` 与 `Command`
 
+<p class="subtitle">用 `Command` 带状态更新地跳转，或用 `Send` 扇出。</p>
+
 覆盖路由的两种方式：`Command` 一次返回值里同时写状态并跳转，`Send` 为每个元素扇出一个带独立输入的任务。
 
 ## `Command`：一次完成"写状态 + 跳转"

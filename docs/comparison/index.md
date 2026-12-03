@@ -1,5 +1,7 @@
 # LangGraph vs langgraph_rs, side by side
 
+<p class="subtitle">The same programs written against `langgraph` and `langgraph_rs`.</p>
+
 Every section below shows the same program twice: once against `langgraph`, once against
 `langgraph_rs`. The **only** difference is the import lines.
 

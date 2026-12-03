@@ -1,5 +1,7 @@
 # Checkpointers
 
+<p class="subtitle">Save, inspect and resume a thread's state.</p>
+
 A checkpointer turns a run into something that can be inspected, resumed and rewound. Every
 super-step that produced a checkpoint belongs to a thread, and the thread is addressed by
 `thread_id`.

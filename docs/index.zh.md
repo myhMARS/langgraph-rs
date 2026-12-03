@@ -1,5 +1,7 @@
 # langgraph-rs
 
+<p class="subtitle">用 Rust 实现的 LangGraph 运行时，附 Python 绑定。</p>
+
 **用 Rust 实现的 LangGraph 运行时** —— 同步、状态图驱动的 LLM agent/workflow 编排引擎。
 
 - 节点就是普通函数（Rust 里 `Fn(&State) -> Result<NodeOutput>`，Python 里 `def node(state)`）；

@@ -1,5 +1,7 @@
 # License
 
+<p class="subtitle">MIT, plus the third-party dependency licences.</p>
+
 MIT — see [LICENSE](https://github.com/myhMARS/langgraph-rs/blob/master/LICENSE) in the repository.
 
 ```

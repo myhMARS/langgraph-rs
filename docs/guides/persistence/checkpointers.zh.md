@@ -1,5 +1,7 @@
 # Checkpointers
 
+<p class="subtitle">保存、查看并恢复一个线程的状态。</p>
+
 checkpointer 让一次运行变得可查询、可恢复、可回溯。每个产生了检查点的 super-step 都属于某个线程，
 线程由 `thread_id` 寻址。
 

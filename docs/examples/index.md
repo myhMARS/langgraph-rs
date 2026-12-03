@@ -1,5 +1,7 @@
 # Examples
 
+<p class="subtitle">Twelve runnable snippets covering the whole surface.</p>
+
 Every snippet below is self-contained and was run against a release build; the comment after each
 `print` is the actual output.
 

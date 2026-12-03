@@ -1,5 +1,7 @@
 # Graph API overview
 
+<p class="subtitle">Model a workflow as state, nodes and edges.</p>
+
 The Graph API models a workflow as a graph: **state** is a set of channels, **nodes** are functions
 that read it and return writes, and **edges** decide what runs next. Use it when you want explicit
 shared state and a visible control flow.

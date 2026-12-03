@@ -1,5 +1,7 @@
 # Streaming
 
+<p class="subtitle">Stream state updates, custom events, model tokens and tool calls.</p>
+
 `invoke` returns the final state; `stream` returns a sequence of chunks as the run proceeds. It is
 also how you observe work before a pause.
 
@@ -132,6 +134,8 @@ stream (`on_chain_start`, `on_chain_stream`, `on_chain_end`, …) for callers th
 rather than state.
 
 ## Next steps
+
+- [Event streaming](event-streaming.md) — the same run as typed projections.
 
 - [Persistence](persistence/index.md) — the checkpoint side of streaming.
 - [Examples §5](../examples/index.md) — streaming snippets.

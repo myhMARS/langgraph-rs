@@ -1,5 +1,7 @@
 # Fault tolerance
 
+<p class="subtitle">Retries, timeouts and error handlers for nodes that fail.</p>
+
 A node can fail, hang, or crash the process. Three mechanisms cover that: **retries** for transient
 errors, **timeouts** for hangs, and **error handlers** for failures that need a fallback.
 

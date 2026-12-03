@@ -14,6 +14,9 @@ exclude_docs: |
 site_dir: site
 use_directory_urls: true
 
+extra_css:
+  - stylesheets/extra.css
+
 theme:
   name: material
   language: zh
@@ -88,6 +91,7 @@ plugins:
             Stores: Stores
             Interrupts: 中断
             Streaming: 流式输出
+            Event streaming: 事件流
             Subgraphs: 子图
             Time travel: 时间旅行
             Async: 异步
@@ -117,6 +121,7 @@ nav:
   - Fault tolerance: guides/fault-tolerance.md
   - Memory: guides/memory.md
   - Streaming: guides/streaming.md
+  - Event streaming: guides/event-streaming.md
   - Interrupts: guides/interrupts.md
   - Time travel: guides/time-travel.md
   - Subgraphs: guides/subgraphs.md

@@ -1,5 +1,7 @@
 # Compatibility with LangGraph
 
+<p class="subtitle">The migration path and the behavioural differences that remain.</p>
+
 `langgraph_rs` targets **LangGraph 1.2.25** (the current release); earlier 1.2.x releases are covered by the same surface. Everything that is not listed on this page behaves the
 same on both sides — same results, same shapes, same call sequence.
 
@@ -40,6 +42,7 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 | `entrypoint.stream(stream_mode="values")` | Yields only the final value | Echoes the input first (`[3, 7]` vs `[7]`) | Compare the last chunk |
 | `entrypoint.stream(stream_mode="updates")` | `{'task': …}` then `{'entrypoint': …}` | A single `None` chunk | Use `invoke` for the result; the functional stream is not per-task |
 | ~~`stream_mode="tools"` payload~~ | Fixed: `tool-finished` carries the `ToolMessage` (with the same id as the state message) | same | — |
+| `stream_events(Command(resume=...))` | `run.values` / `run.output` carry the resumed state | both projections are empty; `invoke` / `stream` / `get_state` are correct | read the resumed state with `get_state` until this is fixed |
 | `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep | Use `StateGraph` + `async def` nodes for incremental delivery |
 
 Aligned and therefore no longer listed: `created_at` formatting, `Interrupt` equality, pause payload

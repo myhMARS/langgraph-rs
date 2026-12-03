@@ -1,5 +1,7 @@
 # Contributing
 
+<p class="subtitle">Build, test, layout and what a change needs.</p>
+
 Small, focused pull requests with a test are the easiest to review. This page covers what "done"
 means for a change.
 

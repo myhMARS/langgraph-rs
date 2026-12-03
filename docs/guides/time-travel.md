@@ -1,5 +1,7 @@
 # Time travel
 
+<p class="subtitle">Inspect a thread's history, replay from a checkpoint, or fork it.</p>
+
 Every super-step that produced a checkpoint can be inspected, replayed, or branched from. That is
 time travel: the thread's history is an addressable chain, not just "the latest state".
 

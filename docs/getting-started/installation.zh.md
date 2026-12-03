@@ -1,5 +1,7 @@
 # 安装
 
+<p class="subtitle">环境要求、feature 开关，以及 Python 扩展如何组装。</p>
+
 ## 环境要求
 
 - **Rust 1.85+**（本 crate 使用 edition 2024）。

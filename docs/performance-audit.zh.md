@@ -1,5 +1,7 @@
 # 性能审计与优化结果
 
+<p class="subtitle">数字背后的审计，包括被回退的实验。</p>
+
 这次审计由静态源码复查（Claude Code）加上仓库自带的基准套件完成（`python benchmarks/run.py`，
 release 构建，Windows 11，每次运行在同一台机器上）。
 

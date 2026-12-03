@@ -1,5 +1,7 @@
 # Cooperative stop
 
+<p class="subtitle">Stop a run at a super-step boundary and keep what completed.</p>
+
 A node runs to completion — it cannot be interrupted mid-execution. Stopping is therefore
 **cooperative**: the engine stops at the next superstep boundary, keeps what already committed, and
 leaves the thread resumable.

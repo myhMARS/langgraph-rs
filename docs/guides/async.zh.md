@@ -1,5 +1,7 @@
 # 异步
 
+<p class="subtitle">await 异步节点、并发执行 superstep，并安全地取消。</p>
+
 异步是可选能力。同一套 `StateGraph` 接受 `async def` 节点，引擎会在调用方的事件循环上 await 它们，
 因此一个 superstep 内的节点是真正并发的。
 

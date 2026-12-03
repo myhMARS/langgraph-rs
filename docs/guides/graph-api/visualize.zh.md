@@ -1,5 +1,7 @@
 # 可视化你的图
 
+<p class="subtitle">把图渲染成 Mermaid、PNG 或 DOT。</p>
+
 `get_graph()` 返回静态结构 —— 节点名、边与分支 —— 不运行任何东西。据此可以渲染 Mermaid 文本、PNG 或
 DOT 文件。
 

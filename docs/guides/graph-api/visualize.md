@@ -1,5 +1,7 @@
 # Visualize your graph
 
+<p class="subtitle">Render the graph as Mermaid, PNG or DOT.</p>
+
 `get_graph()` returns the static structure — node names, edges and branches — without running
 anything. From it you can render Mermaid text, a PNG, or a DOT file.
 

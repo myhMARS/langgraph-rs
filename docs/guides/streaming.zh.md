@@ -1,5 +1,7 @@
 # 流式输出
 
+<p class="subtitle">流式输出状态更新、自定义事件、模型 token 与工具调用。</p>
+
 `invoke` 只返回最终状态；`stream` 在运行过程中逐块返回。它也是观察"暂停前发生了什么"的方式。
 
 ## 模式一览
@@ -128,6 +130,8 @@ asyncio.run(main())
 （`on_chain_start`、`on_chain_stream`、`on_chain_end`……），适合消费事件而非状态的调用方。
 
 ## 下一步
+
+- [事件流](event-streaming.md) —— 同一次运行的类型化投影。
 
 - [持久化](persistence/index.md) —— 流式背后的检查点机制。
 - [示例 §5](../examples/index.md) —— 流式片段。

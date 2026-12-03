@@ -1,5 +1,7 @@
 # Persistence
 
+<p class="subtitle">Checkpoints for a thread, stores for data that outlives it.</p>
+
 Persistence has two layers: **checkpointers** save a thread's state so a run can be resumed or
 inspected, and **stores** save application data across threads. Compile with one, the other, or both.
 

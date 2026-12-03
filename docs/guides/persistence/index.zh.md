@@ -1,5 +1,7 @@
 # 持久化
 
+<p class="subtitle">线程用 checkpoint，跨线程数据用 store。</p>
+
 持久化有两层：**checkpointer** 保存一个线程的状态，让运行可以恢复或查询；**store** 保存跨线程的应用
 数据。编译时可以只配一个，也可以两个都配。
 

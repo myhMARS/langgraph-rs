@@ -1,5 +1,7 @@
 # Memory
 
+<p class="subtitle">Short-term thread memory versus long-term store memory.</p>
+
 Memory is two different things, and the docs keep them apart:
 
 - **Short-term memory** is the state of one thread — a conversation, a task in progress. A

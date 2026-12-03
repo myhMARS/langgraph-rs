@@ -1,5 +1,7 @@
 # Configure nodes
 
+<p class="subtitle">Runtime context, retries, timeouts, error handlers and caching.</p>
+
 A node is a function, but it can also carry runtime policy: retries, a timeout, an error handler and
 a cache policy. All of them are declared where the node is registered.
 

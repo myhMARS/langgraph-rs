@@ -1,5 +1,7 @@
 # langgraph-rs
 
+<p class="subtitle">A Rust implementation of the LangGraph runtime with Python bindings.</p>
+
 **A Rust implementation of LangGraph's runtime** — a synchronous, state-graph engine for
 orchestrating LLM agents and workflows.
 

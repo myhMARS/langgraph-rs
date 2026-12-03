@@ -1,5 +1,7 @@
 # Define and update state
 
+<p class="subtitle">Declare channels, reducers, messages and schema layers.</p>
+
 State is a set of named channels with merge rules; a node returns writes and the engine folds them
 into the channels. This page covers declaring channels, the built-in policies, messages, and the
 input/output layers.

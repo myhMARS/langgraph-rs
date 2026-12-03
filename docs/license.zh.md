@@ -1,5 +1,7 @@
 # 许可
 
+<p class="subtitle">MIT 许可，以及第三方依赖的许可。</p>
+
 MIT —— 见仓库里的 [LICENSE](https://github.com/myhMARS/langgraph-rs/blob/master/LICENSE)。
 
 ```

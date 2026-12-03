@@ -1,5 +1,7 @@
 # Installation
 
+<p class="subtitle">Requirements, feature flags, and how the Python extension is assembled.</p>
+
 ## Requirements
 
 - **Rust 1.85+** (the crate uses edition 2024).

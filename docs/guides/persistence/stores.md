@@ -1,5 +1,7 @@
 # Stores
 
+<p class="subtitle">Cross-thread key/value memory with namespaces and search.</p>
+
 A checkpointer keeps the state of one thread; a **store** keeps data across threads and runs —
 profiles, caches, learned facts. Stores are namespaced key/value documents with optional filtering.
 

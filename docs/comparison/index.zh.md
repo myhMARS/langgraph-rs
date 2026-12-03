@@ -1,5 +1,7 @@
 # LangGraph 与 langgraph_rs 逐项对照
 
+<p class="subtitle">同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍。</p>
+
 下面每一节都是同一个程序写两遍：一遍用 `langgraph`，一遍用 `langgraph_rs`。**唯一**的区别是 import 行。
 
 两半都由 `python/check_docs_parity.py` 在 CI 中实际执行，并要求输出完全一致 —— 所以你看到的打印结果

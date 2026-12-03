@@ -1,5 +1,7 @@
 # Performance audit and optimization results
 
+<p class="subtitle">The audit behind the numbers, including reverted experiments.</p>
+
 Audit performed by Claude Code (static source review) plus the repo's own benchmark suite
 (`python benchmarks/run.py`, release build, Windows 11, same machine per run).
 

@@ -1,5 +1,7 @@
 # FAQ
 
+<p class="subtitle">Short answers to the questions that keep coming up.</p>
+
 ## Is this a drop-in replacement for `langgraph`?
 
 For import paths, yes: `from langgraph_rs.graph import StateGraph`, `from langgraph_rs.types import

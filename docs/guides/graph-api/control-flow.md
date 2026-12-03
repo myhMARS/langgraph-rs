@@ -1,5 +1,7 @@
 # Build sequences, branches, and loops
 
+<p class="subtitle">Sequences, branches, loops and the recursion limit.</p>
+
 Edges decide what runs next: static edges for sequences and fan-out, conditional edges for branches
 and loops, and the recursion limit as the loop guard.
 

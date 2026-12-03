@@ -1,5 +1,7 @@
 # Quickstart
 
+<p class="subtitle">Build a counter graph that loops until it reaches a target.</p>
+
 Build a counter graph that loops until it reaches a target, in both languages. Later pages build on
 this one.
 

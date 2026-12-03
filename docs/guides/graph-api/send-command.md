@@ -1,5 +1,7 @@
 # Use `Send` and `Command`
 
+<p class="subtitle">Route with a state update (`Command`) or fan out with `Send`.</p>
+
 Two ways to override routing: `Command` writes state and jumps in one return value, and `Send`
 fans out one task per item with its own input.
 

@@ -1,5 +1,7 @@
 # Interrupts
 
+<p class="subtitle">Pause inside a node, inspect the state, resume with an answer.</p>
+
 `interrupt()` pauses a run and hands a value to the caller. Resuming passes a value back, which
 becomes the return value of `interrupt()` — the node then continues from the **top**, replaying its
 own writes.
