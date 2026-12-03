@@ -1,5 +1,7 @@
 # Event streaming
 
+<p class="subtitle">A run object with typed projections instead of raw chunks.</p>
+
 `stream` delivers raw chunks: one value per stream mode. `stream_events` delivers a **run object**
 whose attributes are typed projections over the same run — `run.values`, `run.messages`,
 `run.subgraphs`, `run.interrupts`, `run.output`.

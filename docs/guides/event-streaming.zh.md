@@ -1,5 +1,7 @@
 # 事件流
 
+<p class="subtitle">用类型化投影替代原始数据块的运行对象。</p>
+
 `stream` 交付的是原始数据块：每个 stream 模式一块。`stream_events` 交付的是一个**运行对象**，
 它的属性是同一次运行上的类型化投影 —— `run.values`、`run.messages`、`run.subgraphs`、
 `run.interrupts`、`run.output`。
