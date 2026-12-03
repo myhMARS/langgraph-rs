@@ -117,6 +117,6 @@ exposed in a snapshot's values.
 
 ## Next steps
 
-- [Build sequences, branches, and loops](control-flow.md) — wire the channels up.
-- [Configure nodes](nodes.md) — retries, timeouts and caching.
-- [Persistence](../persistence/index.md) — checkpoint what each step produced.
+- [Build sequences, branches, and loops](control-flow.md) — Sequences, branches, loops and the recursion limit
+- [Use Send and Command](send-command.md) — Route with a state update (`Command`) or fan out with `Send`
+- [Configure nodes](nodes.md) — Runtime context, retries, timeouts, error handlers and caching

@@ -31,4 +31,6 @@ carry data per task.
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Memory and stores](memory-store.md) — Facts that outlive the thread
+- [Async nodes](async-nodes.md) — Awaiting nodes and concurrent super-steps
+- [Stop a run early](cooperative-stop.md) — Stop at a super-step boundary and keep the completed work

@@ -120,11 +120,8 @@ except RuntimeError as error:
 从**路由器**（而不是节点）返回 `Command` 在这里不受支持；LangGraph 会警告并忽略
 （见[兼容性](../../compatibility.md)）。
 
-## Next steps
+## 下一步
 
-- [配置节点](nodes.md) —— 重试、超时与缓存。
-- [子图](../subgraphs.md) —— 把编译好的图当作节点。
-
-- [持久化](../persistence/index.md) —— 把每个 super-step 的产物存下来。
-- [中断与恢复](../interrupts.md) —— 在 super-step 之间暂停，带着答案继续。
-- [子图](../subgraphs.md) —— 把编译好的图当作节点。
+- [配置节点](nodes.md) — 运行时上下文、重试、超时、错误处理与缓存
+- [可视化你的图](visualize.md) — 把图渲染成 Mermaid、PNG 或 DOT
+- [Functional API](../functional-api.md) — 用持久化、中断与流式能力包装普通函数

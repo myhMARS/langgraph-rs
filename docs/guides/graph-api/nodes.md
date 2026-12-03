@@ -138,6 +138,6 @@ print(app.invoke({"n": 0}), seen["n"])           # {'n': 1} 1 — served from th
 
 ## Next steps
 
-- [Build sequences, branches, and loops](control-flow.md) — how nodes are wired.
-- [Persistence](../persistence/index.md) — checkpoint the results.
-- [Cooperative stop](../cooperative-stop.md) — stopping from inside a node.
+- [Visualize your graph](visualize.md) — Render the graph as Mermaid, PNG or DOT
+- [Functional API](../functional-api.md) — Wrap ordinary functions with persistence, interrupts and streaming
+- [Async](../async.md) — Await async nodes, run supersteps concurrently, and cancel safely

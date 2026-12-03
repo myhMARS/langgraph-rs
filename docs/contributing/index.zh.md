@@ -83,6 +83,5 @@ backtrace 或 Python traceback 即可。
 
 ## 下一步
 
-- [架构](../architecture.md) —— 你将要改动的模块地图。
-- [兼容性](../compatibility.md) —— 必须保持诚实的那一页。
-- [性能报告](../performance-report.md) —— 基准测的是什么。
+- [常见问题](../faq.md) — 常见问题的简短回答
+- [许可](../license.md) — MIT 许可，以及第三方依赖的许可

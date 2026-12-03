@@ -154,6 +154,6 @@ print(app.invoke({"count": 0, "steps": []}))
 
 ## 下一步
 
-- [Graph API](../guides/graph-api/index.md) —— 状态、reducer、边、`Send` 与 `Command`。
-- [中断](../guides/interrupts.md) —— 暂停、取输入、继续跑。
-- [示例](../examples/index.md) —— 十二个可直接运行的片段。
+- [持久化](../guides/persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
+- [Checkpointers](../guides/persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态
+- [Stores](../guides/persistence/stores.md) — 带命名空间与搜索的跨线程键值记忆

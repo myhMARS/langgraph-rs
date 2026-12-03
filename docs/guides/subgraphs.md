@@ -101,6 +101,6 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 
 ## Next steps
 
-- [Interrupts](interrupts.md) — the pause semantics a nested interrupt inherits.
-- [Persistence](persistence/index.md) — checkpoint namespaces in history.
-- [Architecture](../architecture.md) — how the parent drives a child's loop.
+- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
+- [Thinking in the Graph API](thinking-in-graph-api.md) — Five decisions that determine how a graph reads
+- [Graph API](graph-api/index.md) — Model a workflow as state, nodes and edges

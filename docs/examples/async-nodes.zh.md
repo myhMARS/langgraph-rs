@@ -40,4 +40,6 @@ print(asyncio.run(main()))                        # [{'n': {'value': 1}}]
 
 ## 下一步
 
-- [示例概览](index.md) —— 其他示例。
+- [提前停止运行](cooperative-stop.md) — 在 super-step 边界停下，保留已完成的工作
+- [与 LangGraph 对照](../comparison/index.md) — 同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍
+- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型

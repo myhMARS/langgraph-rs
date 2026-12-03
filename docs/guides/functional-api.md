@@ -119,6 +119,6 @@ results. Chunk shapes are close to but not identical to LangGraph's functional A
 
 ## Next steps
 
-- [Graph API](graph-api/index.md) — the explicit graph form of the same runtime.
-- [Interrupts](interrupts.md) — the pause semantics shared with nodes.
-- [Persistence](persistence/index.md) — threads and savers.
+- [Async](async.md) — Await async nodes, run supersteps concurrently, and cancel safely
+- [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
+- [Examples](../examples/index.md) — Ten runnable examples covering the documented surface

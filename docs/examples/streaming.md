@@ -35,4 +35,6 @@ Pass a list of modes (`stream_mode=["updates", "values"]`) to get both lanes as
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Checkpoints and time travel](checkpoints-and-time-travel.md) — Replay a thread and fork it from an earlier step
+- [Parallelism and Send](parallelism-and-send.md) — Two nodes in one super-step, then one task per item
+- [Memory and stores](memory-store.md) — Facts that outlive the thread

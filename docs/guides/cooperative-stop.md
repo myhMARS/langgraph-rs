@@ -130,5 +130,6 @@ control.request_drain("user stop");
 
 ## Next steps
 
-- [Async](async.md) — cancellation semantics for awaited runs.
-- [Compatibility](../compatibility.md) — why a hard interrupt is not implementable here.
+- [Examples](../examples/index.md) — Ten runnable examples covering the documented surface
+- [Minimal state graph](../examples/minimal-state-graph.md) — The smallest complete graph: START, one node, END
+- [Channels and reducers](../examples/channels-and-reducers.md) — How writes merge: last value, custom reducers, defaults

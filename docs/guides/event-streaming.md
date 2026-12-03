@@ -115,6 +115,6 @@ print(asyncio.run(main())[:2])      # ['on_chain_start', 'on_chain_start']
 
 ## Next steps
 
-- [Streaming](streaming.md) — the raw chunk modes.
-- [Interrupts](interrupts.md) — pausing and resuming in general.
-- [Cooperative stop](cooperative-stop.md) — stopping a run from inside a node.
+- [Interrupts](interrupts.md) — Pause inside a node, inspect the state, resume with an answer
+- [Time travel](time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace

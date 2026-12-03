@@ -41,4 +41,6 @@ extension extra for building graphs off the loop; its `astream` collects rather 
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Stop a run early](cooperative-stop.md) — Stop at a super-step boundary and keep the completed work
+- [LangGraph comparison](../comparison/index.md) — The same programs written against `langgraph` and `langgraph_rs`
+- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model

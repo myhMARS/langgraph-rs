@@ -94,6 +94,6 @@ print(len(list(app.get_state_history(config)))) # 两条分支都保留
 
 ## 下一步
 
-- [持久化](persistence/index.md) —— 线程、saver 与持久化强度。
-- [中断与恢复](interrupts.md) —— 暂停的检查点里有什么。
-- [示例](../examples/index.md) —— 历史/时间旅行片段。
+- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
+- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序
+- [用 Graph API 思考](thinking-in-graph-api.md) — 决定一张图可读性的五个选择

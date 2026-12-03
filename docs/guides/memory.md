@@ -78,6 +78,6 @@ pruned with the store's own `delete`.
 
 ## Next steps
 
-- [Persistence](persistence/index.md) — checkpointers, stores and how they compose.
-- [Time travel](time-travel.md) — inspect and replay a thread's memory.
-- [Interrupts](interrupts.md) — pause a conversation mid-turn.
+- [Streaming](streaming.md) — Stream state updates, custom events, model tokens and tool calls
+- [Event streaming](event-streaming.md) — A run object with typed projections instead of raw chunks
+- [Interrupts](interrupts.md) — Pause inside a node, inspect the state, resume with an answer

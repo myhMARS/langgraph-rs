@@ -117,6 +117,6 @@ print(asyncio.run(main()))       # ({'v': 1}, ['k'], None)
 
 ## 下一步
 
-- [持久化](index.md) —— 按线程的那一侧。
-- [记忆与 store](../../examples/memory-store.md) —— 在节点内使用 store。
-- [兼容性](../../compatibility.md) —— 唯一的差异（`runtime.store` 是桥接对象）。
+- [容错](../fault-tolerance.md) — 节点失败时的重试、超时与错误处理
+- [记忆](../memory.md) — 线程内的短期记忆 vs store 的长期记忆
+- [流式输出](../streaming.md) — 流式输出状态更新、自定义事件、模型 token 与工具调用

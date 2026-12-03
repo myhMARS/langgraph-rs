@@ -141,6 +141,6 @@ With `subgraphs=True`, a pause emits two chunks: the inner namespace and the par
 
 ## Next steps
 
-- [Persistence](persistence/index.md) — which savers can hold a paused thread.
-- [Examples §4](../examples/index.md) — the minimal interrupt snippet.
-- [Compatibility](../compatibility.md) — pause ordering and static breakpoint details.
+- [Time travel](time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program

@@ -131,8 +131,6 @@ asyncio.run(main())
 
 ## 下一步
 
-- [事件流](event-streaming.md) —— 同一次运行的类型化投影。
-
-- [持久化](persistence/index.md) —— 流式背后的检查点机制。
-- [示例 §5](../examples/index.md) —— 流式片段。
-- [兼容性](../compatibility.md) —— 块顺序的细节。
+- [事件流](event-streaming.md) — 用类型化投影替代原始数据块的运行对象
+- [中断](interrupts.md) — 在节点内部暂停、查看状态、带着答案继续
+- [时间旅行](time-travel.md) — 查看线程历史、从检查点重放，或分叉

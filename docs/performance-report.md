@@ -151,3 +151,9 @@ cargo run --release --example perf_probe --features async
 python benchmarks\mega_workflow\bench.py
 python benchmarks\mega_workflow\bench_async.py
 ```
+
+## Next steps
+
+- [Performance audit](performance-audit.md) — The audit behind the numbers, including reverted experiments
+- [Contributing](contributing/index.md) — Build, test, layout and what a change needs
+- [FAQ](faq.md) — Short answers to the questions that keep coming up

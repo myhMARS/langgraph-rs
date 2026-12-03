@@ -36,4 +36,6 @@ side effects idempotent: a counter incremented before `interrupt()` is increment
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Stream a run](streaming.md) — The same run seen as values, updates and custom chunks
+- [Checkpoints and time travel](checkpoints-and-time-travel.md) — Replay a thread and fork it from an earlier step
+- [Parallelism and Send](parallelism-and-send.md) — Two nodes in one super-step, then one task per item

@@ -65,3 +65,7 @@ See [Contributing](contributing/index.md). Every change needs a failing-first te
 
 3.9+ for the bindings (the extension is built against the interpreter's stable ABI surface used by
 PyO3 0.29). Rust 1.85+ is required for edition 2024.
+
+## Next steps
+
+- [License](license.md) — MIT, plus the third-party dependency licences

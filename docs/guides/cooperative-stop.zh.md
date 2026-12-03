@@ -126,5 +126,6 @@ control.request_drain("user stop");
 
 ## 下一步
 
-- [异步](async.md) —— await 运行的取消语义。
-- [兼容性](../compatibility.md) —— 为什么在这里无法实现硬中断。
+- [示例](../examples/index.md) — 十个可直接运行的示例，覆盖文档所述的功能面
+- [最小状态图](../examples/minimal-state-graph.md) — 最小的完整图：START、一个节点、END
+- [通道与 reducer](../examples/channels-and-reducers.md) — 写入如何合并：最新值、自定义 reducer、默认值

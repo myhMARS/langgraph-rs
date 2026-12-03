@@ -81,6 +81,6 @@ exists.
 
 ## Next steps
 
-- [Checkpointers](persistence/checkpointers.md) — what is stored and when.
-- [Time travel](time-travel.md) — fork a thread instead of migrating it.
-- [Fault tolerance](fault-tolerance.md) — behaviour when a node fails.
+- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
+- [Performance report](../performance-report.md) — Measurement method, optimisations and current results
+- [Performance audit](../performance-audit.md) — The audit behind the numbers, including reverted experiments

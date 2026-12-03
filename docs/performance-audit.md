@@ -85,3 +85,9 @@ Rust native is now ~78-108x faster than Python LangGraph on these scenarios.
 | checkpoint_5 | 49.97 µs | 3,926.57 µs | 78.6x |
 | scale_100 | 255.21 µs | 18,210.23 µs | 71.4x |
 | mt_8x_linear_10 | 6.17 µs | 2,015.58 µs | 326.8x |
+
+## Next steps
+
+- [Contributing](contributing/index.md) — Build, test, layout and what a change needs
+- [FAQ](faq.md) — Short answers to the questions that keep coming up
+- [License](license.md) — MIT, plus the third-party dependency licences

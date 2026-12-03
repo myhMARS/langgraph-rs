@@ -70,6 +70,6 @@ print(hasattr(app, "draw_png"), hasattr(app, "draw_dot"))   # True True
 
 ## 下一步
 
-- [配置节点](nodes.md) —— 重试、超时、缓存。
-- [子图](../subgraphs.md) —— 把编译好的图当作节点。
-- [架构](../../architecture.md) —— 这些结构在运行时意味着什么。
+- [Functional API](../functional-api.md) — 用持久化、中断与流式能力包装普通函数
+- [异步](../async.md) — await 异步节点、并发执行 superstep，并安全地取消
+- [协作式停止](../cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作

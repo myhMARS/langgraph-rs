@@ -97,6 +97,6 @@
 
 ## 下一步
 
-- [工作流与智能体](../guides/workflows-and-agents.md) —— 这些示例所属的模式。
-- [与 LangGraph 对照](../comparison/index.md) —— 每个示例的两侧写法。
-- [快速上手](../getting-started/quickstart.md) —— 如果还没写过图。
+- [最小状态图](minimal-state-graph.md) — 最小的完整图：START、一个节点、END
+- [通道与 reducer](channels-and-reducers.md) — 写入如何合并：最新值、自定义 reducer、默认值
+- [条件路由](conditional-routing.md) — 把运行送进循环的路由器

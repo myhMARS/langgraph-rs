@@ -30,4 +30,6 @@ print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 
 ## 下一步
 
-- [示例概览](index.md) —— 其他示例。
+- [暂停等待人工输入](interrupts.md) — 暂停一次运行，再带着答案恢复
+- [流式观察一次运行](streaming.md) — 同一次运行，用 values、updates、custom 数据块观察
+- [检查点与时间旅行](checkpoints-and-time-travel.md) — 重放一个线程，并从更早的步骤分叉

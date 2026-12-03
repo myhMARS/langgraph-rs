@@ -82,6 +82,6 @@ python examples\quickstart\compare.py --check-only
 
 ## Next steps
 
-- [Quickstart](quickstart.md) — the first graph, step by step.
-- [Architecture](../architecture.md) — what the build produces.
-- [Contributing](../contributing/index.md) — the four gates a change must pass.
+- [Quickstart](quickstart.md) — Build a counter graph that loops until it reaches a target
+- [Persistence](../guides/persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
+- [Checkpointers](../guides/persistence/checkpointers.md) — Save, inspect and resume a thread's state

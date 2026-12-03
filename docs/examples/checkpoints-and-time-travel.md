@@ -37,4 +37,6 @@ moves that pointer, which is how a thread is re-routed after a code change.
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Parallelism and Send](parallelism-and-send.md) — Two nodes in one super-step, then one task per item
+- [Memory and stores](memory-store.md) — Facts that outlive the thread
+- [Async nodes](async-nodes.md) — Awaiting nodes and concurrent super-steps

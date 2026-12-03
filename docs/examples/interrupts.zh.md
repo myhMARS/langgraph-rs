@@ -35,4 +35,6 @@ print(app.invoke(lg.Command(resume="yes"), config))   # {'answer': 'yes'}
 
 ## 下一步
 
-- [示例概览](index.md) —— 其他示例。
+- [流式观察一次运行](streaming.md) — 同一次运行，用 values、updates、custom 数据块观察
+- [检查点与时间旅行](checkpoints-and-time-travel.md) — 重放一个线程，并从更早的步骤分叉
+- [并行与 Send](parallelism-and-send.md) — 一个 super-step 里跑两个节点，然后按元素扇出任务

@@ -63,9 +63,8 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 1}
 第 2 步与第 3 步之间什么都不会对外可见：节点永远看不到"半个 step"。这也正是 `interrupt()`、协作式停止
 与所有流模式所报告的边界。
 
-## Next steps
+## 下一步
 
-- [定义与更新状态](state.md) —— 先从状态的形状开始。
-- [工作流与智能体](../workflows-and-agents.md) —— 这些原语搭出的六种形状。
-- [组合顺序、分支与循环](control-flow.md) —— 然后是控制流。
-- [持久化](../persistence/index.md) —— 把每个 super-step 的产物存下来。
+- [Graph API 建设清单](checklist.md) — 一张能跑的图需要的决定，做成清单
+- [定义与更新状态](state.md) — 声明通道、reducer、消息与 schema 分层
+- [组合顺序、分支与循环](control-flow.md) — 顺序、分支、循环与递归上限

@@ -155,8 +155,6 @@ print(out["messages"][-1].content)                             # the sum is 5
 
 ## 下一步
 
-- [Graph API 概览](graph-api/index.md) —— 这些模式由哪些原语搭成。
-- [使用 `Send` 与 `Command`](graph-api/send-command.md) —— 扇出的细节。
-- [容错](fault-tolerance.md) —— 重试、超时与错误处理。
-- [示例](../examples/index.md) —— 同样的模式作为完整程序：
-  [最小图](../examples/minimal-state-graph.md)、[路由](../examples/conditional-routing.md)、[并行](../examples/parallelism-and-send.md)。
+- [用 Graph API 思考](thinking-in-graph-api.md) — 决定一张图可读性的五个选择
+- [Graph API](graph-api/index.md) — 把工作流建模为状态、节点与边
+- [Graph API 建设清单](graph-api/checklist.md) — 一张能跑的图需要的决定，做成清单

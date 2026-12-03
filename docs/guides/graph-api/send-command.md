@@ -130,9 +130,6 @@ ignores it ([Compatibility](../../compatibility.md)).
 
 ## Next steps
 
-- [Configure nodes](nodes.md) — retries, timeouts and caching.
-- [Subgraphs](../subgraphs.md) — a compiled graph as a node.
-
-- [Persistence](../persistence/index.md) — checkpoint what each super-step produced.
-- [Interrupts](../interrupts.md) — pause between super-steps and resume with the answer.
-- [Subgraphs](../subgraphs.md) — use a compiled graph as a node.
+- [Configure nodes](nodes.md) — Runtime context, retries, timeouts, error handlers and caching
+- [Visualize your graph](visualize.md) — Render the graph as Mermaid, PNG or DOT
+- [Functional API](../functional-api.md) — Wrap ordinary functions with persistence, interrupts and streaming

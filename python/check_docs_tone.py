@@ -53,7 +53,10 @@ def prose_lines(path: str):
         # Admonition markers (`!!! note`, `??? tip`) are not prose.
         if stripped.startswith(("!!!", "???")):
             continue
-        yield number, re.sub(r"`[^`]*`", "", stripped)
+        line = re.sub(r"`[^`]*`", "", stripped)
+        # Link labels are page titles ("Visualize your graph"), not prose.
+        line = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
+        yield number, line
 
 
 def check(path: str) -> list[str]:

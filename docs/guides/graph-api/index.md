@@ -67,7 +67,6 @@ boundary `interrupt()`, cooperative stop and every stream mode report on.
 
 ## Next steps
 
-- [Define and update state](state.md) — start with the shape of the state.
-- [Workflows and agents](../workflows-and-agents.md) — the six shapes these primitives build.
-- [Build sequences, branches, and loops](control-flow.md) — then the control flow.
-- [Persistence](../persistence/index.md) — checkpoint what each super-step produced.
+- [Build checklist for the Graph API](checklist.md) — The decisions a working graph needs, as a checklist
+- [Define and update state](state.md) — Declare channels, reducers, messages and schema layers
+- [Build sequences, branches, and loops](control-flow.md) — Sequences, branches, loops and the recursion limit

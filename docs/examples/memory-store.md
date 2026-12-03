@@ -36,4 +36,6 @@ get_store` returns the same object, or `None` when no store is configured.
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Async nodes](async-nodes.md) — Awaiting nodes and concurrent super-steps
+- [Stop a run early](cooperative-stop.md) — Stop at a super-step boundary and keep the completed work
+- [LangGraph comparison](../comparison/index.md) — The same programs written against `langgraph` and `langgraph_rs`

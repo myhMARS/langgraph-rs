@@ -475,6 +475,6 @@ print(sorted(graph.compile().invoke({"count": 1}).items()))
 
 ## 下一步
 
-- [兼容性](../compatibility.md) —— 不属于行为层面的差异。
-- [示例](../examples/index.md) —— 同样的程序，独立成页。
-- [架构](../architecture.md) —— Rust 侧是怎么组织的。
+- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
+- [向前兼容](../guides/backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
+- [兼容性](../compatibility.md) — 迁移路径与仍然存在的行为差异

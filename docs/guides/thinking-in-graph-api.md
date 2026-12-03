@@ -110,6 +110,6 @@ graph becomes impossible to read.
 
 ## Next steps
 
-- [Build checklist for the Graph API](graph-api/checklist.md) — the same decisions as a per-page checklist.
-- [Graph API overview](graph-api/index.md) — the primitives.
-- [Workflows and agents](workflows-and-agents.md) — the shapes these decisions produce.
+- [Graph API](graph-api/index.md) — Model a workflow as state, nodes and edges
+- [Build checklist for the Graph API](graph-api/checklist.md) — The decisions a working graph needs, as a checklist
+- [Define and update state](graph-api/state.md) — Declare channels, reducers, messages and schema layers

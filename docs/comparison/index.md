@@ -476,6 +476,6 @@ dataclass-ness, three-mode chunk order — is listed with measurements in
 
 ## Next steps
 
-- [Compatibility](../compatibility.md) — the differences that are not behavioural.
-- [Examples](../examples/index.md) — the same programs as standalone pages.
-- [Architecture](../architecture.md) — how the Rust side is put together.
+- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
+- [Backward compatibility](../guides/backward-compatibility.md) — Deploying a new graph version without breaking paused threads
+- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain

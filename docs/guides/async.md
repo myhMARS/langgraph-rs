@@ -93,6 +93,6 @@ async closures receiving the state by value. `AsyncRedisSaver` / `AsyncPostgresS
 
 ## Next steps
 
-- [Streaming](streaming.md) — the modes `astream` accepts.
-- [Cooperative stop](cooperative-stop.md) — stopping a run that is in flight.
-- [Compatibility](../compatibility.md) — async-specific differences.
+- [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
+- [Examples](../examples/index.md) — Ten runnable examples covering the documented surface
+- [Minimal state graph](../examples/minimal-state-graph.md) — The smallest complete graph: START, one node, END

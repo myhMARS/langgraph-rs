@@ -70,6 +70,6 @@ print(hasattr(app, "draw_png"), hasattr(app, "draw_dot"))   # True True
 
 ## Next steps
 
-- [Configure nodes](nodes.md) — retries, timeouts, caching.
-- [Subgraphs](../subgraphs.md) — a compiled graph as a node.
-- [Architecture](../../architecture.md) — what the structure means at runtime.
+- [Functional API](../functional-api.md) — Wrap ordinary functions with persistence, interrupts and streaming
+- [Async](../async.md) — Await async nodes, run supersteps concurrently, and cancel safely
+- [Cooperative stop](../cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed

@@ -118,6 +118,6 @@ print(asyncio.run(main()))       # ({'v': 1}, ['k'], None)
 
 ## Next steps
 
-- [Persistence](index.md) — the per-thread side.
-- [Memory and stores](../../examples/memory-store.md) — a store inside a node.
-- [Compatibility](../../compatibility.md) — the one difference (`runtime.store` is a bridge object).
+- [Fault tolerance](../fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail
+- [Memory](../memory.md) — Short-term thread memory versus long-term store memory
+- [Streaming](../streaming.md) — Stream state updates, custom events, model tokens and tool calls

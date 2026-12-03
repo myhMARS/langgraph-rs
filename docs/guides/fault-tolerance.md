@@ -108,6 +108,6 @@ node that may be retried must be idempotent.
 
 ## Next steps
 
-- [Configure nodes](graph-api/nodes.md) — caching, runtime context, node metadata.
-- [Checkpointers](persistence/checkpointers.md) — what survives a failure.
-- [Cooperative stop](cooperative-stop.md) — the graceful counterpart of a crash.
+- [Memory](memory.md) — Short-term thread memory versus long-term store memory
+- [Streaming](streaming.md) — Stream state updates, custom events, model tokens and tool calls
+- [Event streaming](event-streaming.md) — A run object with typed projections instead of raw chunks

@@ -26,4 +26,6 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 1}
 
 ## 下一步
 
-- [示例概览](index.md) —— 其他示例。
+- [通道与 reducer](channels-and-reducers.md) — 写入如何合并：最新值、自定义 reducer、默认值
+- [条件路由](conditional-routing.md) — 把运行送进循环的路由器
+- [暂停等待人工输入](interrupts.md) — 暂停一次运行，再带着答案恢复

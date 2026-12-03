@@ -39,4 +39,6 @@ print(g2.compile().invoke({"total": 10}))        # {'total': 15}
 
 ## 下一步
 
-- [示例概览](index.md) —— 其他示例。
+- [条件路由](conditional-routing.md) — 把运行送进循环的路由器
+- [暂停等待人工输入](interrupts.md) — 暂停一次运行，再带着答案恢复
+- [流式观察一次运行](streaming.md) — 同一次运行，用 values、updates、custom 数据块观察

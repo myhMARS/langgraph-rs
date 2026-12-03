@@ -452,3 +452,9 @@ synchronous and hold a `Mutex` around their connection.
   benefit from superstep parallelism beyond what the GIL allows.
 - **Usage is run-scoped, not checkpointed.** Resuming a thread starts a fresh report; usage
   reported before an interrupt is not replayed.
+
+## Next steps
+
+- [Backward compatibility](guides/backward-compatibility.md) — Deploying a new graph version without breaking paused threads
+- [Compatibility](compatibility.md) — The migration path and the behavioural differences that remain
+- [Performance report](performance-report.md) — Measurement method, optimisations and current results

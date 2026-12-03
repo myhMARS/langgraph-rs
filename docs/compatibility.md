@@ -97,3 +97,9 @@ A node can do the same through `get_runtime().control.request_drain("reason")`. 
 The round-by-round investigation log (every difference found, how it was measured, what fixed it)
 lives in the repository as `docs/compatibility-audit.md`; it is not part of the site because it
 describes history rather than current behaviour.
+
+## Next steps
+
+- [Performance report](performance-report.md) — Measurement method, optimisations and current results
+- [Performance audit](performance-audit.md) — The audit behind the numbers, including reverted experiments
+- [Contributing](contributing/index.md) — Build, test, layout and what a change needs

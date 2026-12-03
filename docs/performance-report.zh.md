@@ -128,3 +128,9 @@ cargo run --release --example perf_probe --features async
 python benchmarks\mega_workflow\bench.py
 python benchmarks\mega_workflow\bench_async.py
 ```
+
+## 下一步
+
+- [性能审计](performance-audit.md) — 数字背后的审计，包括被回退的实验
+- [参与贡献](contributing/index.md) — 构建、测试、代码布局与一次改动的要求
+- [常见问题](faq.md) — 常见问题的简短回答

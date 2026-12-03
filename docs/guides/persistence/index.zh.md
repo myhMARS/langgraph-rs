@@ -121,6 +121,6 @@ except RuntimeError as error:
 
 ## 下一步
 
-- [Checkpointers](checkpointers.md) —— 线程、`get_state`、持久化强度与 LangGraph 互通。
-- [Stores](stores.md) —— 跨线程记忆。
-- [时间旅行](../time-travel.md) —— 从检查点重放与分叉。
+- [Checkpointers](checkpointers.md) — 保存、查看并恢复一个线程的状态
+- [Stores](stores.md) — 带命名空间与搜索的跨线程键值记忆
+- [容错](../fault-tolerance.md) — 节点失败时的重试、超时与错误处理

@@ -26,4 +26,6 @@ into `END` to see a two-step run: each step is a super-step, and the final print
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Channels and reducers](channels-and-reducers.md) — How writes merge: last value, custom reducers, defaults
+- [Conditional routing](conditional-routing.md) — A router that sends the run round a loop
+- [Pause for human input](interrupts.md) — Pause a run, then resume it with an answer

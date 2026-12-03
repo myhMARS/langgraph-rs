@@ -71,6 +71,6 @@ print(app.invoke({"user": "ada", "known": 0}, {"configurable": {"thread_id": "t1
 
 ## 下一步
 
-- [持久化](persistence/index.md) —— checkpointer、store 与它们的组合方式。
-- [时间旅行](time-travel.md) —— 查看并重放线程的记忆。
-- [中断](interrupts.md) —— 在一轮对话中暂停。
+- [流式输出](streaming.md) — 流式输出状态更新、自定义事件、模型 token 与工具调用
+- [事件流](event-streaming.md) — 用类型化投影替代原始数据块的运行对象
+- [中断](interrupts.md) — 在节点内部暂停、查看状态、带着答案继续

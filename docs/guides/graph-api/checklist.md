@@ -81,6 +81,6 @@ small end-to-end input (does every channel get a value?).
 
 ## Next steps
 
-- [Thinking in the Graph API](../thinking-in-graph-api.md) — the reasoning behind the checklist.
-- [Workflows and agents](../workflows-and-agents.md) — the shapes it produces.
-- [Fault tolerance](../fault-tolerance.md) — what happens when a box in the table is "no".
+- [Define and update state](state.md) — Declare channels, reducers, messages and schema layers
+- [Build sequences, branches, and loops](control-flow.md) — Sequences, branches, loops and the recursion limit
+- [Use Send and Command](send-command.md) — Route with a state update (`Command`) or fan out with `Send`

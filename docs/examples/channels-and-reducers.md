@@ -40,4 +40,6 @@ works as a reducer.
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Conditional routing](conditional-routing.md) — A router that sends the run round a loop
+- [Pause for human input](interrupts.md) — Pause a run, then resume it with an answer
+- [Stream a run](streaming.md) — The same run seen as values, updates and custom chunks

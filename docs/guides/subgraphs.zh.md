@@ -98,6 +98,6 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 
 ## 下一步
 
-- [中断与恢复](interrupts.md) —— 嵌套中断继承的暂停语义。
-- [持久化](persistence/index.md) —— 历史里的检查点命名空间。
-- [架构](../architecture.md) —— 父图如何驱动子图的循环。
+- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序
+- [用 Graph API 思考](thinking-in-graph-api.md) — 决定一张图可读性的五个选择
+- [Graph API](graph-api/index.md) — 把工作流建模为状态、节点与边

@@ -34,4 +34,6 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 
 ## 下一步
 
-- [示例概览](index.md) —— 其他示例。
+- [检查点与时间旅行](checkpoints-and-time-travel.md) — 重放一个线程，并从更早的步骤分叉
+- [并行与 Send](parallelism-and-send.md) — 一个 super-step 里跑两个节点，然后按元素扇出任务
+- [记忆与 store](memory-store.md) — 活得比线程更久的事实

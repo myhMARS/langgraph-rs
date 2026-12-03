@@ -158,6 +158,6 @@ and interrupted. See [Architecture](../architecture.md) for the full loop.
 
 ## Next steps
 
-- [Graph API](../guides/graph-api/index.md) — states, reducers, edges, `Send` and `Command`.
-- [Interrupts](../guides/interrupts.md) — pause a run, collect input, resume it.
-- [Examples](../examples/index.md) — twelve runnable snippets covering the whole surface.
+- [Persistence](../guides/persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
+- [Checkpointers](../guides/persistence/checkpointers.md) — Save, inspect and resume a thread's state
+- [Stores](../guides/persistence/stores.md) — Cross-thread key/value memory with namespaces and search

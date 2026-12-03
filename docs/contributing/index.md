@@ -87,6 +87,5 @@ enforces the mechanical part of it:
 
 ## Next steps
 
-- [Architecture](../architecture.md) — the module map a change touches.
-- [Compatibility](../compatibility.md) — the page that must stay honest.
-- [Performance report](../performance-report.md) — what the benchmarks measure.
+- [FAQ](../faq.md) — Short answers to the questions that keep coming up
+- [License](../license.md) — MIT, plus the third-party dependency licences

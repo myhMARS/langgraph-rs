@@ -60,3 +60,7 @@ superstep 的 `debug` 块全部排在它的 `tasks` 块之前。请按内容比�
 ## 支持哪些 Python 版本？
 
 绑定支持 3.9+（扩展按 PyO3 0.29 使用的解释器 ABI 面构建）。Rust 需要 1.85+（edition 2024）。
+
+## 下一步
+
+- [许可](license.md) — MIT 许可，以及第三方依赖的许可

@@ -155,6 +155,6 @@ rather than silently ending the run.
 
 ## Next steps
 
-- [Use `Send` and `Command`](send-command.md) — routing that carries data.
-- [Configure nodes](nodes.md) — retries, timeouts and caching.
-- [Workflows and agents](../workflows-and-agents.md) — the shapes these edges produce.
+- [Use Send and Command](send-command.md) — Route with a state update (`Command`) or fan out with `Send`
+- [Configure nodes](nodes.md) — Runtime context, retries, timeouts, error handlers and caching
+- [Visualize your graph](visualize.md) — Render the graph as Mermaid, PNG or DOT

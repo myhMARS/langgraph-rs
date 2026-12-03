@@ -73,4 +73,6 @@ def node(state):
 
 ## 下一步
 
-- [示例概览](index.md) —— 其他示例。
+- [与 LangGraph 对照](../comparison/index.md) — 同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍
+- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
+- [向前兼容](../guides/backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本

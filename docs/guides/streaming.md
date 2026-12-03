@@ -135,8 +135,6 @@ rather than state.
 
 ## Next steps
 
-- [Event streaming](event-streaming.md) — the same run as typed projections.
-
-- [Persistence](persistence/index.md) — the checkpoint side of streaming.
-- [Examples §5](../examples/index.md) — streaming snippets.
-- [Compatibility](../compatibility.md) — chunk ordering details.
+- [Event streaming](event-streaming.md) — A run object with typed projections instead of raw chunks
+- [Interrupts](interrupts.md) — Pause inside a node, inspect the state, resume with an answer
+- [Time travel](time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it

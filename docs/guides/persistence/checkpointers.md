@@ -109,7 +109,6 @@ print(len(list(compiled.get_state_history(config))))              # 3 rows: inpu
 
 ## Next steps
 
-- [Interrupts](../interrupts.md) — what a paused checkpoint looks like.
-- [Time travel](../time-travel.md) — history, replay and forks.
-- [Stores](stores.md) — data that outlives a thread.
-- [Examples §6](../../examples/index.md) — the history snippet.
+- [Stores](stores.md) — Cross-thread key/value memory with namespaces and search
+- [Fault tolerance](../fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail
+- [Memory](../memory.md) — Short-term thread memory versus long-term store memory

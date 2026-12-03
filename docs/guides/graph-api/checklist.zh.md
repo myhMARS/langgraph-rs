@@ -79,6 +79,6 @@ print(app.invoke({"items": [1, 2, 3], "total": 0}))   # {'items': [1, 2, 3], 'to
 
 ## 下一步
 
-- [用 Graph API 思考](../thinking-in-graph-api.md) —— 清单背后的推理。
-- [工作流与智能体](../workflows-and-agents.md) —— 它产生的形状。
-- [容错](../fault-tolerance.md) —— 表里某一格答"否"时会发生什么。
+- [定义与更新状态](state.md) — 声明通道、reducer、消息与 schema 分层
+- [组合顺序、分支与循环](control-flow.md) — 顺序、分支、循环与递归上限
+- [使用 Send 与 Command](send-command.md) — 用 `Command` 带状态更新地跳转，或用 `Send` 扇出

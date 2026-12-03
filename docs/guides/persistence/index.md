@@ -123,6 +123,6 @@ except RuntimeError as error:
 
 ## Next steps
 
-- [Checkpointers](checkpointers.md) — threads, `get_state`, durability and LangGraph interop.
-- [Stores](stores.md) — cross-thread memory.
-- [Time travel](../time-travel.md) — replay and fork from checkpoints.
+- [Checkpointers](checkpointers.md) — Save, inspect and resume a thread's state
+- [Stores](stores.md) — Cross-thread key/value memory with namespaces and search
+- [Fault tolerance](../fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail

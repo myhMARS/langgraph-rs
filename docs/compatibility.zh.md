@@ -93,3 +93,9 @@ print(outcome["result"])
 
 逐轮的调查记录（每个差异怎么发现、怎么实测、怎么修）在仓库的 `docs/compatibility-audit.md`，
 它不进站点 —— 那是历史，不是当前行为。
+
+## 下一步
+
+- [性能报告](performance-report.md) — 测量方法、优化项与当前结果
+- [性能审计](performance-audit.md) — 数字背后的审计，包括被回退的实验
+- [参与贡献](contributing/index.md) — 构建、测试、代码布局与一次改动的要求

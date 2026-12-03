@@ -97,6 +97,6 @@ mechanics are in [Persistence](persistence/index.md).
 
 ## Next steps
 
-- [Persistence](persistence/index.md) — threads, savers and durability.
-- [Interrupts](interrupts.md) — what a paused checkpoint contains.
-- [Examples](../examples/index.md) — the history/time-travel snippet.
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
+- [Thinking in the Graph API](thinking-in-graph-api.md) — Five decisions that determine how a graph reads

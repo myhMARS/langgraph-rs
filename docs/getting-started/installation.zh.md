@@ -81,6 +81,6 @@ python examples\quickstart\compare.py --check-only
 
 ## 下一步
 
-- [快速上手](quickstart.md) —— 分步写出第一张图。
-- [架构](../architecture.md) —— 构建产物是什么。
-- [参与贡献](../contributing/index.md) —— 一次改动要过的四道闸门。
+- [快速上手](quickstart.md) — 做一个循环到目标值的计数器图
+- [持久化](../guides/persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
+- [Checkpointers](../guides/persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态

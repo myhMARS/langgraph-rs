@@ -156,6 +156,43 @@ def check_pair_shape(report: Report) -> None:
             )
 
 
+def nav_order() -> list[str]:
+    """Every page path in sidebar order."""
+    return [target for _, target in nav_entries()]
+
+
+def footer_targets(path: str) -> list[str]:
+    """The pages a footer links to, resolved relative to the page."""
+    text = io.open(path, encoding="utf-8").read()
+    marker = "## Next steps" if "## Next steps" in text else "## 下一步"
+    if marker not in text:
+        return []
+    section = text.split(marker, 1)[1]
+    base = os.path.dirname(path)
+    out = []
+    for match in LINK.finditer(section):
+        target = match.group(1)
+        if target.startswith("http"):
+            continue
+        resolved = os.path.normpath(os.path.join(base, target))
+        out.append(os.path.relpath(resolved, DOCS).replace("\\", "/"))
+    return out
+
+
+def check_footers(report: Report) -> None:
+    """A footer must continue with the next pages of the sidebar, in order."""
+    order = nav_order()
+    position = {page: index for index, page in enumerate(order)}
+    for path in english_pages():
+        page = relative(path)
+        if page == "index.md" or page not in position:
+            continue
+        expected = order[position[page] + 1 : position[page] + 4] or ["index.md"]
+        actual = footer_targets(path)[: len(expected)]
+        if actual != expected:
+            report.add(f"{page}: footer continues with {actual}, sidebar says {expected}")
+
+
 def check_markers(report: Report) -> None:
     for path in pages():
         text = io.open(path, encoding="utf-8").read()
@@ -173,6 +210,7 @@ def main() -> int:
     check_orphans(report)
     check_markers(report)
     check_pair_shape(report)
+    check_footers(report)
 
     print(f"pages: {len(pages())} (english: {len(english_pages())})")
     print(f"nav entries: {len(entries)}")

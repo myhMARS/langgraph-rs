@@ -161,8 +161,6 @@ conversation survives across turns ([Memory](memory.md)).
 
 ## Next steps
 
-- [Graph API overview](graph-api/index.md) — the primitives these patterns are built from.
-- [Use `Send` and `Command`](graph-api/send-command.md) — the fan-out details.
-- [Fault tolerance](fault-tolerance.md) — retries, timeouts and error handlers.
-- [Examples](../examples/index.md) — the same patterns as complete programs:
-  [minimal graph](../examples/minimal-state-graph.md), [routing](../examples/conditional-routing.md), [parallelism](../examples/parallelism-and-send.md).
+- [Thinking in the Graph API](thinking-in-graph-api.md) — Five decisions that determine how a graph reads
+- [Graph API](graph-api/index.md) — Model a workflow as state, nodes and edges
+- [Build checklist for the Graph API](graph-api/checklist.md) — The decisions a working graph needs, as a checklist

@@ -137,6 +137,6 @@ print(snapshot.values)     # 暂停时的状态
 
 ## 下一步
 
-- [持久化](persistence/index.md) —— 哪些 saver 能保存暂停的线程。
-- [示例 §4](../examples/index.md) —— 最小中断片段。
-- [兼容性](../compatibility.md) —— 暂停顺序与静态断点的细节。
+- [时间旅行](time-travel.md) — 查看线程历史、从检查点重放，或分叉
+- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
+- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序

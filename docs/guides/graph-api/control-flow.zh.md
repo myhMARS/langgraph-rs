@@ -147,6 +147,6 @@ except GraphRecursionError:
 
 ## 下一步
 
-- [使用 Send 与 Command](send-command.md) —— 带数据的路由。
-- [配置节点](nodes.md) —— 重试、超时与缓存。
-- [工作流与智能体](../workflows-and-agents.md) —— 这些边产生的形状。
+- [使用 Send 与 Command](send-command.md) — 用 `Command` 带状态更新地跳转，或用 `Send` 扇出
+- [配置节点](nodes.md) — 运行时上下文、重试、超时、错误处理与缓存
+- [可视化你的图](visualize.md) — 把图渲染成 Mermaid、PNG 或 DOT

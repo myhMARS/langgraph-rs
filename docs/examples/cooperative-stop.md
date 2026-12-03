@@ -75,4 +75,6 @@ kept and `next` points at the work that did not run.
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [LangGraph comparison](../comparison/index.md) — The same programs written against `langgraph` and `langgraph_rs`
+- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
+- [Backward compatibility](../guides/backward-compatibility.md) — Deploying a new graph version without breaking paused threads

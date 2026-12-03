@@ -98,6 +98,6 @@ version and the **native Rust** one — plus a comparison script that asserts al
 
 ## Next steps
 
-- [Workflows and agents](../guides/workflows-and-agents.md) — the patterns these examples belong to.
-- [LangGraph comparison](../comparison/index.md) — each example written against both libraries.
-- [Quickstart](../getting-started/quickstart.md) — for a first graph.
+- [Minimal state graph](minimal-state-graph.md) — The smallest complete graph: START, one node, END
+- [Channels and reducers](channels-and-reducers.md) — How writes merge: last value, custom reducers, defaults
+- [Conditional routing](conditional-routing.md) — A router that sends the run round a loop

@@ -31,4 +31,6 @@ treated the same way here, while LangGraph rejects it — see [Compatibility](..
 
 ## Next steps
 
-- [Examples overview](index.md) — the other examples.
+- [Pause for human input](interrupts.md) — Pause a run, then resume it with an answer
+- [Stream a run](streaming.md) — The same run seen as values, updates and custom chunks
+- [Checkpoints and time travel](checkpoints-and-time-travel.md) — Replay a thread and fork it from an earlier step

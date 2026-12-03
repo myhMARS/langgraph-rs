@@ -89,6 +89,6 @@ asyncio.run(main())
 
 ## 下一步
 
-- [流式输出](streaming.md) —— `astream` 支持的模式。
-- [协作式停止](cooperative-stop.md) —— 停止在飞的运行。
-- [兼容性](../compatibility.md) —— 异步相关的差异。
+- [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作
+- [示例](../examples/index.md) — 十个可直接运行的示例，覆盖文档所述的功能面
+- [最小状态图](../examples/minimal-state-graph.md) — 最小的完整图：START、一个节点、END

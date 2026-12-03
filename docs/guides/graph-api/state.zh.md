@@ -111,6 +111,6 @@ print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
 
 ## 下一步
 
-- [组合顺序、分支与循环](control-flow.md) —— 把通道连起来。
-- [配置节点](nodes.md) —— 重试、超时与缓存。
-- [持久化](../persistence/index.md) —— 把每一步的产物存下来。
+- [组合顺序、分支与循环](control-flow.md) — 顺序、分支、循环与递归上限
+- [使用 Send 与 Command](send-command.md) — 用 `Command` 带状态更新地跳转，或用 `Send` 扇出
+- [配置节点](nodes.md) — 运行时上下文、重试、超时、错误处理与缓存

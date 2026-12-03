@@ -102,6 +102,6 @@ print(saved.get_state(config).values)                  # {'n': 1}
 
 ## 下一步
 
-- [Graph API 建设清单](graph-api/checklist.md) —— 同样的决定，按页组织的清单。
-- [Graph API 概览](graph-api/index.md) —— 原语。
-- [工作流与智能体](workflows-and-agents.md) —— 这些决定产生的形状。
+- [Graph API](graph-api/index.md) — 把工作流建模为状态、节点与边
+- [Graph API 建设清单](graph-api/checklist.md) — 一张能跑的图需要的决定，做成清单
+- [定义与更新状态](graph-api/state.md) — 声明通道、reducer、消息与 schema 分层

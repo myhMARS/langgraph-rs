@@ -104,6 +104,6 @@ handler 内 `last_error()` 返回 `{node, message, attempts}`。多个节点共�
 
 ## 下一步
 
-- [配置节点](graph-api/nodes.md) —— 缓存、运行时上下文、节点元数据。
-- [Checkpointers](persistence/checkpointers.md) —— 失败后还留下什么。
-- [协作式停止](cooperative-stop.md) —— 崩溃的优雅对应物。
+- [记忆](memory.md) — 线程内的短期记忆 vs store 的长期记忆
+- [流式输出](streaming.md) — 流式输出状态更新、自定义事件、模型 token 与工具调用
+- [事件流](event-streaming.md) — 用类型化投影替代原始数据块的运行对象

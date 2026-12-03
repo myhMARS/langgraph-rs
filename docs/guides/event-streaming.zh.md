@@ -113,6 +113,6 @@ print(asyncio.run(main())[:2])      # ['on_chain_start', 'on_chain_start']
 
 ## 下一步
 
-- [流式输出](streaming.md) —— 原始的 stream 模式。
-- [中断](interrupts.md) —— 一般的暂停与恢复。
-- [协作式停止](cooperative-stop.md) —— 从节点内部停下运行。
+- [中断](interrupts.md) — 在节点内部暂停、查看状态、带着答案继续
+- [时间旅行](time-travel.md) — 查看线程历史、从检查点重放，或分叉
+- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
