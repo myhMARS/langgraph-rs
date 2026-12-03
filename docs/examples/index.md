@@ -1,6 +1,6 @@
 # Examples
 
-<p class="subtitle">Ten runnable examples covering the whole surface.</p>
+<p class="subtitle">Ten runnable examples covering the documented surface.</p>
 
 Every example is a complete program: copy it into a file, run it, and the comment after each `print`
 is the actual output. All of them were executed against a release build, and the same programs exist
@@ -100,4 +100,4 @@ version and the **native Rust** one — plus a comparison script that asserts al
 
 - [Workflows and agents](../guides/workflows-and-agents.md) — the patterns these examples belong to.
 - [LangGraph comparison](../comparison/index.md) — each example written against both libraries.
-- [Quickstart](../getting-started/quickstart.md) — if you have not built a graph yet.
+- [Quickstart](../getting-started/quickstart.md) — for a first graph.

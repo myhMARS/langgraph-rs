@@ -2,8 +2,8 @@
 
 <p class="subtitle">Stream state updates, custom events, model tokens and tool calls.</p>
 
-`invoke` returns the final state; `stream` returns a sequence of chunks as the run proceeds. It is
-also how you observe work before a pause.
+`invoke` returns the final state; `stream` returns a sequence of chunks as the run proceeds, which is
+also the way to observe work before a pause.
 
 ## Modes
 

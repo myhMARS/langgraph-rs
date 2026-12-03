@@ -132,7 +132,7 @@ interrupt, in declaration order.
 ## Static breakpoints
 
 `compile(interrupt_before=[...])` / `interrupt_after=[...]` pause without an `interrupt()` call — the
-payload is empty, the run simply stops before/after those nodes.
+payload is empty and the run stops before or after those nodes.
 
 ## Streaming a pause
 

@@ -22,13 +22,13 @@ print(app.invoke({"answer": None}, config))
 print(app.invoke(lg.Command(resume="yes"), config))   # {'answer': 'yes'}
 ```
 
-## 这个示例展示什么
+## 示例说明
 
 - `interrupt()` 把载荷放进 `__interrupt__` 交给调用方。
 - 运行暂停，线程保留它的检查点。
 - `Command(resume=...)` 让 `interrupt()` 返回那个值 —— 节点会从头重跑。
 
-## 试试看
+## 变体
 
 换一个值恢复，状态记录的就是新值。因为节点会重放，副作用要保持幂等：在 `interrupt()` 之前自增的计数器
 会被自增两次。

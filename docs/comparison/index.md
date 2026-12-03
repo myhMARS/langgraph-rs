@@ -6,7 +6,7 @@ Every section below shows the same program twice: once against `langgraph`, once
 `langgraph_rs`. The **only** difference is the import lines.
 
 Both halves are executed by `python/check_docs_parity.py` in CI, which requires identical output —
-so what you see printed is what both libraries actually returned.
+so the printed output is what both libraries returned.
 
 ## 1. Minimal graph
 

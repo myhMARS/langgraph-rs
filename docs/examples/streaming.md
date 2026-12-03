@@ -22,13 +22,13 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 Inside a node, `lg.custom(...)` emits custom events (consumed with `stream_mode="custom"`);
 `stream_mode="messages"` emits model tokens.
 
-## What this shows
+## What it demonstrates
 
-- `updates` is one chunk per node: just the writes it returned.
+- `updates` is one chunk per node: only the writes it returned.
 - `values` is the whole state after each super-step, starting from the input.
 - `custom` and `messages` cover what the state cannot express: ad-hoc events and model tokens.
 
-## Try it
+## Variations
 
 Pass a list of modes (`stream_mode=["updates", "values"]`) to get both lanes as
 `(mode, payload)` pairs. `stream_mode="tasks"` adds the scheduling details of each node.

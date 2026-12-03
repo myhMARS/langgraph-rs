@@ -39,8 +39,8 @@ print([m.content for m in out["messages"]])
 The second call saw the first call's messages because the checkpointer restored the thread. Change
 `thread_id` and the history starts empty.
 
-Messages are the common case; any channel works the same way — a checkpointer stores the whole state,
-not just the transcript.
+Messages are the common case; any channel behaves the same way: a checkpointer stores the whole state,
+not only the transcript.
 
 ## Long-term: the store remembers across threads
 

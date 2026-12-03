@@ -50,7 +50,7 @@ print(compiled.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))   # 
 
 ## What a checkpoint holds
 
-Three things travel together: the **channel values** (your state), the **pending tasks** (what the
+Three things travel together: the **channel values** (the graph state), the **pending tasks** (what the
 next super-step will run), and **metadata** (step, source, parents, timestamp). Resuming loads the
 values and executes the pending tasks, so a checkpoint is a complete description of where a run
 stopped.

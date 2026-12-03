@@ -82,8 +82,8 @@ it with `current_runtime().store`, or `get_store()` outside a node.
 
 ## Listing namespaces
 
-`search(prefix)` walks a subtree, `list_namespaces` enumerates the namespaces themselves — useful when
-you do not know the user ids up front:
+`search(prefix)` walks a subtree and `list_namespaces` enumerates the namespaces themselves, which is
+useful when the user ids are not known up front:
 
 ```python
 import langgraph_rs as lg

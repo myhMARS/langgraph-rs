@@ -3,7 +3,7 @@
 <p class="subtitle">Render the graph as Mermaid, PNG or DOT.</p>
 
 `get_graph()` returns the static structure — node names, edges and branches — without running
-anything. From it you can render Mermaid text, a PNG, or a DOT file.
+anything. It renders to Mermaid text, a PNG, or a DOT file.
 
 ## Structure
 
@@ -50,7 +50,7 @@ they resolve to a single destination, exactly like LangGraph's renderer.
 ## PNG and DOT
 
 `draw_png()` needs Graphviz's `dot` on `PATH`; without it the call fails with a message naming the
-missing program. `draw_dot()` returns the DOT source if you want to render it yourself.
+missing program. `draw_dot()` returns the DOT source for rendering elsewhere.
 
 ```python
 import langgraph_rs as lg

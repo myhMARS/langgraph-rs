@@ -1,6 +1,6 @@
 # 示例
 
-<p class="subtitle">十个可直接运行的示例，覆盖全部能力面。</p>
+<p class="subtitle">十个可直接运行的示例，覆盖文档所述的功能面。</p>
 
 每个示例都是完整程序：复制成文件就能跑，每个 `print` 后面的注释就是真实输出。它们都在 release 构建上
 执行过，同样的程序在 `docs/comparison/` 里还有 Python LangGraph 版本。

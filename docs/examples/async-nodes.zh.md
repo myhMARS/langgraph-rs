@@ -27,13 +27,13 @@ print(asyncio.run(main()))                        # [{'n': {'value': 1}}]
 `async` 节点用 `StateGraph` 即可；`AsyncStateGraph` 是本扩展额外的构建器（其 `astream` 为收集式，
 见[兼容性页](../compatibility.md)）。
 
-## 这个示例展示什么
+## 示例说明
 
 - `async def` 节点会被就地 await；`ainvoke` 返回最终状态。
 - `astream` 交出的数据块形状与同步路径相同。
 - 并发来自 super-step：互不依赖的异步节点会一起跑。
 
-## 试试看
+## 变体
 
 再加一个异步节点、从 `START` 引一条边，两个节点会并发执行。`AsyncStateGraph` 是本扩展额外提供的构建器，
 它的 `astream` 是收集式的而不是增量式 —— 见[兼容性](../compatibility.md)。

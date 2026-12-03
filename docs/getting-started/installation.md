@@ -5,9 +5,9 @@
 ## Requirements
 
 - **Rust 1.85+** (the crate uses edition 2024).
-- **Python 3.9+** if you want the bindings; the extension is a `cdylib` built with PyO3 0.29.
+- **Python 3.9+** for the bindings; the extension is a `cdylib` built with PyO3 0.29.
 - A C toolchain (MSVC on Windows, `build-essential` on Linux, Xcode CLT on macOS).
-- SQLite, Redis or Postgres are optional — only the features you enable need them.
+- SQLite, Redis or Postgres are optional: only the enabled features require them.
 
 ## Rust
 

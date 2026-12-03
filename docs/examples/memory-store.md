@@ -18,17 +18,17 @@ app = graph.compile(store=lg.InMemoryStore())
 print(app.invoke({"hit": 0}))                     # {'hit': 1}
 ```
 
-Inside a node you can also `from langgraph_rs.config import get_store` (it returns `None` when no
-store is configured). `runtime.store` implements the `BaseStore` protocol (`batch`, `abatch`,
+Inside a node, `from langgraph_rs.config import get_store` returns the same object (or `None` when
+no store is configured). `runtime.store` implements the `BaseStore` protocol (`batch`, `abatch`,
 `isinstance`).
 
-## What this shows
+## What it demonstrates
 
 - `runtime.store` is available inside a node when the graph is compiled with `store=`.
 - The store is keyed by namespace + key, and it outlives the thread.
 - `runtime.store.get(...)` returns a document whose `.value` is the stored payload.
 
-## Try it
+## Variations
 
 Run the same graph from a second thread: the store is attached to the compiled graph, not to the
 thread, so the key written by the first run is still there. `from langgraph_rs.config import

@@ -3,7 +3,7 @@
 <p class="subtitle">Await async nodes, run supersteps concurrently, and cancel safely.</p>
 
 Async is opt-in. The same `StateGraph` accepts `async def` nodes; the engine awaits them on the
-calling event loop, so a superstep's nodes really run concurrently.
+calling event loop, so a superstep's nodes run concurrently.
 
 ## Async nodes
 
@@ -83,7 +83,7 @@ is discarded and the node re-runs on resume — LangGraph's behaviour. For a gra
 
 `langgraph_rs.AsyncStateGraph` is an extra builder this project provides; it is not part of
 LangGraph's API. Its `astream` is **collected** (it drives runs on a worker thread and buffers
-chunks), so use `StateGraph` + `async def` nodes when you need per-superstep delivery.
+chunks), so `StateGraph` with `async def` nodes is the form for per-superstep delivery.
 
 ## Rust side
 

@@ -32,7 +32,7 @@ print(graph.compile().invoke({"n": 0}))          # {'n': 3}
 
 `RetryPolicy` fields: `max_attempts`, `initial_interval`, `backoff_factor`, `max_interval`, `jitter`
 and `retry_on`. Without `retry_on` nothing is retried — the same as LangGraph — so list the exception
-types you actually want to absorb. Interrupts are never retried.
+types to absorb. Interrupts are never retried.
 
 ## Timeouts
 

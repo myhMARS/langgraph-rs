@@ -2,8 +2,8 @@
 
 <p class="subtitle">Use a compiled graph as a node, with its own namespace.</p>
 
-A compiled graph is itself a node. That is how you compose: a subgraph owns its own channels,
-checkpoint namespace and interrupts, and the parent only sees what the boundary lets through.
+A compiled graph is itself a node, which is the composition mechanism: a subgraph owns its own
+channels, checkpoint namespace and interrupts, and the parent sees only what the boundary allows.
 
 ## Compose two graphs
 

@@ -3,7 +3,7 @@
 <p class="subtitle">Inspect a thread's history, replay from a checkpoint, or fork it.</p>
 
 Every super-step that produced a checkpoint can be inspected, replayed, or branched from. That is
-time travel: the thread's history is an addressable chain, not just "the latest state".
+time travel: the thread's history is an addressable chain rather than "the latest state".
 
 ## Inspect the history
 
@@ -56,7 +56,7 @@ print(app.invoke(None, replay))                 # replays "inc" from step 0
 
 ## Fork with modified state
 
-The same call **with** input patches the state first, so you can explore an alternative path:
+The same call **with** input patches the state first, which explores an alternative path:
 
 ```python
 import langgraph_rs as lg
@@ -91,8 +91,8 @@ A subgraph gets its own namespace, so its checkpoints can be inspected and forke
 
 ## Editing state without replaying
 
-When you only need to change the state and continue forward, `update_state(config, values,
-as_node=...)` writes a new checkpoint instead of branching from an old one. The full thread
+To change the state and continue forward, `update_state(config, values, as_node=...)` writes a new
+checkpoint instead of branching from an old one. The full thread
 mechanics are in [Persistence](persistence/index.md).
 
 ## Next steps

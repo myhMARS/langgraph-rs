@@ -21,13 +21,13 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 
 节点内还可以用 `lg.custom(...)` 发自定义事件，用 `stream_mode="custom"` 消费；`messages` 模式按 token 发放。
 
-## 这个示例展示什么
+## 示例说明
 
 - `updates` 每个节点一块：只有它返回的写入。
 - `values` 是每个 super-step 之后的完整状态，从输入开始。
 - `custom` 与 `messages` 覆盖状态表达不了的东西：临时事件与模型 token。
 
-## 试试看
+## 变体
 
 传一组模式（`stream_mode=["updates", "values"]`）就能同时拿到两条车道，输出是 `(mode, payload)` 对。
 `stream_mode="tasks"` 会补上每个节点的调度细节。

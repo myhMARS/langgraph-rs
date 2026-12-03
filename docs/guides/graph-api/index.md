@@ -3,8 +3,8 @@
 <p class="subtitle">Model a workflow as state, nodes and edges.</p>
 
 The Graph API models a workflow as a graph: **state** is a set of channels, **nodes** are functions
-that read it and return writes, and **edges** decide what runs next. Use it when you want explicit
-shared state and a visible control flow.
+that read it and return writes, and **edges** decide what runs next. It fits workflows that need
+explicit shared state and a visible control flow.
 
 ## Graphs and super-steps
 
@@ -60,7 +60,7 @@ Compiling is where wiring mistakes surface, before any state is written:
 2. Each task runs on its own; a node receives the state, returns writes.
 3. When every task of the step has returned, the writes are merged through the channel reducers.
 4. The checkpoint is written (with a checkpointer).
-5. The edges of the nodes that just ran decide the next step.
+5. The edges of the nodes that ran decide the next step.
 
 Nothing is visible between steps 2 and 3: a node never sees a half-applied step. That is also the
 boundary `interrupt()`, cooperative stop and every stream mode report on.

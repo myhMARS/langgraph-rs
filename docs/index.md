@@ -101,7 +101,7 @@ The pages below are ordered the way the navigation is: start at the top, work do
 ## How these docs are verified
 
 - Every Python snippet on the site is executed by `python/check_docs_snippets.py` in CI; a snippet
-  that stops working fails the build. Run it yourself with `python python/check_docs_snippets.py`.
+  that stops working fails the build. Locally: `python python/check_docs_snippets.py`.
 - `python/check_docs_structure.py` guards the shape of the site: every nav entry resolves, every title
   matches its nav label, every page has a Chinese counterpart and a subtitle, and no page is orphaned.
 - The [LangGraph comparison](comparison/index.md) is checked twice over: each half runs on its own, and

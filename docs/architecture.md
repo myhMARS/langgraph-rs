@@ -213,7 +213,7 @@ the interrupted tasks are kept.
 `paused_before = true`; on resume the flag becomes `skip_interrupt_before`, suppresses the hook
 for exactly one iteration and is cleared, so the node finally runs instead of pausing forever.
 An `interrupt_after` pause needs no flag: its checkpoint already holds the post-superstep values
-and the following tasks, so `continue_thread` just runs them. Hook payloads are `Value::Null`;
+and the following tasks, so `continue_thread` runs them. Hook payloads are `Value::Null`;
 only `interrupt()` carries a question. `continue_thread` passes no resume value, so using it on
 a thread paused by `interrupt()` re-raises the interrupt.
 
@@ -253,7 +253,7 @@ Every node execution produces a `NodeExecution { node, step, duration_millis, us
   `run_updates`; `invoke` discards the report to keep its state-only signature.
 - **Live streaming.** `StreamChunk::Usage` is emitted per node before its writes merge, so a
   frontend can show consumption while the graph runs. The report is not persisted in
-  checkpoints, so a resumed run reports only the nodes it actually executes.
+  checkpoints, so a resumed run reports only the nodes it executes.
 
 The Python bindings expose the same machinery through `__usage__` return keys and
 `compiled.run(...)["report"]`.
@@ -383,7 +383,7 @@ synchronous and hold a `Mutex` around their connection.
   `get(thread, id)`, so retain old checkpoints.
 - **Custom channel plugin (microkernel).** Implement `Plugin`, call
   `kernel.register_channel("my_spec", || Channel::reducer(...))`, then build a schema with
-  `kernel.schema([(channel, "my_spec")])`. `BuiltinChannels` is just the first plugin.
+  `kernel.schema([(channel, "my_spec")])`. `BuiltinChannels` is the first plugin.
 - **Custom trace adapter (port).** Implement `TraceSink` (or pass a closure) and attach it with
   `CompileOptions::new().with_kernel(Kernel::builder().with_trace_sink(sink).build())`; it
   receives every `NodeExecution` — feed logs, metrics, OTel or a database.

@@ -53,8 +53,9 @@ benchmarks/         parity scenarios and measurements
    `benchmarks/parity.py` rather than a hand-written expectation.
 2. **No reverse calls into Python.** The engine never imports `langgraph_rs`; the Python layer is a
    binding, not a dependency. `grep -rn "langgraph_rs" src/` must stay clean apart from comments.
-3. **Docs follow the code.** If you add a page or snippet, `python/check_docs_snippets.py` runs it in
-   CI; a paragraph that describes behaviour the code does not have is a bug.
+3. **Docs follow the code.** Every page or snippet added is executed by
+   `python/check_docs_snippets.py` in CI; a paragraph that describes behaviour the code does not have
+   is a bug.
 4. **Keep the compatibility page honest.** If a behaviour diverges from LangGraph 1.2.25, add a row
    to [Compatibility](../compatibility.md) with both sides' behaviour.
 
@@ -72,8 +73,20 @@ expected output. If it is a crash, the Rust backtrace or the Python traceback is
 
 Contributions are accepted under the [MIT license](../license.md).
 
+## Documentation voice
+
+The site follows the register of LangGraph's own documentation, and `python/check_docs_tone.py`
+enforces the mechanical part of it:
+
+- Declarative sentences and imperative instructions. No second-person address, no first-person
+  narration, no contractions.
+- No conversational filler: intensifiers, hedges and discourse markers that add no information.
+- No rhetorical questions in body text; the FAQ is the one page whose headings are questions.
+- Headings name the subject ("Define and update state"), not the reader's action.
+- Claims about behaviour carry a snippet that CI executes, or a measurement recorded next to them.
+
 ## Next steps
 
-- [Architecture](../architecture.md) — the module map you will be editing.
+- [Architecture](../architecture.md) — the module map a change touches.
 - [Compatibility](../compatibility.md) — the page that must stay honest.
 - [Performance report](../performance-report.md) — what the benchmarks measure.

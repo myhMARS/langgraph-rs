@@ -1,13 +1,13 @@
 # Backward compatibility
 
-<p class="subtitle">Ship a new graph version without breaking paused threads.</p>
+<p class="subtitle">Deploying a new graph version without breaking paused threads.</p>
 
 A checkpoint outlives the code that wrote it. Deploying a new graph version while threads are paused or
-half-way through is normal, so it is worth knowing exactly what a change does to an in-flight run.
+half-way through is normal, so the effect of a change on an in-flight run should be explicit.
 
 ## What a checkpoint holds
 
-A checkpoint stores three things: the **channel values** (your state), the **pending tasks** (the nodes
+A checkpoint stores three things: the **channel values** (the graph state), the **pending tasks** (the nodes
 scheduled for the next super-step), and **metadata** (step, source, parents). A run resumes by loading
 the values and executing the pending tasks — so a change is safe exactly when both still make sense.
 
@@ -65,10 +65,10 @@ print(upgraded.get_state(config).values)             # {'draft': 'v1', 'approved
 print(upgraded.invoke(lg.Command(resume="yes"), config))   # {'draft': 'yes', 'approved': True}
 ```
 
-`update_state` also moves the pointer (`as_node=`), which is how you re-route a thread whose next node
-no longer exists.
+`update_state` also moves the pointer (`as_node=`), which re-routes a thread whose next node no longer
+exists.
 
-## Practices that keep upgrades boring
+## Upgrade guidelines
 
 1. **Treat node names as public.** Renaming one is a breaking change for any thread paused on it.
 2. **Drain before a rename.** Let paused threads finish (or migrate them) before deploying.

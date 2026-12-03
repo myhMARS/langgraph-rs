@@ -2,8 +2,8 @@
 
 <p class="subtitle">Six orchestration shapes, each a complete program.</p>
 
-Most graphs are one of six shapes. Each shape below is a complete, runnable program — pick the one
-that matches your control flow instead of inventing a new one.
+Most graphs are one of six shapes. Each shape below is a complete, runnable program; select the one
+that matches the control flow.
 
 | Shape | Control flow | Use it when |
 |---|---|---|
@@ -31,7 +31,7 @@ graph.add_edge("shout", lg.END)
 print(graph.compile().invoke({"text": "  Hello  "}))     # {'text': 'hello!'}
 ```
 
-Two super-steps, two writes. If a step can fail in a way you can recover from, give it a
+Two super-steps, two writes. A step with recoverable failures takes a
 [retry policy](fault-tolerance.md).
 
 ## Routing

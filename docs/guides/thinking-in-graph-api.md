@@ -1,6 +1,6 @@
 # Thinking in the Graph API
 
-<p class="subtitle">Five decisions that keep a graph readable.</p>
+<p class="subtitle">Five decisions that determine how a graph reads.</p>
 
 Before writing a graph, four decisions determine how the rest of the code looks: what the state is,
 how big a node should be, how control flows, and where persistence sits. Getting these right up front
@@ -36,11 +36,11 @@ touches belongs in that node's local variables, not in the state.
 
 ## 2. Node size: one decision per node
 
-A node should do one thing you would name in a sentence ("retrieve", "grade the documents", "call the
-model"). That keeps retries meaningful — a retry policy re-runs the whole node, so a node that both
+A node should do one thing that can be named in a sentence ("retrieve", "grade the documents", "call
+the model"). That keeps retries meaningful — a retry policy re-runs the whole node, so a node that both
 calls a paid API and writes a file will duplicate work on retry.
 
-**Rule of thumb:** if you cannot write a single-sentence docstring for the node, split it.
+**Rule of thumb:** a node that needs more than a single-sentence docstring should be split.
 
 ## 3. Edges are static, routing is dynamic
 
@@ -71,8 +71,8 @@ recursion limit as a backstop.
 ## 4. Persistence: decide per graph, not per node
 
 Compile with a checkpointer when a run must be resumable, inspectable or interruptible; skip it when
-the graph is a pure function. Adding it later changes nothing in the nodes — the state is the same, it
-is simply written down.
+the graph is a pure function. Adding it later changes no node: the state is unchanged, only written
+down.
 
 ```python
 import langgraph_rs as lg

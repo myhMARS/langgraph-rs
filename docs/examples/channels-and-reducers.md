@@ -26,13 +26,13 @@ g2.add_edge("n", lg.END)
 print(g2.compile().invoke({"total": 10}))        # {'total': 15}
 ```
 
-## What this shows
+## What it demonstrates
 
 - `append` is a built-in reducer: a write extends the list instead of replacing it.
 - The `TypedDict` + `Annotated[int, operator.add]` form declares a reducer per field.
 - A reducer receives the stored value and the new write, and returns the merged value.
 
-## Try it
+## Variations
 
 Pass `{"items": []}` instead and the reducer has nothing to extend. Replace `operator.add` with a
 `max` function to keep the largest write instead of the last one — any callable with that signature

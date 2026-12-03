@@ -3,8 +3,8 @@
 <p class="subtitle">Wrap ordinary functions with persistence, interrupts and streaming.</p>
 
 The Functional API wraps ordinary functions with the runtime's features — persistence, interrupts,
-streaming — without describing a graph. Use it when your logic is already a function with
-`if` / `else` and loops, and you only need the durability machinery.
+streaming — without describing a graph. It fits logic that is already a function with `if` / `else`
+and loops and only needs the durability machinery.
 
 ```python
 import langgraph_rs as lg

@@ -71,6 +71,16 @@ backtrace 或 Python traceback 即可。
 
 贡献按 [MIT 许可](../license.md) 接受。
 
+## 文档语气
+
+本站沿用 LangGraph 官方文档的语气，其中可机械检查的部分由 `python/check_docs_tone.py` 把关：
+
+- 陈述句与祈使句。不使用第二人称（"你"）、第一人称（"我们"）、缩写形式。
+- 不使用口语填充词（"just"、"simply"、"actually"、"really"、"of course"）。
+- 正文不用反问句；只有 FAQ 的标题是问题形式。
+- 标题陈述主题（"定义与更新状态"），而不是读者的动作（"现在你来试试"）。
+- 关于行为的断言，要么配有 CI 会执行的片段，要么在旁边记录实测数据。
+
 ## 下一步
 
 - [架构](../architecture.md) —— 你将要改动的模块地图。

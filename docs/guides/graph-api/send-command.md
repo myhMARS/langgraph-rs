@@ -78,7 +78,7 @@ graph.add_edge("y", lg.END)
 print(sorted(graph.compile().invoke({"seen": []})["seen"]))   # ['start', 'x', 'y']
 ```
 
-Without `goto`, a `Command` is just an update and the static edge is followed:
+Without `goto`, a `Command` carries only an update and the static edge is followed:
 
 ```python
 import langgraph_rs as lg
@@ -91,8 +91,8 @@ graph.add_edge("a", lg.END)
 print(graph.compile().invoke({"v": 0}))          # {'v': 1}
 ```
 
-`Command(goto=lg.END)` ends the branch from inside the node, which is how a node decides "we are done"
-without a router.
+`Command(goto=lg.END)` ends the branch from inside the node, so a node can finish the run without a
+router.
 
 ## `Send` in detail
 

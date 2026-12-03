@@ -17,13 +17,13 @@ print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 Each `Send` task runs in parallel and the writes merge through the reducer;
 `stream_mode="tasks"` reports the start and end of every task.
 
-## What this shows
+## What it demonstrates
 
 - The router returns one `Send` per item, so the fan-out width is decided at runtime.
 - All three workers run in the same super-step; their writes merge through `append`.
 - The final order comes from the reducer, not from the order the workers finish.
 
-## Try it
+## Variations
 
 Swap `append` for `last_value` and the three writes collide — that raises `InvalidUpdateError`
 instead of silently losing two of them. Give each worker a different payload to see the fan-out
