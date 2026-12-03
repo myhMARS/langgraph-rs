@@ -440,7 +440,32 @@ graph.add_edge("write_n", END)
 print(sorted(graph.compile().invoke({}).items(), key=lambda kv: kv[0]))
 ```
 
+## 12. Untyped `dict` state (root schema)
+
+```python title="LangGraph"
+from langgraph.graph import StateGraph, START, END
+
+graph = StateGraph(dict)
+graph.add_node("bump", lambda state: {"count": state.get("count", 0) + 1})
+graph.add_edge(START, "bump")
+graph.add_edge("bump", END)
+
+print(sorted(graph.compile().invoke({"count": 1}).items()))
+```
+
+```python title="langgraph_rs"
+from langgraph_rs.graph import StateGraph, START, END
+
+graph = StateGraph(dict)
+graph.add_node("bump", lambda state: {"count": state.get("count", 0) + 1})
+graph.add_edge(START, "bump")
+graph.add_edge("bump", END)
+
+print(sorted(graph.compile().invoke({"count": 1}).items()))
+```
+
 ## What the pairs do not cover
+
 
 
 Behaviour that still differs — cancellation, `AsyncStateGraph`, empty list defaults, `Interrupt`

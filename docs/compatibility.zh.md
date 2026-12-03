@@ -31,7 +31,7 @@
 |---|---|---|---|
 | 取消正在执行的节点 | 立即取消，在飞结果丢弃 | 节点跑完、结果丢弃，恢复时该节点重跑 | 想优雅停手请用下面的协作式停止 |
 | 放弃流（`close()` / `break`） | 立即取消 | 在下一个 superstep 边界停手，已提交的 superstep 保留 | — |
-| `StateGraph(dict)`（无类型状态） | 单通道 `__root__`：节点返回值整体替换状态，同一步两个写者会抛 `InvalidUpdateError` | 按 key 建通道，按 last-value 合并 | 需要严格对齐时请用 `TypedDict` 声明 schema |
+| ~~`StateGraph(dict)`（无类型状态）~~ | 已对齐：单通道 `__root__`，节点返回值整体替换状态，同一步两个写者两侧都会抛 `InvalidUpdateError` | 同左 | — |
 | `Interrupt` 对象 | `dataclass` | 普通对象，比较/hash/`repr` 一致 | 只有 `dataclasses.is_dataclass()` 不同 |
 | `runtime.store` 身份 | 就是传给 `compile()` 的实例 | 一个实现 `BaseStore` 的桥接对象 | 按协议用（`get`/`put`/`search`/`batch`），不要用 `is` |
 | `stream_mode=["debug", "tasks"]` 的顺序 | 每个 superstep 内交错（`debug, debug, tasks, debug, tasks, …`） | 一个 superstep 的 `debug` 块全部先于其 `tasks` 块 | 按内容比对，不要按位置 |

@@ -222,16 +222,21 @@ class StateGraph(_native.StateGraph):
     ) -> Any:
         # The native constructor is `tp_new`, so normalisation has to happen here (before the
         # engine sees the schema); a subclass `__init__` would run too late.
+        from ._root import ROOT as _ROOT
         from ._schema import normalize_schema
 
+        # LangGraph's `StateGraph(dict)` is one `__root__` channel holding the whole state; the
+        # adapter in `_root` wraps inputs/outputs so nodes still see a plain dict.
+        root_state = state_schema is dict
         instance = super().__new__(
             cls,
-            normalize_schema(state_schema),
+            {_ROOT: "last_value"} if root_state else normalize_schema(state_schema),
             input_schema,
             output_schema,
             private_schema,
             managed_values,
         )
+        instance._builder_root_state = root_state
         # Kept for the compiled graph's introspection surface (`schema_to_mapper`, ...).
         instance._builder_schema = state_schema
         instance._builder_outputs = list(output_schema) if output_schema else None
@@ -260,6 +265,10 @@ class StateGraph(_native.StateGraph):
             raise ValueError(f"Node `{key}` already present.")
         names.add(key)
         action = _with_runtime(action)
+        if getattr(self, "_builder_root_state", False):
+            from ._root import wrap_action
+
+            action = wrap_action(action)
         # `set_node_defaults` applies to nodes registered afterwards.
         defaults = getattr(self, "_node_defaults", None)
         if defaults:
@@ -294,6 +303,10 @@ class StateGraph(_native.StateGraph):
 
     def add_conditional_edges(self, source: Any, path: Any, path_map: Any = None) -> Any:
         """Record branch declaration order alongside the plain edges."""
+        if getattr(self, "_builder_root_state", False):
+            from ._root import wrap_router
+
+            path = wrap_router(path)
         result = super().add_conditional_edges(source, path, path_map)
         targets: list[Any] = []
         if isinstance(path_map, dict):
@@ -370,6 +383,7 @@ class StateGraph(_native.StateGraph):
             error_handlers=getattr(self, "_builder_handlers", None),
             edge_order=getattr(self, "_edge_order", None),
             messages_keys=getattr(self, "_builder_messages_keys", None),
+            root_state=getattr(self, "_builder_root_state", False),
         )
         # `invoke(context={...})` builds the declared schema from a mapping, like LangGraph.
         compiled._context_schema = kwargs.get("context_schema")
@@ -746,8 +760,11 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         error_handlers: dict[str, Any] | None = None,
         edge_order: list[Any] | None = None,
         messages_keys: list[str] | None = None,
+        root_state: bool = False,
     ) -> None:
         self._inner = inner
+        # `StateGraph(dict)`: the state is one `__root__` channel (LangGraph's root schema).
+        self._root_state = bool(root_state)
         self._schema_class = schema_class
         self._output_names = output_names
         self._error_handlers = dict(error_handlers or {})
@@ -848,12 +865,17 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
 
     def get_state(self, thread_id: Any = None, checkpoint_ns: Any = None, subgraphs: bool = False, config: Any = None) -> Any:
         """LangGraph's `get_state`, returning a `StateSnapshot` named tuple."""
-        return _state_snapshot(
+        snapshot = _state_snapshot(
             self._inner.get_state(
                 thread_id, checkpoint_ns=checkpoint_ns, subgraphs=subgraphs
             ),
             thread_id if config is None else config,
         )
+        if self._root_state:
+            from ._root import unwrap_values
+
+            snapshot = snapshot._replace(values=unwrap_values(snapshot.values))
+        return snapshot
 
     def get_state_history(self, thread_id: Any, before: Any = None, limit: Any = None, checkpoint_ns: Any = None, filter: Any = None) -> Any:
         """LangGraph's `get_state_history`, newest first."""
@@ -869,6 +891,13 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                 thread_id, before=before, limit=limit, checkpoint_ns=checkpoint_ns
             )
         snapshots = [_state_snapshot(entry) for entry in entries]
+        if self._root_state:
+            from ._root import unwrap_values
+
+            snapshots = [
+                snapshot._replace(values=unwrap_values(snapshot.values))
+                for snapshot in snapshots
+            ]
         if filter:
             wanted = dict(filter)
             snapshots = [
@@ -934,6 +963,10 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         task_id: Any = None,
     ) -> Any:
         """Write values to a thread, returning the new checkpoint's config (LangGraph shape)."""
+        if self._root_state:
+            from ._root import wrap_values
+
+            values = wrap_values(values)
         snapshot = self._inner.update_state(
             thread_id, values, as_node=as_node, task_id=task_id
         )
@@ -1059,8 +1092,16 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         self._reject_resume_without_checkpointer(input)
         input = _coerce_messages_input(input, getattr(self, "_messages_keys", []))
         call = _call_kwargs(config, durability, kwargs, _INVOKE_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
+        if self._root_state:
+            from ._root import wrap_input
+
+            input = wrap_input(input)
         result = self._inner.invoke(input, **call)
         _dispatch_lifecycle(self._inner, config)
+        if self._root_state:
+            from ._root import unwrap_values
+
+            return unwrap_values(result)
         return result
 
     async def ainvoke(self, input: Any, config: Any = None, *, durability: Any = None, **kwargs: Any) -> Any:
@@ -1129,10 +1170,25 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                 live_call["thread_id"] = thread
             if config is not None:
                 live_call["config"] = config
+            if self._root_state:
+                from ._root import wrap_input
+
+                input = wrap_input(input)
             try:
                 live = live_factory(input, **live_call)
             except TypeError:
                 live = None
+            if live is not None and self._root_state:
+                from ._root import map_chunks
+
+                return map_chunks(
+                    _LiveIterator(
+                        live,
+                        lambda: _dispatch_lifecycle(self._inner, config),
+                        control=control,
+                    ),
+                    modes,
+                )
             if live is not None:
                 # Lifecycle events are recorded during the run, so they are drained once it ends.
                 return _LiveIterator(
@@ -1140,6 +1196,10 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                     lambda: _dispatch_lifecycle(self._inner, config),
                     control=control,
                 )
+        if self._root_state:
+            from ._root import wrap_input
+
+            input = wrap_input(input)
         try:
             chunks = self._inner.stream(input, **call)
         except TypeError as error:
@@ -1149,6 +1209,10 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             call.pop("live_sink")
             chunks = self._inner.stream(input, **call)
         _dispatch_lifecycle(self._inner, config)
+        if self._root_state:
+            from ._root import map_chunks
+
+            return map_chunks(chunks, modes)
         return chunks
 
     async def astream(

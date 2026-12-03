@@ -31,7 +31,7 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 |---|---|---|---|
 | Cancelling a run whose node is executing | Cancels at once; the in-flight node's result is dropped | The node finishes, its result is dropped, and it re-runs on resume | Use the cooperative stop below for a graceful stop |
 | Abandoning a stream (`close()` / `break`) | Cancels at once | Stops at the next superstep boundary, keeping committed supersteps | — |
-| `StateGraph(dict)` (untyped state) | One `__root__` channel: a node's return value replaces the state, and two writers in one superstep raise `InvalidUpdateError` | One channel per key, merged with last-value semantics | Use a `TypedDict` schema when parity matters |
+| ~~`StateGraph(dict)` (untyped state)~~ | Fixed: one `__root__` channel — a node's return value replaces the state and two writers in one superstep raise `InvalidUpdateError` on both sides | same | — |
 | `Interrupt` objects | `dataclass` | Plain object; equality, hashing and `repr` match | `dataclasses.is_dataclass()` differs only |
 | `runtime.store` identity | The instance passed to `compile()` | A thin bridge implementing `BaseStore` | Use the protocol (`get`/`put`/`search`/`batch`), not `is` |
 | `stream_mode=["debug", "tasks"]` order | interleaves per superstep (`debug, debug, tasks, debug, tasks, …`) | emits `debug` blocks for a superstep before its `tasks` blocks | Compare by content, not by position |
