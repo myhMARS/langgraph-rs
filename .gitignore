@@ -12,3 +12,6 @@ __pycache__/
 
 /benchmarks/.pydir/
 /benchmarks/results/python.json
+
+# MkDocs output
+/site

@@ -1,0 +1,63 @@
+site_name: langgraph-rs
+site_description: 用 Rust 实现的 LangGraph 运行时，附 Python 绑定（与 LangGraph 1.2.22 对齐）
+site_url: https://myhMARS.github.io/langgraph-rs/
+repo_url: https://github.com/myhMARS/langgraph-rs
+repo_name: myhMARS/langgraph-rs
+edit_uri: edit/master/docs/
+
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/weather-night
+        name: 切换到深色
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到浅色
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+nav:
+  - 概览: index.md
+  - 架构:
+      - 架构总览: architecture.md
+      - 中文摘要: architecture.zh-CN.md
+  - LangGraph 兼容性:
+      - 迁移与已知差异: langgraph-compat.md
+      - 逐轮审计记录: compatibility-audit.md
+  - 性能:
+      - 性能报告: performance-report.md
+      - 性能审计: performance-audit.md
