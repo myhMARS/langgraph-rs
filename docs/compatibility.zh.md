@@ -37,6 +37,8 @@
 | `stream_mode=["debug", "tasks"]` 的顺序 | 每个 superstep 内交错（`debug, debug, tasks, debug, tasks, …`） | 一个 superstep 的 `debug` 块全部先于其 `tasks` 块 | 按内容比对，不要按位置 |
 | `Send(target, arg)` | 任意 JSON 值 | 必须是 JSON 对象 | 标量请包一层：`Send("w", {"i": i})` |
 | `runtime.heartbeat()` 计数器 | 每次运行独立 | 进程级共享 | 只影响并行异步节点的超时统计 |
+| `entrypoint.stream(stream_mode="values")` | 只产出最终值 | 会先回显输入（`[3, 7]` vs `[7]`） | 取最后一块比对 |
+| `entrypoint.stream(stream_mode="updates")` | 先 `{'task': …}` 再 `{'entrypoint': …}` | 只有一个 `None` 块 | 需要结果请用 `invoke`；功能式流不是按任务粒度的 |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
 
 已对齐、因此不再列出的：`created_at` 格式、`Interrupt` 相等性、暂停载荷形状、

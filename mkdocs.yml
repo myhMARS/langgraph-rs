@@ -76,6 +76,7 @@ plugins:
             Installation: 安装
             Quickstart: 快速上手
             Graph API: Graph API
+            Functional API: Functional API
             Persistence: 持久化
             Memory: 记忆
             Interrupts: 中断
@@ -103,6 +104,7 @@ nav:
       - Installation: getting-started/installation.md
       - Quickstart: getting-started/quickstart.md
   - Graph API: guides/graph-api.md
+  - Functional API: guides/functional-api.md
   - Persistence: guides/persistence.md
   - Memory: guides/store.md
   - Interrupts: guides/interrupts.md

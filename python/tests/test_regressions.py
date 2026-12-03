@@ -161,3 +161,32 @@ class PreRunDrainTest(unittest.TestCase):
         self.assertEqual(raised.exception.reason, "pre")
         self.assertEqual(app.get_state(config)["next"], ("__start__",))
 
+class FunctionalEntrypointTest(unittest.TestCase):
+    """`entrypoint` must report interrupts like LangGraph and expose `get_state`."""
+
+    def _workflow(self):
+        from langgraph_rs.func import entrypoint
+
+        @entrypoint(checkpointer=langgraph_rs.InMemorySaver())
+        def approval(value):
+            answer = langgraph_rs.interrupt("approve?")
+            return f"{value}:{answer}"
+
+        return approval
+
+    def test_paused_payload_holds_only_the_interrupts(self) -> None:
+        workflow = self._workflow()
+        config = {"configurable": {"thread_id": "fn-pause"}}
+
+        paused = workflow.invoke("x", config)
+        self.assertEqual(sorted(paused), ["__interrupt__"])
+        self.assertEqual(paused["__interrupt__"][0].value, "approve?")
+        self.assertIsInstance(workflow.invoke(langgraph_rs.Command(resume="yes"), config), str)
+
+    def test_get_state_returns_the_plain_value(self) -> None:
+        workflow = self._workflow()
+        config = {"configurable": {"thread_id": "fn-state"}}
+        workflow.invoke("x", config)
+        workflow.invoke(langgraph_rs.Command(resume="yes"), config)
+
+        self.assertEqual(workflow.get_state(config).values, "x:yes")

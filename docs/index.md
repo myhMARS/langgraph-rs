@@ -61,6 +61,7 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 | [Installation](getting-started/installation.md) | Requirements, features, the Python build |
 | [Quickstart](getting-started/quickstart.md) | A first graph in Rust and Python |
 | [Graph API](guides/graph-api.md) | State and channels, reducers, edges, `Command`, `Send` |
+| [Functional API](guides/functional-api.md) | `@entrypoint` and `@task` |
 | [Persistence](guides/persistence.md) | Savers, threads, `get_state`, durability |
 | [Memory](guides/store.md) | Cross-thread data with stores |
 | [Interrupts](guides/interrupts.md) | Human-in-the-loop pauses and resume |

@@ -57,6 +57,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [安装](getting-started/installation.md) | 环境要求、feature、Python 构建 |
 | [快速上手](getting-started/quickstart.md) | Rust 与 Python 的第一张图 |
 | [Graph API](guides/graph-api.md) | 状态与通道、reducer、边、`Command`、`Send` |
+| [Functional API](guides/functional-api.md) | `@entrypoint` 与 `@task` |
 | [持久化](guides/persistence.md) | Saver、线程、`get_state`、持久化强度 |
 | [记忆](guides/store.md) | 用 store 保存跨线程数据 |
 | [中断](guides/interrupts.md) | 人工介入的暂停与恢复 |

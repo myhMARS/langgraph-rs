@@ -37,6 +37,8 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 | `stream_mode=["debug", "tasks"]` order | interleaves per superstep (`debug, debug, tasks, debug, tasks, …`) | emits `debug` blocks for a superstep before its `tasks` blocks | Compare by content, not by position |
 | `Send(target, arg)` | Any JSON value | Must be a JSON object | Wrap scalars: `Send("w", {"i": i})` |
 | `runtime.heartbeat()` counter | Per run | Process-wide | Only affects timeout accounting of parallel async nodes |
+| `entrypoint.stream(stream_mode="values")` | Yields only the final value | Echoes the input first (`[3, 7]` vs `[7]`) | Compare the last chunk |
+| `entrypoint.stream(stream_mode="updates")` | `{'task': …}` then `{'entrypoint': …}` | A single `None` chunk | Use `invoke` for the result; the functional stream is not per-task |
 | `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep | Use `StateGraph` + `async def` nodes for incremental delivery |
 
 Aligned and therefore no longer listed: `created_at` formatting, `Interrupt` equality, pause payload

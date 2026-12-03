@@ -280,7 +280,9 @@ class _EntrypointValue:
         if not isinstance(state, dict):
             return state
         if "__interrupt__" in state:
-            return state
+            # LangGraph's paused entrypoint reports only the interrupts; the internal value
+            # channel must not leak into the caller's payload.
+            return {"__interrupt__": state["__interrupt__"]}
         return state.get(_ENTRYPOINT_VALUE)
 
     def _from_chunk(self, chunk: Any) -> Any:
@@ -312,7 +314,8 @@ class _EntrypointValue:
         snapshot = self._compiled.get_state(config)
         values = getattr(snapshot, "values", None)
         if isinstance(values, dict) and _ENTRYPOINT_VALUE in values:
-            snapshot.values = values[_ENTRYPOINT_VALUE]
+            # `StateSnapshot` is a namedtuple: rebuild it instead of assigning.
+            snapshot = snapshot._replace(values=values[_ENTRYPOINT_VALUE])
         return snapshot
 
     def get_state_history(self, config: Any, **kwargs: Any) -> Any:
