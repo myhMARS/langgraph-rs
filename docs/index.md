@@ -70,6 +70,7 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 | [Memory](guides/persistence/stores.md) | Cross-thread data with stores |
 | [Interrupts](guides/interrupts.md) | Human-in-the-loop pauses and resume |
 | [Streaming](guides/streaming.md) | Stream modes and chunk shapes |
+| [Workflows and agents](guides/workflows-and-agents.md) | Six orchestration shapes: chaining, routing, parallel, orchestrator, evaluator, agent |
 | [Subgraphs](guides/subgraphs.md) | A compiled graph as a node |
 | [Time travel](guides/time-travel.md) | History, replay, forks |
 | [Async](guides/async.md) | `async def` nodes and the async API |

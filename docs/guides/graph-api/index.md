@@ -45,5 +45,6 @@ parallel on the first super-step. `add_conditional_edges(START, router)` picks t
 ## Next steps
 
 - [Define and update state](state.md) — start with the shape of the state.
+- [Workflows and agents](../workflows-and-agents.md) — the six shapes these primitives build.
 - [Build sequences, branches, and loops](control-flow.md) — then the control flow.
 - [Persistence](../persistence/index.md) — checkpoint what each super-step produced.

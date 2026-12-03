@@ -66,6 +66,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [记忆](guides/persistence/stores.md) | 用 store 保存跨线程数据 |
 | [中断](guides/interrupts.md) | 人工介入的暂停与恢复 |
 | [流式输出](guides/streaming.md) | 流模式与块形状 |
+| [工作流与智能体](guides/workflows-and-agents.md) | 六种编排形状：链式、路由、并行、编排者、评估者、智能体 |
 | [子图](guides/subgraphs.md) | 把编译好的图当作节点 |
 | [时间旅行](guides/time-travel.md) | 历史、重放、分叉 |
 | [异步](guides/async.md) | `async def` 节点与异步 API |

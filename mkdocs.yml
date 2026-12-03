@@ -93,6 +93,7 @@ plugins:
             Streaming: 流式输出
             Event streaming: 事件流
             Subgraphs: 子图
+            Workflows and agents: 工作流与智能体
             Time travel: 时间旅行
             Async: 异步
             Cooperative stop: 协作式停止
@@ -125,6 +126,7 @@ nav:
   - Interrupts: guides/interrupts.md
   - Time travel: guides/time-travel.md
   - Subgraphs: guides/subgraphs.md
+  - Workflows and agents: guides/workflows-and-agents.md
   - Graph API:
       - Overview: guides/graph-api/index.md
       - Define and update state: guides/graph-api/state.md
