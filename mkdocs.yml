@@ -107,6 +107,7 @@ plugins:
             Async nodes: 异步节点
             LangGraph comparison: 与 LangGraph 对照
             Architecture: 架构
+            Backward compatibility: 向前兼容
             Compatibility: 兼容性
             Performance: 性能
             Report: 性能报告
@@ -158,6 +159,7 @@ nav:
       - Cooperative stop: examples/cooperative-stop.md
   - LangGraph comparison: comparison/index.md
   - Architecture: architecture.md
+  - Backward compatibility: guides/backward-compatibility.md
   - Compatibility: compatibility.md
   - Performance:
       - Report: performance-report.md

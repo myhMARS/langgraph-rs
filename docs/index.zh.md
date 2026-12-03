@@ -54,32 +54,43 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 ## 文档地图
 
+下表按导航顺序排列：从上往下读即可。
+
 | 页面 | 内容 |
 |---|---|
-| [安装](getting-started/installation.md) | 环境要求、feature、Python 构建 |
-| [快速上手](getting-started/quickstart.md) | Rust 与 Python 的第一张图 |
-| [Graph API](guides/graph-api/index.md) | 状态与通道、reducer、边、`Command`、`Send` |
-| [Functional API](guides/functional-api.md) | `@entrypoint` 与 `@task` |
-| [持久化](guides/persistence/index.md) | 线程用 checkpointer，跨线程数据用 store |
-| [容错](guides/fault-tolerance.md) | 重试、超时、错误处理、持久化强度 |
+| [概览](index.md) | 是什么、安装、最小示例、能力清单 |
+| [安装](getting-started/installation.md) | 环境要求、feature 开关、Python 构建 |
+| [快速上手](getting-started/quickstart.md) | 分步写出第一张图（Rust 与 Python） |
+| [持久化](guides/persistence/index.md) | 线程用 checkpoint，跨线程数据用 store |
+| [Checkpointers](guides/persistence/checkpointers.md) | Saver、线程、`get_state`、持久化强度、与 LangGraph 互通 |
+| [Stores](guides/persistence/stores.md) | 带命名空间与搜索的跨线程键值记忆 |
+| [容错](guides/fault-tolerance.md) | 重试、超时、错误处理，以及失败后还留下什么 |
 | [记忆](guides/memory.md) | 线程内短期记忆 vs store 长期记忆 |
-| [记忆](guides/persistence/stores.md) | 用 store 保存跨线程数据 |
-| [中断](guides/interrupts.md) | 人工介入的暂停与恢复 |
-| [流式输出](guides/streaming.md) | 流模式与块形状 |
-| [工作流与智能体](guides/workflows-and-agents.md) | 六种编排形状：链式、路由、并行、编排者、评估者、智能体 |
-| [子图](guides/subgraphs.md) | 把编译好的图当作节点 |
+| [流式输出](guides/streaming.md) | 各个流模式与它们的块形状 |
+| [事件流](guides/event-streaming.md) | 用类型化投影观察一次运行 |
+| [中断](guides/interrupts.md) | 在节点内暂停，带着答案恢复 |
 | [时间旅行](guides/time-travel.md) | 历史、重放、分叉 |
+| [子图](guides/subgraphs.md) | 把编译好的图当作节点 |
+| [工作流与智能体](guides/workflows-and-agents.md) | 六种编排形状，每种都是一个完整程序 |
+| [Graph API](guides/graph-api/index.md) | 概览 —— 状态、节点、边、super-step |
+| [定义与更新状态](guides/graph-api/state.md) | 通道、reducer、消息、schema 分层 |
+| [组合顺序、分支与循环](guides/graph-api/control-flow.md) | 静态边与条件边、递归上限 |
+| [使用 Send 与 Command](guides/graph-api/send-command.md) | 按任务输入扇出，带更新地跳转 |
+| [配置节点](guides/graph-api/nodes.md) | 运行时上下文、重试、超时、缓存 |
+| [可视化你的图](guides/graph-api/visualize.md) | Mermaid、PNG 与 DOT 输出 |
+| [Functional API](guides/functional-api.md) | `@entrypoint` 与 `@task` |
 | [异步](guides/async.md) | `async def` 节点与异步 API |
 | [协作式停止](guides/cooperative-stop.md) | 在 super-step 边界停手 |
-| [示例](examples/index.md) | 十二个可直接运行的片段 |
+| [示例](examples/index.md) | 十个完整程序，每个一页 |
 | [与 LangGraph 对照](comparison/index.md) | 同一程序的两侧写法 |
 | [架构](architecture.md) | 模块地图、superstep 算法、检查点模型 |
-| [兼容性](compatibility.md) | 迁移与行为差异 |
-| [性能报告](performance-report.md) | 测量方法与结果 |
-| [参与贡献](contributing/index.md) | 构建、四道闸门、一次改动的要求 |
-| [常见问题](faq.md) | 常见问题的简短回答 |
-| [Rust API 参考](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | `cargo doc` 生成 |
-| [许可](license.md) | MIT |
+| [向前兼容](guides/backward-compatibility.md) | 改动图对暂停线程的影响 |
+| [兼容性](compatibility.md) | 迁移路径与仍然存在的差异 |
+| [性能](performance-report.md) | 方法、优化与结果 |
+| [性能审计](performance-audit.md) | 数字背后的审计 |
+| [常见问题](faq.md) | 反复出现的问题的简短回答 |
+| [许可](license.md) | MIT 与第三方许可 |
+| [参与贡献](contributing/index.md) | 构建、布局、四道闸门 |
 
 ## 文档是怎么校验的
 

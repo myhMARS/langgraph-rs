@@ -58,32 +58,43 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 
 ## Documentation map
 
+The pages below are ordered the way the navigation is: start at the top, work down.
+
 | Page | Contents |
 |---|---|
-| [Installation](getting-started/installation.md) | Requirements, features, the Python build |
-| [Quickstart](getting-started/quickstart.md) | A first graph in Rust and Python |
-| [Graph API](guides/graph-api/index.md) | State and channels, reducers, edges, `Command`, `Send` |
-| [Functional API](guides/functional-api.md) | `@entrypoint` and `@task` |
-| [Persistence](guides/persistence/index.md) | Checkpointers for threads, stores for cross-thread data |
-| [Fault tolerance](guides/fault-tolerance.md) | Retries, timeouts, error handlers, durability |
+| [Overview](index.md) | What it is, install, minimal example, capabilities |
+| [Installation](getting-started/installation.md) | Requirements, feature flags, the Python build |
+| [Quickstart](getting-started/quickstart.md) | A first graph, step by step, in Rust and Python |
+| [Persistence](guides/persistence/index.md) | Checkpoints for a thread, stores for data that outlives it |
+| [Checkpointers](guides/persistence/checkpointers.md) | Savers, threads, `get_state`, durability, LangGraph interop |
+| [Stores](guides/persistence/stores.md) | Cross-thread key/value memory with namespaces and search |
+| [Fault tolerance](guides/fault-tolerance.md) | Retries, timeouts, error handlers, what survives a failure |
 | [Memory](guides/memory.md) | Short-term thread memory vs long-term store memory |
-| [Memory](guides/persistence/stores.md) | Cross-thread data with stores |
-| [Interrupts](guides/interrupts.md) | Human-in-the-loop pauses and resume |
-| [Streaming](guides/streaming.md) | Stream modes and chunk shapes |
-| [Workflows and agents](guides/workflows-and-agents.md) | Six orchestration shapes: chaining, routing, parallel, orchestrator, evaluator, agent |
-| [Subgraphs](guides/subgraphs.md) | A compiled graph as a node |
+| [Streaming](guides/streaming.md) | The stream modes and their chunk shapes |
+| [Event streaming](guides/event-streaming.md) | A run object with typed projections |
+| [Interrupts](guides/interrupts.md) | Pause inside a node, resume with an answer |
 | [Time travel](guides/time-travel.md) | History, replay, forks |
+| [Subgraphs](guides/subgraphs.md) | A compiled graph as a node |
+| [Workflows and agents](guides/workflows-and-agents.md) | Six orchestration shapes, each a complete program |
+| [Graph API](guides/graph-api/index.md) | Overview — state, nodes, edges, super-steps |
+| [Define and update state](guides/graph-api/state.md) | Channels, reducers, messages, schema layers |
+| [Build sequences, branches, and loops](guides/graph-api/control-flow.md) | Static and conditional edges, the recursion limit |
+| [Use `Send` and `Command`](guides/graph-api/send-command.md) | Fan-out with per-task input, routing with an update |
+| [Configure nodes](guides/graph-api/nodes.md) | Runtime context, retries, timeouts, caching |
+| [Visualize your graph](guides/graph-api/visualize.md) | Mermaid, PNG and DOT output |
+| [Functional API](guides/functional-api.md) | `@entrypoint` and `@task` |
 | [Async](guides/async.md) | `async def` nodes and the async API |
 | [Cooperative stop](guides/cooperative-stop.md) | Stopping a run at a super-step boundary |
-| [Examples](examples/index.md) | Twelve runnable snippets covering the surface above |
+| [Examples](examples/index.md) | Ten complete programs, one page each |
 | [LangGraph comparison](comparison/index.md) | The same programs written against both libraries |
 | [Architecture](architecture.md) | Module map, the super-step algorithm, checkpoint model |
-| [Compatibility](compatibility.md) | Migration and the behavioural differences |
-| [Performance](performance-report.md) | Measurement method, results |
-| [Contributing](contributing/index.md) | Build, the four gates, what a change needs |
+| [Backward compatibility](guides/backward-compatibility.md) | What a graph change does to a paused thread |
+| [Compatibility](compatibility.md) | The migration path and the remaining differences |
+| [Performance](performance-report.md) | Method, optimisations and results |
+| [Performance](performance-audit.md) | The audit behind the numbers |
 | [FAQ](faq.md) | Short answers to recurring questions |
-| [Rust API reference](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | Generated `cargo doc` |
-| [License](license.md) | MIT |
+| [License](license.md) | MIT and third-party licences |
+| [Contributing](contributing/index.md) | Build, layout, the four gates |
 
 ## How these docs are verified
 

@@ -1,0 +1,86 @@
+# Backward compatibility
+
+<p class="subtitle">Ship a new graph version without breaking paused threads.</p>
+
+A checkpoint outlives the code that wrote it. Deploying a new graph version while threads are paused or
+half-way through is normal, so it is worth knowing exactly what a change does to an in-flight run.
+
+## What a checkpoint holds
+
+A checkpoint stores three things: the **channel values** (your state), the **pending tasks** (the nodes
+scheduled for the next super-step), and **metadata** (step, source, parents). A run resumes by loading
+the values and executing the pending tasks — so a change is safe exactly when both still make sense.
+
+## What each change does
+
+Measured by pausing a thread on a node, swapping the graph, and resuming it:
+
+| Change while a thread is paused | Result | What to do |
+|---|---|---|
+| Rename the **pending** node | `RuntimeError: node 'step' is not registered in this graph` | Keep node names stable, or migrate the thread first |
+| Rename a node that already ran | Resumes normally — the old name is only in history | Nothing |
+| Add a channel to the state schema | Resumes; the new channel gets its default | Nothing |
+| Remove a channel | Resumes; the stored key is simply not read | Nothing |
+| Add a downstream node | Resumes and continues into it | Nothing |
+| Change a channel's reducer | Resumes, then the reducer sees the old value — mismatched types fail in *your* reducer | Migrate the stored values first |
+| Change the interrupt's `response_schema` | A resume payload that no longer validates is rejected and the run stays paused | Migrate, or resume with a matching payload |
+
+The rule behind the table: **values are data, node names are contract.** Everything that only touches
+the shape of the state is additive and safe; anything that changes the identity of a pending task is
+not.
+
+## Migrating a paused thread
+
+When a change is not safe by itself, rewrite the state before resuming. `update_state` writes through
+the same channels as a node, so the checkpoint ends up consistent with the new code.
+
+```python
+import langgraph_rs as lg
+
+def build_old():
+    graph = lg.StateGraph({"draft": "last_value"})
+    graph.add_node("review", lambda state: {"draft": lg.interrupt("ok?")})
+    graph.add_edge(lg.START, "review")
+    graph.add_edge("review", lg.END)
+    return graph
+
+def build_new():
+    graph = lg.StateGraph({"draft": "last_value", "approved": "last_value"})
+    graph.add_node("review", lambda state: {"draft": lg.interrupt("ok?"), "approved": True})
+    graph.add_edge(lg.START, "review")
+    graph.add_edge("review", lg.END)
+    return graph
+
+saver = lg.InMemorySaver()
+config = {"configurable": {"thread_id": "migrate"}}
+
+paused = build_old().compile(checkpointer=saver)
+paused.invoke({"draft": "v1"}, config)
+print(paused.get_state(config).values)          # {'draft': 'v1'}
+
+upgraded = build_new().compile(checkpointer=saver)
+upgraded.update_state(config, {"approved": False})   # fill the field the new code expects
+print(upgraded.get_state(config).values)             # {'draft': 'v1', 'approved': False}
+
+print(upgraded.invoke(lg.Command(resume="yes"), config))   # {'draft': 'yes', 'approved': True}
+```
+
+`update_state` also moves the pointer (`as_node=`), which is how you re-route a thread whose next node
+no longer exists.
+
+## Practices that keep upgrades boring
+
+1. **Treat node names as public.** Renaming one is a breaking change for any thread paused on it.
+2. **Drain before a rename.** Let paused threads finish (or migrate them) before deploying.
+3. **Prefer additive schema changes.** Adding a channel with a default is free; changing a channel's
+   type or reducer is not.
+4. **Version the thread, not the graph.** A new `thread_id` starts clean when a change cannot be
+   reconciled.
+5. **Keep the checkpointer's format stable.** Switching backends mid-thread requires exporting and
+   re-importing; the payload is JSON, so it round-trips through any saver.
+
+## Next steps
+
+- [Checkpointers](persistence/checkpointers.md) — what is stored and when.
+- [Time travel](time-travel.md) — fork a thread instead of migrating it.
+- [Fault tolerance](fault-tolerance.md) — behaviour when a node fails.
