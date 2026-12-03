@@ -16,6 +16,26 @@ class MessagesState(dict):
     __annotations__ = {"messages": typing.Annotated[list, "add_messages"]}
 
 
+#: Types whose no-argument constructor is LangGraph's starting value for an annotated channel
+#: (`BinaryOperatorAggregate` initialises `self.value = typ()`).
+_DEFAULTABLE = (bool, int, float, str, list, dict)
+
+
+def _annotation_default(annotation: Any) -> Any:
+    """The value a `BinaryOperatorAggregate` channel starts from, when it has one.
+
+    ``Annotated[list, operator.add]`` starts at ``[]`` in LangGraph, so an unwritten channel is
+    still visible in snapshots. Types with no JSON form (``set``, ``frozenset``) get no default
+    here: the extension's state is JSON, so seeding them would invent a representation.
+    """
+    if annotation in _DEFAULTABLE:
+        try:
+            return annotation()
+        except Exception:  # pragma: no cover - the constructors above cannot fail
+            return None
+    return None
+
+
 def _schema_from_class(cls: Any) -> dict[str, Any]:
     """Turn a ``TypedDict``/dataclass schema into ``{channel: reducer}``.
 
@@ -39,6 +59,11 @@ def _schema_from_class(cls: Any) -> dict[str, Any]:
         elif typing.get_origin(annotation) is typing.Annotated:
             args = typing.get_args(annotation)
             reducer = args[1]
+            default = _annotation_default(args[0])
+            if default is not None and callable(reducer):
+                # A callable reducer has no type of its own; hand the engine the channel default
+                # LangGraph would derive from the annotation.
+                reducer = {"__reducer__": reducer, "__default__": default}
         out[name] = reducer
     return out
 

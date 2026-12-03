@@ -225,7 +225,13 @@ impl Plugin for BuiltinChannels {
         kernel.register_channel("topic_no_accumulate", || Channel::topic(false));
         kernel.register_channel("append", || Channel::with_reducer(reducers::append()));
         kernel.register_channel("add", || Channel::with_reducer(reducers::add()));
-        kernel.register_channel("messages", || Channel::with_reducer(reducers::messages()));
+        // LangGraph's `add_messages` channel starts from `[]`, so an unwritten message channel shows
+        // up as an empty list in snapshots exactly like `BinaryOperatorAggregate(list)`.
+        kernel.register_channel("messages", || {
+            Channel::with_reducer(
+                reducers::messages().with_default(serde_json::Value::Array(Vec::new())),
+            )
+        });
         kernel.register_channel("any_value", || Channel::AnyValue);
         kernel.register_channel("ephemeral_value", || Channel::EphemeralValue);
         kernel.register_channel("untracked_value", || Channel::UntrackedValue);

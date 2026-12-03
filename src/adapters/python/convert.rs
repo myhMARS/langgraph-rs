@@ -980,6 +980,44 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
             );
             continue;
         }
+        // A callable reducer whose channel has a starting value arrives as
+        // `{"__reducer__": fn, "__default__": value}`: LangGraph's `BinaryOperatorAggregate`
+        // initialises the channel from the annotation's type, so `Annotated[list, add]` starts at
+        // `[]` and an unwritten channel is still visible in snapshots.
+        if let Ok(dict_spec) = spec.cast::<PyDict>() {
+            let reducer = dict_spec
+                .get_item("__reducer__")
+                .ok()
+                .flatten()
+                .filter(|reducer| reducer.is_callable());
+            if let Some(reducer) = reducer {
+                let reducer = reducer.unbind();
+                let default = match dict_spec.get_item("__default__").ok().flatten() {
+                    Some(value) => Some(py_to_value(&value).map_err(|error| {
+                        PyValueError::new_err(format!("invalid channel default: {error}"))
+                    })?),
+                    None => None,
+                };
+                let mut folded = crate::Reducer::new(move |current: &Value, incoming: &Value| {
+                    Python::attach(|py| -> Result<Value> {
+                        let left = value_to_py(py, current)
+                            .map_err(|error| crate::Error::other(error.to_string()))?;
+                        let right = value_to_py(py, incoming)
+                            .map_err(|error| crate::Error::other(error.to_string()))?;
+                        let result = reducer
+                            .call1(py, (left, right))
+                            .map_err(|error| crate::Error::other(error.to_string()))?;
+                        py_to_value(result.bind(py))
+                            .map_err(|error| crate::Error::other(error.to_string()))
+                    })
+                });
+                if let Some(default) = default {
+                    folded = folded.with_default(default);
+                }
+                out = out.with_channel(name, Channel::with_reducer(folded));
+                continue;
+            }
+        }
         // LangGraph's channel objects (`LastValue`, `Topic`, ...) carry their reducer spec.
         if let Ok(channel_spec) = spec.getattr("__channel_spec__") {
             if channel_spec.is_none() {

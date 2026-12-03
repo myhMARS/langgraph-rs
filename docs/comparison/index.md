@@ -404,7 +404,44 @@ fork = {"configurable": {
 print(app.invoke({"value": 10}, fork)["value"])
 ```
 
+## 11. Channel defaults
+
+```python title="LangGraph"
+import operator
+from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict, total=False):
+    n: Annotated[int, operator.add]
+    items: Annotated[list, operator.add]
+
+graph = StateGraph(State)
+graph.add_node("write_n", lambda state: {"n": 5})
+graph.add_edge(START, "write_n")
+graph.add_edge("write_n", END)
+
+print(sorted(graph.compile().invoke({}).items(), key=lambda kv: kv[0]))
+```
+
+```python title="langgraph_rs"
+import operator
+from typing import Annotated, TypedDict
+from langgraph_rs.graph import StateGraph, START, END
+
+class State(TypedDict, total=False):
+    n: Annotated[int, operator.add]
+    items: Annotated[list, operator.add]
+
+graph = StateGraph(State)
+graph.add_node("write_n", lambda state: {"n": 5})
+graph.add_edge(START, "write_n")
+graph.add_edge("write_n", END)
+
+print(sorted(graph.compile().invoke({}).items(), key=lambda kv: kv[0]))
+```
+
 ## What the pairs do not cover
+
 
 Behaviour that still differs — cancellation, `AsyncStateGraph`, empty list defaults, `Interrupt`
 dataclass-ness, three-mode chunk order — is listed with measurements in

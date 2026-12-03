@@ -403,7 +403,44 @@ fork = {"configurable": {
 print(app.invoke({"value": 10}, fork)["value"])
 ```
 
+## 11. 通道默认值
+
+```python title="LangGraph"
+import operator
+from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict, total=False):
+    n: Annotated[int, operator.add]
+    items: Annotated[list, operator.add]
+
+graph = StateGraph(State)
+graph.add_node("write_n", lambda state: {"n": 5})
+graph.add_edge(START, "write_n")
+graph.add_edge("write_n", END)
+
+print(sorted(graph.compile().invoke({}).items(), key=lambda kv: kv[0]))
+```
+
+```python title="langgraph_rs"
+import operator
+from typing import Annotated, TypedDict
+from langgraph_rs.graph import StateGraph, START, END
+
+class State(TypedDict, total=False):
+    n: Annotated[int, operator.add]
+    items: Annotated[list, operator.add]
+
+graph = StateGraph(State)
+graph.add_node("write_n", lambda state: {"n": 5})
+graph.add_edge(START, "write_n")
+graph.add_edge("write_n", END)
+
+print(sorted(graph.compile().invoke({}).items(), key=lambda kv: kv[0]))
+```
+
 ## 这些对照没有覆盖什么
+
 
 仍然存在差异的行为 —— 取消语义、`AsyncStateGraph`、空列表默认值、`Interrupt` 是否为 dataclass、
 三模式块顺序 —— 都在[兼容性](../compatibility.md)里带实测数据列出。本页只展示完全一致的部分，

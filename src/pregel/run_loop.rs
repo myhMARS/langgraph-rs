@@ -178,6 +178,13 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         )
     };
 
+    // LangGraph's aggregating channels start at their type's default (`[]` for a list reducer,
+    // `0` for an int one), so a channel that was never written is still part of the state and of
+    // every snapshot. Seeding here (not only in `open_run`) keeps the loop's own value map in sync.
+    for (name, value) in backend.schema().default_values() {
+        values.entry(name).or_insert(value);
+    }
+
     if tasks.is_empty() && !resume_deferred.is_empty() {
         tasks = std::mem::take(&mut resume_deferred);
     }

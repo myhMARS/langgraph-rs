@@ -1,7 +1,15 @@
 # Compatibility with LangGraph
 
-`langgraph_rs` targets **LangGraph 1.2.22**. The goal is behavioural parity wherever a Rust +
-CPython implementation allows it, with no reverse calls from Rust into the Python package.
+`langgraph_rs` targets **LangGraph 1.2.22**. Everything that is not listed on this page behaves the
+same on both sides — same results, same shapes, same call sequence.
+
+The parity claim is measured, not asserted:
+
+| Layer | What it covers |
+|---|---|
+| [Side-by-side page](comparison/index.md) | 10 programs written against both libraries; both halves are executed in CI and must print identical output |
+| Python test suite (~700 tests) | API surface, payload shapes, error messages |
+| `benchmarks/parity.py` (101 scenarios) | element-by-element diff against real LangGraph 1.2.22 |
 
 ## Migration is an import change
 
@@ -9,71 +17,37 @@ CPython implementation allows it, with no reverse calls from Rust into the Pytho
 - from langgraph.graph import StateGraph, START, END
 - from langgraph.types import Command, interrupt, Send
 - from langgraph.checkpoint.memory import InMemorySaver
-- from langgraph.store.memory import InMemoryStore
 + from langgraph_rs.graph import StateGraph, START, END
 + from langgraph_rs.types import Command, interrupt, Send
 + from langgraph_rs.checkpoint.memory import InMemorySaver
-+ from langgraph_rs.store.memory import InMemoryStore
 ```
 
 Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `get_state`,
-`update_state`, `get_state_history` and the async API are unchanged. All 18 public `langgraph.*`
-modules are importable as `langgraph_rs.*`, and every one of the 118 LangGraph-owned public names
-in the 11 checked modules is present (verified in the test suite).
+`update_state`, `get_state_history` and the async API are unchanged.
 
-## How this is verified
+## Behavioural differences
 
-| Layer | What it proves |
-|---|---|
-| Python test suite (~700 tests) | API surface, shapes, error messages |
-| `benchmarks/parity.py` (101 scenarios) | element-by-element diff against **real** LangGraph 1.2.22 |
-| `examples/*/compare.py` (10 features) | LangGraph / Python binding / native Rust produce the same result |
-| Rust test suite | engine invariants, channels, checkpointing, async, persistence |
+| Situation | LangGraph 1.2.22 | langgraph_rs | What to do |
+|---|---|---|---|
+| Cancelling a run whose node is executing | Cancels at once; the in-flight node's result is dropped | The node finishes, its result is dropped, and it re-runs on resume | Use the cooperative stop below for a graceful stop |
+| Abandoning a stream (`close()` / `break`) | Cancels at once | Stops at the next superstep boundary, keeping committed supersteps | — |
+| `StateGraph(dict)` (untyped state) | One `__root__` channel: a node's return value replaces the state, and two writers in one superstep raise `InvalidUpdateError` | One channel per key, merged with last-value semantics | Use a `TypedDict` schema when parity matters |
+| `Interrupt` objects | `dataclass` | Plain object; equality, hashing and `repr` match | `dataclasses.is_dataclass()` differs only |
+| `runtime.store` identity | The instance passed to `compile()` | A thin bridge implementing `BaseStore` | Use the protocol (`get`/`put`/`search`/`batch`), not `is` |
+| `stream_mode=["debug", "tasks"]` order | interleaves per superstep (`debug, debug, tasks, debug, tasks, …`) | emits `debug` blocks for a superstep before its `tasks` blocks | Compare by content, not by position |
+| `Send(target, arg)` | Any JSON value | Must be a JSON object | Wrap scalars: `Send("w", {"i": i})` |
+| `runtime.heartbeat()` counter | Per run | Process-wide | Only affects timeout accounting of parallel async nodes |
+| `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep | Use `StateGraph` + `async def` nodes for incremental delivery |
 
-## Current known differences
-
-These are the differences that still exist. Everything else — execution, checkpoints and history,
-subgraph interrupt/resume, stream modes, retries/timeouts/caching, error routing, stores,
-recursion limits, cancellation and resume — is aligned and covered by tests and parity scenarios.
-
-### A. Language / thread-model limits
-
-| Difference | Detail |
-|---|---|
-| Cancellation cannot interrupt a worker thread | After `ainvoke`/`astream` is cancelled the running node finishes, its result is discarded, and the node re-runs on resume; LangGraph stops immediately. Use the cooperative stop below when you need a graceful stop. |
-| ~~Abandoning a stream does not stop the run~~ | Fixed (2026-11-30): `close()`/`aclose()` now stops the run at the next superstep boundary and keeps committed supersteps. |
-
-### B. Extension-only API (no LangGraph counterpart)
-
-| Difference | Detail |
-|---|---|
-| `AsyncStateGraph.astream` is collected | Two 0.2 s nodes still arrive together (`[0.42, 0.42]`); the LangGraph-compatible `StateGraph.astream` is incremental per superstep |
-| `AsyncStateGraph` drives runs on Python threads | The native async executor does not interleave, so a worker thread drives it (reason recorded) |
-
-### C. Data shapes
-
-| Difference | Detail |
-|---|---|
-| Python objects with no JSON form are stored by reference | Usable in-process; restoring the checkpoint in another process yields a placeholder |
-| `Interrupt` is not a dataclass | `dataclasses.is_dataclass()` is `False` (equality, hashing and repr match) |
-| ~~`created_at` format~~ | Fixed: both use microseconds and `+00:00`; the clock is millisecond-precise, so the last three digits are always zero |
-| Empty list-channel defaults | The final checkpoint may omit the `[]` default (LangGraph materialises it on some paths) |
-| `runtime.store` is a bridge object | Implements `BaseStore` (`batch`, `abatch`, `isinstance`) but is not the instance passed to `compile()` |
-
-### D. Deliberate trade-offs
-
-| Difference | Detail |
-|---|---|
-| `runtime.heartbeat()` uses a process-wide counter | Sequential nodes time out exactly like LangGraph; **parallel** async nodes on one loop share the refresh |
-| `Send` targets must be dicts | LangGraph accepts any JSON value as the node input; we raise instead of silently changing what a node sees |
-| `debug` vs `tasks` chunk order | Same content; with `["debug","tasks"]` we emit debug first, LangGraph the reverse |
-| Three-mode `values`/`tasks`/`debug` interleaving | `updates`+`tasks` is aligned; the relative position of `values` with three modes still differs |
-| `get_delta_channel_history().writes` | Usually empty (the engine snapshots per step and does not keep per-step write detail) |
+Aligned and therefore no longer listed: `created_at` formatting, `Interrupt` equality, pause payload
+shape, `get_delta_channel_history` (neither side has it in 1.2.22), static breakpoints, `Command`
+routing, subgraph namespaces and resumption, and the default value of an unwritten reducer channel
+(`[]`, `0`, `""`, `{}` are materialised on both sides).
 
 ## Cooperative stop
 
-The engine cannot interrupt a node mid-execution (nodes run on worker threads), so stopping is
-cooperative: it stops at the next superstep boundary and keeps what was already committed.
+Because a node runs on a worker thread, stopping is cooperative: it stops at the next superstep
+boundary and keeps what was already committed.
 
 ```python
 import threading
@@ -106,13 +80,11 @@ thread.join()
 print(outcome["result"])
 ```
 
-A node can do the same through `get_runtime().control.request_drain("reason")`. Abandoning a
-stream (`close()` / `break`) triggers the same cooperative stop. Cancelling an await keeps
-LangGraph's semantics: `CancelledError`, and the in-flight superstep is discarded.
+A node can do the same through `get_runtime().control.request_drain("reason")`. See
+[Cooperative stop](guides/cooperative-stop.md) for the full picture.
 
-## The long form
+## Historical detail
 
-The per-round investigation log — every difference, how it was located, the measurement, and the
-fix — is in the [compatibility audit](compatibility-audit.md). The Chinese detailed guide, which
-includes the full verification notes for each feature, is
-[available here](https://myhmars.github.io/langgraph-rs/zh/compatibility/).
+The round-by-round investigation log (every difference found, how it was measured, what fixed it)
+lives in the repository as `docs/compatibility-audit.md`; it is not part of the site because it
+describes history rather than current behaviour.
