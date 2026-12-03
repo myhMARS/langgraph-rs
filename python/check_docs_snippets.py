@@ -120,7 +120,11 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.paths:
-        targets = [Path(p) for p in args.paths]
+        given = [Path(p) for p in args.paths]
+        expanded: list[Path] = []
+        for path in given:
+            expanded.extend(sorted(path.rglob("*.md")) if path.is_dir() else [path])
+        targets = expanded
     else:
         # The audit log is an append-only historical record: its snippets quote code from the
         # round in which they were written, so they are not kept runnable.

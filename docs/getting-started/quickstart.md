@@ -159,6 +159,6 @@ and interrupted. See [Architecture](../architecture.md) for the full loop.
 
 ## Next steps
 
-- [Graph API](../guides/graph-api.md) — states, reducers, edges, `Send` and `Command`.
+- [Graph API](../guides/graph-api/index.md) — states, reducers, edges, `Send` and `Command`.
 - [Interrupts](../guides/interrupts.md) — pause a run, collect input, resume it.
 - [Examples](../examples/index.md) — twelve runnable snippets covering the whole surface.

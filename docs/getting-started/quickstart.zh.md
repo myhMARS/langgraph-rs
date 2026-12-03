@@ -156,6 +156,6 @@ print(app.invoke({"count": 0, "steps": []}))
 
 ## 下一步
 
-- [Graph API](../guides/graph-api.md) —— 状态、reducer、边、`Send` 与 `Command`。
+- [Graph API](../guides/graph-api/index.md) —— 状态、reducer、边、`Send` 与 `Command`。
 - [中断](../guides/interrupts.md) —— 暂停、取输入、继续跑。
 - [示例](../examples/index.md) —— 十二个可直接运行的片段。

@@ -117,6 +117,6 @@ results. Chunk shapes are close to but not identical to LangGraph's functional A
 
 ## Next steps
 
-- [Graph API](graph-api.md) — the explicit graph form of the same runtime.
+- [Graph API](graph-api/index.md) — the explicit graph form of the same runtime.
 - [Interrupts](interrupts.md) — the pause semantics shared with nodes.
 - [Persistence](persistence.md) — threads and savers.

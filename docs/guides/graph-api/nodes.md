@@ -1,0 +1,139 @@
+# Configure nodes
+
+A node is a function, but it can also carry runtime policy: retries, a timeout, an error handler and
+a cache policy. All of them are declared where the node is registered.
+
+## Runtime context
+
+A second parameter receives the run context, so a node does not need globals:
+
+```python
+import langgraph_rs as lg
+
+def node(state, runtime):
+    runtime.heartbeat()                       # refresh the node's timeout clock
+    return {"value": state.get("value", 0) + 1}
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("node", node)
+graph.add_edge(lg.START, "node")
+graph.add_edge("node", lg.END)
+
+print(graph.compile().invoke({"value": 0}))      # {'value': 1}
+```
+
+The context exposes `context`, `store`, `control` (cooperative stop), `namespace`, `heartbeat()`
+and `execution_info` (populated by the tracing/serving layers when present).
+
+## Retries
+
+`retry_policy=` takes a `RetryPolicy`: `max_attempts`, `initial_interval`, `backoff_factor`,
+`max_interval`, `jitter` and `retry_on`.
+
+```python
+import langgraph_rs as lg
+
+calls = {"n": 0}
+
+def flaky(state):
+    calls["n"] += 1
+    if calls["n"] < 3:
+        raise RuntimeError("boom")
+    return {"n": calls["n"]}
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("flaky", flaky, retry_policy=lg.RetryPolicy(
+    max_attempts=3, initial_interval=0.001, retry_on=(RuntimeError,)
+))
+graph.add_edge(lg.START, "flaky")
+graph.add_edge("flaky", lg.END)
+
+print(graph.compile().invoke({"n": 0}))          # {'n': 3}
+```
+
+Without `retry_on`, a failure is **not** retried (LangGraph behaves the same way): the policy is
+opt-in per exception type.
+
+## Timeouts
+
+`timeout=` accepts seconds, a `timedelta` or a `TimeoutPolicy(run_timeout=..., idle_timeout=...)`.
+Timeouts are only supported for **async** nodes: a synchronous node runs on a worker thread that
+cannot be interrupted, so `compile()` rejects the combination instead of silently abandoning work.
+
+```python
+import asyncio
+import langgraph_rs as lg
+from langgraph_rs.errors import NodeTimeoutError
+
+async def slow(state):
+    await asyncio.sleep(0.2)
+    return {"value": 1}
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("slow", slow, timeout=0.05)
+graph.add_edge(lg.START, "slow")
+graph.add_edge("slow", lg.END)
+
+try:
+    asyncio.run(graph.compile().ainvoke({"value": 0}))
+except NodeTimeoutError as exc:          # the node's run timeout expired
+    print(type(exc).__name__)
+```
+
+## Error handlers
+
+`error_handler=` registers a fallback for that node. When the node fails permanently, the handler runs
+with the state and its return value replaces the failed node's writes; the branch then continues from
+the handler.
+
+```python
+import langgraph_rs as lg
+
+def boom(state):
+    raise RuntimeError("nope")
+
+def handle(state):
+    return {"status": "handled"}
+
+graph = lg.StateGraph({"status": "last_value"})
+graph.add_node("boom", boom, error_handler=handle)
+graph.add_edge(lg.START, "boom")
+graph.add_edge("boom", lg.END)
+
+print(graph.compile().invoke({"status": "ok"}))  # {'status': 'handled'}
+```
+
+Inside the handler, `last_error()` returns the failure (node, message, attempts). Graph-wide routing
+is also available with `add_error_edge(<node>, <handler>)`.
+
+## Caching
+
+`cache_policy=` + `compile(cache=...)` reuse a node's output for the same input:
+
+```python
+import langgraph_rs as lg
+
+seen = {"n": 0}
+
+def slow(state):
+    seen["n"] += 1
+    return {"n": state["n"] + 1}
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("slow", slow, cache_policy=lg.CachePolicy(ttl=60))
+graph.add_edge(lg.START, "slow")
+graph.add_edge("slow", lg.END)
+
+app = graph.compile(cache=lg.InMemoryCache())
+print(app.invoke({"n": 0}), seen["n"])           # {'n': 1} 1
+print(app.invoke({"n": 0}), seen["n"])           # {'n': 1} 1 — served from the cache
+```
+
+`CachePolicy(ttl=...)` sets the lifetime; a custom key function can be passed when the default
+(node name + state) is not specific enough.
+
+## Next steps
+
+- [Build sequences, branches, and loops](control-flow.md) — how nodes are wired.
+- [Persistence](../persistence.md) — checkpoint the results.
+- [Cooperative stop](../cooperative-stop.md) — stopping from inside a node.
