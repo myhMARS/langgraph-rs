@@ -141,6 +141,18 @@ impl AsyncCheckpointer for AsyncRedisSaver {
         })
     }
 
+    fn threads(&self) -> BoxFuture<'_, Result<Vec<String>>> {
+        // `put` records every thread in this set, exactly like the synchronous saver. The trait's
+        // default returns an empty list, which made `threads()` look broken only on the async path.
+        Box::pin(async move {
+            let mut connection = self.connection.clone();
+            connection
+                .smembers(THREADS_KEY)
+                .await
+                .map_err(|error| Error::Checkpoint(format!("async redis: read threads: {error}")))
+        })
+    }
+
     fn latest_in(
         &self,
         thread_id: &str,
