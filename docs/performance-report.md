@@ -13,7 +13,7 @@ Three independent measurements are used, because each answers a different questi
 | --- | --- | --- |
 | `benchmarks/rust/perf_probe.rs` | engine internals: one run, fan-out, saves, reads, history | `cargo run --release --example perf_probe --features async` |
 | `benchmarks/mega_workflow/bench*.py` | the same large workflow (nodes, reducers, subgraph, interrupts, cache, retry, deferred) on LangGraph, the Python binding and the native API, interleaved, with warmup and medians | `python benchmarks/mega_workflow/bench.py` |
-| `benchmarks/parity.py` | behaviour equivalence **and** per-scenario timing for 38 scenarios | `python benchmarks/parity.py` |
+| `benchmarks/parity.py` | behaviour equivalence **and** per-scenario timing for 101 scenarios | `python benchmarks/parity.py` |
 
 The machine is a Windows developer workstation; absolute numbers move by ±15% between runs, so
 ratios are compared within one run and only same-session deltas are claimed.
@@ -102,8 +102,9 @@ fan-out 3: 141 us   fan-out 8: 146 us
 get_state 2.1-2.5 us   history(5) 15.1 us   history(limit=50) 192 us
 ```
 
-Parity: **38/38 scenarios equivalent** -- `command_goto` now also schedules the entry point and
-`messages_stream` reports non-streaming model output, matching LangGraph.
+Parity: **101/101 scenarios equivalent** (see [Compatibility](compatibility.md) for the four layers
+of verification). The two long-standing differences this section used to name -- `command_goto`
+scheduling the entry point, and `messages_stream` reporting non-streaming model output -- are fixed.
 Non-I/O scenarios are 3-30x faster than LangGraph; the timeout scenarios are bounded by the timer
 and SQLite scenarios by the database.
 
@@ -139,11 +140,11 @@ and SQLite scenarios by the database.
 
 ```powershell
 $env:SQLITE3_LIB_DIR="$env:USERPROFILE\.cargo\sqlite3-lib"; $env:SQLITE3_STATIC='1'
-cargo build --features "python python-async sqlite redis postgres msgpack" --offline
-Copy-Item target\debug\langgraph_rs.dll target\python\langgraph_rs.pyd -Force
+cargo build --release --features "python python-async sqlite redis postgres msgpack" --offline
+python python/build_package.py --release        # assembles target/python/langgraph_rs
 $env:PYTHONPATH = "$PWD\target\python"
-python -m unittest discover -s python\tests      # 119 tests
-python benchmarks\parity.py                      # 38/38 equivalent
+python -m unittest discover -s python\tests      # ~710 tests
+python benchmarks\parity.py                      # 101/101 equivalent
 cargo run --release --example perf_probe --features async
 python benchmarks\mega_workflow\bench.py
 python benchmarks\mega_workflow\bench_async.py

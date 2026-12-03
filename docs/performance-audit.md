@@ -33,7 +33,13 @@ Rust native is now ~66–81× faster than Python LangGraph 1.2.22 on the same sc
 (`mt_8x_linear_10` ~314× throughput). Raw data: `benchmarks/results/latest.json`,
 report: `benchmarks/RESULTS.md`.
 
-## Remaining high-value optimizations (not applied)
+## Remaining high-value optimizations (as of this audit)
+
+> **Historical note.** This page records the audit that produced the numbers below. Several items in
+> the list were implemented in later rounds -- checkpoint sharing (rounds 10/13/19/20/22), the
+> written-channel version bump (round 12), `apply_updates` borrowing and move-instead-of-clone
+> (round 11), and history paging (round 6). [Performance report](performance-report.md) has the
+> current numbers; the row is kept here to show what was considered.
 
 1. **Sync fan-out thread spawn**: one OS thread per task per superstep; `fanout_4` is still
    ~12× costlier per node than an inline node. A scoped worker pool/rayon would be the next
