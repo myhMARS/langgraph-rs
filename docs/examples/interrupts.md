@@ -23,6 +23,17 @@ print(app.invoke({"answer": None}, config))
 print(app.invoke(lg.Command(resume="yes"), config))   # {'answer': 'yes'}
 ```
 
+## What this shows
+
+- `interrupt()` returns its payload to the caller inside `__interrupt__`.
+- The run pauses and the thread keeps its checkpoint.
+- `Command(resume=...)` makes `interrupt()` return that value — and the node re-runs from the top.
+
+## Try it
+
+Resume with a different value and the state records it instead. Because the node replays, keep its
+side effects idempotent: a counter incremented before `interrupt()` is incremented twice.
+
 ## Next steps
 
 - [Examples overview](index.md) — the other examples.

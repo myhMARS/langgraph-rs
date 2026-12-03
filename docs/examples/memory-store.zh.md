@@ -21,6 +21,17 @@ print(app.invoke({"hit": 0}))                     # {'hit': 1}
 节点里也可以 `from langgraph_rs.config import get_store` 直接取（未配置 store 时返回 `None`）。
 `runtime.store` 兼容 `BaseStore` 协议（`batch` / `abatch` / `isinstance`）。
 
+## 这个示例展示什么
+
+- 图用 `store=` 编译后，节点内可以用 `runtime.store`。
+- store 以命名空间 + 键寻址，并且活得比线程更久。
+- `runtime.store.get(...)` 返回一个文档，`.value` 就是存进去的载荷。
+
+## 试试看
+
+用第二个线程再跑一次同一张图：store 挂在编译好的图上、而不是线程上，所以第一次写入的键仍然在。
+`from langgraph_rs.config import get_store` 返回同一个对象；没配 store 时返回 `None`。
+
 ## 下一步
 
 - [示例概览](index.md) —— 其他示例。

@@ -27,6 +27,18 @@ print(asyncio.run(main()))                        # [{'n': {'value': 1}}]
 `async` nodes work on `StateGraph`; `AsyncStateGraph` is an extra builder this extension provides
 (its `astream` is collected rather than incremental — see [Compatibility](../compatibility.md)).
 
+## What this shows
+
+- An `async def` node is awaited in place; `ainvoke` returns the final state.
+- `astream` yields the same chunk shapes as the sync path.
+- Concurrency comes from the super-step: independent async nodes run together.
+
+## Try it
+
+Add a second async node with an edge from `START` and both run concurrently. `AsyncStateGraph` is an
+extension extra for building graphs off the loop; its `astream` collects rather than streams — see
+[Compatibility](../compatibility.md).
+
 ## Next steps
 
 - [Examples overview](index.md) — the other examples.

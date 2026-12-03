@@ -24,6 +24,17 @@ fork = {"configurable": {"thread_id": "h", "checkpoint_id": row.config["configur
 print(app.invoke({"value": 10}, fork))            # {'value': 11}
 ```
 
+## 这个示例展示什么
+
+- 历史是新的在前；`metadata["step"]` 说明这一行由哪个 super-step 产生。
+- 重放某个检查点，就是从那个点带着当时的状态再跑一遍。
+- 分叉是用旧的 `checkpoint_id` 开一次新运行，原线程不受影响。
+
+## 试试看
+
+打印每行的 `.next`，看当时下一步被调度成什么。`update_state(..., as_node=...)` 会移动这个指针，这正是
+代码变更后给线程重新定向的办法。
+
 ## 下一步
 
 - [示例概览](index.md) —— 其他示例。

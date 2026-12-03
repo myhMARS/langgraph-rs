@@ -13,6 +13,17 @@ graph.add_edge("inc", lg.END)
 print(graph.compile().invoke({"value": 0}))      # {'value': 1}
 ```
 
+## What this shows
+
+- One channel (`value`) declared as `last_value`: the newest write wins.
+- A node is a plain callable — no decorator, no base class.
+- `START` and `END` are the two synthetic nodes every graph has.
+
+## Try it
+
+Change the input to `{"value": 10}` and the result is `{'value': 11}`. Add a second node and an edge
+into `END` to see a two-step run: each step is a super-step, and the final print is the merged state.
+
 ## Next steps
 
 - [Examples overview](index.md) — the other examples.

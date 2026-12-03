@@ -43,6 +43,7 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 | `entrypoint.stream(stream_mode="updates")` | `{'task': …}` then `{'entrypoint': …}` | A single `None` chunk | Use `invoke` for the result; the functional stream is not per-task |
 | ~~`stream_mode="tools"` payload~~ | Fixed: `tool-finished` carries the `ToolMessage` (with the same id as the state message) | same | — |
 | `stream_events(Command(resume=...))` | `run.values` / `run.output` carry the resumed state | both projections are empty; `invoke` / `stream` / `get_state` are correct | read the resumed state with `get_state` until this is fixed |
+| A conditional router returns `None` | `ValueError: Branch did not return a valid destination` | treated as "no destination": the run ends | return `END` explicitly, never `None` |
 | `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep | Use `StateGraph` + `async def` nodes for incremental delivery |
 
 Aligned and therefore no longer listed: `created_at` formatting, `Interrupt` equality, pause payload

@@ -24,6 +24,17 @@ fork = {"configurable": {"thread_id": "h", "checkpoint_id": row.config["configur
 print(app.invoke({"value": 10}, fork))            # {'value': 11}
 ```
 
+## What this shows
+
+- History is newest-first; `metadata["step"]` says which super-step produced the row.
+- Replaying a checkpoint re-runs from that point with the stored state.
+- A fork is a new run against an old `checkpoint_id`, so the original thread is untouched.
+
+## Try it
+
+Print `.next` on each history row to see what was scheduled next. `update_state(..., as_node=...)`
+moves that pointer, which is how a thread is re-routed after a code change.
+
 ## Next steps
 
 - [Examples overview](index.md) — the other examples.

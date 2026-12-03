@@ -61,6 +61,18 @@ def node(state):
     return {"value": 1}
 ```
 
+## What this shows
+
+- A drain request is honoured at the next super-step boundary, not inside a running node.
+- Super-steps already committed stay on the thread, so nothing has to be redone.
+- The run ends with `GraphDrained`, which carries the reason the caller gave.
+
+## Try it
+
+Resume the same thread afterwards and it continues from the boundary instead of the beginning. A
+drain requested inside a node is honoured after that node's super-step commits, so its writes are
+kept and `next` points at the work that did not run.
+
 ## Next steps
 
 - [Examples overview](index.md) — the other examples.

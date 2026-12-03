@@ -17,6 +17,18 @@ graph.add_edge("stop", lg.END)
 print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 ```
 
+## What this shows
+
+- A router reads the state and returns either a node name or `END`.
+- The loop takes two super-steps here, because the condition flips after the second increment.
+- `stop` is a real node, so the run ends with a normal `END` edge.
+
+## Try it
+
+Raise the threshold to `>= 5` to watch the loop run longer, or return `lg.END` straight from the
+router to skip the `stop` node. Returning an empty list also stops the run; returning `None` is
+treated the same way here, while LangGraph rejects it — see [Compatibility](../compatibility.md).
+
 ## Next steps
 
 - [Examples overview](index.md) — the other examples.

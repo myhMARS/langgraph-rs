@@ -26,6 +26,17 @@ g2.add_edge("n", lg.END)
 print(g2.compile().invoke({"total": 10}))        # {'total': 15}
 ```
 
+## 这个示例展示什么
+
+- `append` 是内置 reducer：写入会扩展列表，而不是替换它。
+- `TypedDict` + `Annotated[int, operator.add]` 是逐字段声明 reducer 的写法。
+- reducer 接收已存的值与新的写入，返回合并后的值。
+
+## 试试看
+
+把输入换成 `{"items": []}`，reducer 就没有可扩展的内容。把 `operator.add` 换成 `max` 之类的函数，就会保留
+最大的写入而不是最后一个 —— 任何同签名的可调用对象都能当 reducer。
+
 ## 下一步
 
 - [示例概览](index.md) —— 其他示例。
