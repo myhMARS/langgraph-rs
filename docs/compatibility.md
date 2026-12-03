@@ -1,6 +1,6 @@
 # Compatibility with LangGraph
 
-`langgraph_rs` targets **LangGraph 1.2.22**. Everything that is not listed on this page behaves the
+`langgraph_rs` targets **LangGraph 1.2.25** (the current release); earlier 1.2.x releases are covered by the same surface. Everything that is not listed on this page behaves the
 same on both sides — same results, same shapes, same call sequence.
 
 The parity claim is measured, not asserted:
@@ -9,7 +9,7 @@ The parity claim is measured, not asserted:
 |---|---|
 | [Side-by-side page](comparison/index.md) | 10 programs written against both libraries; both halves are executed in CI and must print identical output |
 | Python test suite (~700 tests) | API surface, payload shapes, error messages |
-| `benchmarks/parity.py` (101 scenarios) | element-by-element diff against real LangGraph 1.2.22 |
+| `benchmarks/parity.py` (101 scenarios) | element-by-element diff against real LangGraph 1.2.25 |
 
 ## Migration is an import change
 
@@ -27,7 +27,7 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 
 ## Behavioural differences
 
-| Situation | LangGraph 1.2.22 | langgraph_rs | What to do |
+| Situation | LangGraph 1.2.25 | langgraph_rs | What to do |
 |---|---|---|---|
 | Cancelling a run whose node is executing | Cancels at once; the in-flight node's result is dropped | The node finishes, its result is dropped, and it re-runs on resume | Use the cooperative stop below for a graceful stop |
 | Abandoning a stream (`close()` / `break`) | Cancels at once | Stops at the next superstep boundary, keeping committed supersteps | — |
@@ -39,11 +39,13 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 | `runtime.heartbeat()` counter | Per run | Process-wide | Only affects timeout accounting of parallel async nodes |
 | `entrypoint.stream(stream_mode="values")` | Yields only the final value | Echoes the input first (`[3, 7]` vs `[7]`) | Compare the last chunk |
 | `entrypoint.stream(stream_mode="updates")` | `{'task': …}` then `{'entrypoint': …}` | A single `None` chunk | Use `invoke` for the result; the functional stream is not per-task |
+| `stream_mode="tools"` | `{'event': 'tool-finished', 'output': ToolMessage(...)}` | `{'event': 'tool-finished', 'output': '3'}` — the output is the tool's plain return value | Read `output` as the tool result, not as a message |
 | `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep | Use `StateGraph` + `async def` nodes for incremental delivery |
 
 Aligned and therefore no longer listed: `created_at` formatting, `Interrupt` equality, pause payload
-shape, `get_delta_channel_history` (neither side has it in 1.2.22), static breakpoints, `Command`
-routing, subgraph namespaces and resumption, and the default value of an unwritten reducer channel
+shape, `get_delta_channel_history` (neither side has it), static breakpoints, `Command`
+routing, subgraph namespaces and resumption, `stream_mode="tools"` (both sides emit
+`tool-started` / `tool-finished`), and the default value of an unwritten reducer channel
 (`[]`, `0`, `""`, `{}` are materialised on both sides).
 
 ## Cooperative stop

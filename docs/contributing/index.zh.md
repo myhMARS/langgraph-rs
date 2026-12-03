@@ -52,7 +52,7 @@ benchmarks/         parity 场景与测量
    `grep -rn "langgraph_rs" src/` 除注释外必须干净。
 3. **文档跟着代码走。** 新增页面或片段会被 `python/check_docs_snippets.py` 在 CI 里执行；
    "描述了一个代码里没有的行为"和 bug 同等对待。
-4. **保持兼容页诚实。** 如果行为与 LangGraph 1.2.22 不同，在[兼容性](../compatibility.md)里加一行，
+4. **保持兼容页诚实。** 如果行为与 LangGraph 1.2.25 不同，在[兼容性](../compatibility.md)里加一行，
    写清两侧各自的行为。
 
 ## 提交信息

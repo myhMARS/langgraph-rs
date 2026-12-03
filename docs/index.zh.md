@@ -5,7 +5,7 @@
 - 节点就是普通函数（Rust 里 `Fn(&State) -> Result<NodeOutput>`，Python 里 `def node(state)`）；
 - 引擎负责通道合并、条件边求值、superstep 之间的检查点，以及人工中断与恢复；
 - 默认路径没有隐藏的全局状态；异步是可选能力（`AsyncStateGraph` / `async` feature）；
-- 附带 Python 绑定：`import langgraph_rs` 替换 `import langgraph`（API 对齐 LangGraph 1.2.22）。
+- 附带 Python 绑定：`import langgraph_rs` 替换 `import langgraph`（API 对齐 LangGraph 1.2.25）。
 
 ## 安装
 
@@ -88,7 +88,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 ## 校验
 
-仓库自带三层验证：Python 测试套件、与真实 LangGraph 1.2.22 的 parity 场景对照，以及
+仓库自带三层验证：Python 测试套件、与真实 LangGraph 1.2.25 的 parity 场景对照，以及
 `examples/` 下每个功能的三种等价实现（LangGraph / Python 绑定 / Rust 原生）与对比脚本。
 
 ```powershell

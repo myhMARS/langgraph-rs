@@ -1,6 +1,6 @@
 # 与 LangGraph 的兼容性
 
-`langgraph_rs` 的目标版本是 **LangGraph 1.2.22**。**不在本页列出的行为，两侧完全一致** —— 同样的结果、
+`langgraph_rs` 的目标版本是 **LangGraph 1.2.25**（当前发布版）；更早的 1.2.x 也在同一套接口覆盖范围内。**不在本页列出的行为，两侧完全一致** —— 同样的结果、
 同样的数据结构、同样的调用顺序。
 
 "一致"是测出来的，不是声称的：
@@ -9,7 +9,7 @@
 |---|---|
 | [逐项对照页](comparison/index.md) | 十个同一程序的两种写法，两半都在 CI 中执行，输出必须逐字节相同 |
 | Python 测试套件（约 700 个） | API 面、载荷形状、错误信息 |
-| `benchmarks/parity.py`（101 个场景） | 与真实 LangGraph 1.2.22 逐元素比对 |
+| `benchmarks/parity.py`（101 个场景） | 与真实 LangGraph 1.2.25 逐元素比对 |
 
 ## 迁移只需改 import
 
@@ -27,7 +27,7 @@
 
 ## 行为差异
 
-| 场景 | LangGraph 1.2.22 | langgraph_rs | 建议 |
+| 场景 | LangGraph 1.2.25 | langgraph_rs | 建议 |
 |---|---|---|---|
 | 取消正在执行的节点 | 立即取消，在飞结果丢弃 | 节点跑完、结果丢弃，恢复时该节点重跑 | 想优雅停手请用下面的协作式停止 |
 | 放弃流（`close()` / `break`） | 立即取消 | 在下一个 superstep 边界停手，已提交的 superstep 保留 | — |
@@ -39,11 +39,12 @@
 | `runtime.heartbeat()` 计数器 | 每次运行独立 | 进程级共享 | 只影响并行异步节点的超时统计 |
 | `entrypoint.stream(stream_mode="values")` | 只产出最终值 | 会先回显输入（`[3, 7]` vs `[7]`） | 取最后一块比对 |
 | `entrypoint.stream(stream_mode="updates")` | 先 `{'task': …}` 再 `{'entrypoint': …}` | 只有一个 `None` 块 | 需要结果请用 `invoke`；功能式流不是按任务粒度的 |
+| `stream_mode="tools"` | `{'event': 'tool-finished', 'output': ToolMessage(...)}` | `{'event': 'tool-finished', 'output': '3'}` —— output 是工具的原始返回值 | 把 `output` 当结果读，别当消息读 |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
 
 已对齐、因此不再列出的：`created_at` 格式、`Interrupt` 相等性、暂停载荷形状、
-`get_delta_channel_history`（1.2.22 两侧都没有这个 API）、静态断点、`Command` 路由、子图命名空间与恢复，
-以及未写入 reducer 通道的默认值（两侧都会物化 `[]`、`0`、`""`、`{}`）。
+`get_delta_channel_history`（两侧都没有这个 API）、静态断点、`Command` 路由、子图命名空间与恢复、`stream_mode="tools"`（两侧都会发
+`tool-started` / `tool-finished`），以及未写入 reducer 通道的默认值（两侧都会物化 `[]`、`0`、`""`、`{}`）。
 
 ## 协作式停止
 

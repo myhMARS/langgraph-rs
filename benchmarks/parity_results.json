@@ -11,13 +11,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 44381.0,
-        "ops_per_sec": 22532.2
+        "ns_per_op": 86167.0,
+        "ops_per_sec": 11605.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1832367.0,
-        "ops_per_sec": 545.7
+        "ns_per_op": 2344962.0,
+        "ops_per_sec": 426.4
       }
     }
   },
@@ -33,13 +33,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 12839.0,
-        "ops_per_sec": 77887.7
+        "ns_per_op": 22102.0,
+        "ops_per_sec": 45244.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 669005.0,
-        "ops_per_sec": 1494.8
+        "ns_per_op": 770661.0,
+        "ops_per_sec": 1297.6
       }
     }
   },
@@ -55,13 +55,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 22984.0,
-        "ops_per_sec": 43508.5
+        "ns_per_op": 39460.0,
+        "ops_per_sec": 25342.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1252620.0,
-        "ops_per_sec": 798.3
+        "ns_per_op": 1518849.0,
+        "ops_per_sec": 658.4
       }
     }
   },
@@ -87,13 +87,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 86581.0,
-        "ops_per_sec": 11549.9
+        "ns_per_op": 150387.0,
+        "ops_per_sec": 6649.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4531905.0,
-        "ops_per_sec": 220.7
+        "ns_per_op": 5554832.0,
+        "ops_per_sec": 180.0
       }
     }
   },
@@ -109,13 +109,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 10522.0,
-        "ops_per_sec": 95039.0
+        "ns_per_op": 20678.0,
+        "ops_per_sec": 48360.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 461013.0,
-        "ops_per_sec": 2169.1
+        "ns_per_op": 534999.0,
+        "ops_per_sec": 1869.2
       }
     }
   },
@@ -131,13 +131,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 60953.0,
-        "ops_per_sec": 16406.1
+        "ns_per_op": 37813.0,
+        "ops_per_sec": 26445.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1645706.0,
-        "ops_per_sec": 607.6
+        "ns_per_op": 2667774.0,
+        "ops_per_sec": 374.8
       }
     }
   },
@@ -153,13 +153,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 12619.0,
-        "ops_per_sec": 79245.6
+        "ns_per_op": 16612.0,
+        "ops_per_sec": 60197.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 477600.0,
-        "ops_per_sec": 2093.8
+        "ns_per_op": 699792.0,
+        "ops_per_sec": 1429.0
       }
     }
   },
@@ -177,13 +177,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 79255.0,
-        "ops_per_sec": 12617.5
+        "ns_per_op": 156351.0,
+        "ops_per_sec": 6395.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1734951.0,
-        "ops_per_sec": 576.4
+        "ns_per_op": 1972673.0,
+        "ops_per_sec": 506.9
       }
     }
   },
@@ -205,12 +205,12 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 3835621.0,
-        "ops_per_sec": 260.7
+        "ns_per_op": 2098148.0,
+        "ops_per_sec": 476.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 954494109.0,
+        "ns_per_op": 1001524193.0,
         "ops_per_sec": 1.0
       }
     }
@@ -227,13 +227,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 12426.0,
-        "ops_per_sec": 80476.4
+        "ns_per_op": 64746.0,
+        "ops_per_sec": 15445.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1680154.0,
-        "ops_per_sec": 595.2
+        "ns_per_op": 2141268.0,
+        "ops_per_sec": 467.0
       }
     }
   },
@@ -251,13 +251,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 50548.0,
-        "ops_per_sec": 19783.2
+        "ns_per_op": 201265.0,
+        "ops_per_sec": 4968.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1420088.0,
-        "ops_per_sec": 704.2
+        "ns_per_op": 1770339.0,
+        "ops_per_sec": 564.9
       }
     }
   },
@@ -276,13 +276,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 30796523.0,
-        "ops_per_sec": 32.5
+        "ns_per_op": 30531672.0,
+        "ops_per_sec": 32.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 30916594.0,
-        "ops_per_sec": 32.3
+        "ns_per_op": 31042663.0,
+        "ops_per_sec": 32.2
       }
     }
   },
@@ -304,13 +304,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 12337.0,
-        "ops_per_sec": 81057.0
+        "ns_per_op": 35567.0,
+        "ops_per_sec": 28116.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 745863.0,
-        "ops_per_sec": 1340.7
+        "ns_per_op": 677107.0,
+        "ops_per_sec": 1476.9
       }
     }
   },
@@ -326,13 +326,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 35719596.0,
-        "ops_per_sec": 28.0
+        "ns_per_op": 31515871.0,
+        "ops_per_sec": 31.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 46329831.0,
-        "ops_per_sec": 21.6
+        "ns_per_op": 35951005.0,
+        "ops_per_sec": 27.8
       }
     }
   },
@@ -349,13 +349,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 142034.0,
-        "ops_per_sec": 7040.6
+        "ns_per_op": 249438.0,
+        "ops_per_sec": 4009.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3580503.0,
-        "ops_per_sec": 279.3
+        "ns_per_op": 3628782.0,
+        "ops_per_sec": 275.6
       }
     }
   },
@@ -367,13 +367,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 533712.0,
-        "ops_per_sec": 1873.7
+        "ns_per_op": 2409551.0,
+        "ops_per_sec": 415.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4056349.0,
-        "ops_per_sec": 246.5
+        "ns_per_op": 3979419.0,
+        "ops_per_sec": 251.3
       }
     }
   },
@@ -407,13 +407,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 45594.0,
-        "ops_per_sec": 21932.7
+        "ns_per_op": 161087.0,
+        "ops_per_sec": 6207.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 880112.0,
-        "ops_per_sec": 1136.2
+        "ns_per_op": 1012153.0,
+        "ops_per_sec": 988.0
       }
     }
   },
@@ -429,13 +429,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 221446.0,
-        "ops_per_sec": 4515.8
+        "ns_per_op": 441815.0,
+        "ops_per_sec": 2263.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 8136807.0,
-        "ops_per_sec": 122.9
+        "ns_per_op": 7399972.0,
+        "ops_per_sec": 135.1
       }
     }
   },
@@ -453,12 +453,12 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 61984335.0,
+        "ns_per_op": 62032639.0,
         "ops_per_sec": 16.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 62150679.0,
+        "ns_per_op": 62123005.0,
         "ops_per_sec": 16.1
       }
     }
@@ -475,13 +475,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 238398.0,
-        "ops_per_sec": 4194.7
+        "ns_per_op": 335183.0,
+        "ops_per_sec": 2983.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7054821.0,
-        "ops_per_sec": 141.7
+        "ns_per_op": 7123377.0,
+        "ops_per_sec": 140.4
       }
     }
   },
@@ -502,13 +502,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 164472.0,
-        "ops_per_sec": 6080.1
+        "ns_per_op": 323669.0,
+        "ops_per_sec": 3089.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 6001614.0,
-        "ops_per_sec": 166.6
+        "ns_per_op": 6367931.0,
+        "ops_per_sec": 157.0
       }
     }
   },
@@ -532,13 +532,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 347541.0,
-        "ops_per_sec": 2877.4
+        "ns_per_op": 708924.0,
+        "ops_per_sec": 1410.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7183103.0,
-        "ops_per_sec": 139.2
+        "ns_per_op": 6759545.0,
+        "ops_per_sec": 147.9
       }
     }
   },
@@ -564,13 +564,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 176332.0,
-        "ops_per_sec": 5671.1
+        "ns_per_op": 282502.0,
+        "ops_per_sec": 3539.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3055882.0,
-        "ops_per_sec": 327.2
+        "ns_per_op": 3135412.0,
+        "ops_per_sec": 318.9
       }
     }
   },
@@ -592,13 +592,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 48029.0,
-        "ops_per_sec": 20820.8
+        "ns_per_op": 81644.0,
+        "ops_per_sec": 12248.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1315991.0,
-        "ops_per_sec": 759.9
+        "ns_per_op": 1404439.0,
+        "ops_per_sec": 712.0
       }
     }
   },
@@ -614,13 +614,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 30406.0,
-        "ops_per_sec": 32888.2
+        "ns_per_op": 76507.0,
+        "ops_per_sec": 13070.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3198273.0,
-        "ops_per_sec": 312.7
+        "ns_per_op": 3322220.0,
+        "ops_per_sec": 301.0
       }
     }
   },
@@ -636,13 +636,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 98225.0,
-        "ops_per_sec": 10180.7
+        "ns_per_op": 154928.0,
+        "ops_per_sec": 6454.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1543258.0,
-        "ops_per_sec": 648.0
+        "ns_per_op": 1770837.0,
+        "ops_per_sec": 564.7
       }
     }
   },
@@ -664,13 +664,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 184586.0,
-        "ops_per_sec": 5417.5
+        "ns_per_op": 365439.0,
+        "ops_per_sec": 2736.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4283116.0,
-        "ops_per_sec": 233.5
+        "ns_per_op": 4378874.0,
+        "ops_per_sec": 228.4
       }
     }
   },
@@ -686,13 +686,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 31987611.0,
-        "ops_per_sec": 31.3
+        "ns_per_op": 24765804.0,
+        "ops_per_sec": 40.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 155322680.0,
-        "ops_per_sec": 6.4
+        "ns_per_op": 125242854.0,
+        "ops_per_sec": 8.0
       }
     }
   },
@@ -708,13 +708,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1280654.0,
-        "ops_per_sec": 780.9
+        "ns_per_op": 998821.0,
+        "ops_per_sec": 1001.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 19800417.0,
-        "ops_per_sec": 50.5
+        "ns_per_op": 14326306.0,
+        "ops_per_sec": 69.8
       }
     }
   },
@@ -730,13 +730,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 377042.0,
-        "ops_per_sec": 2652.2
+        "ns_per_op": 457300.0,
+        "ops_per_sec": 2186.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3737052.0,
-        "ops_per_sec": 267.6
+        "ns_per_op": 4428493.0,
+        "ops_per_sec": 225.8
       }
     }
   },
@@ -766,13 +766,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 203198.0,
-        "ops_per_sec": 4921.3
+        "ns_per_op": 326560.0,
+        "ops_per_sec": 3062.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3901885.0,
-        "ops_per_sec": 256.3
+        "ns_per_op": 3798387.0,
+        "ops_per_sec": 263.3
       }
     }
   },
@@ -892,13 +892,3961 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 70570.0,
-        "ops_per_sec": 14170.3
+        "ns_per_op": 92767.0,
+        "ops_per_sec": 10779.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2633865.0,
-        "ops_per_sec": 379.7
+        "ns_per_op": 2481906.0,
+        "ops_per_sec": 402.9
+      }
+    }
+  },
+  {
+    "scenario": "task_triggers",
+    "rs": {
+      "linear": [
+        [
+          "a",
+          [
+            "branch:to:a"
+          ]
+        ],
+        [
+          "b",
+          [
+            "branch:to:b"
+          ]
+        ]
+      ],
+      "fan": [
+        [
+          "work",
+          [
+            "__pregel_push"
+          ]
+        ],
+        [
+          "work",
+          [
+            "__pregel_push"
+          ]
+        ]
+      ]
+    },
+    "lg": {
+      "linear": [
+        [
+          "a",
+          [
+            "branch:to:a"
+          ]
+        ],
+        [
+          "b",
+          [
+            "branch:to:b"
+          ]
+        ]
+      ],
+      "fan": [
+        [
+          "work",
+          [
+            "__pregel_push"
+          ]
+        ],
+        [
+          "work",
+          [
+            "__pregel_push"
+          ]
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 55549.0,
+        "ops_per_sec": 18002.1
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1187705.0,
+        "ops_per_sec": 842.0
+      }
+    }
+  },
+  {
+    "scenario": "bulk_update_state",
+    "rs": {
+      "added": 2,
+      "values": {
+        "note": "n1",
+        "value": 200
+      },
+      "next": [
+        "b"
+      ],
+      "config_keys": [
+        "configurable"
+      ]
+    },
+    "lg": {
+      "added": 2,
+      "values": {
+        "value": 200,
+        "note": "n1"
+      },
+      "next": [
+        "b"
+      ],
+      "config_keys": [
+        "configurable"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 206399.0,
+        "ops_per_sec": 4845.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4131843.0,
+        "ops_per_sec": 242.0
+      }
+    }
+  },
+  {
+    "scenario": "message_stream",
+    "rs": {
+      "type": "AIMessageChunk",
+      "content": "second",
+      "meta": {
+        "langgraph_node": "b",
+        "langgraph_step": 2,
+        "langgraph_triggers": [
+          "branch:to:b"
+        ],
+        "langgraph_path": [
+          "__pregel_pull",
+          "b"
+        ]
+      }
+    },
+    "lg": {
+      "type": "AIMessageChunk",
+      "content": "second",
+      "meta": {
+        "langgraph_node": "b",
+        "langgraph_step": 2,
+        "langgraph_triggers": [
+          "branch:to:b"
+        ],
+        "langgraph_path": [
+          "__pregel_pull",
+          "b"
+        ]
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1784821.0,
+        "ops_per_sec": 560.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 5622995.0,
+        "ops_per_sec": 177.8
+      }
+    }
+  },
+  {
+    "scenario": "durability_pause",
+    "rs": {
+      "paused": [
+        [
+          "loop",
+          1,
+          [
+            "gate"
+          ]
+        ]
+      ],
+      "resumed": [
+        [
+          "loop",
+          2,
+          []
+        ],
+        [
+          "loop",
+          1,
+          [
+            "gate"
+          ]
+        ]
+      ],
+      "final": {
+        "log": [
+          "yes"
+        ],
+        "value": 1
+      }
+    },
+    "lg": {
+      "paused": [
+        [
+          "loop",
+          1,
+          [
+            "gate"
+          ]
+        ]
+      ],
+      "resumed": [
+        [
+          "loop",
+          2,
+          []
+        ],
+        [
+          "loop",
+          1,
+          [
+            "gate"
+          ]
+        ]
+      ],
+      "final": {
+        "value": 1,
+        "log": [
+          "yes"
+        ]
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 320775.0,
+        "ops_per_sec": 3117.4
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4588784.0,
+        "ops_per_sec": 217.9
+      }
+    }
+  },
+  {
+    "scenario": "debug_stream",
+    "rs": {
+      "plain": [
+        [
+          "task",
+          1,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          1,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ],
+        [
+          "task",
+          2,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          2,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ]
+      ],
+      "with_checkpointer": [
+        [
+          "checkpoint",
+          -1,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ],
+        [
+          "checkpoint",
+          0,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ],
+        [
+          "task",
+          1,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          1,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ],
+        [
+          "checkpoint",
+          1,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ],
+        [
+          "task",
+          2,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          2,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ],
+        [
+          "checkpoint",
+          2,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ]
+      ]
+    },
+    "lg": {
+      "plain": [
+        [
+          "task",
+          1,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          1,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ],
+        [
+          "task",
+          2,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          2,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ]
+      ],
+      "with_checkpointer": [
+        [
+          "checkpoint",
+          -1,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ],
+        [
+          "checkpoint",
+          0,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ],
+        [
+          "task",
+          1,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          1,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ],
+        [
+          "checkpoint",
+          1,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ],
+        [
+          "task",
+          2,
+          [
+            "id",
+            "input",
+            "name",
+            "triggers"
+          ]
+        ],
+        [
+          "task_result",
+          2,
+          [
+            "error",
+            "id",
+            "interrupts",
+            "name",
+            "result"
+          ]
+        ],
+        [
+          "checkpoint",
+          2,
+          [
+            "config",
+            "metadata",
+            "next",
+            "parent_config",
+            "tasks",
+            "values"
+          ]
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 247509.0,
+        "ops_per_sec": 4040.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 2369824.0,
+        "ops_per_sec": 422.0
+      }
+    }
+  },
+  {
+    "scenario": "error_handler",
+    "rs": {
+      "result": {
+        "note": "handled:{'value': 0}",
+        "value": 0
+      },
+      "nodes": [
+        "__end__",
+        "__error_handler__boom",
+        "__start__",
+        "after",
+        "boom"
+      ]
+    },
+    "lg": {
+      "result": {
+        "value": 0,
+        "note": "handled:{'value': 0}"
+      },
+      "nodes": [
+        "__end__",
+        "__error_handler__boom",
+        "__start__",
+        "after",
+        "boom"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 302466.0,
+        "ops_per_sec": 3306.2
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3367178.0,
+        "ops_per_sec": 297.0
+      }
+    }
+  },
+  {
+    "scenario": "graph_export",
+    "rs": {
+      "type": "langchain_core.runnables.graph.Graph",
+      "nodes": [
+        "__end__",
+        "__start__",
+        "a",
+        "b"
+      ],
+      "edges": [
+        [
+          "__start__",
+          "a",
+          false
+        ],
+        [
+          "a",
+          "b",
+          true
+        ],
+        [
+          "b",
+          "__end__",
+          false
+        ]
+      ]
+    },
+    "lg": {
+      "type": "langchain_core.runnables.graph.Graph",
+      "nodes": [
+        "__end__",
+        "__start__",
+        "a",
+        "b"
+      ],
+      "edges": [
+        [
+          "__start__",
+          "a",
+          false
+        ],
+        [
+          "a",
+          "b",
+          true
+        ],
+        [
+          "b",
+          "__end__",
+          false
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 153023.0,
+        "ops_per_sec": 6535.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1117862.0,
+        "ops_per_sec": 894.6
+      }
+    }
+  },
+  {
+    "scenario": "task_id_shape",
+    "rs": {
+      "ids_uuid": true,
+      "namespaces_uuid": true
+    },
+    "lg": {
+      "ids_uuid": true,
+      "namespaces_uuid": true
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 175787.0,
+        "ops_per_sec": 5688.7
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1381832.0,
+        "ops_per_sec": 723.7
+      }
+    }
+  },
+  {
+    "scenario": "multi_resume",
+    "rs": {
+      "loop": [
+        [
+          [
+            "one"
+          ],
+          [
+            {
+              "ask": 1
+            }
+          ]
+        ],
+        [
+          [
+            "one",
+            "two"
+          ],
+          [
+            {
+              "ask": 2
+            }
+          ]
+        ],
+        [
+          [
+            "one",
+            "two",
+            "three"
+          ],
+          []
+        ]
+      ],
+      "twice": [
+        [
+          {
+            "ask": 1
+          }
+        ],
+        [
+          [],
+          [
+            {
+              "ask": 2
+            }
+          ]
+        ],
+        [
+          [
+            "A",
+            "B"
+          ],
+          []
+        ]
+      ]
+    },
+    "lg": {
+      "loop": [
+        [
+          [
+            "one"
+          ],
+          [
+            {
+              "ask": 1
+            }
+          ]
+        ],
+        [
+          [
+            "one",
+            "two"
+          ],
+          [
+            {
+              "ask": 2
+            }
+          ]
+        ],
+        [
+          [
+            "one",
+            "two",
+            "three"
+          ],
+          []
+        ]
+      ],
+      "twice": [
+        [
+          {
+            "ask": 1
+          }
+        ],
+        [
+          [],
+          [
+            {
+              "ask": 2
+            }
+          ]
+        ],
+        [
+          [
+            "A",
+            "B"
+          ],
+          []
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 232558.0,
+        "ops_per_sec": 4300.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3457366.0,
+        "ops_per_sec": 289.2
+      }
+    }
+  },
+  {
+    "scenario": "send_interrupts",
+    "rs": [
+      [
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          "0:a"
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          "0:a",
+          "1:b"
+        ],
+        []
+      ]
+    ],
+    "lg": [
+      [
+        [
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          "0:a"
+        ],
+        [
+          1
+        ]
+      ],
+      [
+        [
+          "0:a",
+          "1:b"
+        ],
+        []
+      ]
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 391422.0,
+        "ops_per_sec": 2554.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4402320.0,
+        "ops_per_sec": 227.2
+      }
+    }
+  },
+  {
+    "scenario": "events_v2",
+    "rs": [
+      [
+        "on_chain_start",
+        "LangGraph",
+        [
+          "input"
+        ]
+      ],
+      [
+        "on_chain_start",
+        "a",
+        [
+          "input"
+        ]
+      ],
+      [
+        "on_chain_stream",
+        "a",
+        [
+          "chunk"
+        ]
+      ],
+      [
+        "on_chain_end",
+        "a",
+        [
+          "input",
+          "output"
+        ]
+      ],
+      [
+        "on_chain_stream",
+        "LangGraph",
+        [
+          "chunk"
+        ]
+      ],
+      [
+        "on_chain_end",
+        "LangGraph",
+        [
+          "output"
+        ]
+      ]
+    ],
+    "lg": [
+      [
+        "on_chain_start",
+        "LangGraph",
+        [
+          "input"
+        ]
+      ],
+      [
+        "on_chain_start",
+        "a",
+        [
+          "input"
+        ]
+      ],
+      [
+        "on_chain_stream",
+        "a",
+        [
+          "chunk"
+        ]
+      ],
+      [
+        "on_chain_end",
+        "a",
+        [
+          "input",
+          "output"
+        ]
+      ],
+      [
+        "on_chain_stream",
+        "LangGraph",
+        [
+          "chunk"
+        ]
+      ],
+      [
+        "on_chain_end",
+        "LangGraph",
+        [
+          "output"
+        ]
+      ]
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 4738955.0,
+        "ops_per_sec": 211.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 5809183.0,
+        "ops_per_sec": 172.1
+      }
+    }
+  },
+  {
+    "scenario": "command_graph",
+    "rs": {
+      "with_graph_name": {
+        "value": 7
+      },
+      "without": {
+        "value": 7
+      }
+    },
+    "lg": {
+      "with_graph_name": {
+        "value": 7
+      },
+      "without": {
+        "value": 7
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 226099.0,
+        "ops_per_sec": 4422.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3854991.0,
+        "ops_per_sec": 259.4
+      }
+    }
+  },
+  {
+    "scenario": "tool_errors",
+    "rs": {
+      "default": {
+        "status": "error",
+        "content": "Error: ValueError('kaboom')\n Please fix your mistakes."
+      },
+      "message": {
+        "status": "error",
+        "content": "nope"
+      },
+      "callable": {
+        "status": "error",
+        "content": "handled kaboom"
+      },
+      "callable_types": {
+        "status": "error",
+        "content": "handled kaboom"
+      },
+      "type_match": {
+        "status": "error",
+        "content": "Error: ValueError('kaboom')\n Please fix your mistakes."
+      },
+      "type_tuple": {
+        "status": "error",
+        "content": "Error: ValueError('kaboom')\n Please fix your mistakes."
+      },
+      "type_miss": {
+        "failed": "ValueError"
+      },
+      "seen": [
+        "ValueError"
+      ]
+    },
+    "lg": {
+      "default": {
+        "status": "error",
+        "content": "Error: ValueError('kaboom')\n Please fix your mistakes."
+      },
+      "message": {
+        "status": "error",
+        "content": "nope"
+      },
+      "callable": {
+        "status": "error",
+        "content": "handled kaboom"
+      },
+      "callable_types": {
+        "status": "error",
+        "content": "handled kaboom"
+      },
+      "type_match": {
+        "status": "error",
+        "content": "Error: ValueError('kaboom')\n Please fix your mistakes."
+      },
+      "type_tuple": {
+        "status": "error",
+        "content": "Error: ValueError('kaboom')\n Please fix your mistakes."
+      },
+      "type_miss": {
+        "failed": "ValueError"
+      },
+      "seen": [
+        "ValueError"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 759258.0,
+        "ops_per_sec": 1317.1
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 6618109.0,
+        "ops_per_sec": 151.1
+      }
+    }
+  },
+  {
+    "scenario": "validation_node",
+    "rs": [
+      {
+        "status": null,
+        "name": null,
+        "content": ""
+      },
+      {
+        "status": "success",
+        "name": "search",
+        "content": "{\"query\":\"x\"}"
+      },
+      {
+        "status": "success",
+        "name": "need_int",
+        "content": "1 validation error for Validation\ncount\n"
+      }
+    ],
+    "lg": [
+      {
+        "status": null,
+        "name": null,
+        "content": ""
+      },
+      {
+        "status": "success",
+        "name": "search",
+        "content": "{\"query\":\"x\"}"
+      },
+      {
+        "status": "success",
+        "name": "need_int",
+        "content": "1 validation error for Validation\ncount\n"
+      }
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1490547.0,
+        "ops_per_sec": 670.9
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 7858952.0,
+        "ops_per_sec": 127.2
+      }
+    }
+  },
+  {
+    "scenario": "wrap_tool_call",
+    "rs": {
+      "seen": [
+        [
+          "ToolCallRequest",
+          "add"
+        ]
+      ],
+      "status": "success",
+      "content": "3"
+    },
+    "lg": {
+      "seen": [
+        [
+          "ToolCallRequest",
+          "add"
+        ]
+      ],
+      "status": "success",
+      "content": "3"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 654838.0,
+        "ops_per_sec": 1527.1
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 6900544.0,
+        "ops_per_sec": 144.9
+      }
+    }
+  },
+  {
+    "scenario": "tasks_stream",
+    "rs": [
+      {
+        "keys": [
+          "id",
+          "input",
+          "name",
+          "triggers"
+        ],
+        "name": "a",
+        "input": {
+          "value": 0
+        },
+        "triggers": [
+          "branch:to:a"
+        ]
+      },
+      {
+        "keys": [
+          "error",
+          "id",
+          "interrupts",
+          "name",
+          "result"
+        ],
+        "name": "a",
+        "input": null,
+        "triggers": []
+      },
+      {
+        "keys": [
+          "id",
+          "input",
+          "name",
+          "triggers"
+        ],
+        "name": "b",
+        "input": {
+          "value": 1
+        },
+        "triggers": [
+          "branch:to:b"
+        ]
+      },
+      {
+        "keys": [
+          "error",
+          "id",
+          "interrupts",
+          "name",
+          "result"
+        ],
+        "name": "b",
+        "input": null,
+        "triggers": []
+      }
+    ],
+    "lg": [
+      {
+        "keys": [
+          "id",
+          "input",
+          "name",
+          "triggers"
+        ],
+        "name": "a",
+        "input": {
+          "value": 0
+        },
+        "triggers": [
+          "branch:to:a"
+        ]
+      },
+      {
+        "keys": [
+          "error",
+          "id",
+          "interrupts",
+          "name",
+          "result"
+        ],
+        "name": "a",
+        "input": null,
+        "triggers": []
+      },
+      {
+        "keys": [
+          "id",
+          "input",
+          "name",
+          "triggers"
+        ],
+        "name": "b",
+        "input": {
+          "value": 1
+        },
+        "triggers": [
+          "branch:to:b"
+        ]
+      },
+      {
+        "keys": [
+          "error",
+          "id",
+          "interrupts",
+          "name",
+          "result"
+        ],
+        "name": "b",
+        "input": null,
+        "triggers": []
+      }
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 283074.0,
+        "ops_per_sec": 3532.6
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1902233.0,
+        "ops_per_sec": 525.7
+      }
+    }
+  },
+  {
+    "scenario": "subgraph_stream",
+    "rs": {
+      "updates": [
+        [
+          [
+            "sub"
+          ],
+          {
+            "inner": {
+              "value": 7
+            }
+          }
+        ],
+        [
+          [],
+          {
+            "sub": {
+              "value": 7
+            }
+          }
+        ],
+        [
+          [],
+          {
+            "tail": {
+              "value": 9
+            }
+          }
+        ]
+      ],
+      "values": [
+        [
+          [],
+          {
+            "value": 0
+          }
+        ],
+        [
+          [
+            "sub"
+          ],
+          {
+            "value": 0
+          }
+        ],
+        [
+          [
+            "sub"
+          ],
+          {
+            "value": 7
+          }
+        ],
+        [
+          [],
+          {
+            "value": 7
+          }
+        ],
+        [
+          [],
+          {
+            "value": 9
+          }
+        ]
+      ]
+    },
+    "lg": {
+      "updates": [
+        [
+          [
+            "sub"
+          ],
+          {
+            "inner": {
+              "value": 7
+            }
+          }
+        ],
+        [
+          [],
+          {
+            "sub": {
+              "value": 7
+            }
+          }
+        ],
+        [
+          [],
+          {
+            "tail": {
+              "value": 9
+            }
+          }
+        ]
+      ],
+      "values": [
+        [
+          [],
+          {
+            "value": 0
+          }
+        ],
+        [
+          [
+            "sub"
+          ],
+          {
+            "value": 0
+          }
+        ],
+        [
+          [
+            "sub"
+          ],
+          {
+            "value": 7
+          }
+        ],
+        [
+          [],
+          {
+            "value": 7
+          }
+        ],
+        [
+          [],
+          {
+            "value": 9
+          }
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1098983.0,
+        "ops_per_sec": 909.9
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 5093970.0,
+        "ops_per_sec": 196.3
+      }
+    }
+  },
+  {
+    "scenario": "message_tokens",
+    "rs": [
+      {
+        "content": "hello",
+        "node": "model",
+        "step": 1,
+        "has_checkpoint_ns": true,
+        "path": [
+          "__pregel_pull",
+          "model"
+        ],
+        "triggers": [
+          "branch:to:model"
+        ]
+      },
+      {
+        "content": " ",
+        "node": "model",
+        "step": 1,
+        "has_checkpoint_ns": true,
+        "path": [
+          "__pregel_pull",
+          "model"
+        ],
+        "triggers": [
+          "branch:to:model"
+        ]
+      },
+      {
+        "content": "world",
+        "node": "model",
+        "step": 1,
+        "has_checkpoint_ns": true,
+        "path": [
+          "__pregel_pull",
+          "model"
+        ],
+        "triggers": [
+          "branch:to:model"
+        ]
+      }
+    ],
+    "lg": [
+      {
+        "content": "hello",
+        "node": "model",
+        "step": 1,
+        "has_checkpoint_ns": true,
+        "path": [
+          "__pregel_pull",
+          "model"
+        ],
+        "triggers": [
+          "branch:to:model"
+        ]
+      },
+      {
+        "content": " ",
+        "node": "model",
+        "step": 1,
+        "has_checkpoint_ns": true,
+        "path": [
+          "__pregel_pull",
+          "model"
+        ],
+        "triggers": [
+          "branch:to:model"
+        ]
+      },
+      {
+        "content": "world",
+        "node": "model",
+        "step": 1,
+        "has_checkpoint_ns": true,
+        "path": [
+          "__pregel_pull",
+          "model"
+        ],
+        "triggers": [
+          "branch:to:model"
+        ]
+      }
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1497515.0,
+        "ops_per_sec": 667.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3434543.0,
+        "ops_per_sec": 291.2
+      }
+    }
+  },
+  {
+    "scenario": "react_agent_loop",
+    "rs": [
+      {
+        "type": "user",
+        "content": "double 21",
+        "tool_calls": []
+      },
+      {
+        "type": "ai",
+        "content": "",
+        "tool_calls": [
+          "double"
+        ]
+      },
+      {
+        "type": "tool",
+        "content": "42",
+        "tool_calls": []
+      },
+      {
+        "type": "ai",
+        "content": "the answer is 42",
+        "tool_calls": []
+      }
+    ],
+    "lg": [
+      {
+        "type": "user",
+        "content": "double 21",
+        "tool_calls": []
+      },
+      {
+        "type": "ai",
+        "content": "",
+        "tool_calls": [
+          "double"
+        ]
+      },
+      {
+        "type": "tool",
+        "content": "42",
+        "tool_calls": []
+      },
+      {
+        "type": "ai",
+        "content": "the answer is 42",
+        "tool_calls": []
+      }
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 5101084.0,
+        "ops_per_sec": 196.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 13020597.0,
+        "ops_per_sec": 76.8
+      }
+    }
+  },
+  {
+    "scenario": "snapshot_shape",
+    "rs": {
+      "next": "tuple",
+      "interrupts": "tuple",
+      "tasks": "tuple",
+      "parents": {}
+    },
+    "lg": {
+      "next": "tuple",
+      "interrupts": "tuple",
+      "tasks": "tuple",
+      "parents": {}
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 189304.0,
+        "ops_per_sec": 5282.5
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3073012.0,
+        "ops_per_sec": 325.4
+      }
+    }
+  },
+  {
+    "scenario": "snapshot_objects",
+    "rs": {
+      "task_type": "PregelTask",
+      "task_name": "ask",
+      "task_path": [
+        "__pregel_pull",
+        "ask"
+      ],
+      "interrupt_type": "Interrupt",
+      "interrupt_value": "q?"
+    },
+    "lg": {
+      "task_type": "PregelTask",
+      "task_name": "ask",
+      "task_path": [
+        "__pregel_pull",
+        "ask"
+      ],
+      "interrupt_type": "Interrupt",
+      "interrupt_value": "q?"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 262872.0,
+        "ops_per_sec": 3804.1
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3326035.0,
+        "ops_per_sec": 300.7
+      }
+    }
+  },
+  {
+    "scenario": "policy_surface",
+    "rs": {
+      "retry_jitter": false,
+      "retry_on": true,
+      "cache_key_func": true,
+      "cache_ttl": 30.0,
+      "timeout_refresh_on": "auto",
+      "timeout_cls": "policy"
+    },
+    "lg": {
+      "retry_jitter": false,
+      "retry_on": true,
+      "cache_key_func": true,
+      "cache_ttl": 30,
+      "timeout_refresh_on": "auto",
+      "timeout_cls": "policy"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 2315.0,
+        "ops_per_sec": 431965.4
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 544.0,
+        "ops_per_sec": 1838235.3
+      }
+    }
+  },
+  {
+    "scenario": "store_surface",
+    "rs": {
+      "batch": [
+        {
+          "v": 1
+        },
+        null,
+        [
+          "k"
+        ],
+        [
+          [
+            "a"
+          ]
+        ]
+      ],
+      "namespace": [
+        "a"
+      ],
+      "namespace_type": "tuple",
+      "created_at_type": "datetime",
+      "supports_ttl": false,
+      "async_get": {
+        "v": 1
+      }
+    },
+    "lg": {
+      "batch": [
+        {
+          "v": 1
+        },
+        null,
+        [
+          "k"
+        ],
+        [
+          [
+            "a"
+          ]
+        ]
+      ],
+      "namespace": [
+        "a"
+      ],
+      "namespace_type": "tuple",
+      "created_at_type": "datetime",
+      "supports_ttl": false,
+      "async_get": {
+        "v": 1
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1199971.0,
+        "ops_per_sec": 833.4
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1038978.0,
+        "ops_per_sec": 962.5
+      }
+    }
+  },
+  {
+    "scenario": "saver_surface",
+    "rs": {
+      "get_tuple": true,
+      "list": true,
+      "delete_thread": true,
+      "get_next_version": true,
+      "copy_thread": true,
+      "aget_tuple": true,
+      "alist": true,
+      "adelete_thread": true,
+      "aput": true,
+      "aput_writes": true,
+      "acopy_thread": true
+    },
+    "lg": {
+      "get_tuple": true,
+      "list": true,
+      "delete_thread": true,
+      "get_next_version": true,
+      "copy_thread": true,
+      "aget_tuple": true,
+      "alist": true,
+      "adelete_thread": true,
+      "aput": true,
+      "aput_writes": true,
+      "acopy_thread": true
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 364.0,
+        "ops_per_sec": 2747253.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1939.0,
+        "ops_per_sec": 515729.8
+      }
+    }
+  },
+  {
+    "scenario": "retry_on",
+    "rs": {
+      "callable_true": 3,
+      "callable_false": 1,
+      "type": 3,
+      "type_miss": 1,
+      "sequence": 3,
+      "repr_type": "RetryPolicy(initial_interval=0.5, backoff_factor=2.0, max_interval=128.0, max_attempts=3, jitter=True, retry_on=<class 'ValueError'>)",
+      "repr_sequence": "RetryPolicy(initial_interval=0.5, backoff_factor=2.0, max_interval=128.0, max_attempts=3, jitter=True, retry_on=[<class 'ValueError'>, <class 'KeyError'>])"
+    },
+    "lg": {
+      "callable_true": 3,
+      "callable_false": 1,
+      "type": 3,
+      "type_miss": 1,
+      "sequence": 3,
+      "repr_type": "RetryPolicy(initial_interval=0.5, backoff_factor=2.0, max_interval=128.0, max_attempts=3, jitter=True, retry_on=<class 'ValueError'>)",
+      "repr_sequence": "RetryPolicy(initial_interval=0.5, backoff_factor=2.0, max_interval=128.0, max_attempts=3, jitter=True, retry_on=[<class 'ValueError'>, <class 'KeyError'>])"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 2644.0,
+        "ops_per_sec": 378214.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 599.0,
+        "ops_per_sec": 1669449.0
+      }
+    }
+  },
+  {
+    "scenario": "subgraph_debug",
+    "rs": {
+      "kinds": [
+        [
+          0,
+          "task"
+        ],
+        [
+          1,
+          "task"
+        ],
+        [
+          1,
+          "task_result"
+        ],
+        [
+          0,
+          "task_result"
+        ]
+      ],
+      "keys": [
+        "payload",
+        "step",
+        "timestamp",
+        "type"
+      ]
+    },
+    "lg": {
+      "kinds": [
+        [
+          0,
+          "task"
+        ],
+        [
+          1,
+          "task"
+        ],
+        [
+          1,
+          "task_result"
+        ],
+        [
+          0,
+          "task_result"
+        ]
+      ],
+      "keys": [
+        "payload",
+        "step",
+        "timestamp",
+        "type"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 311980.0,
+        "ops_per_sec": 3205.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 5123689.0,
+        "ops_per_sec": 195.2
+      }
+    }
+  },
+  {
+    "scenario": "tool_runtime",
+    "rs": {
+      "schema": [
+        "query"
+      ],
+      "content": "state=['messages']|cfg=True|writer=True"
+    },
+    "lg": {
+      "schema": [
+        "query"
+      ],
+      "content": "state=['messages']|cfg=True|writer=True"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 5107337.0,
+        "ops_per_sec": 195.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 20141001.0,
+        "ops_per_sec": 49.6
+      }
+    }
+  },
+  {
+    "scenario": "validation_errors",
+    "rs": [
+      {
+        "kind": "no_entry",
+        "error": "ValueError",
+        "message": "Graph must have an entrypoint: add at least one edge from START to another node"
+      },
+      {
+        "kind": "unknown_target",
+        "error": "ValueError",
+        "message": "Found edge ending at unknown node `b`"
+      },
+      {
+        "kind": "unknown_branch",
+        "error": "ValueError",
+        "message": "At 'a' node, 'condition' branch found unknown target 'other'"
+      },
+      {
+        "kind": "duplicate",
+        "error": "ValueError",
+        "message": "Node `a` already present."
+      }
+    ],
+    "lg": [
+      {
+        "kind": "no_entry",
+        "error": "ValueError",
+        "message": "Graph must have an entrypoint: add at least one edge from START to another node"
+      },
+      {
+        "kind": "unknown_target",
+        "error": "ValueError",
+        "message": "Found edge ending at unknown node `b`"
+      },
+      {
+        "kind": "unknown_branch",
+        "error": "ValueError",
+        "message": "At 'a' node, 'condition' branch found unknown target 'other'"
+      },
+      {
+        "kind": "duplicate",
+        "error": "ValueError",
+        "message": "Node `a` already present."
+      }
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 241250.0,
+        "ops_per_sec": 4145.1
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 387526.0,
+        "ops_per_sec": 2580.5
+      }
+    }
+  },
+  {
+    "scenario": "deprecations",
+    "rs": {
+      "validation_node": [
+        [
+          "LangGraphDeprecatedSinceV10",
+          "ValidationNode is deprecated. Please use `create_agent` from `langchain.agents` with custom tool error handling. Deprecated in LangGraph V1.0 to be removed in V2.0."
+        ]
+      ],
+      "message_graph": [
+        [
+          "LangGraphDeprecatedSinceV10",
+          "MessageGraph is deprecated in LangGraph v1.0.0, to be removed in v2.0.0. Please use StateGraph with a `messages` key instead. Deprecated in LangGraph V1.0 to be removed in V2.0."
+        ]
+      ]
+    },
+    "lg": {
+      "validation_node": [
+        [
+          "LangGraphDeprecatedSinceV10",
+          "ValidationNode is deprecated. Please use `create_agent` from `langchain.agents` with custom tool error handling. Deprecated in LangGraph V1.0 to be removed in V2.0."
+        ]
+      ],
+      "message_graph": [
+        [
+          "LangGraphDeprecatedSinceV10",
+          "MessageGraph is deprecated in LangGraph v1.0.0, to be removed in v2.0.0. Please use StateGraph with a `messages` key instead. Deprecated in LangGraph V1.0 to be removed in V2.0."
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 2800435.0,
+        "ops_per_sec": 357.1
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 2908283.0,
+        "ops_per_sec": 343.8
+      }
+    }
+  },
+  {
+    "scenario": "no_checkpointer",
+    "rs": {
+      "command_attrs": [
+        "PARENT",
+        "goto",
+        "graph",
+        "resume",
+        "update"
+      ],
+      "command_values": [
+        1,
+        {
+          "a": 2
+        },
+        "x",
+        null
+      ],
+      "invoke": {
+        "value": 1
+      },
+      "get_state": [
+        "ValueError",
+        "No checkpointer set"
+      ]
+    },
+    "lg": {
+      "command_attrs": [
+        "PARENT",
+        "goto",
+        "graph",
+        "resume",
+        "update"
+      ],
+      "command_values": [
+        1,
+        {
+          "a": 2
+        },
+        "x",
+        null
+      ],
+      "invoke": {
+        "value": 1
+      },
+      "get_state": [
+        "ValueError",
+        "No checkpointer set"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 218471.0,
+        "ops_per_sec": 4577.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1577421.0,
+        "ops_per_sec": 633.9
+      }
+    }
+  },
+  {
+    "scenario": "drawing",
+    "rs": {
+      "edges": [
+        [
+          "__start__",
+          "a",
+          false
+        ],
+        [
+          "a",
+          "b",
+          true
+        ],
+        [
+          "b",
+          "__end__",
+          false
+        ]
+      ],
+      "mermaid": "---\nconfig:\n  flowchart:\n    curve: linear\n---\ngraph TD;\n\t__start__([<p>__start__</p>]):::first\n\ta(a)\n\tb(b)\n\t__end__([<p>__end__</p>]):::last\n\t__start__ --> a;\n\ta -.-> b;\n\tb --> __end__;\n\tclassDef default fill:#f2f0ff,line-height:1.2\n\tclassDef first fill-opacity:0\n\tclassDef last fill:#bfb6fc\n"
+    },
+    "lg": {
+      "edges": [
+        [
+          "__start__",
+          "a",
+          false
+        ],
+        [
+          "a",
+          "b",
+          true
+        ],
+        [
+          "b",
+          "__end__",
+          false
+        ]
+      ],
+      "mermaid": "---\nconfig:\n  flowchart:\n    curve: linear\n---\ngraph TD;\n\t__start__([<p>__start__</p>]):::first\n\ta(a)\n\tb(b)\n\t__end__([<p>__end__</p>]):::last\n\t__start__ --> a;\n\ta -.-> b;\n\tb --> __end__;\n\tclassDef default fill:#f2f0ff,line-height:1.2\n\tclassDef first fill-opacity:0\n\tclassDef last fill:#bfb6fc\n"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 456623.0,
+        "ops_per_sec": 2190.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1391951.0,
+        "ops_per_sec": 718.4
+      }
+    }
+  },
+  {
+    "scenario": "context_schema",
+    "rs": {
+      "result": {
+        "value": 1
+      },
+      "context": "run_context_schema_scenario.<locals>.collect.<locals>.Ctx(user='ann')",
+      "context_schema": {
+        "properties": {
+          "user": {
+            "title": "User",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "title": "Ctx",
+        "type": "object"
+      }
+    },
+    "lg": {
+      "result": {
+        "value": 1
+      },
+      "context": "run_context_schema_scenario.<locals>.collect.<locals>.Ctx(user='ann')",
+      "context_schema": {
+        "properties": {
+          "user": {
+            "title": "User",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "title": "Ctx",
+        "type": "object"
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1402029.0,
+        "ops_per_sec": 713.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 2847280.0,
+        "ops_per_sec": 351.2
+      }
+    }
+  },
+  {
+    "scenario": "python_state",
+    "rs": {
+      "point": [
+        "Point",
+        "run_python_state_scenario.<locals>.collect.<locals>.Point(x=3)"
+      ],
+      "tag": [
+        "frozenset",
+        [
+          "a"
+        ]
+      ]
+    },
+    "lg": {
+      "point": [
+        "Point",
+        "run_python_state_scenario.<locals>.collect.<locals>.Point(x=3)"
+      ],
+      "tag": [
+        "frozenset",
+        [
+          "a"
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 632246.0,
+        "ops_per_sec": 1581.7
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1851782.0,
+        "ops_per_sec": 540.0
+      }
+    }
+  },
+  {
+    "scenario": "unknown_channels",
+    "rs": {
+      "with_unknown_input": {
+        "value": 2
+      }
+    },
+    "lg": {
+      "with_unknown_input": {
+        "value": 2
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 196839.0,
+        "ops_per_sec": 5080.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 2058829.0,
+        "ops_per_sec": 485.7
+      }
+    }
+  },
+  {
+    "scenario": "store_item",
+    "rs": {
+      "type": "Item",
+      "namespace": [
+        "n",
+        "sub"
+      ],
+      "namespace_is_tuple": true,
+      "created_tz": "UTC",
+      "utc": true,
+      "dict": {
+        "namespace": [
+          "n",
+          "sub"
+        ],
+        "key": "k",
+        "value": {
+          "v": 1
+        }
+      },
+      "search_type": "SearchItem"
+    },
+    "lg": {
+      "type": "Item",
+      "namespace": [
+        "n",
+        "sub"
+      ],
+      "namespace_is_tuple": true,
+      "created_tz": "UTC",
+      "utc": true,
+      "dict": {
+        "namespace": [
+          "n",
+          "sub"
+        ],
+        "key": "k",
+        "value": {
+          "v": 1
+        }
+      },
+      "search_type": "SearchItem"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 48142.0,
+        "ops_per_sec": 20771.9
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 29430.0,
+        "ops_per_sec": 33978.9
+      }
+    }
+  },
+  {
+    "scenario": "delta_history",
+    "rs": {
+      "channels": [
+        "log",
+        "value"
+      ],
+      "keys": [
+        "seed",
+        "writes"
+      ],
+      "value": 1,
+      "log": [
+        "b"
+      ],
+      "empty": {}
+    },
+    "lg": {
+      "channels": [
+        "log",
+        "value"
+      ],
+      "keys": [
+        "seed",
+        "writes"
+      ],
+      "value": 1,
+      "log": [
+        "b"
+      ],
+      "empty": {}
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 242924.0,
+        "ops_per_sec": 4116.5
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4235398.0,
+        "ops_per_sec": 236.1
+      }
+    }
+  },
+  {
+    "scenario": "audit_regressions",
+    "rs": {
+      "routing": [
+        "tools",
+        "__end__"
+      ],
+      "stream": [
+        {
+          "a": {
+            "value": 1
+          }
+        }
+      ],
+      "retry_attempts": 1
+    },
+    "lg": {
+      "routing": [
+        "tools",
+        "__end__"
+      ],
+      "stream": [
+        {
+          "a": {
+            "value": 1
+          }
+        }
+      ],
+      "retry_attempts": 1
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1238123.0,
+        "ops_per_sec": 807.7
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 2561713.0,
+        "ops_per_sec": 390.4
+      }
+    }
+  },
+  {
+    "scenario": "message_ids",
+    "rs": {
+      "contents": [
+        "hi",
+        "new"
+      ],
+      "ids_present": true
+    },
+    "lg": {
+      "contents": [
+        "hi",
+        "new"
+      ],
+      "ids_present": true
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 372196.0,
+        "ops_per_sec": 2686.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1759560.0,
+        "ops_per_sec": 568.3
+      }
+    }
+  },
+  {
+    "scenario": "incremental_stream",
+    "rs": {
+      "nodes": [
+        "x",
+        "y"
+      ],
+      "incremental": true
+    },
+    "lg": {
+      "nodes": [
+        "x",
+        "y"
+      ],
+      "incremental": true
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 302601417.0,
+        "ops_per_sec": 3.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 302859784.0,
+        "ops_per_sec": 3.3
+      }
+    }
+  },
+  {
+    "scenario": "task_result",
+    "rs": {
+      "results": {
+        "a": {
+          "seen": [
+            "a"
+          ]
+        },
+        "b": {
+          "seen": [
+            "b"
+          ]
+        }
+      }
+    },
+    "lg": {
+      "results": {
+        "a": {
+          "seen": [
+            "a"
+          ]
+        },
+        "b": {
+          "seen": [
+            "b"
+          ]
+        }
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 418630.0,
+        "ops_per_sec": 2388.7
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4601043.0,
+        "ops_per_sec": 217.3
+      }
+    }
+  },
+  {
+    "scenario": "single_mode_list",
+    "rs": {
+      "listed": [
+        [
+          "updates",
+          {
+            "a": {
+              "value": 1
+            }
+          }
+        ]
+      ],
+      "scalar": [
+        {
+          "a": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    "lg": {
+      "listed": [
+        [
+          "updates",
+          {
+            "a": {
+              "value": 1
+            }
+          }
+        ]
+      ],
+      "scalar": [
+        {
+          "a": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 1081051.0,
+        "ops_per_sec": 925.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1682778.0,
+        "ops_per_sec": 594.3
+      }
+    }
+  },
+  {
+    "scenario": "remove_message",
+    "rs": {
+      "after_drop": [
+        "b"
+      ],
+      "missing": [
+        "ValueError",
+        "Attempting to delete a message with an ID that doesn't exist ('nope')"
+      ]
+    },
+    "lg": {
+      "after_drop": [
+        "b"
+      ],
+      "missing": [
+        "ValueError",
+        "Attempting to delete a message with an ID that doesn't exist ('nope')"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 564866.0,
+        "ops_per_sec": 1770.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 2859300.0,
+        "ops_per_sec": 349.7
+      }
+    }
+  },
+  {
+    "scenario": "message_mutation",
+    "rs": {
+      "readd": [
+        [
+          "a2",
+          "1"
+        ],
+        [
+          "b",
+          "2"
+        ]
+      ],
+      "twice": [
+        [
+          "b",
+          "2"
+        ]
+      ],
+      "clear": [
+        [
+          "fresh",
+          "f"
+        ]
+      ]
+    },
+    "lg": {
+      "readd": [
+        [
+          "a2",
+          "1"
+        ],
+        [
+          "b",
+          "2"
+        ]
+      ],
+      "twice": [
+        [
+          "b",
+          "2"
+        ]
+      ],
+      "clear": [
+        [
+          "fresh",
+          "f"
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 922925.0,
+        "ops_per_sec": 1083.5
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3388622.0,
+        "ops_per_sec": 295.1
+      }
+    }
+  },
+  {
+    "scenario": "add_messages_function",
+    "rs": {
+      "callable": true,
+      "merged": [
+        [
+          "a2",
+          "1"
+        ],
+        [
+          "b",
+          "2"
+        ]
+      ],
+      "removed": [
+        "b"
+      ],
+      "missing": [
+        "ValueError",
+        "Attempting to delete a message with an ID that doesn't exist ('nope')"
+      ],
+      "tuples": [
+        [
+          "HumanMessage",
+          "hi"
+        ]
+      ],
+      "single": [
+        [
+          "HumanMessage",
+          "hi"
+        ]
+      ],
+      "round_trip": [
+        [
+          "HumanMessage",
+          "x-1"
+        ]
+      ]
+    },
+    "lg": {
+      "callable": true,
+      "merged": [
+        [
+          "a2",
+          "1"
+        ],
+        [
+          "b",
+          "2"
+        ]
+      ],
+      "removed": [
+        "b"
+      ],
+      "missing": [
+        "ValueError",
+        "Attempting to delete a message with an ID that doesn't exist ('nope')"
+      ],
+      "tuples": [
+        [
+          "HumanMessage",
+          "hi"
+        ]
+      ],
+      "single": [
+        [
+          "HumanMessage",
+          "hi"
+        ]
+      ],
+      "round_trip": [
+        [
+          "HumanMessage",
+          "x-1"
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 481029.0,
+        "ops_per_sec": 2078.9
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1785573.0,
+        "ops_per_sec": 560.0
+      }
+    }
+  },
+  {
+    "scenario": "interrupt_schema",
+    "rs": {
+      "pauses": [
+        [
+          "first?"
+        ],
+        [
+          "second?"
+        ]
+      ],
+      "final": [
+        "A",
+        "B"
+      ],
+      "coerced": [
+        "Answer",
+        "hi"
+      ]
+    },
+    "lg": {
+      "pauses": [
+        [
+          "first?"
+        ],
+        [
+          "second?"
+        ]
+      ],
+      "final": [
+        "A",
+        "B"
+      ],
+      "coerced": [
+        "Answer",
+        "hi"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 2541385.0,
+        "ops_per_sec": 393.5
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 11951739.0,
+        "ops_per_sec": 83.7
+      }
+    }
+  },
+  {
+    "scenario": "interrupt_validation",
+    "rs": {
+      "rejected": [
+        "ValidationError",
+        true,
+        [
+          "n"
+        ]
+      ],
+      "coerced": {
+        "ok": true
+      },
+      "raw_schema": {
+        "n": "not-an-int"
+      }
+    },
+    "lg": {
+      "rejected": [
+        "ValidationError",
+        true,
+        [
+          "n"
+        ]
+      ],
+      "coerced": {
+        "ok": true
+      },
+      "raw_schema": {
+        "n": "not-an-int"
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 2331003.0,
+        "ops_per_sec": 429.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 11538624.0,
+        "ops_per_sec": 86.7
+      }
+    }
+  },
+  {
+    "scenario": "interrupt_object",
+    "rs": {
+      "eq": true,
+      "in_list": true,
+      "hashable": false,
+      "repr": "Interrupt(value='v', id='placeholder-id', response_schema=None)",
+      "ambiguous": "RuntimeError"
+    },
+    "lg": {
+      "eq": true,
+      "in_list": true,
+      "hashable": false,
+      "repr": "Interrupt(value='v', id='placeholder-id', response_schema=None)",
+      "ambiguous": "RuntimeError"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 418692.0,
+        "ops_per_sec": 2388.4
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4674713.0,
+        "ops_per_sec": 213.9
+      }
+    }
+  },
+  {
+    "scenario": "checkpoint_shape",
+    "rs": {
+      "rows": [
+        [
+          4,
+          "loop",
+          {
+            "value": 11
+          },
+          []
+        ],
+        [
+          3,
+          "loop",
+          {
+            "value": 10
+          },
+          [
+            "a"
+          ]
+        ],
+        [
+          2,
+          "input",
+          {
+            "value": 1
+          },
+          [
+            "__start__"
+          ]
+        ],
+        [
+          1,
+          "loop",
+          {
+            "value": 1
+          },
+          []
+        ],
+        [
+          0,
+          "loop",
+          {
+            "value": 0
+          },
+          [
+            "a"
+          ]
+        ],
+        [
+          -1,
+          "input",
+          {},
+          [
+            "__start__"
+          ]
+        ]
+      ]
+    },
+    "lg": {
+      "rows": [
+        [
+          4,
+          "loop",
+          {
+            "value": 11
+          },
+          []
+        ],
+        [
+          3,
+          "loop",
+          {
+            "value": 10
+          },
+          [
+            "a"
+          ]
+        ],
+        [
+          2,
+          "input",
+          {
+            "value": 1
+          },
+          [
+            "__start__"
+          ]
+        ],
+        [
+          1,
+          "loop",
+          {
+            "value": 1
+          },
+          []
+        ],
+        [
+          0,
+          "loop",
+          {
+            "value": 0
+          },
+          [
+            "a"
+          ]
+        ],
+        [
+          -1,
+          "input",
+          {},
+          [
+            "__start__"
+          ]
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 309740.0,
+        "ops_per_sec": 3228.5
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 5519195.0,
+        "ops_per_sec": 181.2
+      }
+    }
+  },
+  {
+    "scenario": "stream_events",
+    "rs": {
+      "sequence": [
+        [
+          "on_chain_start",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "a"
+        ],
+        [
+          "on_chain_stream",
+          "a"
+        ],
+        [
+          "on_chain_end",
+          "a"
+        ],
+        [
+          "on_chain_stream",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "b"
+        ],
+        [
+          "on_chain_stream",
+          "b"
+        ],
+        [
+          "on_chain_end",
+          "b"
+        ],
+        [
+          "on_chain_stream",
+          "LangGraph"
+        ],
+        [
+          "on_chain_end",
+          "LangGraph"
+        ]
+      ],
+      "graph_chunks": 2,
+      "metadata": [
+        [
+          "langgraph",
+          null,
+          null
+        ],
+        [
+          "langgraph",
+          "a",
+          1
+        ],
+        [
+          "langgraph",
+          "a",
+          1
+        ],
+        [
+          "langgraph",
+          "a",
+          1
+        ],
+        [
+          "langgraph",
+          null,
+          null
+        ],
+        [
+          "langgraph",
+          "b",
+          2
+        ],
+        [
+          "langgraph",
+          "b",
+          2
+        ],
+        [
+          "langgraph",
+          "b",
+          2
+        ],
+        [
+          "langgraph",
+          null,
+          null
+        ],
+        [
+          "langgraph",
+          null,
+          null
+        ]
+      ]
+    },
+    "lg": {
+      "sequence": [
+        [
+          "on_chain_start",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "a"
+        ],
+        [
+          "on_chain_stream",
+          "a"
+        ],
+        [
+          "on_chain_end",
+          "a"
+        ],
+        [
+          "on_chain_stream",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "b"
+        ],
+        [
+          "on_chain_stream",
+          "b"
+        ],
+        [
+          "on_chain_end",
+          "b"
+        ],
+        [
+          "on_chain_stream",
+          "LangGraph"
+        ],
+        [
+          "on_chain_end",
+          "LangGraph"
+        ]
+      ],
+      "graph_chunks": 2,
+      "metadata": [
+        [
+          "langgraph",
+          null,
+          null
+        ],
+        [
+          "langgraph",
+          "a",
+          1
+        ],
+        [
+          "langgraph",
+          "a",
+          1
+        ],
+        [
+          "langgraph",
+          "a",
+          1
+        ],
+        [
+          "langgraph",
+          null,
+          null
+        ],
+        [
+          "langgraph",
+          "b",
+          2
+        ],
+        [
+          "langgraph",
+          "b",
+          2
+        ],
+        [
+          "langgraph",
+          "b",
+          2
+        ],
+        [
+          "langgraph",
+          null,
+          null
+        ],
+        [
+          "langgraph",
+          null,
+          null
+        ]
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 4842674.0,
+        "ops_per_sec": 206.5
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 5053131.0,
+        "ops_per_sec": 197.9
+      }
+    }
+  },
+  {
+    "scenario": "subgraph_events",
+    "rs": {
+      "sequence": [
+        [
+          "on_chain_start",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "sub"
+        ],
+        [
+          "on_chain_start",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "c"
+        ],
+        [
+          "on_chain_stream",
+          "c"
+        ],
+        [
+          "on_chain_end",
+          "c"
+        ],
+        [
+          "on_chain_end",
+          "LangGraph"
+        ],
+        [
+          "on_chain_stream",
+          "sub"
+        ],
+        [
+          "on_chain_end",
+          "sub"
+        ],
+        [
+          "on_chain_stream",
+          "LangGraph"
+        ],
+        [
+          "on_chain_end",
+          "LangGraph"
+        ]
+      ],
+      "depths": [
+        [
+          "LangGraph",
+          0
+        ],
+        [
+          "sub",
+          1
+        ],
+        [
+          "LangGraph",
+          2
+        ],
+        [
+          "c",
+          3
+        ],
+        [
+          "c",
+          3
+        ],
+        [
+          "c",
+          3
+        ],
+        [
+          "LangGraph",
+          2
+        ],
+        [
+          "sub",
+          1
+        ],
+        [
+          "sub",
+          1
+        ],
+        [
+          "LangGraph",
+          0
+        ],
+        [
+          "LangGraph",
+          0
+        ]
+      ],
+      "chunks": [
+        {
+          "sub": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    "lg": {
+      "sequence": [
+        [
+          "on_chain_start",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "sub"
+        ],
+        [
+          "on_chain_start",
+          "LangGraph"
+        ],
+        [
+          "on_chain_start",
+          "c"
+        ],
+        [
+          "on_chain_stream",
+          "c"
+        ],
+        [
+          "on_chain_end",
+          "c"
+        ],
+        [
+          "on_chain_end",
+          "LangGraph"
+        ],
+        [
+          "on_chain_stream",
+          "sub"
+        ],
+        [
+          "on_chain_end",
+          "sub"
+        ],
+        [
+          "on_chain_stream",
+          "LangGraph"
+        ],
+        [
+          "on_chain_end",
+          "LangGraph"
+        ]
+      ],
+      "depths": [
+        [
+          "LangGraph",
+          0
+        ],
+        [
+          "sub",
+          1
+        ],
+        [
+          "LangGraph",
+          2
+        ],
+        [
+          "c",
+          3
+        ],
+        [
+          "c",
+          3
+        ],
+        [
+          "c",
+          3
+        ],
+        [
+          "LangGraph",
+          2
+        ],
+        [
+          "sub",
+          1
+        ],
+        [
+          "sub",
+          1
+        ],
+        [
+          "LangGraph",
+          0
+        ],
+        [
+          "LangGraph",
+          0
+        ]
+      ],
+      "chunks": [
+        {
+          "sub": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 4631724.0,
+        "ops_per_sec": 215.9
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 6595249.0,
+        "ops_per_sec": 151.6
+      }
+    }
+  },
+  {
+    "scenario": "error_types",
+    "rs": {
+      "error": "InvalidUpdateError",
+      "fresh": {
+        "seen": {},
+        "value": 1
+      }
+    },
+    "lg": {
+      "error": "InvalidUpdateError",
+      "fresh": {
+        "value": 1,
+        "seen": {}
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 456761.0,
+        "ops_per_sec": 2189.3
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4845835.0,
+        "ops_per_sec": 206.4
+      }
+    }
+  },
+  {
+    "scenario": "checkpoint_history",
+    "rs": [
+      {
+        "step": 2,
+        "source": "loop",
+        "values": {
+          "value": 2
+        },
+        "next": []
+      },
+      {
+        "step": 1,
+        "source": "loop",
+        "values": {
+          "value": 1
+        },
+        "next": [
+          "b"
+        ]
+      },
+      {
+        "step": 0,
+        "source": "loop",
+        "values": {
+          "value": 0
+        },
+        "next": [
+          "a"
+        ]
+      },
+      {
+        "step": -1,
+        "source": "input",
+        "values": {},
+        "next": [
+          "__start__"
+        ]
+      }
+    ],
+    "lg": [
+      {
+        "step": 2,
+        "source": "loop",
+        "values": {
+          "value": 2
+        },
+        "next": []
+      },
+      {
+        "step": 1,
+        "source": "loop",
+        "values": {
+          "value": 1
+        },
+        "next": [
+          "b"
+        ]
+      },
+      {
+        "step": 0,
+        "source": "loop",
+        "values": {
+          "value": 0
+        },
+        "next": [
+          "a"
+        ]
+      },
+      {
+        "step": -1,
+        "source": "input",
+        "values": {},
+        "next": [
+          "__start__"
+        ]
+      }
+    ],
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 244330.0,
+        "ops_per_sec": 4092.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 4012190.0,
+        "ops_per_sec": 249.2
+      }
+    }
+  },
+  {
+    "scenario": "defer",
+    "rs": {
+      "log": [
+        "e"
+      ],
+      "value": 1
+    },
+    "lg": {
+      "log": [
+        "e"
+      ],
+      "value": 1
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 280195.0,
+        "ops_per_sec": 3568.9
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1998313.0,
+        "ops_per_sec": 500.4
+      }
+    }
+  },
+  {
+    "scenario": "tool_interrupt",
+    "rs": {
+      "interrupts": [
+        {
+          "question": "why?"
+        }
+      ],
+      "tail": [
+        "answer=yes",
+        "done"
+      ]
+    },
+    "lg": {
+      "interrupts": [
+        {
+          "question": "why?"
+        }
+      ],
+      "tail": [
+        "answer=yes",
+        "done"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 5649324.0,
+        "ops_per_sec": 177.0
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 12686263.0,
+        "ops_per_sec": 78.8
+      }
+    }
+  },
+  {
+    "scenario": "node_exception",
+    "rs": {
+      "type": "ValueError",
+      "message": "kaboom"
+    },
+    "lg": {
+      "type": "ValueError",
+      "message": "kaboom"
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 83152.0,
+        "ops_per_sec": 12026.2
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1567960.0,
+        "ops_per_sec": 637.8
+      }
+    }
+  },
+  {
+    "scenario": "failed_task",
+    "rs": {
+      "values": {
+        "value": 1
+      },
+      "next": [
+        "b"
+      ],
+      "tasks": [
+        [
+          "b",
+          "ValueError('kaboom')"
+        ]
+      ],
+      "steps": [
+        1,
+        0,
+        -1
+      ]
+    },
+    "lg": {
+      "values": {
+        "value": 1
+      },
+      "next": [
+        "b"
+      ],
+      "tasks": [
+        [
+          "b",
+          "ValueError('kaboom')"
+        ]
+      ],
+      "steps": [
+        1,
+        0,
+        -1
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 363943.0,
+        "ops_per_sec": 2747.7
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 5870545.0,
+        "ops_per_sec": 170.3
+      }
+    }
+  },
+  {
+    "scenario": "get_config",
+    "rs": {
+      "keys": [
+        "callbacks",
+        "configurable",
+        "metadata",
+        "tags"
+      ],
+      "thread": "cfg",
+      "tags": [
+        "t1"
+      ],
+      "metadata": {
+        "langgraph_checkpoint_ns": "n",
+        "langgraph_node": "n",
+        "langgraph_path": [
+          "__pregel_pull",
+          "n"
+        ],
+        "langgraph_step": 1,
+        "langgraph_triggers": [
+          "branch:to:n"
+        ],
+        "m": 1,
+        "thread_id": "cfg"
+      }
+    },
+    "lg": {
+      "keys": [
+        "callbacks",
+        "configurable",
+        "metadata",
+        "tags"
+      ],
+      "thread": "cfg",
+      "tags": [
+        "t1"
+      ],
+      "metadata": {
+        "m": 1,
+        "thread_id": "cfg",
+        "langgraph_step": 1,
+        "langgraph_node": "n",
+        "langgraph_triggers": [
+          "branch:to:n"
+        ],
+        "langgraph_path": [
+          "__pregel_pull",
+          "n"
+        ],
+        "langgraph_checkpoint_ns": "n"
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 220594.0,
+        "ops_per_sec": 4533.2
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 3883495.0,
+        "ops_per_sec": 257.5
+      }
+    }
+  },
+  {
+    "scenario": "react_helper",
+    "rs": {
+      "nodes": [
+        "__end__",
+        "__start__",
+        "agent",
+        "tools"
+      ],
+      "length": 4,
+      "tool_contents": [
+        "3"
+      ]
+    },
+    "lg": {
+      "nodes": [
+        "__end__",
+        "__start__",
+        "agent",
+        "tools"
+      ],
+      "length": 4,
+      "tool_contents": [
+        "3"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 7472243.0,
+        "ops_per_sec": 133.8
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 11302675.0,
+        "ops_per_sec": 88.5
+      }
+    }
+  },
+  {
+    "scenario": "message_objects",
+    "rs": {
+      "types": [
+        "HumanMessage",
+        "AIMessage"
+      ],
+      "contents": [
+        "hi",
+        "hello"
+      ],
+      "roles": [
+        "human",
+        "ai"
+      ]
+    },
+    "lg": {
+      "types": [
+        "HumanMessage",
+        "AIMessage"
+      ],
+      "contents": [
+        "hi",
+        "hello"
+      ],
+      "roles": [
+        "human",
+        "ai"
+      ]
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 228247.0,
+        "ops_per_sec": 4381.2
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1277517.0,
+        "ops_per_sec": 782.8
+      }
+    }
+  },
+  {
+    "scenario": "saver_surface",
+    "rs": {
+      "get_tuple": true,
+      "list": true,
+      "delete_thread": true,
+      "get_next_version": true,
+      "copy_thread": true,
+      "aget_tuple": true,
+      "alist": true,
+      "adelete_thread": true,
+      "aput": true,
+      "aput_writes": true,
+      "acopy_thread": true
+    },
+    "lg": {
+      "get_tuple": true,
+      "list": true,
+      "delete_thread": true,
+      "get_next_version": true,
+      "copy_thread": true,
+      "aget_tuple": true,
+      "alist": true,
+      "adelete_thread": true,
+      "aput": true,
+      "aput_writes": true,
+      "acopy_thread": true
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 212.0,
+        "ops_per_sec": 4716981.6
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 1111.0,
+        "ops_per_sec": 900090.0
+      }
+    }
+  },
+  {
+    "scenario": "subgraph_interrupt",
+    "rs": {
+      "error": null,
+      "value": {
+        "value": 5
+      }
+    },
+    "lg": {
+      "error": null,
+      "value": {
+        "value": 5
+      }
+    },
+    "equivalent": true,
+    "bench": {
+      "rs": {
+        "iterations": 100,
+        "ns_per_op": 132491.0,
+        "ops_per_sec": 7547.7
+      },
+      "lg": {
+        "iterations": 100,
+        "ns_per_op": 9665772.0,
+        "ops_per_sec": 103.5
       }
     }
   },
@@ -930,13 +4878,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 128717.0,
-        "ops_per_sec": 7769.0
+        "ns_per_op": 155452.0,
+        "ops_per_sec": 6432.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2724449.0,
-        "ops_per_sec": 367.0
+        "ns_per_op": 2483432.0,
+        "ops_per_sec": 402.7
       }
     }
   },
@@ -956,13 +4904,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1270195.0,
-        "ops_per_sec": 787.3
+        "ns_per_op": 1993811.0,
+        "ops_per_sec": 501.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7137769.0,
-        "ops_per_sec": 140.1
+        "ns_per_op": 6143583.0,
+        "ops_per_sec": 162.8
       }
     }
   },
@@ -984,36 +4932,45 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 145195.0,
-        "ops_per_sec": 6887.3
+        "ns_per_op": 177639.0,
+        "ops_per_sec": 5629.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4235207.0,
-        "ops_per_sec": 236.1
+        "ns_per_op": 3777179.0,
+        "ops_per_sec": 264.7
       }
     }
   },
   {
     "scenario": "update_state",
     "rs": {
-      "value": 42
+      "values": {
+        "value": 42
+      },
+      "config": [
+        "configurable"
+      ]
     },
     "lg": {
-      "value": 42
+      "values": {
+        "value": 42
+      },
+      "config": [
+        "configurable"
+      ]
     },
     "equivalent": true,
-    "note": "language API shape differs (snapshot vs config); state matches",
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 83961.0,
-        "ops_per_sec": 11910.3
+        "ns_per_op": 58608.0,
+        "ops_per_sec": 17062.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3096396.0,
-        "ops_per_sec": 323.0
+        "ns_per_op": 2253414.0,
+        "ops_per_sec": 443.8
       }
     }
   },
@@ -1026,13 +4983,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 53782.0,
-        "ops_per_sec": 18593.6
+        "ns_per_op": 2317654.0,
+        "ops_per_sec": 431.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 18205015.0,
-        "ops_per_sec": 54.9
+        "ns_per_op": 12388079.0,
+        "ops_per_sec": 80.7
       }
     }
   },
@@ -1048,13 +5005,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 67545.0,
-        "ops_per_sec": 14804.9
+        "ns_per_op": 29051.0,
+        "ops_per_sec": 34422.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2207883.0,
-        "ops_per_sec": 452.9
+        "ns_per_op": 1431691.0,
+        "ops_per_sec": 698.5
       }
     }
   },
@@ -1076,13 +5033,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 213791.0,
-        "ops_per_sec": 4677.5
+        "ns_per_op": 152901.0,
+        "ops_per_sec": 6540.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 8520554.0,
-        "ops_per_sec": 117.4
+        "ns_per_op": 6274810.0,
+        "ops_per_sec": 159.4
       }
     }
   },
@@ -1098,13 +5055,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 50181.0,
-        "ops_per_sec": 19927.9
+        "ns_per_op": 37273.0,
+        "ops_per_sec": 26829.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2459566.0,
-        "ops_per_sec": 406.6
+        "ns_per_op": 1525691.0,
+        "ops_per_sec": 655.4
       }
     }
   }

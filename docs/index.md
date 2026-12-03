@@ -8,7 +8,7 @@ orchestrating LLM agents and workflows.
   supersteps, and can pause for a human and resume where it stopped.
 - No hidden globals in the default path; async is opt-in (`AsyncStateGraph` / the `async` feature).
 - Python bindings ship with it: `import langgraph_rs` replaces `import langgraph` (API aligned
-  with LangGraph 1.2.22).
+  with LangGraph 1.2.25).
 
 ## Install
 
@@ -94,7 +94,7 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 ## Verification
 
 The repository ships three layers of verification: the Python test suite, parity scenarios
-diffed against real LangGraph 1.2.22, and `examples/` with three equivalent implementations per
+diffed against real LangGraph 1.2.25, and `examples/` with three equivalent implementations per
 feature (LangGraph / Python bindings / native Rust) plus a comparison script.
 
 ```powershell

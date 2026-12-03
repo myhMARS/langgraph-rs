@@ -204,7 +204,7 @@ class StateSnapshot(NamedTuple):
 fill_unsupported(globals(), _MISSING)
 
 StreamMode = Literal[
-    "values", "updates", "checkpoints", "tasks", "debug", "messages", "custom"
+    "values", "updates", "checkpoints", "tasks", "debug", "messages", "custom", "tools"
 ]
 """How the stream method should emit outputs (LangGraph's `StreamMode`)."""
 

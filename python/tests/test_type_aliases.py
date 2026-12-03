@@ -29,7 +29,7 @@ class TypeAliasTest(unittest.TestCase):
     def test_stream_mode_is_the_same_literal(self):
         self.assertEqual(
             str(rs_types.StreamMode),
-            "typing.Literal['values', 'updates', 'checkpoints', 'tasks', 'debug', 'messages', 'custom']",
+            "typing.Literal['values', 'updates', 'checkpoints', 'tasks', 'debug', 'messages', 'custom', 'tools']",
         )
 
     def test_all_is_the_wildcard_literal(self):

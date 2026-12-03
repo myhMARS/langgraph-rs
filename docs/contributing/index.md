@@ -53,7 +53,7 @@ benchmarks/         parity scenarios and measurements
    binding, not a dependency. `grep -rn "langgraph_rs" src/` must stay clean apart from comments.
 3. **Docs follow the code.** If you add a page or snippet, `python/check_docs_snippets.py` runs it in
    CI; a paragraph that describes behaviour the code does not have is a bug.
-4. **Keep the compatibility page honest.** If a behaviour diverges from LangGraph 1.2.22, add a row
+4. **Keep the compatibility page honest.** If a behaviour diverges from LangGraph 1.2.25, add a row
    to [Compatibility](../compatibility.md) with both sides' behaviour.
 
 ## Commit messages
