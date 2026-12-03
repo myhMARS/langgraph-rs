@@ -24,6 +24,8 @@ theme:
     - navigation.sections
     - navigation.top
     - navigation.footer
+    - navigation.path
+    - navigation.indexes
     - search.suggest
     - search.highlight
     - content.code.copy
@@ -34,12 +36,10 @@ theme:
       scheme: default
       toggle:
         icon: material/weather-night
-        name: 切换到深色
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       toggle:
         icon: material/weather-sunny
-        name: 切换到浅色
 
 markdown_extensions:
   - admonition

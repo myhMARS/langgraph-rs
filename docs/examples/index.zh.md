@@ -1,11 +1,95 @@
 # 示例
 
-<p class="subtitle">十二个可直接运行的片段，覆盖全部能力面。</p>
+<p class="subtitle">十个可直接运行的示例，覆盖全部能力面。</p>
 
 每个片段都独立可运行（`PYTHONPATH` 指向组装好的包即可），右侧注释是实际输出。
 
 更完整的对照 demo（同一功能的 **LangGraph 参考实现 / Python 绑定 / Rust 原生** 三份等价代码 + 一致性校验脚本）
 在仓库的 [`examples/`](https://github.com/myhMARS/langgraph-rs/tree/master/examples) 目录下。
+
+<div class="grid cards" markdown>
+
+-   __1. 最小状态图__
+
+    ---
+
+    一个节点、一条边、一个有类型的通道。
+
+    [:octicons-arrow-right-24: 阅读](#1)
+
+-   __2. 通道与 reducer__
+
+    ---
+
+    `last_value`、自定义 reducer，以及未写入通道的默认值。
+
+    [:octicons-arrow-right-24: 阅读](#2-reducer)
+
+-   __3. 条件路由__
+
+    ---
+
+    路由到条件满足为止的循环。
+
+    [:octicons-arrow-right-24: 阅读](#3)
+
+-   __4. 中断__
+
+    ---
+
+    在节点内暂停、查看状态、带着答案继续。
+
+    [:octicons-arrow-right-24: 阅读](#4-human-in-the-loop)
+
+-   __5. 流式输出__
+
+    ---
+
+    一次运行里的 `values`、`updates` 与 `custom` 数据块。
+
+    [:octicons-arrow-right-24: 阅读](#5)
+
+-   __6. 检查点与时间旅行__
+
+    ---
+
+    重放一个线程，并从更早的步骤分叉。
+
+    [:octicons-arrow-right-24: 阅读](#6)
+
+-   __7. 并行与 `Send`__
+
+    ---
+
+    同一 super-step 里的两个节点，然后按元素扇出。
+
+    [:octicons-arrow-right-24: 阅读](#7-send)
+
+-   __8. 记忆__
+
+    ---
+
+    把跨线程的事实放进 store。
+
+    [:octicons-arrow-right-24: 阅读](#8-store)
+
+-   __9. 异步节点__
+
+    ---
+
+    await 节点，并并发执行 super-step。
+
+    [:octicons-arrow-right-24: 阅读](#9)
+
+-   __10. 协作式停止__
+
+    ---
+
+    在 super-step 边界停下，保留已完成的工作。
+
+    [:octicons-arrow-right-24: 阅读](#10)
+
+</div>
 
 ## 1. 最小状态图
 

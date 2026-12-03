@@ -1,6 +1,90 @@
 # Examples
 
-<p class="subtitle">Twelve runnable snippets covering the whole surface.</p>
+<p class="subtitle">Ten runnable examples covering the whole surface.</p>
+
+<div class="grid cards" markdown>
+
+-   __1. Minimal state graph__
+
+    ---
+
+    A graph with one node, one edge and a typed channel.
+
+    [:octicons-arrow-right-24: Read](#1-minimal-state-graph)
+
+-   __2. Channels and reducers__
+
+    ---
+
+    `last_value`, custom reducers, and unwritten-channel defaults.
+
+    [:octicons-arrow-right-24: Read](#2-channels-and-reducers)
+
+-   __3. Conditional routing__
+
+    ---
+
+    A router that loops until a condition holds.
+
+    [:octicons-arrow-right-24: Read](#3-conditional-routing-a-loop)
+
+-   __4. Interrupts__
+
+    ---
+
+    Pause inside a node, inspect the state, resume with an answer.
+
+    [:octicons-arrow-right-24: Read](#4-interrupts-human-in-the-loop)
+
+-   __5. Streaming__
+
+    ---
+
+    `values`, `updates` and `custom` chunks from one run.
+
+    [:octicons-arrow-right-24: Read](#5-streaming)
+
+-   __6. Checkpoints and time travel__
+
+    ---
+
+    Replay a thread and fork it from an earlier step.
+
+    [:octicons-arrow-right-24: Read](#6-checkpoints-and-time-travel)
+
+-   __7. Parallelism and `Send`__
+
+    ---
+
+    Two nodes in one super-step, then a per-item fan-out.
+
+    [:octicons-arrow-right-24: Read](#7-parallelism-and-send-fan-out)
+
+-   __8. Memory__
+
+    ---
+
+    Cross-thread facts in a store.
+
+    [:octicons-arrow-right-24: Read](#8-memory-store)
+
+-   __9. Async nodes__
+
+    ---
+
+    Awaiting nodes and running super-steps concurrently.
+
+    [:octicons-arrow-right-24: Read](#9-async-nodes)
+
+-   __10. Cooperative stop__
+
+    ---
+
+    Stop at a super-step boundary and keep what completed.
+
+    [:octicons-arrow-right-24: Read](#10-cooperative-stop)
+
+</div>
 
 Every snippet below is self-contained and was run against a release build; the comment after each
 `print` is the actual output.
