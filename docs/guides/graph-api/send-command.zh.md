@@ -117,8 +117,8 @@ except RuntimeError as error:
 | 下一步固定 | 普通边 |
 | 下一步取决于状态、但不写任何东西 | 路由器（`add_conditional_edges`） |
 
-从**路由器**（而不是节点）返回 `Command` 在这里不受支持；LangGraph 会警告并忽略
-（见[兼容性](../../compatibility.md)）。
+从**路由器**（而不是节点）返回 `Command` 时，两侧都会在 stderr 上给出警告并忽略它 —— 路由没有承载更新的
+通道。请改为从节点返回。
 
 ## 下一步
 

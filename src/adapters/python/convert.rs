@@ -804,6 +804,18 @@ pub(super) fn normalize_node(name: &str) -> String {
     }
 }
 
+fn warn_router_command() {
+    static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if std::env::var("LANGGRAPH_RS_QUIET").is_ok()
+        || WARNED.swap(true, std::sync::atomic::Ordering::Relaxed)
+    {
+        return;
+    }
+    eprintln!(
+        "langgraph_rs: a router returned a `Command`; ignoring it (as LangGraph does). Return it from a node instead."
+    );
+}
+
 pub(super) fn route_from_py(obj: &Bound<'_, PyAny>) -> PyResult<Route> {
     if obj.is_none() {
         // LangGraph rejects a router that returns nothing: `None` is not "go to END", it is a bug in
@@ -814,6 +826,12 @@ pub(super) fn route_from_py(obj: &Bound<'_, PyAny>) -> PyResult<Route> {
     }
     // Type checks first: raise-free lookups avoid building a cleared exception per call, which
     // matters because routers run once per superstep.
+    // LangGraph logs a warning and drops the destination instead of failing the run: a `Command`
+    // returned from a router has no channel to travel on.
+    if obj.cast::<super::types::PyCommand>().is_ok() {
+        warn_router_command();
+        return Ok(Route::end());
+    }
     if obj.cast::<pyo3::types::PyString>().is_ok() {
         let name: String = obj.extract()?;
         let name = normalize_node(&name);

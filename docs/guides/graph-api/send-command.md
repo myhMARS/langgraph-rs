@@ -125,8 +125,8 @@ tasks, not a loop.
 | The next node is fixed | A plain edge |
 | The next node depends on the state but nothing is written | A router (`add_conditional_edges`) |
 
-Returning a `Command` from a **router** (rather than a node) is not supported here; LangGraph warns and
-ignores it ([Compatibility](../../compatibility.md)).
+Returning a `Command` from a **router** (rather than a node) is ignored with a warning on stderr, on
+both sides: a route has no channel to carry the update. Return it from the node instead.
 
 ## Next steps
 

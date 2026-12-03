@@ -42,7 +42,6 @@
 | `entrypoint.stream(stream_mode="values")` | 只产出最终值 | 会先回显输入（`[3, 7]` vs `[7]`） | 取最后一块比对 |
 | `entrypoint.stream(stream_mode="updates")` | 先 `{'task': …}` 再 `{'entrypoint': …}` | 只有一个 `None` 块 | 需要结果请用 `invoke`；功能式流不是按任务粒度的 |
 | ~~`stream_mode="tools"` payload~~ | 已对齐：`tool-finished` 携带 `ToolMessage`（id 与状态里的消息一致） | 同左 | — |
-| 从**路由器**返回 `Command` | 警告 `wrote to unknown channel branch:to:Command(...)`，运行继续 | `RuntimeError: invalid route ...` | 改为从节点返回 `Command` |
 | `astream_events(..., version="v3", live=False)` | 与实时路径相同的 `values` | 缺少第一个 `values` 块 | 保持默认的 `live=True` |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
 

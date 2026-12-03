@@ -332,3 +332,19 @@ class ResumeEventStreamTest(unittest.TestCase):
             return [value async for value in run.values]
 
         self.assertEqual(asyncio.run(collect()), [{"answer": ""}, {"answer": "yes"}])
+
+class RouterCommandTest(unittest.TestCase):
+    """A `Command` returned from a router is ignored with a warning, as LangGraph does."""
+
+    def test_command_from_router_is_ignored(self) -> None:
+        graph = langgraph_rs.StateGraph({"v": "last_value"})
+        graph.add_node("a", lambda state: {"v": 1})
+        graph.add_node("b", lambda state: {"v": 2})
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_conditional_edges(
+            "a", lambda state: langgraph_rs.Command(update={"v": 99}, goto="b")
+        )
+        graph.add_edge("b", langgraph_rs.END)
+
+        # The update never reaches the state: the run ends after `a`.
+        self.assertEqual(graph.compile().invoke({"v": 0}), {"v": 1})
