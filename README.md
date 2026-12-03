@@ -192,7 +192,7 @@ PYTHONPATH=<repo>/target/python python python/examples/dropin_from_langgraph.py
 The mapping table, the verified surface and the remaining differences (the `interrupt` result of
 `invoke`, `stream` returning a list, `create_react_agent`'s narrower signature, and the two
 parity scenarios that still differ) are documented in
-[docs/langgraph-compat.md](docs/langgraph-compat.md).
+[docs/langgraph-compat.md](docs/compatibility.zh.md).
 ## State channel types
 
 A channel is one field of the state and decides how a superstep's writes become the next value:

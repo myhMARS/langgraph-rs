@@ -1,3 +1,8 @@
+> **Note on paths.** On 2026-12-03 the compatibility documents were reorganised for the bilingual
+> site: `langgraph-compat.md` became `compatibility.zh.md` (Chinese long form) plus
+> [`compatibility.md`](compatibility.md) (English summary). References to the old filename below are
+> historical, from the round in which they were written.
+
 # Compatibility audit vs Python LangGraph 1.2.22
 
 Audited by Claude Code (static source review; its shell was blocked) against the Rust
