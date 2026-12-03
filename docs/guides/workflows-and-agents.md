@@ -1,5 +1,7 @@
 # Workflows and agents
 
+<p class="subtitle">Six orchestration shapes, each a complete program.</p>
+
 Most graphs are one of six shapes. Each shape below is a complete, runnable program — pick the one
 that matches your control flow instead of inventing a new one.
 
