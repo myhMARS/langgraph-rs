@@ -32,7 +32,7 @@ against Python LangGraph in `docs/comparison/`.
 
     [:octicons-arrow-right-24: Open](conditional-routing.md)
 
--   __4. Interrupts__
+-   __4. Pause for human input__
 
     ---
 
@@ -40,7 +40,7 @@ against Python LangGraph in `docs/comparison/`.
 
     [:octicons-arrow-right-24: Open](interrupts.md)
 
--   __5. Streaming__
+-   __5. Stream a run__
 
     ---
 
@@ -80,7 +80,7 @@ against Python LangGraph in `docs/comparison/`.
 
     [:octicons-arrow-right-24: Open](async-nodes.md)
 
--   __10. Cooperative stop__
+-   __10. Stop a run early__
 
     ---
 

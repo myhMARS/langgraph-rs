@@ -31,7 +31,7 @@
 
     [:octicons-arrow-right-24: 打开](conditional-routing.md)
 
--   __4. 中断__
+-   __4. 暂停等待人工输入__
 
     ---
 
@@ -39,7 +39,7 @@
 
     [:octicons-arrow-right-24: 打开](interrupts.md)
 
--   __5. 流式输出__
+-   __5. 流式观察一次运行__
 
     ---
 
@@ -79,7 +79,7 @@
 
     [:octicons-arrow-right-24: 打开](async-nodes.md)
 
--   __10. 协作式停止__
+-   __10. 提前停止运行__
 
     ---
 

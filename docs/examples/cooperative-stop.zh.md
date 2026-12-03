@@ -1,4 +1,4 @@
-# 协作式停止
+# 提前停止运行
 
 <p class="subtitle">在 super-step 边界停下，保留已完成的工作。</p>
 

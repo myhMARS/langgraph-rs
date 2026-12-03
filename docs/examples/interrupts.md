@@ -1,4 +1,4 @@
-# Interrupts
+# Pause for human input
 
 <p class="subtitle">Pause a run, then resume it with an answer.</p>
 

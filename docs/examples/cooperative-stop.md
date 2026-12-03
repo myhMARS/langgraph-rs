@@ -1,4 +1,4 @@
-# Cooperative stop
+# Stop a run early
 
 <p class="subtitle">Stop at a super-step boundary and keep the completed work.</p>
 

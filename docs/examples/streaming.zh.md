@@ -1,4 +1,4 @@
-# 流式输出
+# 流式观察一次运行
 
 <p class="subtitle">同一次运行，用 values、updates、custom 数据块观察。</p>
 

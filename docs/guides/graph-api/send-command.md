@@ -1,4 +1,4 @@
-# Use `Send` and `Command`
+# Use Send and Command
 
 <p class="subtitle">Route with a state update (`Command`) or fan out with `Send`.</p>
 

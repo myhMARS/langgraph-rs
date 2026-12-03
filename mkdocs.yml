@@ -96,7 +96,7 @@ plugins:
             Subgraphs: 子图
             Workflows and agents: 工作流与智能体
             Thinking in the Graph API: 用 Graph API 思考
-            Build checklist: 建设清单
+            Build checklist for the Graph API: Graph API 建设清单
             Time travel: 时间旅行
             Async: 异步
             Cooperative stop: 协作式停止
@@ -108,13 +108,16 @@ plugins:
             Parallelism and Send: 并行与 Send
             Memory and stores: 记忆与 store
             Async nodes: 异步节点
+            Pause for human input: 暂停等待人工输入
+            Stream a run: 流式观察一次运行
+            Stop a run early: 提前停止运行
             LangGraph comparison: 与 LangGraph 对照
             Architecture: 架构
             Backward compatibility: 向前兼容
             Compatibility: 兼容性
             Performance: 性能
-            Report: 性能报告
-            Audit: 性能审计
+            Performance report: 性能报告
+            Performance audit: 性能审计
             Project: 项目
             Contributing: 参与贡献
             FAQ: 常见问题
@@ -141,7 +144,7 @@ nav:
   - Thinking in the Graph API: guides/thinking-in-graph-api.md
   - Graph API:
       - Overview: guides/graph-api/index.md
-      - Build checklist: guides/graph-api/checklist.md
+      - Build checklist for the Graph API: guides/graph-api/checklist.md
       - Define and update state: guides/graph-api/state.md
       - Build sequences, branches, and loops: guides/graph-api/control-flow.md
       - Use Send and Command: guides/graph-api/send-command.md
@@ -155,20 +158,20 @@ nav:
       - Minimal state graph: examples/minimal-state-graph.md
       - Channels and reducers: examples/channels-and-reducers.md
       - Conditional routing: examples/conditional-routing.md
-      - Interrupts: examples/interrupts.md
-      - Streaming: examples/streaming.md
+      - Pause for human input: examples/interrupts.md
+      - Stream a run: examples/streaming.md
       - Checkpoints and time travel: examples/checkpoints-and-time-travel.md
       - Parallelism and Send: examples/parallelism-and-send.md
       - Memory and stores: examples/memory-store.md
       - Async nodes: examples/async-nodes.md
-      - Cooperative stop: examples/cooperative-stop.md
+      - Stop a run early: examples/cooperative-stop.md
   - LangGraph comparison: comparison/index.md
   - Architecture: architecture.md
   - Backward compatibility: guides/backward-compatibility.md
   - Compatibility: compatibility.md
   - Performance:
-      - Report: performance-report.md
-      - Audit: performance-audit.md
+      - Performance report: performance-report.md
+      - Performance audit: performance-audit.md
   - Project:
       - Contributing: contributing/index.md
       - FAQ: faq.md

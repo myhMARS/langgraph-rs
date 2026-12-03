@@ -1,4 +1,4 @@
-# 使用 `Send` 与 `Command`
+# 使用 Send 与 Command
 
 <p class="subtitle">用 `Command` 带状态更新地跳转，或用 `Send` 扇出。</p>
 

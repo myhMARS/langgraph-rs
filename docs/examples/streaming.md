@@ -1,4 +1,4 @@
-# Streaming
+# Stream a run
 
 <p class="subtitle">The same run seen as values, updates and custom chunks.</p>
 
