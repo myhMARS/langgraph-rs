@@ -34,7 +34,10 @@ fn build() -> langgraph_rs::CompiledGraph<JsonState> {
                 .get("query")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            let user = state.get("user").and_then(Value::as_str).unwrap_or_default();
+            let user = state
+                .get("user")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
             Ok(json!(format!("{query}|{user}")))
         }),
     ]);
@@ -56,7 +59,11 @@ fn tool_call(name: &str, args: Value, call_id: &str) -> Value {
 
 /// Chat messages produced by the node before ours — used to build the next input.
 fn previous_messages(state: &JsonState) -> Vec<Value> {
-    state.get("messages").and_then(Value::as_array).cloned().unwrap_or_default()
+    state
+        .get("messages")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
 }
 
 fn collect_results(state: &JsonState) -> Vec<Value> {

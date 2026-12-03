@@ -81,9 +81,7 @@ fn run_once(graph: &langgraph_rs::CompiledGraph<JsonState>) -> JsonState {
     .cloned()
     .expect("input is an object")
     .into();
-    graph
-        .invoke(&input, &RunConfig::new())
-        .expect("graph runs")
+    graph.invoke(&input, &RunConfig::new()).expect("graph runs")
 }
 
 fn main() {

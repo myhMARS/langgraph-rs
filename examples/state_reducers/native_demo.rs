@@ -14,7 +14,9 @@
 
 use std::time::Instant;
 
-use langgraph_rs::{NodeOutput, Reducer, RunConfig, START, State, StateGraph, StateSchema, reducers};
+use langgraph_rs::{
+    NodeOutput, Reducer, RunConfig, START, State, StateGraph, StateSchema, reducers,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -71,9 +73,7 @@ fn build() -> langgraph_rs::CompiledGraph<DemoState> {
 
 fn run_once(graph: &langgraph_rs::CompiledGraph<DemoState>) -> DemoState {
     let input = DemoState::default();
-    graph
-        .invoke(&input, &RunConfig::new())
-        .expect("graph runs")
+    graph.invoke(&input, &RunConfig::new()).expect("graph runs")
 }
 
 fn main() {

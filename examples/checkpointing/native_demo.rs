@@ -11,9 +11,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use langgraph_rs::{
-    InMemorySaver, NodeOutput, RunConfig, START, StateGraph,
-};
+use langgraph_rs::{InMemorySaver, NodeOutput, RunConfig, START, StateGraph};
 use serde_json::{Value, json};
 
 fn build() -> langgraph_rs::CompiledGraph<langgraph_rs::JsonState> {
@@ -32,7 +30,6 @@ fn build() -> langgraph_rs::CompiledGraph<langgraph_rs::JsonState> {
     .compile_with(CompileOptions::new().with_checkpointer(Arc::new(InMemorySaver::new())))
     .expect("graph compiles")
 }
-
 
 fn run_once(
     graph: &langgraph_rs::CompiledGraph<langgraph_rs::JsonState>,

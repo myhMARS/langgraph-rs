@@ -9,8 +9,8 @@
 //! `benchmarks/mega_workflow/bench_async.py` parses.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 use langgraph_rs::tokio_runtime::{AsyncContext, AsyncStateGraph};
@@ -66,29 +66,35 @@ fn build(counters: Arc<Counters>) -> langgraph_rs::tokio_runtime::AsyncCompiledG
     let cached_counter = Arc::clone(&counters);
 
     AsyncStateGraph::<JsonState>::with_schema(schema())
-        .add_node("seed", |_state: JsonState, context: AsyncContext| async move {
-            let store = context.store().expect("store installed");
-            let namespace = vec!["mega".to_string()];
-            let previous = store.get(&namespace, "runs")?;
-            let runs = previous
-                .as_ref()
-                .and_then(|value| value.get("n"))
-                .and_then(|value| value.as_i64())
-                .unwrap_or(0);
-            store.put(&namespace, "runs", json!({ "n": runs + 1 }))?;
-            Ok(NodeOutput::new()
-                .update("log", json!(["seed"]))
-                .set("count", json!(0))
-                .set("sink", json!(0))
-                .set("child", json!(0))
-                .set("flag", json!(format!("runs={}", runs + 1))))
-        })
-        .add_node("grow", |state: JsonState, _context: AsyncContext| async move {
-            let count = state.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
-            Ok(NodeOutput::new()
-                .set("count", json!(count + 1))
-                .update("log", json!(["grow"])))
-        })
+        .add_node(
+            "seed",
+            |_state: JsonState, context: AsyncContext| async move {
+                let store = context.store().expect("store installed");
+                let namespace = vec!["mega".to_string()];
+                let previous = store.get(&namespace, "runs")?;
+                let runs = previous
+                    .as_ref()
+                    .and_then(|value| value.get("n"))
+                    .and_then(|value| value.as_i64())
+                    .unwrap_or(0);
+                store.put(&namespace, "runs", json!({ "n": runs + 1 }))?;
+                Ok(NodeOutput::new()
+                    .update("log", json!(["seed"]))
+                    .set("count", json!(0))
+                    .set("sink", json!(0))
+                    .set("child", json!(0))
+                    .set("flag", json!(format!("runs={}", runs + 1))))
+            },
+        )
+        .add_node(
+            "grow",
+            |state: JsonState, _context: AsyncContext| async move {
+                let count = state.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
+                Ok(NodeOutput::new()
+                    .set("count", json!(count + 1))
+                    .update("log", json!(["grow"])))
+            },
+        )
         .add_conditional_edges("grow", |state: &JsonState| {
             let count = state.get("count").and_then(|v| v.as_i64()).unwrap_or(0);
             if count < 3 {
@@ -101,22 +107,29 @@ fn build(counters: Arc<Counters>) -> langgraph_rs::tokio_runtime::AsyncCompiledG
                 ]))
             }
         })
-        .add_node("worker", |state: JsonState, _context: AsyncContext| async move {
-            let n = state.get("n").and_then(|v| v.as_i64()).unwrap_or(1);
-            Ok(NodeOutput::new()
-                .update("log", json!(["worker"]))
-                .set("sink", json!(n)))
-        })
-        .add_node("join", |_state: JsonState, _context: AsyncContext| async move {
-            Ok(log("join"))
-        })
-        .add_node("cached", move |_state: JsonState, _context: AsyncContext| {
-            let counter = Arc::clone(&cached_counter);
-            async move {
-                counter.cached.fetch_add(1, Ordering::SeqCst);
-                Ok(log("cached"))
-            }
-        })
+        .add_node(
+            "worker",
+            |state: JsonState, _context: AsyncContext| async move {
+                let n = state.get("n").and_then(|v| v.as_i64()).unwrap_or(1);
+                Ok(NodeOutput::new()
+                    .update("log", json!(["worker"]))
+                    .set("sink", json!(n)))
+            },
+        )
+        .add_node(
+            "join",
+            |_state: JsonState, _context: AsyncContext| async move { Ok(log("join")) },
+        )
+        .add_node(
+            "cached",
+            move |_state: JsonState, _context: AsyncContext| {
+                let counter = Arc::clone(&cached_counter);
+                async move {
+                    counter.cached.fetch_add(1, Ordering::SeqCst);
+                    Ok(log("cached"))
+                }
+            },
+        )
         .set_cache("cached", CachePolicy::new())
         .with_cache(Arc::new(InMemoryCache::new()))
         .add_node_with_retry(
@@ -141,12 +154,14 @@ fn build(counters: Arc<Counters>) -> langgraph_rs::tokio_runtime::AsyncCompiledG
             }
         })
         .add_error_edge("boom", "handled")
-        .add_node("handled", |_state: JsonState, _context: AsyncContext| async move {
-            Ok(log("handled"))
-        })
-        .add_node_deferred("defer", |_state: JsonState, _context: AsyncContext| async move {
-            Ok(log("deferred"))
-        })
+        .add_node(
+            "handled",
+            |_state: JsonState, _context: AsyncContext| async move { Ok(log("handled")) },
+        )
+        .add_node_deferred(
+            "defer",
+            |_state: JsonState, _context: AsyncContext| async move { Ok(log("deferred")) },
+        )
         .add_node("sub", move |state: JsonState, _context: AsyncContext| {
             let child = Arc::clone(&child);
             async move {
@@ -161,15 +176,19 @@ fn build(counters: Arc<Counters>) -> langgraph_rs::tokio_runtime::AsyncCompiledG
                     .update("log", json!(["sub"])))
             }
         })
-        .add_node("ask", |_state: JsonState, context: AsyncContext| async move {
-            let approval = context.interrupt(json!("approve?"))?;
-            Ok(NodeOutput::new()
-                .update("log", json!(["ask"]))
-                .set("flag", json!(format!("approved={approval}"))))
-        })
-        .add_node("done", |_state: JsonState, _context: AsyncContext| async move {
-            Ok(log("done"))
-        })
+        .add_node(
+            "ask",
+            |_state: JsonState, context: AsyncContext| async move {
+                let approval = context.interrupt(json!("approve?"))?;
+                Ok(NodeOutput::new()
+                    .update("log", json!(["ask"]))
+                    .set("flag", json!(format!("approved={approval}"))))
+            },
+        )
+        .add_node(
+            "done",
+            |_state: JsonState, _context: AsyncContext| async move { Ok(log("done")) },
+        )
         .add_edge(langgraph_rs::START, "seed")
         .add_edge("seed", "grow")
         .add_edge("worker", "join")
@@ -209,14 +228,20 @@ async fn main() {
             .run(&input(), &RunConfig::new().with_thread(&thread))
             .await;
         assert!(paused.as_ref().is_err_and(|error| error.is_interrupt()));
-        phases.entry("invoke").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("invoke")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         let final_state = graph
             .resume(&thread, json!("go"))
             .await
             .expect("resume completes the run");
-        phases.entry("resume").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("resume")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         let snapshot = graph.get_state(&thread).expect("state").expect("snapshot");
@@ -224,14 +249,20 @@ async fn main() {
             .get_state_history_filtered(&thread, None, Some(5))
             .expect("history");
         std::hint::black_box((snapshot.step, history.len()));
-        phases.entry("state").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("state")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         graph
             .update_state(&thread, [("count", json!(99))], Some("done"))
             .await
             .expect("update_state");
-        phases.entry("update_state").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("update_state")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         match graph
@@ -249,7 +280,10 @@ async fn main() {
             }
             Err(error) => panic!("stream failed: {error}"),
         }
-        phases.entry("stream").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("stream")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         let batched = graph
@@ -259,12 +293,24 @@ async fn main() {
             )
             .await;
         std::hint::black_box(batched.len());
-        phases.entry("batch").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("batch")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         if iteration == 0 {
-            let count = final_state.get("count").and_then(|v| v.as_i64()).unwrap_or(-1);
-            let sink = final_state.get("sink").and_then(|v| v.as_i64()).unwrap_or(-1);
-            let child = final_state.get("child").and_then(|v| v.as_i64()).unwrap_or(-1);
+            let count = final_state
+                .get("count")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(-1);
+            let sink = final_state
+                .get("sink")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(-1);
+            let child = final_state
+                .get("child")
+                .and_then(|v| v.as_i64())
+                .unwrap_or(-1);
             let entries = final_state
                 .get("log")
                 .and_then(|value| value.as_array())

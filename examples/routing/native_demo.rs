@@ -81,9 +81,7 @@ fn run_once(graph: &langgraph_rs::CompiledGraph<DemoState>) -> DemoState {
         question: "What is a superstep?".to_string(),
         ..DemoState::default()
     };
-    graph
-        .invoke(&input, &RunConfig::new())
-        .expect("graph runs")
+    graph.invoke(&input, &RunConfig::new()).expect("graph runs")
 }
 
 fn main() {

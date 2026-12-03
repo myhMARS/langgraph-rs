@@ -23,20 +23,30 @@ fn run_once(store: &InMemoryStore) -> Value {
     let teams = namespace(&["teams", "core"]);
 
     store
-        .put(&users_1, "name", json!({"first": "Ada", "last": "Lovelace"}))
+        .put(
+            &users_1,
+            "name",
+            json!({"first": "Ada", "last": "Lovelace"}),
+        )
         .expect("put");
     store
         .put(&users_1, "email", json!({"address": "ada@example.com"}))
         .expect("put");
     store
-        .put(&users_2, "name", json!({"first": "Grace", "last": "Hopper"}))
+        .put(
+            &users_2,
+            "name",
+            json!({"first": "Grace", "last": "Hopper"}),
+        )
         .expect("put");
     store
         .put(&teams, "lead", json!({"name": "ada"}))
         .expect("put");
 
     let read = store.get(&users_1, "name").expect("get");
-    let users = store.search(&namespace(&["users"]), None, None).expect("search");
+    let users = store
+        .search(&namespace(&["users"]), None, None)
+        .expect("search");
 
     let mut items: Vec<String> = users
         .iter()
@@ -47,12 +57,7 @@ fn run_once(store: &InMemoryStore) -> Value {
     let mut names: Vec<Value> = users
         .iter()
         .filter(|item| item.key == "name")
-        .map(|item| {
-            item.value
-                .get("first")
-                .cloned()
-                .unwrap_or(Value::Null)
-        })
+        .map(|item| item.value.get("first").cloned().unwrap_or(Value::Null))
         .collect();
     names.sort_by_key(Value::to_string);
 

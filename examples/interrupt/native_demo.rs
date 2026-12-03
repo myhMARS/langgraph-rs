@@ -96,11 +96,7 @@ fn run_once(graph: &langgraph_rs::CompiledGraph<ReviewState>, thread: &str) -> V
         .get_state(thread)
         .expect("state reads")
         .expect("a paused thread has a checkpoint");
-    let paused_at = snapshot
-        .next
-        .first()
-        .cloned()
-        .unwrap_or_default();
+    let paused_at = snapshot.next.first().cloned().unwrap_or_default();
     let answer: Value = serde_json::from_str(ANSWER).expect("answer parses");
     let final_state = graph.resume(thread, answer).expect("resume runs");
     json!({

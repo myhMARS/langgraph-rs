@@ -102,5 +102,8 @@ fn main() {
         );
         return;
     }
-    println!("{}", json!({ "chunks": collect(&graph), "mode": "updates" }));
+    println!(
+        "{}",
+        json!({ "chunks": collect(&graph), "mode": "updates" })
+    );
 }

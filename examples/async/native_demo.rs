@@ -38,27 +38,36 @@ impl State for AgentState {
 
 fn build() -> langgraph_rs::tokio_runtime::AsyncCompiledGraph<AgentState> {
     AsyncStateGraph::<AgentState>::new()
-        .add_node("retrieve", |state: AgentState, _context: AsyncContext| async move {
-            // Consumption is reported from inside the node, like a real retriever would.
-            record_usage(
-                Usage::new()
-                    .with_model("text-embedding-3-small")
-                    .with_input_tokens(64),
-            )?;
-            Ok(NodeOutput::new()
-                .set("answer", format!("context for `{}`", state.question))
-                .set("trace", json!(["retrieve"])))
-        })
-        .add_node("generate", |state: AgentState, _context: AsyncContext| async move {
-            record_tokens(512, 96)?;
-            Ok(NodeOutput::new()
-                .set("answer", format!("answer based on: {}", state.answer))
-                .set("trace", json!(["generate"])))
-        })
-        .add_node("judge", |_state: AgentState, _context: AsyncContext| async move {
-            record_tokens(32, 4)?;
-            Ok(NodeOutput::new().set("trace", json!(["judge"])))
-        })
+        .add_node(
+            "retrieve",
+            |state: AgentState, _context: AsyncContext| async move {
+                // Consumption is reported from inside the node, like a real retriever would.
+                record_usage(
+                    Usage::new()
+                        .with_model("text-embedding-3-small")
+                        .with_input_tokens(64),
+                )?;
+                Ok(NodeOutput::new()
+                    .set("answer", format!("context for `{}`", state.question))
+                    .set("trace", json!(["retrieve"])))
+            },
+        )
+        .add_node(
+            "generate",
+            |state: AgentState, _context: AsyncContext| async move {
+                record_tokens(512, 96)?;
+                Ok(NodeOutput::new()
+                    .set("answer", format!("answer based on: {}", state.answer))
+                    .set("trace", json!(["generate"])))
+            },
+        )
+        .add_node(
+            "judge",
+            |_state: AgentState, _context: AsyncContext| async move {
+                record_tokens(32, 4)?;
+                Ok(NodeOutput::new().set("trace", json!(["judge"])))
+            },
+        )
         .add_edge(langgraph_rs::START, "retrieve")
         .add_edge("retrieve", "generate")
         .add_edge("generate", "judge")
@@ -67,15 +76,14 @@ fn build() -> langgraph_rs::tokio_runtime::AsyncCompiledGraph<AgentState> {
         .expect("graph compiles")
 }
 
-async fn run_once(graph: &langgraph_rs::tokio_runtime::AsyncCompiledGraph<AgentState>) -> AgentState {
+async fn run_once(
+    graph: &langgraph_rs::tokio_runtime::AsyncCompiledGraph<AgentState>,
+) -> AgentState {
     let input = AgentState {
         question: "What is a superstep?".to_string(),
         ..AgentState::default()
     };
-    graph
-        .invoke(&input)
-        .await
-        .expect("graph runs")
+    graph.invoke(&input).await.expect("graph runs")
 }
 
 #[tokio::main]
@@ -111,7 +119,10 @@ async fn main() {
         question: "What is a superstep?".to_string(),
         ..AgentState::default()
     };
-    let outcome = graph.run(&input, &RunConfig::new()).await.expect("graph runs");
+    let outcome = graph
+        .run(&input, &RunConfig::new())
+        .await
+        .expect("graph runs");
     let payload: Value = json!({
         "answer": outcome.state.answer,
         "trace": outcome.state.trace,

@@ -64,9 +64,7 @@ fn run_once(graph: &langgraph_rs::CompiledGraph<DemoState>) -> DemoState {
         target: 3,
         steps: vec![],
     };
-    graph
-        .invoke(&input, &RunConfig::new())
-        .expect("graph runs")
+    graph.invoke(&input, &RunConfig::new()).expect("graph runs")
 }
 
 fn main() {

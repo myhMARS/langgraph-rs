@@ -12,14 +12,14 @@
 //! Python driver in `benchmarks/mega_workflow/bench.py`.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 use langgraph_rs::{
     CachePolicy, CompileOptions, Durability, InMemoryCache, InMemorySaver, InMemoryStore,
-    JsonState, NodeOutput, RetryPolicy, Route, RunConfig, Send, StateGraph, StateSchema,
-    interrupt, json, reducers,
+    JsonState, NodeOutput, RetryPolicy, Route, RunConfig, Send, StateGraph, StateSchema, interrupt,
+    json, reducers,
 };
 
 fn schema() -> StateSchema {
@@ -167,8 +167,6 @@ fn build(counters: Arc<Counters>) -> langgraph_rs::CompiledGraph<JsonState> {
         // Both tails are terminal: `defer` cannot have outgoing edges and `boom` fails.
         .add_edge("done", "defer")
         .add_edge("done", "boom")
-
-
         .compile_with(
             CompileOptions::new()
                 .with_checkpointer(Arc::new(InMemorySaver::new()))
@@ -205,13 +203,19 @@ fn main() {
         let started = Instant::now();
         let paused = graph.run(&input(), &RunConfig::new().with_thread(&thread));
         assert!(paused.as_ref().is_err_and(|error| error.is_interrupt()));
-        phases.entry("invoke").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("invoke")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         let final_state = graph
             .resume(&thread, json!("go"))
             .expect("resume completes the run");
-        phases.entry("resume").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("resume")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         let snapshot = graph.get_state(&thread).expect("state").expect("snapshot");
@@ -219,22 +223,38 @@ fn main() {
             .get_state_history_filtered(&thread, None, Some(5))
             .expect("history");
         std::hint::black_box((snapshot.step, history.len()));
-        phases.entry("state").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("state")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         graph
             .update_state(&thread, [("count", json!(99))], Some("done"))
             .expect("update_state");
-        phases.entry("update_state").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("update_state")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
-        match graph.stream(&input(), &RunConfig::new().with_thread(format!("{thread}-stream"))) {
-            Ok(chunks) => { std::hint::black_box(chunks.len()); }
+        match graph.stream(
+            &input(),
+            &RunConfig::new().with_thread(format!("{thread}-stream")),
+        ) {
+            Ok(chunks) => {
+                std::hint::black_box(chunks.len());
+            }
             // The workflow pauses at `ask`; streaming reports the interrupt.
-            Err(error) if error.is_interrupt() => { std::hint::black_box(0usize); }
+            Err(error) if error.is_interrupt() => {
+                std::hint::black_box(0usize);
+            }
             Err(error) => panic!("stream failed: {error}"),
         }
-        phases.entry("stream").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("stream")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         let started = Instant::now();
         let batched = graph.batch(
@@ -242,7 +262,10 @@ fn main() {
             &RunConfig::new().with_thread(format!("{thread}-batch")),
         );
         std::hint::black_box(batched.len());
-        phases.entry("batch").or_default().push(started.elapsed().as_nanos());
+        phases
+            .entry("batch")
+            .or_default()
+            .push(started.elapsed().as_nanos());
 
         if iteration == 0 {
             let summary: Vec<i64> = ["count", "sink", "child"]

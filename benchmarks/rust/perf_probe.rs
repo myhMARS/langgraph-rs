@@ -35,7 +35,11 @@ fn input() -> JsonState {
     JsonState::new().with("log", json!([]))
 }
 
-fn time_invoke(graph: &langgraph_rs::CompiledGraph<JsonState>, iterations: usize, thread: bool) -> f64 {
+fn time_invoke(
+    graph: &langgraph_rs::CompiledGraph<JsonState>,
+    iterations: usize,
+    thread: bool,
+) -> f64 {
     let started = Instant::now();
     for index in 0..iterations {
         let config = if thread {
@@ -92,20 +96,36 @@ fn main() {
     let started = Instant::now();
     for index in 0..300 {
         graph
-            .run(&input(), &RunConfig::new().with_thread(format!("fresh{index}")))
+            .run(
+                &input(),
+                &RunConfig::new().with_thread(format!("fresh{index}")),
+            )
             .unwrap();
     }
     let fresh = started.elapsed().as_nanos() as f64 / 300.0 / 1000.0;
-    println!("long-thread same={same:.1} us  fresh={fresh:.1} us  history={}", graph.get_state_history("long").unwrap().len());
+    println!(
+        "long-thread same={same:.1} us  fresh={fresh:.1} us  history={}",
+        graph.get_state_history("long").unwrap().len()
+    );
     for bytes in [16 * 1024usize, 256 * 1024] {
         let graph = build_big(10, bytes);
         let big_input = JsonState::new().with("blob", json!(""));
         for index in 0..20 {
-            graph.run(&big_input, &RunConfig::new().with_thread(format!("bw{index}"))).unwrap();
+            graph
+                .run(
+                    &big_input,
+                    &RunConfig::new().with_thread(format!("bw{index}")),
+                )
+                .unwrap();
         }
         let started = Instant::now();
         for index in 0..200 {
-            graph.run(&big_input, &RunConfig::new().with_thread(format!("b{index}"))).unwrap();
+            graph
+                .run(
+                    &big_input,
+                    &RunConfig::new().with_thread(format!("b{index}")),
+                )
+                .unwrap();
         }
         let per_run = started.elapsed().as_nanos() as f64 / 200.0 / 1000.0;
         let history = graph.get_state_history("b0").unwrap().len();
@@ -113,8 +133,11 @@ fn main() {
             "big state {bytes:>6} bytes: run={per_run:8.1} us  history={history}  per-save={:.1} us",
             per_run / history as f64
         );
-        let mut checkpoint = langgraph_rs::Checkpoint::new("cp-big", "probe", 0, serde_json::Map::new());
-        checkpoint.values.insert("blob".to_string(), json!("x".repeat(bytes)));
+        let mut checkpoint =
+            langgraph_rs::Checkpoint::new("cp-big", "probe", 0, serde_json::Map::new());
+        checkpoint
+            .values
+            .insert("blob".to_string(), json!("x".repeat(bytes)));
         let started = Instant::now();
         for _ in 0..2000 {
             std::hint::black_box(checkpoint.clone());
@@ -127,28 +150,50 @@ fn main() {
     {
         let graph = build(5, true);
         for _ in 0..120 {
-            graph.run(&input(), &RunConfig::new().with_thread("hist")).unwrap();
+            graph
+                .run(&input(), &RunConfig::new().with_thread("hist"))
+                .unwrap();
         }
         let started = Instant::now();
         for _ in 0..200 {
             std::hint::black_box(graph.get_state("hist").unwrap());
         }
-        println!("get_state            = {:.1} us", started.elapsed().as_nanos() as f64 / 200.0 / 1000.0);
+        println!(
+            "get_state            = {:.1} us",
+            started.elapsed().as_nanos() as f64 / 200.0 / 1000.0
+        );
         let started = Instant::now();
         for _ in 0..200 {
-            std::hint::black_box(graph.get_state_history_filtered("hist", None, Some(1)).unwrap());
+            std::hint::black_box(
+                graph
+                    .get_state_history_filtered("hist", None, Some(1))
+                    .unwrap(),
+            );
         }
-        println!("history(limit=1)     = {:.1} us", started.elapsed().as_nanos() as f64 / 200.0 / 1000.0);
+        println!(
+            "history(limit=1)     = {:.1} us",
+            started.elapsed().as_nanos() as f64 / 200.0 / 1000.0
+        );
         let started = Instant::now();
         for _ in 0..20 {
-            std::hint::black_box(graph.get_state_history_filtered("hist", None, Some(50)).unwrap());
+            std::hint::black_box(
+                graph
+                    .get_state_history_filtered("hist", None, Some(50))
+                    .unwrap(),
+            );
         }
-        println!("history(limit=50)    = {:.1} us", started.elapsed().as_nanos() as f64 / 20.0 / 1000.0);
+        println!(
+            "history(limit=50)    = {:.1} us",
+            started.elapsed().as_nanos() as f64 / 20.0 / 1000.0
+        );
         let started = Instant::now();
         for _ in 0..5 {
             std::hint::black_box(graph.get_state_history("hist").unwrap());
         }
-        println!("history(full)        = {:.1} us", started.elapsed().as_nanos() as f64 / 5.0 / 1000.0);
+        println!(
+            "history(full)        = {:.1} us",
+            started.elapsed().as_nanos() as f64 / 5.0 / 1000.0
+        );
     }
     for k in [1usize, 3, 8] {
         println!("fanout k={k}: {:.1} us", time_fanout(k, 300));
@@ -168,7 +213,11 @@ fn main() {
     );
     let started = Instant::now();
     for _ in 0..300 {
-        std::hint::black_box(graph.get_state_history_filtered("hist", None, Some(5)).unwrap());
+        std::hint::black_box(
+            graph
+                .get_state_history_filtered("hist", None, Some(5))
+                .unwrap(),
+        );
     }
     println!(
         "history(5)={:.1} us",
@@ -190,7 +239,9 @@ fn build_big(nodes: usize, bytes: usize) -> langgraph_rs::CompiledGraph<JsonStat
     }
     graph = graph.set_finish_point(format!("n{}", nodes - 1));
     graph
-        .compile_with(CompileOptions::new().with_checkpointer(std::sync::Arc::new(InMemorySaver::new())))
+        .compile_with(
+            CompileOptions::new().with_checkpointer(std::sync::Arc::new(InMemorySaver::new())),
+        )
         .unwrap()
 }
 
@@ -201,7 +252,10 @@ fn build_fanout(k: usize) -> langgraph_rs::CompiledGraph<JsonState> {
     graph = graph.add_node("fan", move |_state: &JsonState| {
         let mut output = langgraph_rs::NodeOutput::new();
         for index in 0..k {
-            output = output.send(langgraph_rs::Send::with_arg("worker", json!({ "n": index })));
+            output = output.send(langgraph_rs::Send::with_arg(
+                "worker",
+                json!({ "n": index }),
+            ));
         }
         Ok(output)
     });
@@ -213,7 +267,9 @@ fn build_fanout(k: usize) -> langgraph_rs::CompiledGraph<JsonState> {
         .add_edge(langgraph_rs::START, "fan")
         .set_finish_point("worker");
     graph
-        .compile_with(CompileOptions::new().with_checkpointer(std::sync::Arc::new(InMemorySaver::new())))
+        .compile_with(
+            CompileOptions::new().with_checkpointer(std::sync::Arc::new(InMemorySaver::new())),
+        )
         .unwrap()
 }
 
