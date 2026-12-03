@@ -52,6 +52,7 @@ plugins:
 
 nav:
   - 概览: index.md
+  - 示例: examples.md
   - 架构:
       - 架构总览: architecture.md
       - 中文摘要: architecture.zh-CN.md

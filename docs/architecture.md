@@ -430,6 +430,9 @@ synchronous and hold a `Mutex` around their connection.
 
 ## Known limitations and divergences
 
+> 与 LangGraph 的行为差异以 [`langgraph-compat.md`](langgraph-compat.md) 顶部的「当前已知差异」为准
+> ——那一节按"语言限制 / 自有 API / 数据形态 / 明确取舍"分类，并且每条都实测过。下面是实现层面的补充说明。
+
 - **Sync engine is thread-local.** The default engine runs sync nodes; parallel superstep
   workers inherit the run/step/collector context, but user code that spawns its own threads
   loses it. `interrupt()`, `custom()` and `current_node()` therefore only work on the
@@ -463,9 +466,10 @@ synchronous and hold a `Mutex` around their connection.
 - **Retry/error timing.** Backoff sleeps happen on the task thread (a parallel superstep's
   other nodes have already joined before scheduling proceeds); only one failure per handler is
   routed per superstep, and handler failures are not retried by the handler's own policy.
-- **Python specifics.** Only built-in reducers are available from Python; state is JSON
-  (`JsonState`), `Send` is not exposed yet, and nodes/`__goto__`/`__usage__` are the supported
-  return shape. Each Python node call re-acquires the GIL, so CPU-bound Python nodes do not
+- **Python specifics.** State is JSON (`JsonState`). Schema values may be built-in policy names
+  (`last_value`, `append`, `add`, `messages`, ...) or Python callable reducers; `Send` and
+  `Command` are exposed, as are `interrupt`, `RunControl`/`GraphDrained`, stores and savers.
+  A node returns a dict of writes, a `Command`, `Send`-carrying routes, or `None`. Each Python node call re-acquires the GIL, so CPU-bound Python nodes do not
   benefit from superstep parallelism beyond what the GIL allows.
 - **Usage is run-scoped, not checkpointed.** Resuming a thread starts a fresh report; usage
   reported before an interrupt is not replayed.

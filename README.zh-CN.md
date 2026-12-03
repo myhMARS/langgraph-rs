@@ -1,6 +1,6 @@
 # langgraph-rs
 
-English | [简体中文](README.zh-CN.md)
+[English](README.md) | 简体中文 · [文档站](https://myhmars.github.io/langgraph-rs/)
 
 **A Rust port of LangGraph's core runtime**: a synchronous, state-and-graph engine for
 orchestrating LLM agents and workflows. Work is a `StateGraph` whose nodes are plain

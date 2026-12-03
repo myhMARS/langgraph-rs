@@ -44,6 +44,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 | 页面 | 内容 |
 |---|---|
+| [示例](examples.md) | 十个可直接运行的片段：状态图、reducer、路由、中断恢复、流式、检查点、`Send`、store、异步、协作式停止 |
 | [架构](architecture.md) | 模块地图、superstep 算法、微内核与六边形架构 |
 | [架构（中文摘要）](architecture.zh-CN.md) | 上面那篇的中文要点 |
 | [与 LangGraph 的兼容性](langgraph-compat.md) | 迁移步骤、逐项对齐情况、**当前已知差异** |
