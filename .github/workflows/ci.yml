@@ -110,6 +110,8 @@ jobs:
       # initialisation step and the suite fails with missing keyword arguments.
       - name: Assemble the importable package
         run: python3 python/build_package.py
+      - name: Check the documentation structure
+        run: python3 python/check_docs_structure.py
       - name: Check the documentation snippets
         run: python3 python/check_docs_snippets.py
       - name: Check the LangGraph comparison page

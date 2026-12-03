@@ -98,6 +98,8 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 - 站点上的每个 Python 片段都由 `python/check_docs_snippets.py` 在 CI 里实际执行；片段一旦失效就会
   让构建失败。本地可运行 `python python/check_docs_snippets.py` 自行检查。
+- `python/check_docs_structure.py` 守住站点形状：导航项都能解析、标题与导航标签一致、每页都有中文版与
+  副标题、没有孤立页面。
 - [与 LangGraph 对照](comparison/index.md)页被查两遍：两半各自独立运行，另外
   `python/check_docs_parity.py` 要求两半的输逐字节一致。
 - Rust 快速开始是通过 `pymdownx.snippets` 从 `examples/quickstart/docs_snippet.rs` **原样引入**的，
