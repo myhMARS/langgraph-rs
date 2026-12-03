@@ -1,6 +1,7 @@
 """Guards for regressions found by independent audits."""
 
 import operator as op
+import asyncio
 import unittest
 from typing import Annotated, TypedDict
 
@@ -301,3 +302,33 @@ class RouterDestinationTest(unittest.TestCase):
         self.assertEqual(
             self._graph(lambda state: langgraph_rs.END).invoke({"n": 0}), {"n": 1}
         )
+
+class ResumeEventStreamTest(unittest.TestCase):
+    """`stream_events(Command(resume=...))` reports the resumed state, not an empty one."""
+
+    def _paused(self, thread: str):
+        graph = langgraph_rs.StateGraph({"answer": "last_value"})
+        graph.add_node("ask", lambda state: {"answer": langgraph_rs.interrupt("approve?")})
+        graph.add_edge(langgraph_rs.START, "ask")
+        graph.add_edge("ask", langgraph_rs.END)
+        app = graph.compile(checkpointer=langgraph_rs.InMemorySaver())
+        config = {"configurable": {"thread_id": thread}}
+        app.invoke({"answer": ""}, config)
+        return app, config
+
+    def test_sync_values_and_output_follow_the_resume(self) -> None:
+        app, config = self._paused("resume-sync")
+        with app.stream_events(langgraph_rs.Command(resume="yes"), config, version="v3") as run:
+            self.assertEqual(list(run.values), [{"answer": ""}, {"answer": "yes"}])
+            self.assertEqual(run.output, {"answer": "yes"})
+
+    def test_async_values_follow_the_resume(self) -> None:
+        app, config = self._paused("resume-async")
+
+        async def collect():
+            run = await app.astream_events(
+                langgraph_rs.Command(resume="yes"), config, version="v3"
+            )
+            return [value async for value in run.values]
+
+        self.assertEqual(asyncio.run(collect()), [{"answer": ""}, {"answer": "yes"}])

@@ -57,9 +57,8 @@ with app.stream_events({"answer": ""}, config, version="v3") as run:
     print(run.interrupts[0].value)               # approve?
 ```
 
-> Resuming with `stream_events(Command(resume=...))` currently reports an empty `values` /
-> `output` projection; use `invoke`, `stream` or `get_state` for the resumed state until this is
-> fixed. The run itself is correct — the projections are what is incomplete.
+> A resume keeps the collected path: `stream_events(Command(resume=...))` reports the state before
+> and after the resumed step, and `run.output` is the final state.
 
 ## Tool calls
 

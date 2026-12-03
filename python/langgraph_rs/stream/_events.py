@@ -114,7 +114,11 @@ def _live_parts(
         try:
             # `stream_live` pushes every chunk as the engine produces it (node writes included);
             # graphs without it fall back to the collected `stream()`.
-            source = getattr(graph, "stream_live", None)
+            # A `Command` carries the resume payload, which only the eager `stream()` path applies;
+            # driving the live sink directly would re-run the paused node instead of resuming it.
+            from ..types import Command as _Command
+
+            source = None if isinstance(input, _Command) else getattr(graph, "stream_live", None)
             if source is not None:
                 iterator = source(
                     input,
@@ -368,12 +372,19 @@ async def _live_aparts(
             subgraphs=subgraphs,
             **kwargs,
         )
-        try:
-            stream = graph.astream(input, live_sink=sink, **call)
-        except TypeError:
-            # A graph without a live sink (the synchronous engine's facade) still streams its
-            # parts, just without token-level liveness.
+        # A `Command` resume runs on the eager path: the live sink would re-run the paused node
+        # instead of applying the resume payload.
+        from ..types import Command as _Command
+
+        if isinstance(input, _Command):
             stream = graph.astream(input, **call)
+        else:
+            try:
+                stream = graph.astream(input, live_sink=sink, **call)
+            except TypeError:
+                # A graph without a live sink (the synchronous engine's facade) still streams its
+                # parts, just without token-level liveness.
+                stream = graph.astream(input, **call)
         async for part in stream:
             engine.put(part)
 

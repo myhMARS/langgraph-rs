@@ -42,8 +42,8 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 | `entrypoint.stream(stream_mode="values")` | Yields only the final value | Echoes the input first (`[3, 7]` vs `[7]`) | Compare the last chunk |
 | `entrypoint.stream(stream_mode="updates")` | `{'task': …}` then `{'entrypoint': …}` | A single `None` chunk | Use `invoke` for the result; the functional stream is not per-task |
 | ~~`stream_mode="tools"` payload~~ | Fixed: `tool-finished` carries the `ToolMessage` (with the same id as the state message) | same | — |
-| `stream_events(Command(resume=...))` | `run.values` / `run.output` carry the resumed state | both projections are empty; `invoke` / `stream` / `get_state` are correct | read the resumed state with `get_state` until this is fixed |
 | A `Command` returned from a **router** | warning: `wrote to unknown channel branch:to:Command(...)`, the run continues | `RuntimeError: invalid route ...` | return `Command` from a node instead |
+| `astream_events(..., version="v3", live=False)` | the same `values` as the live lane | the first `values` chunk is missing | keep `live=True` (the default) |
 | `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep | Use `StateGraph` + `async def` nodes for incremental delivery |
 
 Aligned and therefore no longer listed: `created_at` formatting, `Interrupt` equality, pause payload

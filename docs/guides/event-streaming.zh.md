@@ -56,8 +56,8 @@ with app.stream_events({"answer": ""}, config, version="v3") as run:
     print(run.interrupts[0].value)               # approve?
 ```
 
-> 用 `stream_events(Command(resume=...))` 恢复时，目前 `values` / `output` 投影是空的；在被修好之前，
-> 恢复后的状态请用 `invoke`、`stream` 或 `get_state` 读取。运行本身是对的 —— 不完整的是投影。
+> 恢复走的是收集式路径：`stream_events(Command(resume=...))` 会给出恢复前后的状态，`run.output`
+> 是最终状态。
 
 ## 工具调用
 
