@@ -27,6 +27,21 @@
 依赖方向严格向内：`adapters → 内核`。内核只认识 `ports.rs` 里的 trait，从不引用具体适配器；
 `lib.rs` 只做 re-export。
 
+## 微内核与六边形架构
+
+- **六边形内核。** `kernel` 是领域逻辑，`adapters` 是基础设施。端口（`kernel::ports::Checkpointer`、
+  `TraceSink`）就是那条接缝。`InMemorySaver`（`adapters::memory`）与 PyO3 模块（`adapters::python`）
+  实现端口，或把外部调用翻译进领域层。
+- **微内核组合。** `Kernel` 持有具名的 `ChannelFactory` 与 `Arc<dyn TraceSink>` 适配器。
+  `Kernel::builtin()` 装入 `BuiltinChannels`（`last_value`、`topic`、`append`、`add`、`messages`）；
+  `Kernel::builder().with_plugin(..)` 组合下游插件。`Kernel::schema([(name, spec)])` 把插件名变成
+  `StateSchema`，于是图定义按名字引用能力，而不是引用构造函数。
+- **编译时注入内核。** `CompileOptions::with_kernel(kernel)` 把 trace sink 拷贝进已编译的图；执行器在
+  每次节点执行时调用每个 sink。Python 绑定也通过同一个内置内核构建 schema，因此两套 API 解析到的插件名
+  一致。
+- **扩展规则。** 加策略就实现 `Plugin` 并注册工厂；加持久化或追踪就实现端口，并通过 `CompileOptions`
+  或 `Kernel::builder().with_trace_sink(..)` 挂上适配器。内核文件不需要改。
+
 ## superstep 算法
 
 实现见 `src/pregel/run_loop.rs`：

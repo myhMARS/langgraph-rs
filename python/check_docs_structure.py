@@ -130,6 +130,32 @@ def check_orphans(report: Report) -> None:
             report.add(f"{relative(path)} is not linked from any page")
 
 
+def headings(path: str) -> list[str]:
+    """Headings outside code fences."""
+    inside = False
+    found = []
+    for line in io.open(path, encoding="utf-8").read().split("\n"):
+        if line.strip().startswith("```"):
+            inside = not inside
+            continue
+        if not inside and re.match(r"^#{1,3} ", line):
+            found.append(line.strip())
+    return found
+
+
+def check_pair_shape(report: Report) -> None:
+    """A translation should have the same outline as the page it translates."""
+    for path in english_pages():
+        zh = path[:-3] + ".zh.md"
+        if not os.path.exists(zh):
+            continue
+        english, chinese = headings(path), headings(zh)
+        if len(english) != len(chinese):
+            report.add(
+                f"{relative(zh)} has {len(chinese)} headings, {relative(path)} has {len(english)}"
+            )
+
+
 def check_markers(report: Report) -> None:
     for path in pages():
         text = io.open(path, encoding="utf-8").read()
@@ -146,6 +172,7 @@ def main() -> int:
     check_links(report)
     check_orphans(report)
     check_markers(report)
+    check_pair_shape(report)
 
     print(f"pages: {len(pages())} (english: {len(english_pages())})")
     print(f"nav entries: {len(entries)}")
