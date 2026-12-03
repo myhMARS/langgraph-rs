@@ -48,6 +48,7 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 | Page | Contents |
 |---|---|
 | [Getting started](getting-started/quickstart.md) | Installation and a first graph in Rust and Python |
+| [LangGraph comparison](comparison/index.md) | Ten programs written against both libraries, executed side by side |
 | [Guides](guides/state-and-channels.md) | State and channels, routing, interrupts, streaming, persistence, subgraphs, store, async, cooperative stop |
 | [Examples](examples/index.md) | Ten runnable snippets: state, reducers, routing, interrupts, streaming, checkpoints, `Send`, store, async, cooperative stop |
 | [Architecture](architecture.md) | Module map, the superstep algorithm, microkernel and hexagonal layout |
@@ -60,6 +61,8 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 
 - Every Python snippet on the site is executed by `python/check_docs_snippets.py` in CI; a snippet
   that stops working fails the build. Run it yourself with `python python/check_docs_snippets.py`.
+- The [LangGraph comparison](comparison/index.md) is checked twice over: each half runs on its own, and
+  `python/check_docs_parity.py` requires both halves to print byte-identical output.
 - The Rust quickstart is included verbatim from `examples/quickstart/docs_snippet.rs`, which is a
   compiled example (`cargo run --example docs_quickstart`), so it cannot drift from the code.
 - Every other Rust snippet is an excerpt and says so in a comment, pointing at the compiled example

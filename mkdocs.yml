@@ -80,6 +80,7 @@ plugins:
             Long-term memory: 长期记忆
             Async: 异步
             Cooperative stop: 协作式停止
+            LangGraph comparison: 与 LangGraph 对照
             Examples: 示例
             Architecture: 架构
             Compatibility: 兼容性
@@ -103,6 +104,7 @@ nav:
       - Long-term memory: guides/store.md
       - Async: guides/async.md
       - Cooperative stop: guides/cooperative-stop.md
+  - LangGraph comparison: comparison/index.md
   - Examples: examples/index.md
   - Architecture: architecture.md
   - Compatibility:

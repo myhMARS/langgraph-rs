@@ -45,6 +45,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | 页面 | 内容 |
 |---|---|
 | [快速开始](getting-started/quickstart.md) | 安装，以及 Rust / Python 的第一张图 |
+| [与 LangGraph 对照](comparison/index.md) | 十个同一程序的两种写法，并排执行并比对输出 |
 | [指南](guides/state-and-channels.md) | 状态与通道、路由、中断、流式、持久化、子图、长期记忆、异步、协作式停止 |
 | [示例](examples/index.md) | 十个可直接运行的片段：状态、reducer、路由、中断、流式、检查点、`Send`、store、异步、协作式停止 |
 | [架构](architecture.md) | 模块地图、superstep 算法、微内核与六边形架构 |
@@ -57,6 +58,8 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 - 站点上的每个 Python 片段都由 `python/check_docs_snippets.py` 在 CI 里实际执行；片段一旦失效就会
   让构建失败。本地可运行 `python python/check_docs_snippets.py` 自行检查。
+- [与 LangGraph 对照](comparison/index.md)页被查两遍：两半各自独立运行，另外
+  `python/check_docs_parity.py` 要求两半的输逐字节一致。
 - Rust 快速开始是通过 `pymdownx.snippets` 从 `examples/quickstart/docs_snippet.rs` **原样引入**的，
   而它是一个可编译的示例（`cargo run --example docs_quickstart`），因此不会与代码脱节。
 - 其余 Rust 片段都是节选，并在注释里指明它来自哪个可编译示例。

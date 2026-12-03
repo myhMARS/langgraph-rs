@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
-FENCE = re.compile(r"^```(\w+)?\s*$")
+FENCE = re.compile(r"^```([\w-]*)(.*)$")
 OPT_OUT = re.compile(r"^#\s*docs:\s*(fragment|skip|needs-db)\b", re.IGNORECASE)
 
 
