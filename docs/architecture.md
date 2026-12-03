@@ -6,47 +6,25 @@ version 0.1.0) for contributors who need to reason about execution semantics.
 
 ## Module map
 
-| Module | Responsibility |
+| Path | Responsibility |
 | --- | --- |
-> The module names below are the historical `kernel::*` layout. The current tree is:
-> `kernel::error` → `src/_internal/error.rs`, `kernel::state` → `src/_internal/state.rs`,
-> `kernel::node` → `src/_internal/node.rs`, `kernel::channel` → `src/channels.rs`,
-> `kernel::checkpoint` → `src/checkpoint.rs`, `kernel::store` → `src/store.rs`,
-> `kernel::graph::*` → `src/graph/`, `kernel::executor::*` → `src/pregel/`,
-> `adapters::*` → `src/adapters/`.
-| `kernel::error` | `Error`, `Interrupt`, `Result`. `Interrupt` is a `#[from]` variant and not a failure: the engine checkpoints and unwinds. |
-| `kernel::channel` | `Channel` (`LastValue` / `Topic` / `Reducer`), the `Reducer` wrapper and `reducers::{append, add, messages}`. Owns merge policy. |
-| `kernel::state` | `State`, `StateSchema` (strict or `dynamic`), `JsonState`, `ChannelUpdate`, `apply_updates` — the single point where writes become values. |
-| `kernel::node` | `NodeFn`, `NodeOutput` (writes, `goto`, `Send`), `Send`, `Route`, `PathMap`, `ConditionalEdge`, `Task`. Pure data, no execution. |
-| `kernel::context` | Thread-local `TaskContext` installed around each node call, plus `interrupt`, `custom`, `push_custom`, `current_node`. |
-| `kernel::checkpoint` | `Checkpoint` and its id/timestamp helpers (`src/checkpoint.rs`); the `Checkpointer` port lives in `src/_internal/ports.rs`, the in-memory saver in `src/adapters/memory.rs`. |
-| `kernel::command` | `Command`: an explicit resume description (value + optional patch). The `CompiledGraph` methods build the same intent in `executor::StartInput::Resume`. |
-| `kernel::graph::builder` | `StateGraph`, the mutable builder, its edges and the validation rules. |
-| `kernel::graph::compiled` | `CompiledGraph`, the immutable runnable form with `invoke` / `run` / `stream` / `resume` / state queries. |
-| `kernel::graph::options` | `CompileOptions`, `RunConfig`, `Targets`, `DEFAULT_RECURSION_LIMIT`. |
-| `kernel::graph::snapshot` | `StateSnapshot`, the typed view of a checkpoint. |
-| `kernel::graph::visualize` | Mermaid renderer shared by the sync and async compiled graphs (`to_mermaid`). |
-| `kernel::cache` | `NodeCache` port, `CachedOutput`, `CachePolicy` (TTL + custom key) for node-level caching. |
-| `kernel::store` | `BaseStore` port, `StoreItem` / `Namespace` (`src/store.rs`); the thread-local run context (`get_store`, `current_context`, `current_runtime`) lives in `src/runtime/context_run.rs`. |
-| `kernel::timeout` | `TimeoutPolicy` (`run_timeout`, `idle_timeout`) attached per node; managed values (`remaining_steps`, `is_last_step`) live in the run context. |
-| `kernel::executor::pregel` | `src/pregel/run_loop.rs` (the only Pregel loop), with `fresh.rs` for seeding, `pause.rs` for interrupts and `checkpointing.rs` for persistence. `PregelBackend`, `SyncBackend` are in `src/pregel/backend.rs`; `AsyncBackend` lives in `src/adapters/tokio_runtime/compiled.rs`. |
-| `kernel::executor::superstep` | `run_superstep` / `run_task`: inline or scoped-thread node execution, interrupt re-tagging, per-node timing. |
-| `kernel::executor::scheduling` | Edge evaluation, `goto` override handling, `END`/`START` filtering and de-duplication. |
-| `kernel::executor::checkpointing` | `save_checkpoint_via` / `build_checkpoint`: the only checkpoint writer, driven by a backend. |
-| `kernel::usage` | `Usage`, `NodeExecution`, `RunReport` and `RunOutcome`: per-node consumption/timing aggregation. |
-| `kernel::stream` | `StreamChunk` and accessors, produced by the executor. |
-| `adapters::python` | PyO3 bindings (feature `python`): `StateGraph` / `CompiledGraph` over `JsonState`, `interrupt`, usage reporting. |
-| `adapters::sqlite` / `redis` / `postgres` | Persistent `Checkpointer` adapters behind the `sqlite`, `redis`, `postgres` features; each stores the JSON checkpoint payload with a thread index for `latest` / `history`. |
-| `adapters::tokio_runtime` | Tokio async adapter (feature `async`): `AsyncStateGraph`, `AsyncCompiledGraph`, `AsyncContext`; reuses kernel state/scheduling. |
-| `kernel::ports` | Ports: `Checkpointer` (persistence) and `TraceSink` (consumption records); the only contracts the kernel depends on. |
-| `kernel::plugin` | Microkernel registry: `Kernel`, `KernelBuilder`, `Plugin`, `ChannelFactory`, `BuiltinChannels`. |
-| `adapters::memory` | `InMemorySaver` / `MemorySaver`: the in-memory checkpointer adapter. |
+| `src/lib.rs` | Facade: module declarations and public re-exports; defines the `START` / `END` sentinels |
+| `src/_internal/` | The kernel: depends on no adapter |
+| ├ `state.rs` | `State` / `JsonState`, `StateSchema`, `apply_updates` — **the only** place a write becomes a value |
+| ├ `node.rs` | `NodeFn`, `NodeOutput` (writes / `goto` / `Send`), `Route`, `Task` |
+| ├ `error.rs`, `retry.rs`, `timeout.rs`, `usage.rs`, `stream.rs` | errors, retry policy, timeouts, consumption records, stream chunks |
+| ├ `ports.rs` | the ports: `Checkpointer`, `AsyncCheckpointer`, `Store`, `TraceSink`, … |
+| ├ `plugin.rs` | microkernel registry: `Kernel` / `KernelBuilder` / `Plugin` / `ChannelFactory` |
+| └ `cache.rs`, `command.rs`, `interop.rs`, `lifecycle.rs` | node caching, `Command`, LangGraph checkpoint interop, lifecycle events |
+| `src/channels.rs` | `Channel` (`LastValue` / `Topic` / `Reducer`) and `reducers::{append, add, messages}` |
+| `src/graph/` | `StateGraph` builder, `CompiledGraph`, compile/run options, snapshots, threads, Mermaid |
+| `src/pregel/` | the only superstep loop: `run_loop.rs`, `fresh.rs` (opening checkpoints), `checkpointing.rs`, `scheduling.rs`, `superstep.rs`, `pause.rs`, `backend.rs` |
+| `src/runtime/` | thread/task-local run context: `interrupt`, `custom`, `current_node`, `control`, managed values |
+| `src/adapters/` | port implementations: `memory`, `sqlite`, `redis`, `postgres`, `tokio_runtime` (`async`), `python` (PyO3) |
+| `src/functional.rs`, `prebuilt.rs`, `managed.rs`, `store.rs`, `config.rs` | functional API, `ToolNode` / `create_react_agent`, managed values, `BaseStore`, config helpers |
 
-Dependencies point inward: `adapters` → `kernel`, and inside the kernel `graph` → `executor` →
-{`state`, `channel`, `checkpoint`, `context`, `node`, `stream`, `usage`} → `error`. The kernel
-never references a concrete adapter; adapters implement `kernel::ports` traits. `lib.rs` is a pure
-facade: it re-exports the public surface and defines `START` (`"__start__"`) and `END`
-(`"__end__"`), so moving code between layers never breaks users.
+Dependencies point inward: `adapters → kernel`. The kernel only knows the traits in `ports.rs` and never
+references a concrete adapter; `lib.rs` is a pure re-export facade.
 
 ## Microkernel and hexagonal architecture
 
