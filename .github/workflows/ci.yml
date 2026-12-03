@@ -103,10 +103,11 @@ jobs:
         run: python3 -m pip install "langgraph>=1.2,<1.3" "langgraph-checkpoint-sqlite>=3,<4" || true
       - name: Build the extension module
         run: cargo build --features "python python-async sqlite redis postgres msgpack"
-      - name: Make the module importable
-        run: |
-          mkdir -p target/python
-          cp target/debug/liblanggraph_rs.so target/python/langgraph_rs.so
+      # The tests import the *package* (`langgraph_rs/__init__.py` + shim modules), so the module
+      # has to be assembled with the Python sources; copying the raw `.so` alone skips every shim
+      # initialisation step and the suite fails with missing keyword arguments.
+      - name: Assemble the importable package
+        run: python3 python/build_package.py
       - name: Run Python binding tests
         run: python3 -m unittest discover -s python/tests -v
         env:
