@@ -63,6 +63,96 @@ A route to a node that does not exist is dropped: the engine prints a warning on
 unknown node ...; ignoring it`) and the run finishes with the writes it already has, matching
 LangGraph.
 
+## Fan-out and join
+
+Two edges from `START` schedule two nodes in the same super-step; edges that meet again are a join.
+A node with several incoming edges runs **once**, after every parent of that step has written — so it
+sees the merged state, not one parent's view of it.
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"seen": lambda left, right: left + right})
+graph.add_node("a", lambda state: {"seen": ["a"]})
+graph.add_node("b", lambda state: {"seen": ["b"]})
+graph.add_node("join", lambda state: {"seen": ["join"]})
+graph.add_edge(lg.START, "a")
+graph.add_edge(lg.START, "b")
+graph.add_edge("a", "join")
+graph.add_edge("b", "join")
+graph.add_edge("join", lg.END)
+
+print(graph.compile().invoke({"seen": []}))      # {'seen': ['a', 'b', 'join']}
+```
+
+## Routing from `START`
+
+A conditional edge can leave `START`, which makes the entry point itself dynamic:
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"kind": "append"})
+graph.add_node("x", lambda state: {"kind": ["x"]})
+graph.add_node("y", lambda state: {"kind": ["y"]})
+graph.add_conditional_edges(lg.START, lambda state: "x", {"x": "x", "y": "y"})
+graph.add_edge("x", lg.END)
+graph.add_edge("y", lg.END)
+
+print(graph.compile().invoke({"kind": []}))       # {'kind': ['x']}
+```
+
+## The recursion limit
+
+Every run has a step budget: **10007** super-steps by default, the same as LangGraph. A loop that
+never ends raises `GraphRecursionError` instead of hanging:
+
+```python
+import langgraph_rs as lg
+from langgraph_rs.errors import GraphRecursionError
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("loop", lambda state: {"n": state["n"] + 1})
+graph.add_edge(lg.START, "loop")
+graph.add_conditional_edges("loop", lambda state: "loop")
+
+try:
+    graph.compile().invoke({"n": 0})
+except GraphRecursionError as error:
+    print("recursion limit hit")            # the message names the limit
+
+```
+
+Per-run budget:
+
+```python
+import langgraph_rs as lg
+from langgraph_rs.errors import GraphRecursionError
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("loop", lambda state: {"n": state["n"] + 1})
+graph.add_edge(lg.START, "loop")
+graph.add_conditional_edges("loop", lambda state: "loop")
+
+try:
+    graph.compile().invoke({"n": 0}, {"recursion_limit": 5})
+except GraphRecursionError:
+    print("stopped at 5 steps")             # raise it for long graphs
+```
+
+`compile(recursion_limit=...)` sets the default for every run of that graph.
+
+## When a route is invalid
+
+| Situation | Result |
+|---|---|
+| Router returns a name missing from `path_map` | `RuntimeError: invalid route from 'a': router returned 'c' which is not present in the path map` |
+| Router returns a node that was never added | A warning on stderr, and the run finishes with the writes it already has |
+| Router returns `None` | The run ends — LangGraph raises here instead ([Compatibility](../../compatibility.md)) |
+
+The `path_map` form is therefore the stricter choice: it catches a typo at the point of the decision
+rather than silently ending the run.
+
 ## Next steps
 
 - [Use `Send` and `Command`](send-command.md) — routing that carries data.

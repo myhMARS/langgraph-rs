@@ -58,6 +58,93 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 2}
 路由到不存在的节点时，引擎会丢弃该路由并在 stderr 打一条警告（`routed to unknown node ...;
 ignoring it`），运行带着已有写入正常结束 —— 与 LangGraph 一致。
 
+## 扇出与汇合
+
+从 `START` 出发的两条边把两个节点排进同一个 super-step；再次汇合的边就是 join。有多个入边的节点只跑
+**一次**，而且是在这一步的所有父节点都写完以后 —— 所以它看到的是合并后的状态，不是某一个父节点的视角。
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"seen": lambda left, right: left + right})
+graph.add_node("a", lambda state: {"seen": ["a"]})
+graph.add_node("b", lambda state: {"seen": ["b"]})
+graph.add_node("join", lambda state: {"seen": ["join"]})
+graph.add_edge(lg.START, "a")
+graph.add_edge(lg.START, "b")
+graph.add_edge("a", "join")
+graph.add_edge("b", "join")
+graph.add_edge("join", lg.END)
+
+print(graph.compile().invoke({"seen": []}))      # {'seen': ['a', 'b', 'join']}
+```
+
+## 从 `START` 路由
+
+条件边可以从 `START` 出发，入口本身因此变成动态的：
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"kind": "append"})
+graph.add_node("x", lambda state: {"kind": ["x"]})
+graph.add_node("y", lambda state: {"kind": ["y"]})
+graph.add_conditional_edges(lg.START, lambda state: "x", {"x": "x", "y": "y"})
+graph.add_edge("x", lg.END)
+graph.add_edge("y", lg.END)
+
+print(graph.compile().invoke({"kind": []}))       # {'kind': ['x']}
+```
+
+## 递归上限
+
+每次运行都有步数预算：默认 **10007** 个 super-step，与 LangGraph 相同。永不结束的循环会抛
+`GraphRecursionError`，而不是一直挂着：
+
+```python
+import langgraph_rs as lg
+from langgraph_rs.errors import GraphRecursionError
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("loop", lambda state: {"n": state["n"] + 1})
+graph.add_edge(lg.START, "loop")
+graph.add_conditional_edges("loop", lambda state: "loop")
+
+try:
+    graph.compile().invoke({"n": 0})
+except GraphRecursionError as error:
+    print("recursion limit hit")            # 错误信息里会写明上限
+```
+
+单次运行的预算：
+
+```python
+import langgraph_rs as lg
+from langgraph_rs.errors import GraphRecursionError
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("loop", lambda state: {"n": state["n"] + 1})
+graph.add_edge(lg.START, "loop")
+graph.add_conditional_edges("loop", lambda state: "loop")
+
+try:
+    graph.compile().invoke({"n": 0}, {"recursion_limit": 5})
+except GraphRecursionError:
+    print("stopped at 5 steps")             # 长图需要时再调高
+```
+
+`compile(recursion_limit=...)` 给这张图的每次运行设默认值。
+
+## 路由非法时
+
+| 情况 | 结果 |
+|---|---|
+| 路由器返回的名字不在 `path_map` 里 | `RuntimeError: invalid route from 'a': router returned 'c' which is not present in the path map` |
+| 路由器返回从未添加过的节点 | stderr 上一条警告，运行带着已有写入正常结束 |
+| 路由器返回 `None` | 运行结束 —— LangGraph 在这里会抛错（见[兼容性](../../compatibility.md)） |
+
+所以 `path_map` 形式是更严格的选择：它在你做决定的地方就抓住拼写错误，而不是悄悄结束运行。
+
 ## 下一步
 
 - [使用 Send 与 Command](send-command.md) —— 带数据的路由。
