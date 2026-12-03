@@ -40,21 +40,39 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 从 LangGraph 迁移只需改 import 行：`from langgraph...` → `from langgraph_rs...`。
 
-## 文档
+## 能力
+
+- **Graph API** —— 状态声明为带合并规则的通道，节点是普通函数，静态边与条件边，并行 super-step，
+  `Send` 扇出与 `Command` 路由。
+- **持久化** —— 每个 super-step 都可以落到内存、SQLite、Redis 或 Postgres；线程可查询、可恢复。
+- **中断** —— 在节点内部暂停，查看或修改状态，再带着答案继续。
+- **记忆** —— 检查点保存线程内状态；store 保存跨线程数据。
+- **流式** —— 状态更新、自定义事件、模型 token、任务记录与检查点。
+- **时间旅行** —— 从任意检查点重放，或带修改分叉。
+
+## 文档地图
 
 | 页面 | 内容 |
 |---|---|
-| [快速开始](getting-started/quickstart.md) | 安装，以及 Rust / Python 的第一张图 |
-| [与 LangGraph 对照](comparison/index.md) | 十个同一程序的两种写法，并排执行并比对输出 |
-| [指南](guides/state-and-channels.md) | 状态与通道、路由、中断、流式、持久化、子图、长期记忆、异步、协作式停止 |
-| [示例](examples/index.md) | 十个可直接运行的片段：状态、reducer、路由、中断、流式、检查点、`Send`、store、异步、协作式停止 |
-| [架构](architecture.md) | 模块地图、superstep 算法、微内核与六边形架构 |
-| [兼容性](compatibility.md) | 迁移步骤、逐项对齐情况、**当前已知差异** |
-| [性能报告](performance-report.md) | 测量方法、优化项、结果 |
-| [性能审计](performance-audit.md) | 评估过但未采用的优化及原因 |
-| [参与贡献](contributing/index.md) | 构建方式、四道闸门、代码布局与一次改动的要求 |
+| [安装](getting-started/installation.md) | 环境要求、feature、Python 构建 |
+| [快速上手](getting-started/quickstart.md) | Rust 与 Python 的第一张图 |
+| [Graph API](guides/graph-api.md) | 状态与通道、reducer、边、`Command`、`Send` |
+| [持久化](guides/persistence.md) | Saver、线程、`get_state`、持久化强度 |
+| [记忆](guides/store.md) | 用 store 保存跨线程数据 |
+| [中断](guides/interrupts.md) | 人工介入的暂停与恢复 |
+| [流式输出](guides/streaming.md) | 流模式与块形状 |
+| [子图](guides/subgraphs.md) | 把编译好的图当作节点 |
+| [时间旅行](guides/time-travel.md) | 历史、重放、分叉 |
+| [异步](guides/async.md) | `async def` 节点与异步 API |
+| [协作式停止](guides/cooperative-stop.md) | 在 super-step 边界停手 |
+| [示例](examples/index.md) | 十二个可直接运行的片段 |
+| [与 LangGraph 对照](comparison/index.md) | 同一程序的两侧写法 |
+| [架构](architecture.md) | 模块地图、superstep 算法、检查点模型 |
+| [兼容性](compatibility.md) | 迁移与行为差异 |
+| [性能报告](performance-report.md) | 测量方法与结果 |
+| [参与贡献](contributing/index.md) | 构建、四道闸门、一次改动的要求 |
 | [常见问题](faq.md) | 常见问题的简短回答 |
-| [Rust API 参考](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | `cargo doc` 生成的引擎 API |
+| [Rust API 参考](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | `cargo doc` 生成 |
 | [许可](license.md) | MIT |
 
 ## 文档是怎么校验的

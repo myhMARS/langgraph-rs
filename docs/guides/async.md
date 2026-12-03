@@ -89,7 +89,7 @@ Enable the `async` feature and use `AsyncStateGraph` from `langgraph_rs::tokio_r
 async closures receiving the state by value. `AsyncRedisSaver` / `AsyncPostgresSaver` implement the
 `AsyncCheckpointer` port.
 
-## See also
+## Next steps
 
 - [Streaming](streaming.md) — the modes `astream` accepts.
 - [Cooperative stop](cooperative-stop.md) — stopping a run that is in flight.

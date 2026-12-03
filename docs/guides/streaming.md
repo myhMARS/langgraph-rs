@@ -130,7 +130,7 @@ asyncio.run(main())
 stream (`on_chain_start`, `on_chain_stream`, `on_chain_end`, …) for callers that consume events
 rather than state.
 
-## See also
+## Next steps
 
 - [Persistence](persistence.md) — the checkpoint side of streaming.
 - [Examples §5](../examples/index.md) — streaming snippets.

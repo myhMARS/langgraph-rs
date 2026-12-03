@@ -71,48 +71,8 @@ print(snapshot.interrupts)              # () unless the run is paused
 
 ## History and time travel
 
-`get_state_history` returns the thread newest-first. Pass `limit`, `before=` (a checkpoint id) or a
-metadata filter to page through it.
-
-```python
-import langgraph_rs as lg
-
-graph = lg.StateGraph({"value": "last_value"})
-graph.add_node("inc", lambda state: {"value": state["value"] + 1})
-graph.add_edge(lg.START, "inc")
-graph.add_edge("inc", lg.END)
-compiled = graph.compile(checkpointer=lg.InMemorySaver())
-config = {"configurable": {"thread_id": "history"}}
-compiled.invoke({"value": 0}, config)
-
-print([(row.metadata["step"], row.values) for row in compiled.get_state_history(config)])
-# [(1, {'value': 1}), (0, {'value': 0}), (-1, {})]
-
-print([row.metadata["step"] for row in compiled.get_state_history(config, limit=2)])
-# [1, 0]
-```
-
-To branch from an older checkpoint, pass its id back with a new input:
-
-```python
-import langgraph_rs as lg
-
-graph = lg.StateGraph({"value": "last_value"})
-graph.add_node("inc", lambda state: {"value": state["value"] + 1})
-graph.add_edge(lg.START, "inc")
-graph.add_edge("inc", lg.END)
-compiled = graph.compile(checkpointer=lg.InMemorySaver())
-config = {"configurable": {"thread_id": "fork"}}
-compiled.invoke({"value": 0}, config)
-
-row = next(r for r in compiled.get_state_history(config) if r.metadata["step"] == 0)
-checkpoint_id = row.config["configurable"]["checkpoint_id"]
-fork = {"configurable": {"thread_id": "fork", "checkpoint_id": checkpoint_id}}
-print(compiled.invoke({"value": 10}, fork))      # {'value': 11}
-print(len(list(compiled.get_state_history(config))))   # both branches are kept
-```
-
-Invoking with the same `checkpoint_id` and **no** input replays from that point instead of branching.
+Every checkpoint is addressable, so a thread can be inspected, replayed or branched from — see
+[Time travel](time-travel.md) for `get_state_history`, replay and fork.
 
 ## Editing state
 
@@ -165,7 +125,8 @@ print(len(list(compiled.get_state_history(config))))              # 3 rows: inpu
   interrupted LangGraph thread can be imported and resumed; `LangGraphSqliteSaver` writes in
   LangGraph's table layout.
 
-## See also
+## Next steps
 
 - [Interrupts](interrupts.md) — what a paused checkpoint looks like.
-- [Examples §6](../examples/index.md) — history and time travel snippets.
+- [Time travel](time-travel.md) — history, replay and forks.
+- [Examples §6](../examples/index.md) — the history snippet.

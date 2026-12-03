@@ -1,4 +1,4 @@
-# Long-term memory (store)
+# Memory
 
 A checkpointer keeps the state of one thread; a **store** keeps data across threads and runs —
 profiles, caches, learned facts. Stores are namespaced key/value documents with optional filtering.
@@ -78,7 +78,7 @@ print(store.get(("a", "b"), "k1"))                       # None
 `InMemoryStore`, `SqliteStore`, `RedisStore`, `PostgresStore` implement the `BaseStore` port; a node gets
 it with `current_runtime().store`, or `get_store()` outside a node.
 
-## See also
+## Next steps
 
 - [Persistence](persistence.md) — the per-thread side.
 - [Examples §8](../examples/index.md) — store in a node.

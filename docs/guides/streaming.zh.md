@@ -126,7 +126,7 @@ asyncio.run(main())
 `app.astream_events(input, version="v2")` 是一个异步迭代器，产出 LangChain 风格的事件
 （`on_chain_start`、`on_chain_stream`、`on_chain_end`……），适合消费事件而非状态的调用方。
 
-## 另见
+## 下一步
 
 - [持久化](persistence.md) —— 流式背后的检查点机制。
 - [示例 §5](../examples/index.md) —— 流式片段。

@@ -1,4 +1,4 @@
-# Interrupts and resume
+# Interrupts
 
 `interrupt()` pauses a run and hands a value to the caller. Resuming passes a value back, which
 becomes the return value of `interrupt()` — the node then continues from the **top**, replaying its
@@ -137,7 +137,7 @@ payload is empty, the run simply stops before/after those nodes.
 With `subgraphs=True`, a pause emits two chunks: the inner namespace and the parent. With
 `stream_mode="values"` the interrupt is attached to the value chunk.
 
-## See also
+## Next steps
 
 - [Persistence](persistence.md) — which savers can hold a paused thread.
 - [Examples §4](../examples/index.md) — the minimal interrupt snippet.

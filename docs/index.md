@@ -43,21 +43,40 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 Switching from LangGraph is an import-only change: `from langgraph...` → `from langgraph_rs...`.
 
-## Documentation
+## Capabilities
+
+- **Graph API** — state declared as channels with merge rules, nodes as plain functions, static and
+  conditional edges, parallel super-steps, `Send` fan-out and `Command` routing.
+- **Persistence** — every super-step can be checkpointed to memory, SQLite, Redis or Postgres;
+  threads are inspectable and resumable.
+- **Interrupts** — pause inside a node, inspect or edit the state, then resume with the answer.
+- **Memory** — checkpointers keep per-thread state; stores keep cross-thread data.
+- **Streaming** — state updates, custom events, model tokens, task records and checkpoints.
+- **Time travel** — replay from any checkpoint or fork a thread with modified state.
+
+## Documentation map
 
 | Page | Contents |
 |---|---|
-| [Getting started](getting-started/quickstart.md) | Installation and a first graph in Rust and Python |
-| [LangGraph comparison](comparison/index.md) | Ten programs written against both libraries, executed side by side |
-| [Guides](guides/state-and-channels.md) | State and channels, routing, interrupts, streaming, persistence, subgraphs, store, async, cooperative stop |
-| [Examples](examples/index.md) | Ten runnable snippets: state, reducers, routing, interrupts, streaming, checkpoints, `Send`, store, async, cooperative stop |
-| [Architecture](architecture.md) | Module map, the superstep algorithm, microkernel and hexagonal layout |
-| [Compatibility](compatibility.md) | Migration steps, per-feature alignment, **current known differences** |
-| [Performance](performance-report.md) | Measurement method, optimisations, results |
-| [Performance audit](performance-audit.md) | Optimisations considered and why they were not applied |
-| [Contributing](contributing/index.md) | Build, the four gates, layout and what a change needs |
-| [FAQ](faq.md) | Short answers to the questions the issues keep asking |
-| [Rust API reference](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | Generated `cargo doc` for the engine |
+| [Installation](getting-started/installation.md) | Requirements, features, the Python build |
+| [Quickstart](getting-started/quickstart.md) | A first graph in Rust and Python |
+| [Graph API](guides/graph-api.md) | State and channels, reducers, edges, `Command`, `Send` |
+| [Persistence](guides/persistence.md) | Savers, threads, `get_state`, durability |
+| [Memory](guides/store.md) | Cross-thread data with stores |
+| [Interrupts](guides/interrupts.md) | Human-in-the-loop pauses and resume |
+| [Streaming](guides/streaming.md) | Stream modes and chunk shapes |
+| [Subgraphs](guides/subgraphs.md) | A compiled graph as a node |
+| [Time travel](guides/time-travel.md) | History, replay, forks |
+| [Async](guides/async.md) | `async def` nodes and the async API |
+| [Cooperative stop](guides/cooperative-stop.md) | Stopping a run at a super-step boundary |
+| [Examples](examples/index.md) | Twelve runnable snippets covering the surface above |
+| [LangGraph comparison](comparison/index.md) | The same programs written against both libraries |
+| [Architecture](architecture.md) | Module map, the super-step algorithm, checkpoint model |
+| [Compatibility](compatibility.md) | Migration and the behavioural differences |
+| [Performance](performance-report.md) | Measurement method, results |
+| [Contributing](contributing/index.md) | Build, the four gates, what a change needs |
+| [FAQ](faq.md) | Short answers to recurring questions |
+| [Rust API reference](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | Generated `cargo doc` |
 | [License](license.md) | MIT |
 
 ## How these docs are verified

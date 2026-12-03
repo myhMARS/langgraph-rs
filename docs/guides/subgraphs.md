@@ -97,7 +97,7 @@ let inner = /* compiled graph */;
 let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ```
 
-## See also
+## Next steps
 
 - [Interrupts](interrupts.md) — the pause semantics a nested interrupt inherits.
 - [Persistence](persistence.md) — checkpoint namespaces in history.

@@ -1,4 +1,4 @@
-# 长期记忆（store）
+# 记忆（Memory）
 
 检查点保存的是**一个线程**的状态；store 保存的是跨线程、跨运行的数据 —— 用户画像、缓存、学到的事实。
 store 是按命名空间组织的键值文档，支持过滤与分页。
@@ -78,7 +78,7 @@ print(store.get(("a", "b"), "k1"))                       # None
 `InMemoryStore`、`SqliteStore`、`RedisStore`、`PostgresStore` 实现 `BaseStore` 端口；节点里用
 `current_runtime().store`，节点外可用 `get_store()`。
 
-## 另见
+## 下一步
 
 - [持久化](persistence.md) —— 按线程的那一侧。
 - [示例 §8](../examples/index.md) —— 节点内使用 store。

@@ -61,7 +61,7 @@ graph.add_edge("stop", lg.END)
 print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 ```
 
-## 4. 人工中断与恢复（HITL）
+## 4. 中断（human-in-the-loop）
 
 `interrupt()` 抛出的值会落进 `__interrupt__`；恢复时 `Command(resume=...)` 的返回值就是
 `interrupt()` 的返回值，节点随后**从头重跑**（所以有副作用的节点要幂等）。
@@ -144,7 +144,7 @@ print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 
 `Send` 的每个任务并行执行，写入按 reducer 合并；`stream_mode="tasks"` 可以看到每个任务的开始/结束。
 
-## 8. 长期记忆（store）
+## 8. 记忆（store）
 
 ```python
 import langgraph_rs as lg

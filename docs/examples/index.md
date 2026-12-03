@@ -64,7 +64,7 @@ graph.add_edge("stop", lg.END)
 print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 ```
 
-## 4. Interrupts and resume (HITL)
+## 4. Interrupts (human-in-the-loop)
 
 The value passed to `interrupt()` lands in `__interrupt__`. On resume, `Command(resume=...)`'s value
 is what `interrupt()` returns, and the node **re-runs from the top** — so side effects must be
@@ -150,7 +150,7 @@ print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 Each `Send` task runs in parallel and the writes merge through the reducer;
 `stream_mode="tasks"` reports the start and end of every task.
 
-## 8. Long-term memory (store)
+## 8. Memory (store)
 
 ```python
 import langgraph_rs as lg

@@ -1,4 +1,4 @@
-# 中断与恢复
+# 中断
 
 `interrupt()` 让运行暂停，并把一个值交给调用方；恢复时传回的值就是 `interrupt()` 的返回值 —— 节点随后
 **从头继续**，重放自己的写入。
@@ -133,7 +133,7 @@ print(snapshot.values)     # 暂停时的状态
 `subgraphs=True` 时一次暂停会发出两块：内层命名空间一块、父级一块。`stream_mode="values"` 下中断被附在
 值块上。
 
-## 另见
+## 下一步
 
 - [持久化](persistence.md) —— 哪些 saver 能保存暂停的线程。
 - [示例 §4](../examples/index.md) —— 最小中断片段。

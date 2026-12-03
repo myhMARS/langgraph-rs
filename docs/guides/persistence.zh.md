@@ -70,47 +70,8 @@ print(snapshot.interrupts)              # 未暂停时为 ()
 
 ## 历史与时间旅行
 
-`get_state_history` 按新→旧返回。可以用 `limit`、`before=`（检查点 id）或 metadata 过滤来翻页。
-
-```python
-import langgraph_rs as lg
-
-graph = lg.StateGraph({"value": "last_value"})
-graph.add_node("inc", lambda state: {"value": state["value"] + 1})
-graph.add_edge(lg.START, "inc")
-graph.add_edge("inc", lg.END)
-compiled = graph.compile(checkpointer=lg.InMemorySaver())
-config = {"configurable": {"thread_id": "history"}}
-compiled.invoke({"value": 0}, config)
-
-print([(row.metadata["step"], row.values) for row in compiled.get_state_history(config)])
-# [(1, {'value': 1}), (0, {'value': 0}), (-1, {})]
-
-print([row.metadata["step"] for row in compiled.get_state_history(config, limit=2)])
-# [1, 0]
-```
-
-要从旧检查点分叉，把它的 id 连同一个新输入传回去：
-
-```python
-import langgraph_rs as lg
-
-graph = lg.StateGraph({"value": "last_value"})
-graph.add_node("inc", lambda state: {"value": state["value"] + 1})
-graph.add_edge(lg.START, "inc")
-graph.add_edge("inc", lg.END)
-compiled = graph.compile(checkpointer=lg.InMemorySaver())
-config = {"configurable": {"thread_id": "fork"}}
-compiled.invoke({"value": 0}, config)
-
-row = next(r for r in compiled.get_state_history(config) if r.metadata["step"] == 0)
-checkpoint_id = row.config["configurable"]["checkpoint_id"]
-fork = {"configurable": {"thread_id": "fork", "checkpoint_id": checkpoint_id}}
-print(compiled.invoke({"value": 10}, fork))      # {'value': 11}
-print(len(list(compiled.get_state_history(config))))   # 两条分支都保留
-```
-
-同一个 `checkpoint_id` 且**不带输入**调用，则是从该点重放而不是分叉。
+每个检查点都可寻址，因此线程可以被查看、重放或分叉 —— 见[时间旅行](time-travel.md)里的
+`get_state_history`、重放与分叉。
 
 ## 编辑状态
 
@@ -161,7 +122,8 @@ print(len(list(compiled.get_state_history(config))))              # 3 行：输�
 - `LangGraphSqliteReader` 能读取 LangGraph 的 SQLite 表并重建待执行任务/中断，因此被中断的
   LangGraph 线程可以导入并恢复；`LangGraphSqliteSaver` 按 LangGraph 的表结构写入。
 
-## 另见
+## 下一步
 
 - [中断与恢复](interrupts.md) —— 暂停的检查点长什么样。
-- [示例 §6](../examples/index.md) —— 历史与时间旅行片段。
+- [时间旅行](time-travel.md) —— 历史、重放与分叉。
+- [示例 §6](../examples/index.md) —— 历史片段。

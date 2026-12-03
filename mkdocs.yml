@@ -72,21 +72,20 @@ plugins:
           build: true
           nav_translations:
             Overview: 概览
-            Getting started: 快速开始
+            Get started: 开始使用
             Installation: 安装
-            Quick start: 快速上手
-            Guides: 指南
-            State and channels: 状态与通道
-            Routing: 路由
-            Interrupts and resume: 中断与恢复
-            Streaming: 流式输出
+            Quickstart: 快速上手
+            Graph API: Graph API
             Persistence: 持久化
+            Memory: 记忆
+            Interrupts: 中断
+            Streaming: 流式输出
             Subgraphs: 子图
-            Long-term memory: 长期记忆
+            Time travel: 时间旅行
             Async: 异步
             Cooperative stop: 协作式停止
-            LangGraph comparison: 与 LangGraph 对照
             Examples: 示例
+            LangGraph comparison: 与 LangGraph 对照
             Architecture: 架构
             Compatibility: 兼容性
             Performance: 性能
@@ -100,21 +99,20 @@ plugins:
 
 nav:
   - Overview: index.md
-  - Getting started:
+  - Get started:
       - Installation: getting-started/installation.md
-      - Quick start: getting-started/quickstart.md
-  - Guides:
-      - State and channels: guides/state-and-channels.md
-      - Routing: guides/routing.md
-      - Interrupts and resume: guides/interrupts.md
-      - Streaming: guides/streaming.md
-      - Persistence: guides/persistence.md
-      - Subgraphs: guides/subgraphs.md
-      - Long-term memory: guides/store.md
-      - Async: guides/async.md
-      - Cooperative stop: guides/cooperative-stop.md
-  - LangGraph comparison: comparison/index.md
+      - Quickstart: getting-started/quickstart.md
+  - Graph API: guides/graph-api.md
+  - Persistence: guides/persistence.md
+  - Memory: guides/store.md
+  - Interrupts: guides/interrupts.md
+  - Streaming: guides/streaming.md
+  - Subgraphs: guides/subgraphs.md
+  - Time travel: guides/time-travel.md
+  - Async: guides/async.md
+  - Cooperative stop: guides/cooperative-stop.md
   - Examples: examples/index.md
+  - LangGraph comparison: comparison/index.md
   - Architecture: architecture.md
   - Compatibility: compatibility.md
   - Performance:

@@ -126,7 +126,7 @@ control.request_drain("user stop");
 `Error::Drained { reason }` is the error the engine returns; the Python binding maps it to
 `GraphDrained`.
 
-## See also
+## Next steps
 
 - [Async](async.md) — cancellation semantics for awaited runs.
 - [Compatibility](../compatibility.md) — why a hard interrupt is not implementable here.

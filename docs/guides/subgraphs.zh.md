@@ -94,7 +94,7 @@ let inner = /* 已编译的图 */;
 let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ```
 
-## 另见
+## 下一步
 
 - [中断与恢复](interrupts.md) —— 嵌套中断继承的暂停语义。
 - [持久化](persistence.md) —— 历史里的检查点命名空间。

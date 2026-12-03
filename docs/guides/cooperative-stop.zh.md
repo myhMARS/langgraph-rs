@@ -122,7 +122,7 @@ control.request_drain("user stop");
 
 引擎返回的错误是 `Error::Drained { reason }`，Python 绑定把它映射成 `GraphDrained`。
 
-## 另见
+## 下一步
 
 - [异步](async.md) —— await 运行的取消语义。
 - [兼容性](../compatibility.md) —— 为什么在这里无法实现硬中断。
