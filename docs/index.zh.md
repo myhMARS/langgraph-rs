@@ -50,9 +50,12 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [示例](examples/index.md) | 十个可直接运行的片段：状态、reducer、路由、中断、流式、检查点、`Send`、store、异步、协作式停止 |
 | [架构](architecture.md) | 模块地图、superstep 算法、微内核与六边形架构 |
 | [兼容性](compatibility.md) | 迁移步骤、逐项对齐情况、**当前已知差异** |
-| [兼容性审计记录](compatibility-audit.md) | 逐轮定位过程与修复证据 |
 | [性能报告](performance-report.md) | 测量方法、优化项、结果 |
 | [性能审计](performance-audit.md) | 评估过但未采用的优化及原因 |
+| [参与贡献](contributing/index.md) | 构建方式、四道闸门、代码布局与一次改动的要求 |
+| [常见问题](faq.md) | 常见问题的简短回答 |
+| [Rust API 参考](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | `cargo doc` 生成的引擎 API |
+| [许可](license.md) | MIT |
 
 ## 文档是怎么校验的
 

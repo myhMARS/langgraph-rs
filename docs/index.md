@@ -53,9 +53,12 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 | [Examples](examples/index.md) | Ten runnable snippets: state, reducers, routing, interrupts, streaming, checkpoints, `Send`, store, async, cooperative stop |
 | [Architecture](architecture.md) | Module map, the superstep algorithm, microkernel and hexagonal layout |
 | [Compatibility](compatibility.md) | Migration steps, per-feature alignment, **current known differences** |
-| [Compatibility audit](compatibility-audit.md) | Per-round investigation log and the evidence behind each fix |
 | [Performance](performance-report.md) | Measurement method, optimisations, results |
 | [Performance audit](performance-audit.md) | Optimisations considered and why they were not applied |
+| [Contributing](contributing/index.md) | Build, the four gates, layout and what a change needs |
+| [FAQ](faq.md) | Short answers to the questions the issues keep asking |
+| [Rust API reference](https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html) | Generated `cargo doc` for the engine |
+| [License](license.md) | MIT |
 
 ## How these docs are verified
 

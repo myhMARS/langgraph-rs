@@ -33,6 +33,15 @@ jobs:
         run: mkdocs build --strict
         env:
           NO_MKDOCS_2_WARNING: "1"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install SQLite headers
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Build the Rust API reference
+        run: cargo doc --no-deps --all-features
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: Publish the API reference next to the site
+        run: cp -r target/doc site/api
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

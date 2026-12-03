@@ -6,6 +6,11 @@ repo_name: myhMARS/langgraph-rs
 edit_uri: edit/master/docs/
 
 docs_dir: docs
+
+# The compatibility audit log is a historical record, not current documentation; it stays in the
+# repository and the compatibility page links to it by name.
+exclude_docs: |
+  compatibility-audit.md
 site_dir: site
 use_directory_urls: true
 
@@ -84,10 +89,14 @@ plugins:
             Examples: 示例
             Architecture: 架构
             Compatibility: 兼容性
-            Audit log: 兼容性审计记录
             Performance: 性能
             Report: 性能报告
             Audit: 性能审计
+            Project: 项目
+            Contributing: 参与贡献
+            FAQ: 常见问题
+            License: 许可
+            Rust API reference: Rust API 参考
 
 nav:
   - Overview: index.md
@@ -107,9 +116,12 @@ nav:
   - LangGraph comparison: comparison/index.md
   - Examples: examples/index.md
   - Architecture: architecture.md
-  - Compatibility:
-      - Compatibility: compatibility.md
-      - Audit log: compatibility-audit.md
+  - Compatibility: compatibility.md
   - Performance:
       - Report: performance-report.md
       - Audit: performance-audit.md
+  - Project:
+      - Contributing: contributing/index.md
+      - FAQ: faq.md
+      - License: license.md
+      - Rust API reference: https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html

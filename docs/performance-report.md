@@ -1,7 +1,7 @@
 # langgraph-rs performance report
 
 Consolidated results of the performance work tracked round by round in
-[`compatibility-audit.md`](compatibility-audit.md). Every change was verified against LangGraph's
+`compatibility-audit.md`. Every change was verified against LangGraph's
 observable behaviour before it was kept; changes that looked fast but changed semantics were
 reverted (they are listed at the end).
 

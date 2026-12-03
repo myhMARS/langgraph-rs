@@ -1,0 +1,71 @@
+# Contributing
+
+Small, focused pull requests with a test are the easiest to review. This page covers what "done"
+means for a change.
+
+## Set up
+
+```powershell
+git clone https://github.com/myhMARS/langgraph-rs
+cd langgraph-rs
+cargo build --release --features "python python-async sqlite redis postgres msgpack"
+python python/build_package.py --release
+$env:PYTHONPATH = "$PWD\target\python"
+```
+
+Requirements: Rust 1.85+ (edition 2024), Python 3.9+ for the bindings, a C toolchain.
+
+## The four gates
+
+Every change must pass all four; CI runs the same commands.
+
+| Gate | Command | Notes |
+|---|---|---|
+| Rust tests | `cargo test --all-targets --features "async msgpack sqlite"` | no database needed |
+| Python tests | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | ~710 tests |
+| Lints | `cargo fmt --all --check` and `cargo clippy --all-targets --all-features -- -D warnings` | warnings are errors in CI |
+| Docs | `python python/check_docs_snippets.py` and `python python/check_docs_parity.py` + `mkdocs build --strict` | every published snippet must run |
+
+Database-backed tests (`sqlite`, `redis`, `postgres`) are opt-in through environment variables:
+`REDIS_URL`, `POSTGRES_URL`, or a `langgraph_sqlite` path fixture.
+
+## Layout
+
+```
+src/                engine (kernel + adapters, hexagonal layout)
+  _internal/        ports, state schema, errors, channels
+  graph/            builder, compiled graph, options
+  pregel/           the superstep loop
+  adapters/         memory, sqlite, redis, postgres, tokio, python
+python/langgraph_rs Python package (the LangGraph-shaped API)
+python/tests/       the Python suite
+docs/               the documentation site (this site)
+examples/           one directory per feature: LangGraph / binding / native + compare.py
+tests/              Rust integration tests
+benchmarks/         parity scenarios and measurements
+```
+
+## What a change needs
+
+1. **A test that fails before it.** For behaviour taken from LangGraph, add a parity scenario in
+   `benchmarks/parity.py` rather than a hand-written expectation.
+2. **No reverse calls into Python.** The engine never imports `langgraph_rs`; the Python layer is a
+   binding, not a dependency. `grep -rn "langgraph_rs" src/` must stay clean apart from comments.
+3. **Docs follow the code.** If you add a page or snippet, `python/check_docs_snippets.py` runs it in
+   CI; a paragraph that describes behaviour the code does not have is a bug.
+4. **Keep the compatibility page honest.** If a behaviour diverges from LangGraph 1.2.22, add a row
+   to [Compatibility](../compatibility.md) with both sides' behaviour.
+
+## Commit messages
+
+`area: imperative summary` — for example `fix(redis): list threads on the async saver`. The body
+explains *why* and names the measurement or test that proves it.
+
+## Reporting a difference from LangGraph
+
+Include: the LangGraph version, a minimal script that shows both behaviours, and the observed vs
+expected output. If it is a crash, the Rust backtrace or the Python traceback is enough.
+
+## License
+
+Contributions are accepted under the [MIT license](../license.md).
