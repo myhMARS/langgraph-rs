@@ -37,6 +37,7 @@ DOCS = ROOT / "docs"
 
 FENCE = re.compile(r"^```([\w-]*)(.*)$")
 OPT_OUT = re.compile(r"^#\s*docs:\s*(fragment|skip|needs-db)\b", re.IGNORECASE)
+FENCE_OPT = re.compile(r"docs[-=](fragment|skip|needs-db)", re.IGNORECASE)
 
 
 @dataclass
@@ -45,6 +46,7 @@ class Block:
     line: int
     code: str
     index: int
+    fence_opted_out: bool = False
 
     @property
     def label(self) -> str:
@@ -62,6 +64,7 @@ def blocks_of(path: Path) -> list[Block]:
     lines = path.read_text(encoding="utf-8").splitlines()
     inside = False
     lang = ""
+    fence_opts = ""
     start = 0
     body: list[str] = []
     for number, line in enumerate(lines, start=1):
@@ -69,13 +72,23 @@ def blocks_of(path: Path) -> list[Block]:
         if match and not inside:
             inside = True
             lang = (match.group(1) or "").lower()
+            fence_opts = (match.group(2) or "").lower()
             start = number + 1
             body = []
             continue
         if inside and FENCE.match(line.strip()) and not match.group(1):
             inside = False
             if lang == "python" and body:
-                out.append(Block(path=path, line=start, code=textwrap.dedent("\n".join(body)).strip("\n"), index=len(out)))
+                block = Block(
+                    path=path,
+                    line=start,
+                    code=textwrap.dedent("\n".join(body)).strip("\n"),
+                    index=len(out),
+                )
+                # The fence info string can carry the opt-out; it never reaches the rendered page.
+                if FENCE_OPT.search(fence_opts):
+                    block.fence_opted_out = True
+                out.append(block)
             continue
         if inside:
             body.append(line)
@@ -83,6 +96,8 @@ def blocks_of(path: Path) -> list[Block]:
 
 
 def opted_out(block: Block) -> bool:
+    if block.fence_opted_out:
+        return True
     for line in block.code.splitlines():
         if not line.strip():
             continue

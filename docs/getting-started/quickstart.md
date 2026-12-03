@@ -28,12 +28,14 @@ cargo add serde_json
     $env:PYTHONPATH = "<repo>\target\python"
     ```
 
+The numbered steps build one file: each block below is a fragment of it, and the complete
+program is at the end.
+
 ## 1. Define the state
 
 State is a set of channels. `last_value` keeps the newest write; `append` accumulates.
 
-```python
-# docs: fragment -- the numbered steps build one file; the full program is at the end
+```python { .docs-fragment }
 import langgraph_rs as lg
 
 graph = lg.StateGraph({"count": "last_value", "steps": "append"})
@@ -41,8 +43,7 @@ graph = lg.StateGraph({"count": "last_value", "steps": "append"})
 
 In Rust the same state is a typed struct whose `State::schema` declares the channels:
 
-```rust
-# docs: fragment -- the numbered steps build one file; the full program is at the end
+```rust { .docs-fragment }
 use langgraph_rs::{State, StateSchema};
 
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -61,16 +62,14 @@ impl State for Counter {
 
 A node reads the state and returns *writes* — not a mutated state.
 
-```python
-# docs: fragment -- continues the file above
+```python { .docs-fragment }
 graph.add_node("increment", lambda state: {
     "count": state["count"] + 1,
     "steps": [f"count={state['count'] + 1}"],
 })
 ```
 
-```rust
-# docs: fragment -- continues the file above
+```rust { .docs-fragment }
 .add_node("increment", |state: &Counter| {
     Ok(NodeOutput::new().set("count", state.count + 1))
 })
@@ -80,16 +79,14 @@ graph.add_node("increment", lambda state: {
 
 Node functions are plain callables, so the node needs no decorator.
 
-```python
-# docs: fragment -- continues the file above
+```python { .docs-fragment }
 graph.add_edge(lg.START, "increment")
 graph.add_conditional_edges(
     "increment", lambda state: "increment" if state["count"] < 3 else lg.END
 )
 ```
 
-```rust
-# docs: fragment -- continues the file above
+```rust { .docs-fragment }
 .set_entry_point("increment")
 .add_conditional_edges("increment", |state: &Counter| {
     Ok(if state.count < 3 { Route::node("increment") } else { Route::end() })
@@ -98,8 +95,7 @@ graph.add_conditional_edges(
 
 ## 4. Compile and run
 
-```python
-# docs: fragment -- continues the file above
+```python { .docs-fragment }
 app = graph.compile()
 print(app.invoke({"count": 0, "steps": []}))
 # {'count': 3, 'steps': ['count=1', 'count=2', 'count=3']}
@@ -110,8 +106,7 @@ print(app.invoke({"count": 0, "steps": []}))
 Without a checkpointer the graph is stateless: nothing is persisted and `interrupt()` has nothing to
 resume from.
 
-```python
-# docs: fragment -- continues the file above
+```python { .docs-fragment }
 config = {"configurable": {"thread_id": "demo"}}
 app = graph.compile(checkpointer=lg.InMemorySaver())
 app.invoke({"count": 0, "steps": []}, config)
