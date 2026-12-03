@@ -56,6 +56,15 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 | [Performance](performance-report.md) | Measurement method, optimisations, results |
 | [Performance audit](performance-audit.md) | Optimisations considered and why they were not applied |
 
+## How these docs are verified
+
+- Every Python snippet on the site is executed by `python/check_docs_snippets.py` in CI; a snippet
+  that stops working fails the build. Run it yourself with `python python/check_docs_snippets.py`.
+- The Rust quickstart is included verbatim from `examples/quickstart/docs_snippet.rs`, which is a
+  compiled example (`cargo run --example docs_quickstart`), so it cannot drift from the code.
+- Every other Rust snippet is an excerpt and says so in a comment, pointing at the compiled example
+  it comes from.
+
 ## Verification
 
 The repository ships three layers of verification: the Python test suite, parity scenarios

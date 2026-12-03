@@ -42,6 +42,8 @@ guarded by state written in a previous superstep).
 Each `interrupt()` call pauses once; resume values are consumed in call order.
 
 ```python
+import langgraph_rs as lg
+
 def ask_twice(state):
     first = lg.interrupt("first?")
     second = lg.interrupt("second?")
@@ -65,7 +67,18 @@ print(app.invoke(lg.Command(resume="B"), config))# {'log': ['A', 'B']}
 `Command` carries both halves: a state patch and the resume value.
 
 ```python
-app.invoke(lg.Command(update={"note": "edited"}, resume="yes"), config)
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value", "note": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "update"}}
+
+app.invoke({"answer": None, "note": None}, config)          # pauses
+print(app.invoke(lg.Command(update={"note": "edited"}, resume="yes"), config))
+# {'answer': 'yes', 'note': 'edited'}
 ```
 
 ## Interrupts inside a subgraph
@@ -74,6 +87,8 @@ An interrupt raised in a subgraph propagates to the parent: the parent's `next` 
 subgraph node, and resuming the parent with `Command(resume=…)` flows into the child.
 
 ```python
+import langgraph_rs as lg
+
 inner = lg.StateGraph({"answer": "last_value"})
 inner.add_node("ask", lambda state: {"answer": lg.interrupt("inner?")})
 inner.add_edge(lg.START, "ask")
@@ -93,10 +108,20 @@ print(app.invoke(lg.Command(resume="ok"), config))   # {'answer': 'ok'}
 ## Inspecting a paused run
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "inspect"}}
+app.invoke({"answer": None}, config)
+
 snapshot = app.get_state(config)
-snapshot.next              # ('ask',) — what would run on resume
-snapshot.interrupts        # the pending Interrupt objects
-snapshot.values            # the state at the pause
+print(snapshot.next)       # ('ask',) — what would run on resume
+print(snapshot.interrupts) # the pending Interrupt objects
+print(snapshot.values)     # the state at the pause
 ```
 
 `snapshot.tasks` lists the paused superstep's tasks, including the siblings that completed before the

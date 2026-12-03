@@ -41,7 +41,16 @@ A third argument maps *symbolic* keys to real destinations, which keeps the rout
 names:
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
 graph.add_conditional_edges("a", lambda state: "go_b", {"go_b": "b"})
+graph.add_edge(lg.START, "a")
+graph.add_edge("b", lg.END)
+
+print(graph.compile().invoke({"value": 0}))      # {'value': 2}
 ```
 
 ## `Command`: update and jump at once

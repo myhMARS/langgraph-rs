@@ -53,6 +53,14 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [性能报告](performance-report.md) | 测量方法、优化项、结果 |
 | [性能审计](performance-audit.md) | 评估过但未采用的优化及原因 |
 
+## 文档是怎么校验的
+
+- 站点上的每个 Python 片段都由 `python/check_docs_snippets.py` 在 CI 里实际执行；片段一旦失效就会
+  让构建失败。本地可运行 `python python/check_docs_snippets.py` 自行检查。
+- Rust 快速开始是通过 `pymdownx.snippets` 从 `examples/quickstart/docs_snippet.rs` **原样引入**的，
+  而它是一个可编译的示例（`cargo run --example docs_quickstart`），因此不会与代码脱节。
+- 其余 Rust 片段都是节选，并在注释里指明它来自哪个可编译示例。
+
 ## 校验
 
 仓库自带三层验证：Python 测试套件、与真实 LangGraph 1.2.22 的 parity 场景对照，以及

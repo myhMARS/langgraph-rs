@@ -46,12 +46,34 @@
 **1. 主动停止（推荐）** —— 持有 `RunControl`，从任意线程请求停手：
 
 ```python
-ctl = langgraph_rs.RunControl()
-threading.Thread(target=app.invoke, args=(input, cfg), kwargs={"control": ctl}).start()
-...
+import threading
+import langgraph_rs as lg
+from langgraph_rs.errors import GraphDrained
+
+ctl = lg.RunControl()
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+
+app = graph.compile(checkpointer=lg.InMemorySaver())
+cfg = {"configurable": {"thread_id": "zh-stop"}}
+
+def run():
+    try:
+        app.invoke({"value": 0}, cfg, control=ctl)
+    except GraphDrained as exc:
+        print("drained:", exc.reason)      # drained: 用户点了停止
+
+thread = threading.Thread(target=run)
+thread.start()
 ctl.request_drain("用户点了停止")      # 在下一个 superstep 边界停手
-# 运行抛 GraphDrained("Graph drained: 用户点了停止")，已完成 superstep 的写入保留，
-# next 指向剩余的节点，线程可直接 ainvoke(None) 续跑
+thread.join()
+# 已完成 superstep 的写入保留，next 指向剩余的节点，线程可 ainvoke(None) 续跑
+print(app.get_state(cfg).next)
+print(app.invoke(None, cfg))
 ```
 
 节点内部也可以停手：`get_runtime().control.request_drain("原因")`（每次运行都有默认 control，
@@ -209,9 +231,18 @@ from langgraph_rs.checkpoint.memory import InMemorySaver
    （`interrupt_before` / `interrupt_after`）只返回状态、不带 `__interrupt__`，与 LangGraph 一致。
 
    ```python
-   paused = graph.invoke({"messages": []}, config)
-   paused["__interrupt__"][0].value      # 节点传给 interrupt() 的 payload
-   graph.invoke(Command(resume="ok"), config)
+   import langgraph_rs as lg
+
+   graph = lg.StateGraph({"answer": "last_value"})
+   graph.add_node("ask", lambda state: {"answer": lg.interrupt("ok?")})
+   graph.add_edge(lg.START, "ask")
+   graph.add_edge("ask", lg.END)
+   app = graph.compile(checkpointer=lg.InMemorySaver())
+   config = {"configurable": {"thread_id": "zh-pause"}}
+
+   paused = app.invoke({"answer": None}, config)
+   print(paused["__interrupt__"][0].value)      # 节点传给 interrupt() 的 payload
+   print(app.invoke(lg.Command(resume="ok"), config))
    ```
 
    **唯一的例外**：图没有配置 checkpointer 时，`langgraph_rs` 仍然抛 `GraphInterrupt`（LangGraph
@@ -2591,10 +2622,32 @@ LangGraph 的 `BaseChannel` 是开放类层次：继承它、实现 `update(valu
 自定义合并语义。扩展现在也支持——检测到子类覆写了 `update`/`get` 时，把它桥接成引擎的 reducer：
 
 ```python
+import langgraph_rs as lg
+from langgraph_rs.channels import BaseChannel
+
 class MaxValue(BaseChannel):
-    __channel_spec__ = None          # 声明「不是内置 channel」
-    def update(self, values): ...    # 自己维护状态
-    def get(self): ...
+    __channel_spec__ = None              # 声明「不是内置 channel」
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.value = None
+
+    def update(self, values):
+        for value in values:
+            self.value = value if self.value is None else max(self.value, value)
+        return True
+
+    def get(self):
+        return self.value
+
+# 通道对象直接写进 schema（与 LangGraph 的 StateGraph({"best": MaxValue()}) 一致）
+graph = lg.StateGraph({"best": MaxValue()})
+graph.add_node("a", lambda state: {"best": 3})
+graph.add_node("b", lambda state: {"best": 9})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+print(graph.compile().invoke({}))       # {'best': 9}
 ```
 
 实测：`MaxValue`（取最大）+ `Union`（去重累积）在三级图里得到 `{'best': 9, 'items': ['x','y','z']}`。

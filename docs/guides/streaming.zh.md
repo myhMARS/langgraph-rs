@@ -36,8 +36,20 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 传列表时每块都是 `(模式, 载荷)` 对 —— 即使列表里只有一个元素。
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+app = graph.compile()
+
 for mode, payload in app.stream({"value": 0}, stream_mode=["values", "updates"]):
     print(mode, payload)
+# ('values', {'value': 0})
+# ('updates', {'a': {'value': 1}})
 ```
 
 ## 自定义事件
@@ -65,8 +77,20 @@ print(list(graph.compile().stream({"x": 0}, stream_mode="custom")))
 `subgraphs=True` 时每块都是 `(命名空间, 载荷)`：顶层是空命名空间，嵌套图是 `("sub:<uuid>",)`。
 
 ```python
-for namespace, payload in app.stream(input, config, stream_mode="updates", subgraphs=True):
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+app = graph.compile()
+
+for namespace, payload in app.stream({"value": 0}, stream_mode="updates", subgraphs=True):
     print(namespace, payload)
+# ('a',) 0 —— 顶层用空命名空间
+# () {'a': {'value': 1}, 'b': {'value': 2}}
 ```
 
 ## 块的时序
@@ -77,8 +101,22 @@ for namespace, payload in app.stream(input, config, stream_mode="updates", subgr
 ## 异步
 
 ```python
-async for chunk in app.astream({"value": 0}, stream_mode="updates"):
-    print(chunk)
+import asyncio
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+app = graph.compile()
+
+async def main():
+    async for chunk in app.astream({"value": 0}, stream_mode="updates"):
+        print(chunk)
+
+asyncio.run(main())
 ```
 
 `astream` 接受同样的模式。唯一的例外见[异步](async.md)（`AsyncStateGraph.astream` 是收集式的）。

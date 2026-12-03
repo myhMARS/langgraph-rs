@@ -76,9 +76,34 @@ The engine cannot interrupt a node mid-execution (nodes run on worker threads), 
 cooperative: it stops at the next superstep boundary and keeps what was already committed.
 
 ```python
-control = langgraph_rs.RunControl()
-threading.Thread(target=app.invoke, args=(input, cfg), kwargs={"control": control}).start()
+import threading
+import langgraph_rs as lg
+from langgraph_rs.errors import GraphDrained
+
+control = lg.RunControl()
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "compat"}}
+outcome = {}
+
+def run():
+    try:
+        app.invoke({"value": 0}, config, control=control)
+        outcome["result"] = "completed"
+    except GraphDrained as exc:
+        outcome["result"] = f"drained: {exc.reason}"
+
+thread = threading.Thread(target=run)
+thread.start()
 control.request_drain("user pressed stop")   # raises GraphDrained at the next boundary
+thread.join()
+print(outcome["result"])
 ```
 
 A node can do the same through `get_runtime().control.request_drain("reason")`. Abandoning a

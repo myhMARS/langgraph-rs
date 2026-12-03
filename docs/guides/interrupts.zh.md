@@ -40,6 +40,8 @@ print(app.invoke(lg.Command(resume="yes"), config))   # {'answer': 'yes'}
 每次 `interrupt()` 暂停一次，恢复值按调用顺序消费。
 
 ```python
+import langgraph_rs as lg
+
 def ask_twice(state):
     first = lg.interrupt("first?")
     second = lg.interrupt("second?")
@@ -63,7 +65,18 @@ print(app.invoke(lg.Command(resume="B"), config))# {'log': ['A', 'B']}
 `Command` 可以同时携带状态补丁与恢复值：
 
 ```python
-app.invoke(lg.Command(update={"note": "edited"}, resume="yes"), config)
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value", "note": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "update"}}
+
+app.invoke({"answer": None, "note": None}, config)          # 暂停
+print(app.invoke(lg.Command(update={"note": "edited"}, resume="yes"), config))
+# {'answer': 'yes', 'note': 'edited'}
 ```
 
 ## 子图中的中断
@@ -71,6 +84,8 @@ app.invoke(lg.Command(update={"note": "edited"}, resume="yes"), config)
 子图里抛出的中断会传播到父图：父图的 `next` 指向子图节点，用 `Command(resume=…)` 恢复父图即可流入子图。
 
 ```python
+import langgraph_rs as lg
+
 inner = lg.StateGraph({"answer": "last_value"})
 inner.add_node("ask", lambda state: {"answer": lg.interrupt("inner?")})
 inner.add_edge(lg.START, "ask")
@@ -90,10 +105,20 @@ print(app.invoke(lg.Command(resume="ok"), config))   # {'answer': 'ok'}
 ## 查看暂停状态
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "inspect"}}
+app.invoke({"answer": None}, config)
+
 snapshot = app.get_state(config)
-snapshot.next              # ('ask',) —— 恢复时会跑什么
-snapshot.interrupts        # 待处理的 Interrupt 对象
-snapshot.values            # 暂停时的状态
+print(snapshot.next)       # ('ask',) —— 恢复时会跑什么
+print(snapshot.interrupts) # 待处理的 Interrupt 对象
+print(snapshot.values)     # 暂停时的状态
 ```
 
 `snapshot.tasks` 列出暂停所在 superstep 的任务，包括中断前已完成的兄弟节点，按声明顺序排列。

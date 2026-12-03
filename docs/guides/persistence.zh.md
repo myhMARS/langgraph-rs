@@ -15,9 +15,13 @@
 ```python
 import langgraph_rs as lg
 
-app = lg.StateGraph({"value": "last_value"})
-# … 添加节点与边 …
-compiled = app.compile(checkpointer=lg.InMemorySaver())
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+print(compiled.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))   # {'value': 1}
 ```
 
 ## 线程
@@ -25,21 +29,43 @@ compiled = app.compile(checkpointer=lg.InMemorySaver())
 每次持久化运行都属于一个 `thread_id`：同一个 id 继续该线程，新 id 开新线程。
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+
 config = {"configurable": {"thread_id": "t1"}}
 compiled.invoke({"value": 0}, config)
 compiled.invoke({"value": 100}, config)       # 继续同一线程：步数继续增长
+
+steps = [row.metadata["step"] for row in compiled.get_state_history(config)]
+print(steps)                                   # 例如 [3, 2, 1, 0, -1]
 ```
 
 ## 读取状态
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+
+config = {"configurable": {"thread_id": "read"}}
+compiled.invoke({"value": 0}, config)
+
 snapshot = compiled.get_state(config)
-snapshot.values                 # 通道值
-snapshot.next                   # 下一步会跑什么（结束后是 ()）
-snapshot.metadata["step"]       # 产生该检查点的步数
-snapshot.config                 # 含 checkpoint_id
-snapshot.tasks                  # 待执行任务，含各自结果
-snapshot.interrupts             # 暂停时的待处理中断
+print(snapshot.values)                  # {'value': 1}
+print(snapshot.next)                    # ()  —— 运行已结束
+print(snapshot.metadata["step"])        # 0
+print(snapshot.config["configurable"]["checkpoint_id"])
+print(snapshot.tasks)                   # 没有待执行任务时为 []
+print(snapshot.interrupts)              # 未暂停时为 ()
 ```
 
 ## 历史与时间旅行
@@ -47,19 +73,41 @@ snapshot.interrupts             # 暂停时的待处理中断
 `get_state_history` 按新→旧返回。可以用 `limit`、`before=`（检查点 id）或 metadata 过滤来翻页。
 
 ```python
-rows = list(compiled.get_state_history(config))
-print([(row.metadata["step"], row.values) for row in rows])
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "history"}}
+compiled.invoke({"value": 0}, config)
+
+print([(row.metadata["step"], row.values) for row in compiled.get_state_history(config)])
 # [(1, {'value': 1}), (0, {'value': 0}), (-1, {})]
 
-rows = list(compiled.get_state_history(config, limit=2))
+print([row.metadata["step"] for row in compiled.get_state_history(config, limit=2)])
+# [1, 0]
 ```
 
-要从旧检查点分叉，把它的 id 传回去：
+要从旧检查点分叉，把它的 id 连同一个新输入传回去：
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "fork"}}
+compiled.invoke({"value": 0}, config)
+
 row = next(r for r in compiled.get_state_history(config) if r.metadata["step"] == 0)
-fork = {"configurable": {"thread_id": "t1", "checkpoint_id": row.config["configurable"]["checkpoint_id"]}}
-print(compiled.invoke({"value": 10}, fork))    # 新分支，历史保留两条
+checkpoint_id = row.config["configurable"]["checkpoint_id"]
+fork = {"configurable": {"thread_id": "fork", "checkpoint_id": checkpoint_id}}
+print(compiled.invoke({"value": 10}, fork))      # {'value': 11}
+print(len(list(compiled.get_state_history(config))))   # 两条分支都保留
 ```
 
 同一个 `checkpoint_id` 且**不带输入**调用，则是从该点重放而不是分叉。
@@ -67,7 +115,18 @@ print(compiled.invoke({"value": 10}, fork))    # 新分支，历史保留两条
 ## 编辑状态
 
 ```python
-compiled.update_state(config, {"value": 42}, as_node="some_node")
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "edit"}}
+compiled.invoke({"value": 0}, config)
+
+compiled.update_state(config, {"value": 42}, as_node="inc")
+print(compiled.get_state(config).values)        # {'value': 42}
 ```
 
 `as_node` 记录"是哪个节点产生的这次更新"，它决定下一步。不传时由引擎推断。
@@ -79,6 +138,20 @@ compiled.update_state(config, {"value": 42}, as_node="some_node")
 - `"sync"` —— 每个 superstep 都写（默认，也是暂停/恢复能工作的前提）；
 - `"async"` —— 后台写；崩溃可能丢最新一步；
 - `"exit"` —— 只在运行结束时写，中途无法暂停/恢复。
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "durable"}}
+
+print(compiled.invoke({"value": 0}, config, durability="sync"))   # {'value': 1}
+print(len(list(compiled.get_state_history(config))))              # 3 行：输入、步骤、写入
+```
 
 ## 与 LangGraph 互通
 

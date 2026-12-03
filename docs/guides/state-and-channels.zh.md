@@ -86,6 +86,8 @@ print([m.type for m in out["messages"]])          # ['human', 'ai']
 图可以声明比内部状态更窄的输入与输出：
 
 ```python
+import langgraph_rs as lg
+
 graph = lg.StateGraph({}, input_schema=["a"], output_schema=["b"])
 graph.add_node("inc", lambda state: {"b": state["a"] + 1})
 graph.set_entry_point("inc")

@@ -34,6 +34,8 @@ print(outer.compile().invoke({"x": 0}))          # {'x': 1}
 流入子图。
 
 ```python
+import langgraph_rs as lg
+
 inner = lg.StateGraph({"answer": "last_value"})
 inner.add_node("ask", lambda state: {"answer": lg.interrupt("inner?")})
 inner.add_edge(lg.START, "ask")
@@ -55,6 +57,18 @@ print(app.invoke(lg.Command(resume="ok"), config))   # {'answer': 'ok'}
 `subgraphs=True` 时内层的块带子图命名空间：
 
 ```python
+import langgraph_rs as lg
+
+inner = lg.StateGraph({"x": "last_value"})
+inner.add_node("i", lambda state: {"x": 1})
+inner.add_edge(lg.START, "i")
+inner.add_edge("i", lg.END)
+
+outer = lg.StateGraph({"x": "last_value"})
+outer.add_node("sub", inner.compile())
+outer.add_edge(lg.START, "sub")
+outer.add_edge("sub", lg.END)
+
 for namespace, payload in outer.compile().stream(
     {"x": 0}, stream_mode="updates", subgraphs=True
 ):
@@ -75,6 +89,7 @@ Rust 构建器另有 `add_subgraph_mapped`，可以显式映射形状不同的�
 ## Rust
 
 ```rust
+// 节选：可运行的完整版本见 examples/subgraph/native_demo.rs
 let inner = /* 已编译的图 */;
 let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ```

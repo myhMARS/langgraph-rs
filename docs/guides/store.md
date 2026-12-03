@@ -8,10 +8,16 @@ profiles, caches, learned facts. Stores are namespaced key/value documents with 
 ```python
 import langgraph_rs as lg
 
+graph = lg.StateGraph({"name": "last_value"})
+graph.add_node("n", lambda state: {"name": "ada"})
+graph.add_edge(lg.START, "n")
+graph.add_edge("n", lg.END)
+
 app = graph.compile(
     checkpointer=lg.InMemorySaver(),
     store=lg.InMemoryStore(),          # or SqliteStore(path) / RedisStore(url) / PostgresStore(url)
 )
+print(app.invoke({"name": None}, {"configurable": {"thread_id": "s"}}))   # {'name': 'ada'}
 ```
 
 ## Read and write inside a node
@@ -43,6 +49,8 @@ parameter (and `None` when no store is configured).
 A namespace is a tuple; `search` walks the prefix and returns `Item(namespace, key, value, …)`.
 
 ```python
+import langgraph_rs as lg
+
 store = lg.InMemoryStore()
 store.put(("a", "b"), "k1", {"v": 1})
 store.put(("a", "b"), "k2", {"v": 2})

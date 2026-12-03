@@ -38,7 +38,16 @@ print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 第三个参数把**符号键**映射到真实目标，让路由函数不必知道节点名：
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
 graph.add_conditional_edges("a", lambda state: "go_b", {"go_b": "b"})
+graph.add_edge(lg.START, "a")
+graph.add_edge("b", lg.END)
+
+print(graph.compile().invoke({"value": 0}))      # {'value': 2}
 ```
 
 ## `Command`：一次完成"写状态 + 跳转"

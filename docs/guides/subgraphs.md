@@ -35,6 +35,8 @@ An `interrupt()` inside the subgraph pauses the **parent**: the parent's `next` 
 node, and `Command(resume=...)` on the parent flows into the child.
 
 ```python
+import langgraph_rs as lg
+
 inner = lg.StateGraph({"answer": "last_value"})
 inner.add_node("ask", lambda state: {"answer": lg.interrupt("inner?")})
 inner.add_edge(lg.START, "ask")
@@ -56,6 +58,18 @@ print(app.invoke(lg.Command(resume="ok"), config))   # {'answer': 'ok'}
 `subgraphs=True` reports inner chunks with the subgraph's namespace:
 
 ```python
+import langgraph_rs as lg
+
+inner = lg.StateGraph({"x": "last_value"})
+inner.add_node("i", lambda state: {"x": 1})
+inner.add_edge(lg.START, "i")
+inner.add_edge("i", lg.END)
+
+outer = lg.StateGraph({"x": "last_value"})
+outer.add_node("sub", inner.compile())
+outer.add_edge(lg.START, "sub")
+outer.add_edge("sub", lg.END)
+
 for namespace, payload in outer.compile().stream(
     {"x": 0}, stream_mode="updates", subgraphs=True
 ):
@@ -78,6 +92,7 @@ inside a wrapper node.
 ## Rust
 
 ```rust
+// excerpt: the runnable version is examples/subgraph/native_demo.rs
 let inner = /* compiled graph */;
 let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ```

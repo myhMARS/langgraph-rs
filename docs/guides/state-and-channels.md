@@ -90,6 +90,8 @@ A node may return `{"messages": [RemoveMessage(id="…")]}` to delete a message,
 A graph can declare a narrower input and output than its internal state:
 
 ```python
+import langgraph_rs as lg
+
 graph = lg.StateGraph({}, input_schema=["a"], output_schema=["b"])
 graph.add_node("inc", lambda state: {"b": state["a"] + 1})
 graph.set_entry_point("inc")

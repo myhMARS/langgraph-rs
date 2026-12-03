@@ -7,40 +7,8 @@ A first graph, in both languages. The rest of the site builds on these two snipp
 State is any `Clone + Default + Serialize + Deserialize` type whose `State::schema` declares the
 channels and how writes merge.
 
-```rust
-use langgraph_rs::{NodeOutput, Route, RunConfig, State, StateGraph, StateSchema};
-use serde::{Deserialize, Serialize};
-
-#[derive(Clone, Default, Serialize, Deserialize)]
-struct Counter {
-    value: i64,
-}
-
-impl State for Counter {
-    fn schema() -> StateSchema {
-        StateSchema::new().last_value("value")
-    }
-}
-
-fn main() {
-    let graph = StateGraph::<Counter>::new()
-        .add_node("increment", |state: &Counter| {
-            Ok(NodeOutput::new().set("value", state.value + 1))
-        })
-        .set_entry_point("increment")
-        .add_conditional_edges("increment", |state: &Counter| {
-            Ok(if state.value < 3 {
-                Route::node("increment")
-            } else {
-                Route::end()
-            })
-        })
-        .compile()
-        .unwrap();
-
-    let output = graph.invoke(&Counter::default(), &RunConfig::new()).unwrap();
-    assert_eq!(output.value, 3);
-}
+```rust title="examples/quickstart/docs_snippet.rs"
+--8<-- "examples/quickstart/docs_snippet.rs"
 ```
 
 ## Python
@@ -83,6 +51,11 @@ to resume from.
 
 ```python
 import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
 
 app = graph.compile(checkpointer=lg.InMemorySaver())
 config = {"configurable": {"thread_id": "demo"}}

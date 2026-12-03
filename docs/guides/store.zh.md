@@ -8,10 +8,16 @@ store 是按命名空间组织的键值文档，支持过滤与分页。
 ```python
 import langgraph_rs as lg
 
+graph = lg.StateGraph({"name": "last_value"})
+graph.add_node("n", lambda state: {"name": "ada"})
+graph.add_edge(lg.START, "n")
+graph.add_edge("n", lg.END)
+
 app = graph.compile(
     checkpointer=lg.InMemorySaver(),
     store=lg.InMemoryStore(),          # 或 SqliteStore(path) / RedisStore(url) / PostgresStore(url)
 )
+print(app.invoke({"name": None}, {"configurable": {"thread_id": "s"}}))   # {'name': 'ada'}
 ```
 
 ## 在节点里读写
@@ -43,6 +49,8 @@ print(app.invoke({"name": None}))          # {'name': 'ada'}
 命名空间是元组；`search` 遍历前缀并返回 `Item(namespace, key, value, …)`。
 
 ```python
+import langgraph_rs as lg
+
 store = lg.InMemoryStore()
 store.put(("a", "b"), "k1", {"v": 1})
 store.put(("a", "b"), "k2", {"v": 2})

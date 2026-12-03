@@ -70,6 +70,11 @@ required-features = ["async"]
 name = "quickstart_native"
 path = "examples/quickstart/native_demo.rs"
 
+# Included verbatim by docs/getting-started/quickstart.md; kept compilable so the docs cannot drift.
+[[example]]
+name = "docs_quickstart"
+path = "examples/quickstart/docs_snippet.rs"
+
 [[example]]
 name = "state_reducers_native"
 path = "examples/state_reducers/native_demo.rs"

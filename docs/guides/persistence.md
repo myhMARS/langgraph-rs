@@ -15,9 +15,13 @@ graph is stateless: `interrupt()` has nowhere to pause and `get_state` has nothi
 ```python
 import langgraph_rs as lg
 
-app = lg.StateGraph({"value": "last_value"})
-# … add nodes and edges …
-compiled = app.compile(checkpointer=lg.InMemorySaver())
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+print(compiled.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))   # {'value': 1}
 ```
 
 ## Threads
@@ -26,21 +30,43 @@ Every persisted run belongs to a `thread_id`. The same id continues the thread; 
 fresh one.
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+
 config = {"configurable": {"thread_id": "t1"}}
 compiled.invoke({"value": 0}, config)
 compiled.invoke({"value": 100}, config)       # continues: step numbers keep growing
+
+steps = [row.metadata["step"] for row in compiled.get_state_history(config)]
+print(steps)                                   # e.g. [3, 2, 1, 0, -1]
 ```
 
 ## Reading state
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+
+config = {"configurable": {"thread_id": "read"}}
+compiled.invoke({"value": 0}, config)
+
 snapshot = compiled.get_state(config)
-snapshot.values                 # channel values
-snapshot.next                   # what would run next (() when finished)
-snapshot.metadata["step"]       # the step that produced this checkpoint
-snapshot.config                 # includes the checkpoint_id
-snapshot.tasks                  # pending tasks, with per-task result
-snapshot.interrupts             # pending interrupts, if paused
+print(snapshot.values)                  # {'value': 1}
+print(snapshot.next)                    # ()  — the run finished
+print(snapshot.metadata["step"])        # 0
+print(snapshot.config["configurable"]["checkpoint_id"])
+print(snapshot.tasks)                   # [] when nothing is pending
+print(snapshot.interrupts)              # () unless the run is paused
 ```
 
 ## History and time travel
@@ -49,19 +75,41 @@ snapshot.interrupts             # pending interrupts, if paused
 metadata filter to page through it.
 
 ```python
-rows = list(compiled.get_state_history(config))
-print([(row.metadata["step"], row.values) for row in rows])
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "history"}}
+compiled.invoke({"value": 0}, config)
+
+print([(row.metadata["step"], row.values) for row in compiled.get_state_history(config)])
 # [(1, {'value': 1}), (0, {'value': 0}), (-1, {})]
 
-rows = list(compiled.get_state_history(config, limit=2))
+print([row.metadata["step"] for row in compiled.get_state_history(config, limit=2)])
+# [1, 0]
 ```
 
-To branch from an older checkpoint, pass its id back:
+To branch from an older checkpoint, pass its id back with a new input:
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "fork"}}
+compiled.invoke({"value": 0}, config)
+
 row = next(r for r in compiled.get_state_history(config) if r.metadata["step"] == 0)
-fork = {"configurable": {"thread_id": "t1", "checkpoint_id": row.config["configurable"]["checkpoint_id"]}}
-print(compiled.invoke({"value": 10}, fork))    # a new branch, history keeps both
+checkpoint_id = row.config["configurable"]["checkpoint_id"]
+fork = {"configurable": {"thread_id": "fork", "checkpoint_id": checkpoint_id}}
+print(compiled.invoke({"value": 10}, fork))      # {'value': 11}
+print(len(list(compiled.get_state_history(config))))   # both branches are kept
 ```
 
 Invoking with the same `checkpoint_id` and **no** input replays from that point instead of branching.
@@ -69,7 +117,18 @@ Invoking with the same `checkpoint_id` and **no** input replays from that point 
 ## Editing state
 
 ```python
-compiled.update_state(config, {"value": 42}, as_node="some_node")
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "edit"}}
+compiled.invoke({"value": 0}, config)
+
+compiled.update_state(config, {"value": 42}, as_node="inc")
+print(compiled.get_state(config).values)        # {'value': 42}
 ```
 
 `as_node` records which node "produced" the update, which decides the next step. Without it the engine
@@ -82,6 +141,20 @@ infers the writer.
 - `"sync"` — every superstep (the default, and what makes pause/resume work).
 - `"async"` — written in the background; a crash can lose the newest step.
 - `"exit"` — only at the end of the run; no pause/resume in between.
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("inc", lambda state: {"value": state["value"] + 1})
+graph.add_edge(lg.START, "inc")
+graph.add_edge("inc", lg.END)
+compiled = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "durable"}}
+
+print(compiled.invoke({"value": 0}, config, durability="sync"))   # {'value': 1}
+print(len(list(compiled.get_state_history(config))))              # 3 rows: input, step, write
+```
 
 ## Interop with LangGraph
 

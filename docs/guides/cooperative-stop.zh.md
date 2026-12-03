@@ -47,11 +47,28 @@ print(app.invoke(None, config))          # 续跑到底：{'value': 2}
 
 ```python
 from langgraph_rs.runtime import get_runtime
+from langgraph_rs.errors import GraphDrained
+import langgraph_rs as lg
 
 def node(state):
-    ...
     get_runtime().control.request_drain("shutdown")
     return {"value": 1}
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", node)
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+
+control = lg.RunControl()
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "node-stop"}}
+try:
+    app.invoke({"value": 0}, config, control=control)
+except GraphDrained as exc:
+    print("drained:", exc.reason)            # drained: shutdown
+print(app.get_state(config).values)          # {'value': 1} —— "b" 没有执行
 ```
 
 ## 放弃迭代
@@ -60,9 +77,22 @@ def node(state):
 而不是在后台继续跑。
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "stream-stop"}}
+
 stream = app.stream({"value": 0}, config)
 next(iter(stream))
 stream.close()          # 工作线程在下一个 superstep 边界停手
+print(app.get_state(config).next)
 ```
 
 ## 停手时保留什么
@@ -81,6 +111,7 @@ stream.close()          # 工作线程在下一个 superstep 边界停手
 ## Rust
 
 ```rust
+// 节选：这里是 Rust API 的用法，可运行的完整示例见上面的 Python 版本
 let control = RunControl::new();
 let handle = std::thread::spawn({
     let control = control.clone();

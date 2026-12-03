@@ -37,8 +37,20 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 Pass a list: every chunk becomes a `(mode, payload)` pair — even when the list has a single entry.
 
 ```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+app = graph.compile()
+
 for mode, payload in app.stream({"value": 0}, stream_mode=["values", "updates"]):
     print(mode, payload)
+# ('values', {'value': 0})
+# ('updates', {'a': {'value': 1}})
 ```
 
 ## Custom events
@@ -67,8 +79,20 @@ Outside a node's arguments, the writer is also reachable as `lg.get_stream_write
 namespace, nested graphs use `("sub:<uuid>",)`.
 
 ```python
-for namespace, payload in app.stream(input, config, stream_mode="updates", subgraphs=True):
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+app = graph.compile()
+
+for namespace, payload in app.stream({"value": 0}, stream_mode="updates", subgraphs=True):
     print(namespace, payload)
+# ('a',) 0 — the top level uses the empty namespace
+# () {'a': {'value': 1}, 'b': {'value': 2}}
 ```
 
 ## Chunk timing
@@ -79,8 +103,22 @@ a late chunk, not as silence followed by everything at once.
 ## Async
 
 ```python
-async for chunk in app.astream({"value": 0}, stream_mode="updates"):
-    print(chunk)
+import asyncio
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+app = graph.compile()
+
+async def main():
+    async for chunk in app.astream({"value": 0}, stream_mode="updates"):
+        print(chunk)
+
+asyncio.run(main())
 ```
 
 `astream` accepts the same modes. See [Async](async.md) for the one exception

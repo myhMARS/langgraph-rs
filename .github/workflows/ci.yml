@@ -110,6 +110,8 @@ jobs:
       # initialisation step and the suite fails with missing keyword arguments.
       - name: Assemble the importable package
         run: python3 python/build_package.py
+      - name: Check the documentation snippets
+        run: python3 python/check_docs_snippets.py
       - name: Run Python binding tests
         run: python3 -m unittest discover -s python/tests -v
         env:
