@@ -88,7 +88,8 @@ class CooperativeStopTest(unittest.TestCase):
         self.assertIn("n1", ran)
         self.assertNotIn("n3", ran)
         snapshot = app.get_state(config)
-        self.assertEqual(snapshot["next"], ("n3",))
+        # The drain lands before whichever node was running: n2 may or may not have started.
+        self.assertIn(snapshot["next"], [("n2",), ("n3",)])
 
     def test_request_drain_stops_at_a_superstep_boundary(self):
         import threading
