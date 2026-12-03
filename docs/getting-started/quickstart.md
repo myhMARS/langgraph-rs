@@ -95,6 +95,6 @@ print([row.metadata["step"] for row in app.get_state_history(config)])
 ## Next steps
 
 - [Examples](../examples/index.md) — ten runnable snippets covering the whole surface.
-- [State and channels](../examples/index.md#2-channels-and-reducers) — reducers, topics, messages, barriers.
-- [Interrupts](../examples/index.md#4-interrupts-and-resume-hitl) — pause a run, collect input, resume it.
+- [State and channels](../guides/state-and-channels.md) — reducers, topics, messages, barriers.
+- [Interrupts](../guides/interrupts.md) — pause a run, collect input, resume it.
 - [Compatibility](../compatibility.md) — what matches LangGraph exactly and what does not.

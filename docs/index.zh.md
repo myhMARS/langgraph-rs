@@ -45,6 +45,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | 页面 | 内容 |
 |---|---|
 | [快速开始](getting-started/quickstart.md) | 安装，以及 Rust / Python 的第一张图 |
+| [指南](guides/state-and-channels.md) | 状态与通道、路由、中断、流式、持久化、子图、长期记忆、异步、协作式停止 |
 | [示例](examples/index.md) | 十个可直接运行的片段：状态、reducer、路由、中断、流式、检查点、`Send`、store、异步、协作式停止 |
 | [架构](architecture.md) | 模块地图、superstep 算法、微内核与六边形架构 |
 | [兼容性](compatibility.md) | 迁移步骤、逐项对齐情况、**当前已知差异** |

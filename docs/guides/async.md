@@ -1,0 +1,96 @@
+# Async
+
+Async is opt-in. The same `StateGraph` accepts `async def` nodes; the engine awaits them on the
+calling event loop, so a superstep's nodes really run concurrently.
+
+## Async nodes
+
+```python
+import asyncio
+import langgraph_rs as lg
+
+async def slow(state):
+    await asyncio.sleep(0.01)
+    return {"value": state["value"] + 1}
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("slow", slow)
+graph.add_edge(lg.START, "slow")
+graph.add_edge("slow", lg.END)
+
+app = graph.compile()
+print(asyncio.run(app.ainvoke({"value": 0})))     # {'value': 1}
+```
+
+Sync and async nodes can be mixed in one graph; a sync node runs on a worker thread.
+
+## Parallel supersteps
+
+Nodes that start from the same superstep are awaited together — two 0.2 s nodes finish in ~0.21 s,
+not 0.4 s. They must write through reducers (writing the same `last_value` channel twice in one
+step raises `InvalidUpdateError`, exactly like LangGraph).
+
+```python
+import asyncio, time
+import langgraph_rs as lg
+
+async def make(value):
+    async def node(state):
+        await asyncio.sleep(0.2)
+        return {"items": [value]}
+    return node
+
+async def main():
+    graph = lg.StateGraph({"items": "append"})
+    graph.add_node("a", await make(1))
+    graph.add_node("b", await make(2))
+    graph.add_edge(lg.START, "a")
+    graph.add_edge(lg.START, "b")
+    graph.add_edge("a", lg.END)
+    graph.add_edge("b", lg.END)
+
+    app = graph.compile()
+    started = time.perf_counter()
+    out = await app.ainvoke({"items": []})
+    print(round(time.perf_counter() - started, 2), out)   # ~0.21 {'items': [1, 2]}
+
+asyncio.run(main())
+```
+
+## The async API
+
+| Call | Notes |
+|---|---|
+| `ainvoke` / `abatch` | coroutines; `abatch` respects `max_concurrency` |
+| `astream` | async iterator over chunks |
+| `astream_events` | LangChain-style events (v2) |
+| `aget_state` / `aget_state_history` | async snapshot and history |
+| `aupdate_state` / `abulk_update_state` | async state edits |
+| `abatch_as_completed` | yields results as they finish |
+
+For async graphs use `AsyncRedisSaver` / `AsyncPostgresSaver`. A synchronous saver (including SQLite)
+still works: it is wrapped with `BlockingSaver` and its calls run on a blocking thread.
+
+## Cancellation
+
+Cancelling a task that awaits `ainvoke` raises `CancelledError` in the caller. The in-flight superstep
+is discarded and the node re-runs on resume — LangGraph's behaviour. For a graceful stop use the
+[cooperative stop](cooperative-stop.md) instead.
+
+## `AsyncStateGraph` (extension-only)
+
+`langgraph_rs.AsyncStateGraph` is an extra builder this project provides; it is not part of
+LangGraph's API. Its `astream` is **collected** (it drives runs on a worker thread and buffers
+chunks), so use `StateGraph` + `async def` nodes when you need per-superstep delivery.
+
+## Rust side
+
+Enable the `async` feature and use `AsyncStateGraph` from `langgraph_rs::tokio_runtime`; nodes are
+async closures receiving the state by value. `AsyncRedisSaver` / `AsyncPostgresSaver` implement the
+`AsyncCheckpointer` port.
+
+## See also
+
+- [Streaming](streaming.md) — the modes `astream` accepts.
+- [Cooperative stop](cooperative-stop.md) — stopping a run that is in flight.
+- [Compatibility](../compatibility.md) — async-specific differences.

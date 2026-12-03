@@ -67,6 +67,16 @@ plugins:
             Getting started: 快速开始
             Installation: 安装
             Quick start: 快速上手
+            Guides: 指南
+            State and channels: 状态与通道
+            Routing: 路由
+            Interrupts and resume: 中断与恢复
+            Streaming: 流式输出
+            Persistence: 持久化
+            Subgraphs: 子图
+            Long-term memory: 长期记忆
+            Async: 异步
+            Cooperative stop: 协作式停止
             Examples: 示例
             Architecture: 架构
             Compatibility: 兼容性
@@ -80,6 +90,16 @@ nav:
   - Getting started:
       - Installation: getting-started/installation.md
       - Quick start: getting-started/quickstart.md
+  - Guides:
+      - State and channels: guides/state-and-channels.md
+      - Routing: guides/routing.md
+      - Interrupts and resume: guides/interrupts.md
+      - Streaming: guides/streaming.md
+      - Persistence: guides/persistence.md
+      - Subgraphs: guides/subgraphs.md
+      - Long-term memory: guides/store.md
+      - Async: guides/async.md
+      - Cooperative stop: guides/cooperative-stop.md
   - Examples: examples/index.md
   - Architecture: architecture.md
   - Compatibility:

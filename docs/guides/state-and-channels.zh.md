@@ -1,0 +1,106 @@
+# 状态与通道
+
+一次运行的状态由若干**通道（channel）**组成。节点不修改状态，它返回**写入（write）**，引擎按该通道的
+规则把写入合并进去。
+
+## 声明通道
+
+```python
+import langgraph_rs as lg
+
+# dict 形式：通道名 -> 合并策略
+graph = lg.StateGraph({
+    "value": "last_value",   # 默认：最新写入生效
+    "items": "append",       # 列表：每次写入追加
+    "total": "add",          # 数字：写入累加
+    "messages": "messages",  # LangChain 消息列表，按 id 合并
+})
+```
+
+`TypedDict` + `Annotated` 的写法等价：
+
+```python
+import operator
+from typing import Annotated, TypedDict
+import langgraph_rs as lg
+
+class State(TypedDict, total=False):
+    value: int                                  # 默认为 last_value
+    items: Annotated[list, operator.add]        # 任意可调用对象都能做 reducer
+    total: Annotated[int, operator.add]
+
+graph = lg.StateGraph(State)
+```
+
+可用策略：`last_value`、`any_value`、`ephemeral_value`、`untracked_value`、`topic`（累积列表）、
+`append`、`add`、`messages`、`named_barrier`、`delta`、`last_value_after_finish`、`overwrite`。
+直接传 Python 函数时，它会被当作二元 reducer `(current, incoming) -> merged`。
+
+## 写入如何合并
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"items": "append"})
+graph.add_node("add", lambda state: {"items": ["b"]})
+graph.add_edge(lg.START, "add")
+graph.add_edge("add", lg.END)
+
+print(graph.compile().invoke({"items": ["a"]}))   # {'items': ['a', 'b']}
+```
+
+有两条值得记住的规则：
+
+1. **提交的输入也会走 reducer。** `invoke({"items": ["a"]})` 会把 `["a"]` 从通道的空值开始折叠，所以
+   `add_messages` 通道在第一次调用时就能按 id 去重。
+2. **写到未声明通道的写入会被忽略**（对于声明式 schema），与 LangGraph 一致；Rust 里
+   `StateSchema::dynamic()` 的 schema 则是宽容的。
+
+## 消息
+
+`messages` 就是 `add_messages` reducer：写入被追加，同 id 的消息就地替换，`RemoveMessage` 按 id 删除。
+
+```python
+import langgraph_rs as lg
+from langgraph_rs.graph.message import add_messages, RemoveMessage
+from langchain_core.messages import AIMessage
+
+graph = lg.StateGraph({"messages": add_messages})
+graph.add_node("reply", lambda state: {"messages": [AIMessage(content="hi")]})
+graph.add_edge(lg.START, "reply")
+graph.add_edge("reply", lg.END)
+
+out = graph.compile().invoke({"messages": [("user", "hello")]})
+print([m.type for m in out["messages"]])          # ['human', 'ai']
+```
+
+节点返回 `{"messages": [RemoveMessage(id="…")]}` 可以删除消息，返回同 id 的消息则替换它。
+
+## topic 与屏障
+
+- `topic` 累积写入但可整体读取；大多数图用的是列表形式的 `append`。
+- `named_barrier` 等到每个具名写者都写过一次才放行 —— 适合做扇入汇合。
+
+## 输入层与输出层
+
+图可以声明比内部状态更窄的输入与输出：
+
+```python
+graph = lg.StateGraph({}, input_schema=["a"], output_schema=["b"])
+graph.add_node("inc", lambda state: {"b": state["a"] + 1})
+graph.set_entry_point("inc")
+graph.set_finish_point("inc")
+
+print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
+```
+
+`c` 在入口被丢弃，节点写入的通道在内部保留，最终只返回 `b`。
+
+## 私有通道
+
+`private_schema=[...]` 把通道标记为内部：`invoke` 不返回它们，快照的 values 里也看不到。
+
+## 另见
+
+- [示例 §2](../examples/index.md) —— 十个片段里的 reducer 用法。
+- [兼容性](../compatibility.md) —— 哪些通道类型与 LangGraph 完全一致。

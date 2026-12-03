@@ -1,0 +1,89 @@
+# Subgraphs
+
+A compiled graph is itself a node. That is how you compose: a subgraph owns its own channels,
+checkpoint namespace and interrupts, and the parent only sees what the boundary lets through.
+
+## Compose two graphs
+
+```python
+import langgraph_rs as lg
+
+inner = lg.StateGraph({"x": "last_value"})
+inner.add_node("i", lambda state: {"x": 1})
+inner.add_edge(lg.START, "i")
+inner.add_edge("i", lg.END)
+
+outer = lg.StateGraph({"x": "last_value"})
+outer.add_node("sub", inner.compile())
+outer.add_edge(lg.START, "sub")
+outer.add_edge("sub", lg.END)
+
+print(outer.compile().invoke({"x": 0}))          # {'x': 1}
+```
+
+The subgraph shares the channel names it declares: whatever it returns for `x` is merged by the
+parent's reducer for `x`.
+
+## Namespaces
+
+Each subgraph run gets its own checkpoint namespace (`sub:<uuid>`). History and interrupts under the
+parent can be drilled into per namespace, and a subgraph can be resumed without touching a sibling.
+
+## Interrupts propagate
+
+An `interrupt()` inside the subgraph pauses the **parent**: the parent's `next` points at the subgraph
+node, and `Command(resume=...)` on the parent flows into the child.
+
+```python
+inner = lg.StateGraph({"answer": "last_value"})
+inner.add_node("ask", lambda state: {"answer": lg.interrupt("inner?")})
+inner.add_edge(lg.START, "ask")
+inner.add_edge("ask", lg.END)
+
+outer = lg.StateGraph({"answer": "last_value"})
+outer.add_node("sub", inner.compile())
+outer.add_edge(lg.START, "sub")
+outer.add_edge("sub", lg.END)
+
+app = outer.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "sub"}}
+app.invoke({"answer": None}, config)              # pauses
+print(app.invoke(lg.Command(resume="ok"), config))   # {'answer': 'ok'}
+```
+
+## Streaming through the boundary
+
+`subgraphs=True` reports inner chunks with the subgraph's namespace:
+
+```python
+for namespace, payload in outer.compile().stream(
+    {"x": 0}, stream_mode="updates", subgraphs=True
+):
+    print(namespace, payload)
+# ('sub:0c0f9bf3-…',) {'i': {'x': 1}}
+# ()                  {'sub': {'x': 1}}
+```
+
+## Jumping back to the parent
+
+A node inside a subgraph can return `Command(graph=PARENT)` to hand control to the parent graph, and
+`Command(goto=...)` to choose the parent's next node.
+
+## State mapping
+
+The Rust builder also has `add_subgraph_mapped`, which maps differently-shaped parent and child states
+explicitly. On the Python side, the two graphs share channel names, so keep the shapes aligned or map
+inside a wrapper node.
+
+## Rust
+
+```rust
+let inner = /* compiled graph */;
+let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
+```
+
+## See also
+
+- [Interrupts](interrupts.md) — the pause semantics a nested interrupt inherits.
+- [Persistence](persistence.md) — checkpoint namespaces in history.
+- [Architecture](../architecture.md) — how the parent drives a child's loop.

@@ -1,0 +1,77 @@
+# Long-term memory (store)
+
+A checkpointer keeps the state of one thread; a **store** keeps data across threads and runs —
+profiles, caches, learned facts. Stores are namespaced key/value documents with optional filtering.
+
+## Configure a store
+
+```python
+import langgraph_rs as lg
+
+app = graph.compile(
+    checkpointer=lg.InMemorySaver(),
+    store=lg.InMemoryStore(),          # or SqliteStore(path) / RedisStore(url) / PostgresStore(url)
+)
+```
+
+## Read and write inside a node
+
+The store arrives on `runtime`, so nothing has to be global:
+
+```python
+import langgraph_rs as lg
+
+def remember(state, runtime):
+    runtime.store.put(("users",), "u1", {"name": "ada"})
+    item = runtime.store.get(("users",), "u1")
+    return {"name": item.value["name"]}
+
+graph = lg.StateGraph({"name": "last_value"})
+graph.add_node("n", remember)
+graph.add_edge(lg.START, "n")
+graph.add_edge("n", lg.END)
+
+app = graph.compile(store=lg.InMemoryStore())
+print(app.invoke({"name": None}))          # {'name': 'ada'}
+```
+
+`from langgraph_rs.config import get_store` returns the same object for code that is not a node
+parameter (and `None` when no store is configured).
+
+## Namespaces and search
+
+A namespace is a tuple; `search` walks the prefix and returns `Item(namespace, key, value, …)`.
+
+```python
+store = lg.InMemoryStore()
+store.put(("a", "b"), "k1", {"v": 1})
+store.put(("a", "b"), "k2", {"v": 2})
+store.put(("a", "c"), "k3", {"v": 3})
+
+print(sorted(i.key for i in store.search(("a",))))       # ['k1', 'k2', 'k3']
+print(sorted(i.key for i in store.search(("a", "b"))))   # ['k1', 'k2']
+store.delete(("a", "b"), "k1")
+print(store.get(("a", "b"), "k1"))                       # None
+```
+
+`search` accepts `filter=` (a predicate dict), `limit=` and `offset=` for paging.
+
+## Backends
+
+| Store | Notes |
+|---|---|
+| `InMemoryStore` | Process-local; supports ttl and `index=` |
+| `SqliteStore` | One file |
+| `RedisStore` | Shared, key-per-namespace |
+| `PostgresStore` | Shared, one table |
+
+## From Rust
+
+`InMemoryStore`, `SqliteStore`, `RedisStore`, `PostgresStore` implement the `BaseStore` port; a node gets
+it with `current_runtime().store`, or `get_store()` outside a node.
+
+## See also
+
+- [Persistence](persistence.md) — the per-thread side.
+- [Examples §8](../examples/index.md) — store in a node.
+- [Compatibility](../compatibility.md) — the one difference (`runtime.store` is a bridge object).

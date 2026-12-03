@@ -48,6 +48,7 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 | Page | Contents |
 |---|---|
 | [Getting started](getting-started/quickstart.md) | Installation and a first graph in Rust and Python |
+| [Guides](guides/state-and-channels.md) | State and channels, routing, interrupts, streaming, persistence, subgraphs, store, async, cooperative stop |
 | [Examples](examples/index.md) | Ten runnable snippets: state, reducers, routing, interrupts, streaming, checkpoints, `Send`, store, async, cooperative stop |
 | [Architecture](architecture.md) | Module map, the superstep algorithm, microkernel and hexagonal layout |
 | [Compatibility](compatibility.md) | Migration steps, per-feature alignment, **current known differences** |

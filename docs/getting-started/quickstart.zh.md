@@ -94,6 +94,6 @@ print([row.metadata["step"] for row in app.get_state_history(config)])
 ## 下一步
 
 - [示例](../examples/index.md) —— 十个可直接运行的片段，覆盖主要能力。
-- [状态与通道](../examples/index.md) —— reducer、topic、消息、屏障。
-- [中断与恢复](../examples/index.md) —— 暂停、取输入、继续跑。
+- [状态与通道](../guides/state-and-channels.md) —— reducer、topic、消息、屏障。
+- [中断与恢复](../guides/interrupts.md) —— 暂停、取输入、继续跑。
 - [兼容性](../compatibility.md) —— 哪些与 LangGraph 完全一致、哪些不一致。
