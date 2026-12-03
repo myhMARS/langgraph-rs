@@ -75,6 +75,7 @@ plugins:
             Get started: 开始使用
             Installation: 安装
             Quickstart: 快速上手
+            Fault tolerance: 容错
             Graph API: Graph API
             Define and update state: 定义与更新状态
             Build sequences, branches, and loops: 组合顺序、分支与循环
@@ -109,6 +110,16 @@ nav:
   - Get started:
       - Installation: getting-started/installation.md
       - Quickstart: getting-started/quickstart.md
+  - Persistence:
+      - Overview: guides/persistence/index.md
+      - Checkpointers: guides/persistence/checkpointers.md
+      - Stores: guides/persistence/stores.md
+  - Fault tolerance: guides/fault-tolerance.md
+  - Memory: guides/memory.md
+  - Streaming: guides/streaming.md
+  - Interrupts: guides/interrupts.md
+  - Time travel: guides/time-travel.md
+  - Subgraphs: guides/subgraphs.md
   - Graph API:
       - Overview: guides/graph-api/index.md
       - Define and update state: guides/graph-api/state.md
@@ -117,14 +128,6 @@ nav:
       - Configure nodes: guides/graph-api/nodes.md
       - Visualize your graph: guides/graph-api/visualize.md
   - Functional API: guides/functional-api.md
-  - Persistence:
-      - Overview: guides/persistence/index.md
-      - Checkpointers: guides/persistence/checkpointers.md
-      - Stores: guides/persistence/stores.md
-  - Interrupts: guides/interrupts.md
-  - Streaming: guides/streaming.md
-  - Subgraphs: guides/subgraphs.md
-  - Time travel: guides/time-travel.md
   - Async: guides/async.md
   - Cooperative stop: guides/cooperative-stop.md
   - Examples: examples/index.md

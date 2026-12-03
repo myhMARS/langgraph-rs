@@ -63,6 +63,8 @@ Switching from LangGraph is an import-only change: `from langgraph...` → `from
 | [Graph API](guides/graph-api/index.md) | State and channels, reducers, edges, `Command`, `Send` |
 | [Functional API](guides/functional-api.md) | `@entrypoint` and `@task` |
 | [Persistence](guides/persistence/index.md) | Checkpointers for threads, stores for cross-thread data |
+| [Fault tolerance](guides/fault-tolerance.md) | Retries, timeouts, error handlers, durability |
+| [Memory](guides/memory.md) | Short-term thread memory vs long-term store memory |
 | [Memory](guides/persistence/stores.md) | Cross-thread data with stores |
 | [Interrupts](guides/interrupts.md) | Human-in-the-loop pauses and resume |
 | [Streaming](guides/streaming.md) | Stream modes and chunk shapes |

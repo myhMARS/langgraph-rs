@@ -59,6 +59,8 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [Graph API](guides/graph-api/index.md) | 状态与通道、reducer、边、`Command`、`Send` |
 | [Functional API](guides/functional-api.md) | `@entrypoint` 与 `@task` |
 | [持久化](guides/persistence/index.md) | 线程用 checkpointer，跨线程数据用 store |
+| [容错](guides/fault-tolerance.md) | 重试、超时、错误处理、持久化强度 |
+| [记忆](guides/memory.md) | 线程内短期记忆 vs store 长期记忆 |
 | [记忆](guides/persistence/stores.md) | 用 store 保存跨线程数据 |
 | [中断](guides/interrupts.md) | 人工介入的暂停与恢复 |
 | [流式输出](guides/streaming.md) | 流模式与块形状 |
