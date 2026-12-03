@@ -1,4 +1,4 @@
-# LangGraph vs langgraph_rs, side by side
+# LangGraph comparison
 
 <p class="subtitle">The same programs written against `langgraph` and `langgraph_rs`.</p>
 

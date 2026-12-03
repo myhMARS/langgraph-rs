@@ -1,4 +1,4 @@
-# Performance audit and optimization results
+# Performance audit
 
 <p class="subtitle">The audit behind the numbers, including reverted experiments.</p>
 

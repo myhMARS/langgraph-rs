@@ -1,4 +1,4 @@
-# 与 LangGraph 的兼容性
+# 兼容性
 
 <p class="subtitle">迁移路径与仍然存在的行为差异。</p>
 

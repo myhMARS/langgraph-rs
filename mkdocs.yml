@@ -94,6 +94,8 @@ plugins:
             Event streaming: 事件流
             Subgraphs: 子图
             Workflows and agents: 工作流与智能体
+            Thinking in the Graph API: 用 Graph API 思考
+            Build checklist: 建设清单
             Time travel: 时间旅行
             Async: 异步
             Cooperative stop: 协作式停止
@@ -135,8 +137,10 @@ nav:
   - Time travel: guides/time-travel.md
   - Subgraphs: guides/subgraphs.md
   - Workflows and agents: guides/workflows-and-agents.md
+  - Thinking in the Graph API: guides/thinking-in-graph-api.md
   - Graph API:
       - Overview: guides/graph-api/index.md
+      - Build checklist: guides/graph-api/checklist.md
       - Define and update state: guides/graph-api/state.md
       - Build sequences, branches, and loops: guides/graph-api/control-flow.md
       - Use Send and Command: guides/graph-api/send-command.md

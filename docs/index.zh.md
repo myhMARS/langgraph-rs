@@ -72,6 +72,8 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [时间旅行](guides/time-travel.md) | 历史、重放、分叉 |
 | [子图](guides/subgraphs.md) | 把编译好的图当作节点 |
 | [工作流与智能体](guides/workflows-and-agents.md) | 六种编排形状，每种都是一个完整程序 |
+| [用 Graph API 思考](guides/thinking-in-graph-api.md) | 动手写图之前的五个决定 |
+| [建设清单](guides/graph-api/checklist.md) | 同样的决定，做成逐页清单 |
 | [Graph API](guides/graph-api/index.md) | 概览 —— 状态、节点、边、super-step |
 | [定义与更新状态](guides/graph-api/state.md) | 通道、reducer、消息、schema 分层 |
 | [组合顺序、分支与循环](guides/graph-api/control-flow.md) | 静态边与条件边、递归上限 |

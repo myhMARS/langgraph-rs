@@ -1,4 +1,4 @@
-# Compatibility with LangGraph
+# Compatibility
 
 <p class="subtitle">The migration path and the behavioural differences that remain.</p>
 

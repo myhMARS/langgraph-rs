@@ -1,4 +1,4 @@
-# LangGraph 与 langgraph_rs 逐项对照
+# 与 LangGraph 对照
 
 <p class="subtitle">同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍。</p>
 

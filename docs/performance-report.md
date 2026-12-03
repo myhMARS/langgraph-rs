@@ -1,4 +1,4 @@
-# langgraph-rs performance report
+# Performance report
 
 <p class="subtitle">Measurement method, optimisations and current results.</p>
 

@@ -76,6 +76,8 @@ The pages below are ordered the way the navigation is: start at the top, work do
 | [Time travel](guides/time-travel.md) | History, replay, forks |
 | [Subgraphs](guides/subgraphs.md) | A compiled graph as a node |
 | [Workflows and agents](guides/workflows-and-agents.md) | Six orchestration shapes, each a complete program |
+| [Thinking in the Graph API](guides/thinking-in-graph-api.md) | Five decisions before you write a graph |
+| [Build checklist](guides/graph-api/checklist.md) | The same decisions as a per-page checklist |
 | [Graph API](guides/graph-api/index.md) | Overview — state, nodes, edges, super-steps |
 | [Define and update state](guides/graph-api/state.md) | Channels, reducers, messages, schema layers |
 | [Build sequences, branches, and loops](guides/graph-api/control-flow.md) | Static and conditional edges, the recursion limit |
