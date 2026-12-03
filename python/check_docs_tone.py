@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import glob
 import io
+import os
 import re
 import sys
 
@@ -75,9 +76,7 @@ def main(argv: list[str]) -> int:
     paths = argv[1:] or sorted(
         path
         for path in glob.glob("docs/**/*.md", recursive=True)
-        if "/" in path.replace("\\", "/")
-        and not path.endswith(".zh.md")
-        and path.split("\\")[-1] not in EXCLUDED
+        if not path.endswith(".zh.md") and os.path.basename(path) not in EXCLUDED
     )
     problems = []
     for path in paths:
