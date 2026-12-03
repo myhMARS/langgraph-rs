@@ -42,6 +42,29 @@ parallel on the first super-step. `add_conditional_edges(START, router)` picks t
 
 `END` finishes a branch; when every branch reached it, the run is over.
 
+## What `compile()` checks
+
+Compiling is where wiring mistakes surface, before any state is written:
+
+| Mistake | Error |
+|---|---|
+| No edge leaves `START` | `ValueError: Graph must have an entrypoint: add at least one edge from START to another node` |
+| A conditional edge's router name is not in the `path_map` | `RuntimeError: invalid route from ...: router returned ... which is not present in the path map` |
+| A channel written twice in one super-step without a reducer | `InvalidUpdateError` at run time |
+
+`compile()` also freezes the graph: nodes and edges can no longer be added afterwards.
+
+## How one super-step runs
+
+1. The scheduler takes the tasks queued for this step.
+2. Each task runs on its own; a node receives the state, returns writes.
+3. When every task of the step has returned, the writes are merged through the channel reducers.
+4. The checkpoint is written (with a checkpointer).
+5. The edges of the nodes that just ran decide the next step.
+
+Nothing is visible between steps 2 and 3: a node never sees a half-applied step. That is also the
+boundary `interrupt()`, cooperative stop and every stream mode report on.
+
 ## Next steps
 
 - [Define and update state](state.md) — start with the shape of the state.

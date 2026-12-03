@@ -80,8 +80,44 @@ print(store.get(("a", "b"), "k1"))                       # None
 `InMemoryStore`, `SqliteStore`, `RedisStore`, `PostgresStore` implement the `BaseStore` port; a node gets
 it with `current_runtime().store`, or `get_store()` outside a node.
 
+## Listing namespaces
+
+`search(prefix)` walks a subtree, `list_namespaces` enumerates the namespaces themselves — useful when
+you do not know the user ids up front:
+
+```python
+import langgraph_rs as lg
+
+store = lg.InMemoryStore()
+store.put(("users", "u1"), "profile", {"name": "Ada"})
+store.put(("users", "u2"), "profile", {"name": "Grace"})
+
+print([tuple(ns) for ns in store.list_namespaces(prefix=("users",))])
+# [('users', 'u1'), ('users', 'u2')]
+```
+
+## Async
+
+Every method has an `a`-prefixed twin (`aput`, `aget`, `asearch`, `adelete`, `alist_namespaces`,
+`abatch`) for use inside async nodes:
+
+```python
+import asyncio
+import langgraph_rs as lg
+
+async def main():
+    store = lg.InMemoryStore()
+    await store.aput(("a",), "k", {"v": 1})
+    item = await store.aget(("a",), "k")
+    hits = await store.asearch(("a",))
+    await store.adelete(("a",), "k")
+    return item.value, [hit.key for hit in hits], store.get(("a",), "k")
+
+print(asyncio.run(main()))       # ({'v': 1}, ['k'], None)
+```
+
 ## Next steps
 
 - [Persistence](index.md) — the per-thread side.
-- [Examples §8](../../examples/index.md) — store in a node.
+- [Memory and stores](../../examples/memory-store.md) — a store inside a node.
 - [Compatibility](../../compatibility.md) — the one difference (`runtime.store` is a bridge object).

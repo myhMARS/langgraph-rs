@@ -40,7 +40,30 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 1}
 
 `END` 结束一条分支；所有分支都到达 `END` 时运行结束。
 
-## 下一步
+## `compile()` 检查什么
+
+编译是接线错误暴露的地方，在任何状态被写入之前：
+
+| 错误 | 报错 |
+|---|---|
+| 没有从 `START` 出发的边 | `ValueError: Graph must have an entrypoint: add at least one edge from START to another node` |
+| 条件边路由器返回的名字不在 `path_map` 里 | `RuntimeError: invalid route from ...: router returned ... which is not present in the path map` |
+| 同一 super-step 内同一通道写两次且没有 reducer | 运行时的 `InvalidUpdateError` |
+
+`compile()` 同时会冻结图：之后不能再添加节点或边。
+
+## 一个 super-step 怎么跑
+
+1. 调度器取出这一步排队的任务。
+2. 每个任务各自执行；节点收到状态，返回写入。
+3. 这一步的所有任务都返回后，写入通过通道的 reducer 合并。
+4. 写入检查点（配了 checkpointer 时）。
+5. 刚跑过的节点的边决定下一步。
+
+第 2 步与第 3 步之间什么都不会对外可见：节点永远看不到"半个 step"。这也正是 `interrupt()`、协作式停止
+与所有流模式所报告的边界。
+
+## Next steps
 
 - [定义与更新状态](state.md) —— 先从状态的形状开始。
 - [工作流与智能体](../workflows-and-agents.md) —— 这些原语搭出的六种形状。

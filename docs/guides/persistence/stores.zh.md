@@ -80,8 +80,43 @@ print(store.get(("a", "b"), "k1"))                       # None
 `InMemoryStore`、`SqliteStore`、`RedisStore`、`PostgresStore` 实现 `BaseStore` 端口；节点里用
 `current_runtime().store`，节点外可用 `get_store()`。
 
+## 列出命名空间
+
+`search(prefix)` 遍历子树，`list_namespaces` 枚举命名空间本身 —— 在你事先不知道用户 id 时很有用：
+
+```python
+import langgraph_rs as lg
+
+store = lg.InMemoryStore()
+store.put(("users", "u1"), "profile", {"name": "Ada"})
+store.put(("users", "u2"), "profile", {"name": "Grace"})
+
+print([tuple(ns) for ns in store.list_namespaces(prefix=("users",))])
+# [('users', 'u1'), ('users', 'u2')]
+```
+
+## 异步
+
+每个方法都有一个 `a` 前缀的孪生方法（`aput`、`aget`、`asearch`、`adelete`、`alist_namespaces`、
+`abatch`），供异步节点内使用：
+
+```python
+import asyncio
+import langgraph_rs as lg
+
+async def main():
+    store = lg.InMemoryStore()
+    await store.aput(("a",), "k", {"v": 1})
+    item = await store.aget(("a",), "k")
+    hits = await store.asearch(("a",))
+    await store.adelete(("a",), "k")
+    return item.value, [hit.key for hit in hits], store.get(("a",), "k")
+
+print(asyncio.run(main()))       # ({'v': 1}, ['k'], None)
+```
+
 ## 下一步
 
 - [持久化](index.md) —— 按线程的那一侧。
-- [示例 §8](../../examples/index.md) —— 节点内使用 store。
+- [记忆与 store](../../examples/memory-store.md) —— 在节点内使用 store。
 - [兼容性](../../compatibility.md) —— 唯一的差异（`runtime.store` 是桥接对象）。
