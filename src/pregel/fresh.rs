@@ -220,8 +220,19 @@ where
 {
     crate::runtime::context::clear_task_results();
     let (step, persisted) = save_fresh_start(
-        backend, thread_id, namespace, addressed, parent, previous, values, tasks, raw_input,
-        persist, emit, stop_after_input, sink,
+        backend,
+        thread_id,
+        namespace,
+        addressed,
+        parent,
+        previous,
+        values,
+        tasks,
+        raw_input,
+        persist,
+        emit,
+        stop_after_input,
+        sink,
     )
     .await?;
     Ok((step, !persisted))

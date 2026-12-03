@@ -1,6 +1,6 @@
 //! Ports (hexagonal architecture): the traits the kernel depends on.
 //!
-//! Adapters in [`crate::adapters`] (and in downstream crates) implement these traits.
+//! Adapters in `crate::adapters` (and in downstream crates) implement these traits.
 //! The kernel never constructs an adapter itself.
 
 use super::error::Result;
@@ -41,7 +41,9 @@ pub trait Checkpointer: Send + Sync {
         thread_id: &str,
         namespace: &str,
     ) -> Result<Option<std::sync::Arc<Checkpoint>>> {
-        Ok(self.latest_in(thread_id, namespace)?.map(std::sync::Arc::new))
+        Ok(self
+            .latest_in(thread_id, namespace)?
+            .map(std::sync::Arc::new))
     }
 
     /// Full history of a thread, newest first, as shared handles.

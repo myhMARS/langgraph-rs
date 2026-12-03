@@ -119,18 +119,16 @@ pub(crate) fn snapshot_to_py_raw(
             if let Some(error) = &task.error {
                 // LangGraph reports the exception itself (`"ValueError('kaboom')"`), not a record.
                 let text = match crate::adapters::python::convert::python_error_id(&error.message)
-                    .and_then(|id| {
-                        crate::adapters::python::convert::peek_python_error(py, id)
-                    })
+                    .and_then(|id| crate::adapters::python::convert::peek_python_error(py, id))
                 {
                     Some(exception) => exception
                         .bind(py)
                         .repr()
                         .map(|repr| repr.to_string())
                         .unwrap_or_else(|_| error.message.clone()),
-                    None => crate::adapters::python::convert::strip_python_error_marker(
-                        &error.message,
-                    ),
+                    None => {
+                        crate::adapters::python::convert::strip_python_error_marker(&error.message)
+                    }
                 };
                 item.set_item("error", text)?;
             }
@@ -164,7 +162,7 @@ pub(crate) fn finalize_tasks(py: Python<'_>, dict: &Bound<'_, PyDict>) -> PyResu
         Some(class) => class.bind(py).clone(),
         None => return Ok(()),
     };
-    let mut converted: Vec<Py<PyAny> > = Vec::new();
+    let mut converted: Vec<Py<PyAny>> = Vec::new();
     for task in iter {
         let Ok(task) = task else { continue };
         let Ok(task_dict) = task.cast::<PyDict>() else {
@@ -175,14 +173,19 @@ pub(crate) fn finalize_tasks(py: Python<'_>, dict: &Bound<'_, PyDict>) -> PyResu
         let node: String = get("node")
             .and_then(|value| value.extract().ok())
             .unwrap_or_default();
-        let path = PyTuple::new(py, [PyString::new(py, "__pregel_pull"), PyString::new(py, &node)])?;
+        let path = PyTuple::new(
+            py,
+            [PyString::new(py, "__pregel_pull"), PyString::new(py, &node)],
+        )?;
         let value = class.call1((
             get("id").unwrap_or_else(|| py.None().into_bound(py)),
             PyString::new(py, &node),
             path,
             get("error").unwrap_or_else(|| py.None().into_bound(py)),
             get("interrupts").unwrap_or_else(|| {
-                PyTuple::new(py, Vec::<Py<PyAny>>::new()).unwrap().into_any()
+                PyTuple::new(py, Vec::<Py<PyAny>>::new())
+                    .unwrap()
+                    .into_any()
             }),
             get("state").unwrap_or_else(|| py.None().into_bound(py)),
             // LangGraph reports the task's own writes here (`PregelTask.result`).
@@ -309,8 +312,14 @@ fn convert_stream_chunks_inner(
         if debug_mode {
             // A subgraph's debug records keep their `type`/`timestamp`/`step` fields and gain the
             // namespace in front, exactly like LangGraph's `(namespace, chunk)` pairs.
-            if let StreamChunk::Subgraph { namespace, chunk: inner } = chunk
-                && matches!(**inner, StreamChunk::Debug { .. } | StreamChunk::Task { .. })
+            if let StreamChunk::Subgraph {
+                namespace,
+                chunk: inner,
+            } = chunk
+                && matches!(
+                    **inner,
+                    StreamChunk::Debug { .. } | StreamChunk::Task { .. }
+                )
             {
                 let parts = match &**inner {
                     StreamChunk::Task { .. } => task_debug_parts(py, inner, v2)?,
@@ -330,7 +339,10 @@ fn convert_stream_chunks_inner(
                 let namespace = PyTuple::new(py, namespace)?;
                 for part in parts {
                     converted.push(
-                        (namespace.clone(), part).into_pyobject(py)?.into_any().unbind(),
+                        (namespace.clone(), part)
+                            .into_pyobject(py)?
+                            .into_any()
+                            .unbind(),
                     );
                 }
                 if tasks_enabled {

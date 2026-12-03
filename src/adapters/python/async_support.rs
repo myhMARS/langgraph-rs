@@ -16,9 +16,12 @@ pub(crate) fn remember_progress_counter(value: Py<PyAny>) {
 }
 
 fn progress_counter(py: Python<'_>) -> PyResult<Py<PyAny>> {
-    PROGRESS_COUNTER.get().map(|value| value.clone_ref(py)).ok_or_else(|| {
-        pyo3::exceptions::PyRuntimeError::new_err("progress counter is not initialised")
-    })
+    PROGRESS_COUNTER
+        .get()
+        .map(|value| value.clone_ref(py))
+        .ok_or_else(|| {
+            pyo3::exceptions::PyRuntimeError::new_err("progress counter is not initialised")
+        })
 }
 
 /// Wrap an already-created awaitable with the Python idle watchdog.
@@ -146,10 +149,7 @@ pub(crate) fn run_timed_awaitable<'py>(
             asyncio.getattr("set_event_loop")?.call1((&loop_object,))?;
             *slot = Some(loop_object.unbind());
         }
-        let loop_object = slot
-            .as_ref()
-            .expect("loop installed above")
-            .bind(py);
+        let loop_object = slot.as_ref().expect("loop installed above").bind(py);
         loop_object.call_method1("run_until_complete", (value,))
     })
 }
@@ -186,8 +186,7 @@ pub(crate) fn static_pause_values(
     };
     match snapshot {
         Some(snapshot) => {
-            let values =
-                crate::adapters::python::convert::json_state_to_py(py, &snapshot.values)?;
+            let values = crate::adapters::python::convert::json_state_to_py(py, &snapshot.values)?;
             if !interrupt.static_pause {
                 crate::adapters::python::graph_pause::attach_interrupts(
                     py,
@@ -197,7 +196,11 @@ pub(crate) fn static_pause_values(
             }
             crate::adapters::python::graph_pause::record_interrupt(
                 lifecycle,
-                if interrupt.static_pause { "interrupt_before" } else { "pending" },
+                if interrupt.static_pause {
+                    "interrupt_before"
+                } else {
+                    "pending"
+                },
                 &snapshot.checkpoint_id,
                 namespace.unwrap_or(""),
                 &snapshot.interrupts,

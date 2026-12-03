@@ -216,6 +216,7 @@ impl<S: State> CompiledGraph<S> {
     ///
     /// The Python binding exposes history as a lazy sequence: this is the cheap first step
     /// (pointer clones for in-memory savers), and each entry is converted on demand.
+    #[cfg_attr(not(feature = "python"), allow(dead_code))]
     pub(crate) fn history_handles(
         &self,
         thread_id: &str,
@@ -230,6 +231,7 @@ impl<S: State> CompiledGraph<S> {
     }
 
     /// Build one snapshot from a history handle (step is reported one lower, like `get_state`).
+    #[cfg_attr(not(feature = "python"), allow(dead_code))]
     pub(crate) fn snapshot_from_handle(
         &self,
         handle: &std::sync::Arc<Checkpoint>,
@@ -494,7 +496,6 @@ impl<S: State> CompiledGraph<S> {
     }
 }
 
-
 /// One task's writes inside a bulk update superstep (LangGraph `StateUpdate`).
 pub struct StateUpdateGroup {
     /// Channel writes produced by the task.
@@ -533,7 +534,10 @@ impl<S: State> CompiledGraph<S> {
             for (channel, value) in &group.values {
                 attributed.push((
                     channel.clone(),
-                    group.as_node.clone().unwrap_or_else(|| "<update>".to_string()),
+                    group
+                        .as_node
+                        .clone()
+                        .unwrap_or_else(|| "<update>".to_string()),
                     value.clone(),
                 ));
             }
@@ -592,9 +596,9 @@ impl<S: State> CompiledGraph<S> {
             }
             for (source, send) in router_sends {
                 let task = send_task(&source, send)?;
-                let duplicate = next.iter().any(|known| {
-                    known.node == task.node && known.input == task.input
-                });
+                let duplicate = next
+                    .iter()
+                    .any(|known| known.node == task.node && known.input == task.input);
                 if !duplicate {
                     next.push(task);
                 }

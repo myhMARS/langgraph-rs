@@ -184,6 +184,7 @@ impl<S: State> AsyncCompiledGraph<S> {
     }
 
     /// History checkpoint handles without building snapshots (see the sync graph).
+    #[cfg_attr(not(feature = "python"), allow(dead_code))]
     pub(crate) fn history_handles(
         &self,
         thread_id: &str,
@@ -208,6 +209,7 @@ impl<S: State> AsyncCompiledGraph<S> {
     }
 
     /// Build one snapshot from a history handle (step reported one lower, like `get_state`).
+    #[cfg_attr(not(feature = "python"), allow(dead_code))]
     pub(crate) fn snapshot_from_handle(
         &self,
         handle: &std::sync::Arc<Checkpoint>,

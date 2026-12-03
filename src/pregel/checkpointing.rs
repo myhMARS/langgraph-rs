@@ -345,7 +345,9 @@ pub(crate) async fn save_checkpoint_via<
         task_writes: crate::runtime::context::snapshot_task_writes(),
     });
     let checkpoint = std::sync::Arc::new(checkpoint);
-    backend.persist_checkpoint(std::sync::Arc::clone(&checkpoint)).await?;
+    backend
+        .persist_checkpoint(std::sync::Arc::clone(&checkpoint))
+        .await?;
     checkpoint_committed(parent, &checkpoint, sink, emit);
     *previous = Some(checkpoint);
     Ok(())
@@ -515,7 +517,9 @@ where
         checkpoint.updated_channels = updated_channels;
     }
     let checkpoint = std::sync::Arc::new(checkpoint.clone());
-    backend.persist_checkpoint(std::sync::Arc::clone(&checkpoint)).await?;
+    backend
+        .persist_checkpoint(std::sync::Arc::clone(&checkpoint))
+        .await?;
     *previous = Some(checkpoint);
     Ok(())
 }
@@ -544,7 +548,9 @@ where
     let mut checkpoint = (*existing).clone();
     checkpoint.pending_writes.extend(writes.iter().cloned());
     let checkpoint = std::sync::Arc::new(checkpoint);
-    backend.persist_checkpoint(std::sync::Arc::clone(&checkpoint)).await?;
+    backend
+        .persist_checkpoint(std::sync::Arc::clone(&checkpoint))
+        .await?;
     *previous = Some(checkpoint);
     Ok(())
 }

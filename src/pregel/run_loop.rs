@@ -58,10 +58,7 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         config.stream_subgraphs,
         backend.collector(),
         config.live_sink.clone(),
-        config
-            .control
-            .clone()
-            .map(std::sync::Arc::new),
+        config.control.clone().map(std::sync::Arc::new),
     )?;
     // `get_config()` surfaces the caller's tags and metadata, like LangGraph.
     crate::runtime::context::set_user_config(config.tags.clone(), config.metadata.clone());
@@ -72,7 +69,13 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
     // `configurable.thread_id` when the graph has no checkpointer, while `Command(resume=...)`
     // cannot work without one.
     if !backend.has_checkpointer()
-        && matches!(&start, StartInput::Resume { resume: Some(_), .. })
+        && matches!(
+            &start,
+            StartInput::Resume {
+                resume: Some(_),
+                ..
+            }
+        )
     {
         return Err(Error::MissingCheckpointer("Cannot use Command(resume=...)"));
     }
@@ -319,7 +322,11 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         }
         // `RunControl::abort()` stops the run at a superstep boundary, so the state stays
         // consistent instead of being torn down mid-superstep.
-        if config.control.as_ref().is_some_and(|control| control.is_aborted()) {
+        if config
+            .control
+            .as_ref()
+            .is_some_and(|control| control.is_aborted())
+        {
             return Err(crate::_internal::error::Error::other(
                 "the run was aborted; no further supersteps were executed",
             ));
@@ -411,7 +418,12 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
             .is_some_and(|control| control.drain_reason().is_some());
         // A run aborted while this superstep was executing discards its result, so the thread
         // keeps the previous checkpoint (LangGraph's cancelled runs behave the same way).
-        if !draining && config.control.as_ref().is_some_and(|control| control.is_aborted()) {
+        if !draining
+            && config
+                .control
+                .as_ref()
+                .is_some_and(|control| control.is_aborted())
+        {
             return Err(crate::_internal::error::Error::other(
                 "the run was aborted; the current superstep was discarded",
             ));

@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex};
 use pyo3::exceptions::{PyIndexError, PyRuntimeError};
 use pyo3::prelude::*;
 
-use crate::graph::CompiledGraph;
 use crate::JsonState;
+use crate::graph::CompiledGraph;
 
 /// Source of history handles; implemented by the sync and async compiled graphs.
 pub(crate) trait HistorySource: Send + Sync {
@@ -220,7 +220,8 @@ impl PyStateHistory {
             .map_err(|_| PyRuntimeError::new_err("state history lock poisoned"))?;
         let total = inner
             .total()
-            .map_err(|error| PyRuntimeError::new_err(error.to_string()))? as isize;
+            .map_err(|error| PyRuntimeError::new_err(error.to_string()))?
+            as isize;
         let resolved = if index < 0 { total + index } else { index };
         if resolved < 0 || resolved >= total {
             return Err(PyIndexError::new_err("history index out of range"));

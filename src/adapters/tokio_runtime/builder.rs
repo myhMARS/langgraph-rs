@@ -276,9 +276,11 @@ impl<S: State> AsyncStateGraph<S> {
         let node_name = name.clone();
         let child = subgraph;
         let hook_child = child.clone();
-        self.subgraph_hooks.push(std::sync::Arc::new(move |saver: &std::sync::Arc<dyn Checkpointer>| {
-            hook_child.set_inherited_saver(saver.clone())
-        }));
+        self.subgraph_hooks.push(std::sync::Arc::new(
+            move |saver: &std::sync::Arc<dyn Checkpointer>| {
+                hook_child.set_inherited_saver(saver.clone())
+            },
+        ));
         let schema = self.schema.clone();
         self.add_node(name, move |state: S, context: AsyncContext| {
             let child = child.clone();

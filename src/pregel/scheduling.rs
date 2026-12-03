@@ -170,15 +170,15 @@ pub(crate) fn warn_unknown_destination(source: &str, target: &str) {
         return;
     }
     let key = format!("{source}->{target}");
-    let mut slot = WARNED.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut slot = WARNED
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let seen = slot.get_or_insert_with(std::collections::HashSet::new);
     if !seen.insert(key) {
         return;
     }
     if source.is_empty() {
-        eprintln!(
-            "langgraph_rs: dropped a route to unknown node `{target}` (as LangGraph does)"
-        );
+        eprintln!("langgraph_rs: dropped a route to unknown node `{target}` (as LangGraph does)");
     } else {
         eprintln!(
             "langgraph_rs: node `{source}` routed to unknown node `{target}`; ignoring it (as LangGraph does)"

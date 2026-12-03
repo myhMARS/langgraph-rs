@@ -285,7 +285,11 @@ pub trait BaseStore: Send + Sync {
     ///
     /// The default implementation reuses [`BaseStore::search`] for the text query, drops expired
     /// items, applies the filter and finally paginates — the same order LangGraph uses.
-    fn search_with(&self, namespace_prefix: &[String], options: &SearchOptions) -> Result<Vec<SearchHit>> {
+    fn search_with(
+        &self,
+        namespace_prefix: &[String],
+        options: &SearchOptions,
+    ) -> Result<Vec<SearchHit>> {
         // Text search -> drop expired -> filter -> `[offset:offset+limit]`, like LangGraph.
         let items = self.search(namespace_prefix, options.query.as_deref(), None)?;
         Ok(items
@@ -313,7 +317,8 @@ pub trait BaseStore: Send + Sync {
         }
         if let Some(suffix) = &options.suffix {
             namespaces.retain(|namespace| {
-                namespace.len() >= suffix.len() && namespace[namespace.len() - suffix.len()..] == suffix[..]
+                namespace.len() >= suffix.len()
+                    && namespace[namespace.len() - suffix.len()..] == suffix[..]
             });
         }
         if let Some(depth) = options.max_depth {
@@ -392,9 +397,9 @@ fn compare_values(value: Option<&Value>, expected: &Value) -> bool {
         let Some(value) = value.and_then(Value::as_object) else {
             return false;
         };
-        return filter.iter().all(|(key, expected)| {
-            compare_values(value.get(key), expected)
-        });
+        return filter
+            .iter()
+            .all(|(key, expected)| compare_values(value.get(key), expected));
     }
     if let Some(expected_items) = expected.as_array() {
         let Some(value_items) = value.and_then(Value::as_array) else {
@@ -414,10 +419,18 @@ fn apply_operator(value: Option<&Value>, operator: &str, operand: &Value) -> boo
     match operator {
         "$eq" => matches!(value, Some(actual) if actual == operand),
         "$ne" => !matches!(value, Some(actual) if actual == operand),
-        "$gt" => number(value).is_some_and(|actual| actual > number(Some(operand)).unwrap_or(f64::NAN)),
-        "$gte" => number(value).is_some_and(|actual| actual >= number(Some(operand)).unwrap_or(f64::NAN)),
-        "$lt" => number(value).is_some_and(|actual| actual < number(Some(operand)).unwrap_or(f64::NAN)),
-        "$lte" => number(value).is_some_and(|actual| actual <= number(Some(operand)).unwrap_or(f64::NAN)),
+        "$gt" => {
+            number(value).is_some_and(|actual| actual > number(Some(operand)).unwrap_or(f64::NAN))
+        }
+        "$gte" => {
+            number(value).is_some_and(|actual| actual >= number(Some(operand)).unwrap_or(f64::NAN))
+        }
+        "$lt" => {
+            number(value).is_some_and(|actual| actual < number(Some(operand)).unwrap_or(f64::NAN))
+        }
+        "$lte" => {
+            number(value).is_some_and(|actual| actual <= number(Some(operand)).unwrap_or(f64::NAN))
+        }
         _ => false,
     }
 }

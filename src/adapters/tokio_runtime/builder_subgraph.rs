@@ -191,7 +191,13 @@ pub(crate) async fn run_async_subgraph<S: State>(
                     child.stream_with(&state, &config, sink).await
                 } else if let (Some(thread), Some(resume)) = (thread.clone(), resume) {
                     child
-                        .resume_in_streaming(&thread, &resume_namespace, resume, Some(&config), &mut sink)
+                        .resume_in_streaming(
+                            &thread,
+                            &resume_namespace,
+                            resume,
+                            Some(&config),
+                            &mut sink,
+                        )
                         .await
                 } else if let Some(thread) = thread {
                     child

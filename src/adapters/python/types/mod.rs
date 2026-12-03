@@ -211,7 +211,13 @@ impl PyToolRuntime {
         let state = self
             .state
             .as_ref()
-            .map(|value| value.bind(py).repr().map(|text| text.to_string()).unwrap_or_default())
+            .map(|value| {
+                value
+                    .bind(py)
+                    .repr()
+                    .map(|text| text.to_string())
+                    .unwrap_or_default()
+            })
             .unwrap_or_else(|| "None".to_string());
         format!("ToolRuntime(state={state})")
     }
@@ -255,7 +261,10 @@ impl PyInterrupt {
         {
             return false;
         }
-        match (self.response_schema.as_ref(), other.response_schema.as_ref()) {
+        match (
+            self.response_schema.as_ref(),
+            other.response_schema.as_ref(),
+        ) {
             (None, None) => true,
             (Some(left), Some(right)) => left.bind(py).eq(right.bind(py)).unwrap_or(false),
             _ => false,
@@ -269,14 +278,18 @@ impl PyInterrupt {
         ))
     }
 
-
     /// Build an interrupt for a namespaced run (LangGraph's `Interrupt.from_ns`).
     ///
     /// LangGraph derives a stable hash from the namespace and value; callers only use it to match
     /// the interrupt when resuming, so a stable per-(ns, value) digest is enough.
     #[staticmethod]
     #[pyo3(signature = (value, ns, response_schema=None))]
-    fn from_ns(py: Python<'_>, value: Py<PyAny>, ns: String, response_schema: Option<Py<PyAny>>) -> Self {
+    fn from_ns(
+        py: Python<'_>,
+        value: Py<PyAny>,
+        ns: String,
+        response_schema: Option<Py<PyAny>>,
+    ) -> Self {
         let digest = value
             .bind(py)
             .repr()
@@ -652,7 +665,11 @@ impl PyRetryPolicy {
             },
             retry_on: retry_on.map(retry_on_names).unwrap_or_default(),
             // LangGraph also accepts a callable receiving the exception.
-            condition_source: retry_on.filter(|value| value.is_callable() && !value.is_instance_of::<pyo3::types::PyType>()).map(|value| value.clone().unbind()),
+            condition_source: retry_on
+                .filter(|value| {
+                    value.is_callable() && !value.is_instance_of::<pyo3::types::PyType>()
+                })
+                .map(|value| value.clone().unbind()),
             // LangGraph prints the value as the caller passed it.
             condition_repr: retry_on
                 .and_then(|value| value.repr().ok())
@@ -798,8 +815,7 @@ impl PyCachePolicy {
                 let key_func = Python::attach(|py| key_func.clone_ref(py));
                 policy.with_key(move |input: &serde_json::Value| {
                     Python::attach(|py| {
-                        let argument =
-                            crate::adapters::python::convert::value_to_py(py, input)?;
+                        let argument = crate::adapters::python::convert::value_to_py(py, input)?;
                         let key = key_func.bind(py).call1((argument,))?;
                         key.extract::<String>()
                             .or_else(|_| key.str().and_then(|text| text.extract::<String>()))

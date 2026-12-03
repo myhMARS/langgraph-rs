@@ -4,8 +4,8 @@
 use std::sync::Arc;
 
 use langgraph_rs::{
-    CompileOptions, InMemorySaver, JsonState, NodeOutput, RunConfig, START, StateGraph, StateSchema,
-    json,
+    CompileOptions, InMemorySaver, JsonState, NodeOutput, RunConfig, START, StateGraph,
+    StateSchema, json,
 };
 
 fn json_state(pairs: (&str, i64), extra: (&str, &str)) -> JsonState {
@@ -33,7 +33,9 @@ fn graph_with_schema(schema: StateSchema) -> langgraph_rs::CompiledGraph<JsonSta
 /// caller can pass the whole state back in (the native API has no partial-input merging).
 #[test]
 fn dynamic_schema_keeps_undeclared_input_channels() {
-    let graph = graph_with_schema(StateSchema::dynamic().with_reducer("log", langgraph_rs::reducers::append()));
+    let graph = graph_with_schema(
+        StateSchema::dynamic().with_reducer("log", langgraph_rs::reducers::append()),
+    );
     let config = RunConfig::new().with_thread("dynamic");
     let state = graph
         .invoke(&json_state(("count", 5), ("extra", "kept")), &config)
@@ -52,7 +54,10 @@ fn declared_schema_drops_undeclared_input_channels() {
     // "count" is undeclared: the input value is dropped (the node reads the default 0) and the
     // node's own write is dropped too, exactly like LangGraph.
     let state = graph
-        .invoke(&json_state(("count", 5), ("extra", "dropped")), &RunConfig::new().with_thread("declared"))
+        .invoke(
+            &json_state(("count", 5), ("extra", "dropped")),
+            &RunConfig::new().with_thread("declared"),
+        )
         .expect("graph runs");
     assert_eq!(state.get_as::<i64>("count"), None);
     assert_eq!(state.get_as::<String>("extra"), None);
@@ -71,7 +76,10 @@ fn declared_schema_keeps_declared_channels() {
             .with_reducer("log", langgraph_rs::reducers::append()),
     );
     let state = graph
-        .invoke(&json_state(("count", 5), ("extra", "dropped")), &RunConfig::new().with_thread("declared2"))
+        .invoke(
+            &json_state(("count", 5), ("extra", "dropped")),
+            &RunConfig::new().with_thread("declared2"),
+        )
         .expect("graph runs");
     assert_eq!(state.get_as::<i64>("count"), Some(6));
     assert_eq!(state.get_as::<String>("extra"), None);

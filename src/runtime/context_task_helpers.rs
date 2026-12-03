@@ -57,11 +57,7 @@ pub fn interrupt_unvalidated(value: Value, response_schema: Option<Value>) -> Re
     interrupt_inner(value, response_schema, false)
 }
 
-fn interrupt_inner(
-    value: Value,
-    response_schema: Option<Value>,
-    validate: bool,
-) -> Result<Value> {
+fn interrupt_inner(value: Value, response_schema: Option<Value>, validate: bool) -> Result<Value> {
     #[cfg(feature = "async")]
     if !has_sync_task()
         && let Ok(result) =

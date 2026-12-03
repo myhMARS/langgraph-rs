@@ -6,8 +6,8 @@ use pyo3::types::PyAny;
 
 use super::*;
 use crate::_internal::state::StateSchema;
-use crate::adapters::python::types::{PyCachePolicy, PyRetryPolicy};
 use crate::Route;
+use crate::adapters::python::types::{PyCachePolicy, PyRetryPolicy};
 use crate::runtime::context::TaskContext;
 use crate::tokio_runtime::AsyncStateGraph;
 
@@ -97,98 +97,104 @@ fn async_node_from_python(
                     Some(task_id) => TaskContext::new(node_name, resume).with_task_id(task_id),
                     None => TaskContext::new(node_name, resume),
                 };
-                let (result, custom, tools, messages, writes, usage) = crate::runtime::context::with_task(
-                    task_context,
-                    || -> crate::Result<NodeOutput> {
-                        let value = function
-                            .as_ref()
-                            .bind(py)
-                            .call1((py_state,))
-                            .map_err(|error| {
-                                // `asyncio.wait_for` raises `TimeoutError`; report it the way the
-                                // engine reports its own run timeouts.
-                                if let Some(millis) = idle_timeout_millis
-                                    && is_idle_timeout(py, &error)
-                                {
-                                    return Error::IdleTimeout {
-                                        node: timeout_name.clone(),
-                                        millis,
-                                    };
-                                }
-                                if let Some(millis) = idle_timeout_millis
-                                    && is_idle_timeout(py, &error)
-                                {
-                                    return Error::IdleTimeout {
-                                        node: timeout_name.clone(),
-                                        millis,
-                                    };
-                                }
-                                let effective_timeout = run_timeout_millis.or_else(|| {
-                                    run_timeout.map(|timeout| timeout.as_millis() as u64)
-                                });
-                                if let Some(millis) = effective_timeout
-                                    && error.is_instance_of::<pyo3::exceptions::PyTimeoutError>(py)
-                                {
-                                    return Error::Timeout {
-                                        node: timeout_name.clone(),
-                                        millis,
-                                    };
-                                }
-                                pyerr_to_error(py, error)
-                            })?;
-                        // Python async nodes: drive the returned awaitable to completion on a
-                        // private event loop while the task context stays installed, so
-                        // interrupt()/custom()/usage helpers keep working inside coroutines.
-                        let value = if value
-                            .hasattr("__await__")
-                            .map_err(|error| pyerr_to_error(py, error))?
-                        {
-                            // A per-task timeout (e.g. `Send(..., timeout=...)`) has to be
-                            // enforced here: the Python coroutine runs on a private loop, so the
-                            // executor's Tokio timeout cannot interrupt it. The resulting
-                            // `TimeoutError` is mapped back to the engine's timeout below.
-                            let value = match run_timeout {
-                                Some(timeout) => py
-                                    .import("asyncio")
-                                    .and_then(|asyncio| asyncio.getattr("wait_for"))
-                                    .and_then(|wait_for| {
-                                        wait_for.call1((&value, timeout.as_secs_f64()))
-                                    })
-                                    .map_err(|error| pyerr_to_error(py, error))?,
-                                None => value,
+                let (result, custom, tools, messages, writes, usage) =
+                    crate::runtime::context::with_task(
+                        task_context,
+                        || -> crate::Result<NodeOutput> {
+                            let value =
+                                function
+                                    .as_ref()
+                                    .bind(py)
+                                    .call1((py_state,))
+                                    .map_err(|error| {
+                                        // `asyncio.wait_for` raises `TimeoutError`; report it the way the
+                                        // engine reports its own run timeouts.
+                                        if let Some(millis) = idle_timeout_millis
+                                            && is_idle_timeout(py, &error)
+                                        {
+                                            return Error::IdleTimeout {
+                                                node: timeout_name.clone(),
+                                                millis,
+                                            };
+                                        }
+                                        if let Some(millis) = idle_timeout_millis
+                                            && is_idle_timeout(py, &error)
+                                        {
+                                            return Error::IdleTimeout {
+                                                node: timeout_name.clone(),
+                                                millis,
+                                            };
+                                        }
+                                        let effective_timeout = run_timeout_millis.or_else(|| {
+                                            run_timeout.map(|timeout| timeout.as_millis() as u64)
+                                        });
+                                        if let Some(millis) = effective_timeout
+                                            && error
+                                                .is_instance_of::<pyo3::exceptions::PyTimeoutError>(
+                                                    py,
+                                                )
+                                        {
+                                            return Error::Timeout {
+                                                node: timeout_name.clone(),
+                                                millis,
+                                            };
+                                        }
+                                        pyerr_to_error(py, error)
+                                    })?;
+                            // Python async nodes: drive the returned awaitable to completion on a
+                            // private event loop while the task context stays installed, so
+                            // interrupt()/custom()/usage helpers keep working inside coroutines.
+                            let value = if value
+                                .hasattr("__await__")
+                                .map_err(|error| pyerr_to_error(py, error))?
+                            {
+                                // A per-task timeout (e.g. `Send(..., timeout=...)`) has to be
+                                // enforced here: the Python coroutine runs on a private loop, so the
+                                // executor's Tokio timeout cannot interrupt it. The resulting
+                                // `TimeoutError` is mapped back to the engine's timeout below.
+                                let value = match run_timeout {
+                                    Some(timeout) => py
+                                        .import("asyncio")
+                                        .and_then(|asyncio| asyncio.getattr("wait_for"))
+                                        .and_then(|wait_for| {
+                                            wait_for.call1((&value, timeout.as_secs_f64()))
+                                        })
+                                        .map_err(|error| pyerr_to_error(py, error))?,
+                                    None => value,
+                                };
+                                // Reuse the thread's asyncio loop: `asyncio.run` would create and
+                                // tear down a loop per node (~1 ms each), which dominates an
+                                // otherwise sub-millisecond orchestration step.
+                                run_timed_awaitable(py, &value).map_err(|error| {
+                                    // The idle watchdog and `asyncio.wait_for` both surface here.
+                                    if let Some(millis) = idle_timeout_millis
+                                        && is_idle_timeout(py, &error)
+                                    {
+                                        return Error::IdleTimeout {
+                                            node: timeout_name.clone(),
+                                            millis,
+                                        };
+                                    }
+                                    let effective_timeout = run_timeout_millis.or_else(|| {
+                                        run_timeout.map(|timeout| timeout.as_millis() as u64)
+                                    });
+                                    if let Some(millis) = effective_timeout
+                                        && error
+                                            .is_instance_of::<pyo3::exceptions::PyTimeoutError>(py)
+                                    {
+                                        return Error::Timeout {
+                                            node: timeout_name.clone(),
+                                            millis,
+                                        };
+                                    }
+                                    pyerr_to_error(py, error)
+                                })?
+                            } else {
+                                value
                             };
-                            // Reuse the thread's asyncio loop: `asyncio.run` would create and
-                            // tear down a loop per node (~1 ms each), which dominates an
-                            // otherwise sub-millisecond orchestration step.
-                            run_timed_awaitable(py, &value).map_err(|error| {
-                                // The idle watchdog and `asyncio.wait_for` both surface here.
-                                if let Some(millis) = idle_timeout_millis
-                                    && is_idle_timeout(py, &error)
-                                {
-                                    return Error::IdleTimeout {
-                                        node: timeout_name.clone(),
-                                        millis,
-                                    };
-                                }
-                                let effective_timeout = run_timeout_millis.or_else(|| {
-                                    run_timeout.map(|timeout| timeout.as_millis() as u64)
-                                });
-                                if let Some(millis) = effective_timeout
-                                    && error.is_instance_of::<pyo3::exceptions::PyTimeoutError>(py)
-                                {
-                                    return Error::Timeout {
-                                        node: timeout_name.clone(),
-                                        millis,
-                                    };
-                                }
-                                pyerr_to_error(py, error)
-                            })?
-                        } else {
-                            value
-                        };
-                        node_output_from_py(&value).map_err(|error| pyerr_to_error(py, error))
-                    },
-                );
+                            node_output_from_py(&value).map_err(|error| pyerr_to_error(py, error))
+                        },
+                    );
                 if let Some((variable, token)) = callback_guard {
                     let _ = variable.call_method1("reset", (token,));
                 }
@@ -207,7 +213,9 @@ fn async_node_from_python(
                 // Writes the node performed itself (`send()` / `push_ui_message`) are merged into
                 // its output so the reducer applies them exactly like a returned value.
                 match result {
-                    Ok(output) => Ok(crate::adapters::python::convert::apply_node_writes(output, writes)),
+                    Ok(output) => Ok(crate::adapters::python::convert::apply_node_writes(
+                        output, writes,
+                    )),
                     other => other,
                 }
             })
@@ -362,9 +370,9 @@ impl PyAsyncStateGraph {
             match direct {
                 Some(child) => child,
                 None => {
-                    let inner = subgraph
-                        .getattr("_inner")
-                        .map_err(|_| PyTypeError::new_err("add_subgraph expects a compiled graph"))?;
+                    let inner = subgraph.getattr("_inner").map_err(|_| {
+                        PyTypeError::new_err("add_subgraph expects a compiled graph")
+                    })?;
                     inner
                         .extract::<PyRef<'_, PyAsyncCompiledGraph>>()
                         .map_err(|_| PyTypeError::new_err("add_subgraph expects a compiled graph"))?
@@ -430,8 +438,8 @@ impl PyAsyncStateGraph {
             if checkpointer.is_in_memory() {
                 builder = builder.with_checkpointer(checkpointer.clone());
             } else {
-                let adapter =
-                    BlockingSaver::new(checkpointer.clone()).map_err(|error| to_pyerr(py, error))?;
+                let adapter = BlockingSaver::new(checkpointer.clone())
+                    .map_err(|error| to_pyerr(py, error))?;
                 builder = builder.with_async_checkpointer(Arc::new(adapter));
             }
             saver = Some(checkpointer);

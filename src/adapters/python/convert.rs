@@ -84,7 +84,6 @@ pub(super) fn py_to_value(obj: &Bound<'_, PyAny>) -> PyResult<Value> {
     )))
 }
 
-
 /// Encode a LangChain object as LangGraph's JSON-plus constructor dict.
 ///
 /// The encoding is `{"lc": 1, "type": "constructor", "id": [module, name], "kwargs": ...}` and is
@@ -211,9 +210,9 @@ fn decode_object(py: Python<'_>, dict: &Bound<'_, PyDict>) -> PyResult<Option<Py
         }
         None => PyDict::new(py).into_any(),
     };
-    let kwargs = kwargs.cast::<PyDict>().map_err(|_| {
-        PyTypeError::new_err("a constructor payload must carry a `kwargs` mapping")
-    })?;
+    let kwargs = kwargs
+        .cast::<PyDict>()
+        .map_err(|_| PyTypeError::new_err("a constructor payload must carry a `kwargs` mapping"))?;
     Ok(match factory.call((), Some(kwargs)) {
         Ok(value) => Some(value.unbind()),
         Err(_) => None,
@@ -233,8 +232,9 @@ const STASHED_KEY: &str = "__langgraph_rs_object__";
 const STASH_LIMIT: usize = 4096;
 
 /// Object identity of a stashed value, so re-sending the same object keeps the same placeholder.
-static STASHED_BY_POINTER: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<usize, u64>>> =
-    std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+static STASHED_BY_POINTER: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashMap<usize, u64>>,
+> = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
 
 fn stash_object(value: &Bound<'_, PyAny>) -> u64 {
     use std::sync::atomic::Ordering;
@@ -578,7 +578,10 @@ pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
             let _ = kwargs.set_item("kind", "idle");
             let _ = kwargs.set_item("idle_timeout", seconds);
             match error_class(py, "NodeTimeoutError") {
-                Some(factory) => match factory.bind(py).call((node.clone(), seconds), Some(&kwargs)) {
+                Some(factory) => match factory
+                    .bind(py)
+                    .call((node.clone(), seconds), Some(&kwargs))
+                {
                     Ok(error) => PyErr::from_value(error),
                     Err(error) => error,
                 },
@@ -592,7 +595,9 @@ pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
                 || idle_millis(&node, &message).is_some() =>
         {
             let idle = idle_millis(&node, &message);
-            let millis = idle.or_else(|| timeout_millis(&node, &message)).unwrap_or_default();
+            let millis = idle
+                .or_else(|| timeout_millis(&node, &message))
+                .unwrap_or_default();
             let seconds = millis as f64 / 1000.0;
             let kwargs = pyo3::types::PyDict::new(py);
             if idle.is_some() {
@@ -603,7 +608,10 @@ pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
                 let _ = kwargs.set_item("run_timeout", seconds);
             }
             match error_class(py, "NodeTimeoutError") {
-                Some(factory) => match factory.bind(py).call((node.clone(), seconds), Some(&kwargs)) {
+                Some(factory) => match factory
+                    .bind(py)
+                    .call((node.clone(), seconds), Some(&kwargs))
+                {
                     Ok(error) => PyErr::from_value(error),
                     Err(error) => error,
                 },
@@ -618,7 +626,10 @@ pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
             let _ = kwargs.set_item("kind", "run");
             let _ = kwargs.set_item("run_timeout", seconds);
             match error_class(py, "NodeTimeoutError") {
-                Some(factory) => match factory.bind(py).call((node.clone(), seconds), Some(&kwargs)) {
+                Some(factory) => match factory
+                    .bind(py)
+                    .call((node.clone(), seconds), Some(&kwargs))
+                {
                     Ok(error) => PyErr::from_value(error),
                     Err(error) => error,
                 },
@@ -655,9 +666,8 @@ pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
 /// LangGraph re-raises the original exception (`ValueError: kaboom`, pydantic `ValidationError`,
 /// ...), so the object has to survive the engine's error handling. The message carries a marker
 /// with the id; `to_pyerr` swaps it back for the exception.
-static PY_ERRORS: std::sync::LazyLock<
-    std::sync::Mutex<std::collections::HashMap<u64, Py<PyAny>>>,
-> = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+static PY_ERRORS: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<u64, Py<PyAny>>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
 
 static PY_ERROR_IDS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
@@ -816,7 +826,10 @@ pub(super) fn route_from_py(obj: &Bound<'_, PyAny>) -> PyResult<Route> {
         let mut names = Vec::with_capacity(list.len());
         let mut sends = Vec::new();
         for item in list.iter() {
-            if let Ok(send) = item.cast::<super::types::PySend>().map(|cell| cell.borrow()) {
+            if let Ok(send) = item
+                .cast::<super::types::PySend>()
+                .map(|cell| cell.borrow())
+            {
                 sends.push(send.to_send(obj.py())?);
                 continue;
             }
@@ -923,9 +936,14 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
         return Ok(StateSchema::dynamic());
     }
     // The Python builder normalises class schemas and marks custom channels before calling here.
-    let dict = schema.cast::<PyDict>().map_err(|_| {
-        PyTypeError::new_err("schema must be a dict of channel -> spec (use langgraph_rs.StateGraph)")
-    })?.clone();
+    let dict = schema
+        .cast::<PyDict>()
+        .map_err(|_| {
+            PyTypeError::new_err(
+                "schema must be a dict of channel -> spec (use langgraph_rs.StateGraph)",
+            )
+        })?
+        .clone();
 
     let kernel = Kernel::builtin();
     let mut out = StateSchema::declared_channels();
@@ -967,7 +985,10 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
             if channel_spec.is_none() {
                 return Err(pyo3::exceptions::PyNotImplementedError::new_err(format!(
                     "channel `{name}` uses {}, which the langgraph_rs extension does not implement",
-                    spec.get_type().name().map(|n| n.to_string()).unwrap_or_default()
+                    spec.get_type()
+                        .name()
+                        .map(|n| n.to_string())
+                        .unwrap_or_default()
                 )));
             }
             if let Ok(text) = channel_spec.extract::<String>() {
@@ -1168,9 +1189,7 @@ impl Drop for CallbackScope {
     fn drop(&mut self) {
         if let Some((variable, token)) = self.pair.take() {
             Python::attach(|py| {
-                let _ = variable
-                    .bind(py)
-                    .call_method1("reset", (token.bind(py),));
+                let _ = variable.bind(py).call_method1("reset", (token.bind(py),));
             });
             CALLBACK_SCOPE.with(|cell| cell.set(false));
         }
@@ -1332,7 +1351,8 @@ pub(super) fn node_from_python_with_idle(
                     };
                     result =
                         crate::adapters::python::async_graph::async_support::run_timed_awaitable(
-                            py, awaitable.bind(py),
+                            py,
+                            awaitable.bind(py),
                         )
                         .map(|value| value.unbind());
                 }
@@ -1377,7 +1397,6 @@ pub(super) fn run_config(thread_id: Option<String>) -> RunConfig {
 #[path = "stream_convert.rs"]
 pub(crate) mod stream_convert;
 pub(crate) use stream_convert::*;
-
 
 pub(crate) fn config_from_py(
     _py: Python<'_>,

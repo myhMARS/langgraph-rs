@@ -74,7 +74,15 @@ impl PyRedisStore {
         refresh_ttl: Option<bool>,
     ) -> PyResult<Vec<Py<PyAny>>> {
         let _ = refresh_ttl;
-        store_search(py, self.store.as_ref(), namespace_prefix, query, filter, limit, offset)
+        store_search(
+            py,
+            self.store.as_ref(),
+            namespace_prefix,
+            query,
+            filter,
+            limit,
+            offset,
+        )
     }
 
     #[allow(dead_code)]
@@ -189,7 +197,15 @@ impl PyPostgresStore {
         refresh_ttl: Option<bool>,
     ) -> PyResult<Vec<Py<PyAny>>> {
         let _ = refresh_ttl;
-        store_search(py, self.store.as_ref(), namespace_prefix, query, filter, limit, offset)
+        store_search(
+            py,
+            self.store.as_ref(),
+            namespace_prefix,
+            query,
+            filter,
+            limit,
+            offset,
+        )
     }
 
     #[allow(dead_code)]

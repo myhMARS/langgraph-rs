@@ -68,7 +68,15 @@ impl PyStore {
         refresh_ttl: Option<bool>,
     ) -> PyResult<Vec<Py<PyAny>>> {
         let _ = refresh_ttl;
-        store_search(py, self.store.as_ref(), namespace_prefix, query, filter, limit, offset)
+        store_search(
+            py,
+            self.store.as_ref(),
+            namespace_prefix,
+            query,
+            filter,
+            limit,
+            offset,
+        )
     }
 
     #[allow(dead_code)]
@@ -136,21 +144,27 @@ pub(crate) fn store_put(
 }
 
 /// `index=` of `put(...)`: `False` -> index nothing, `None` -> the store default, list -> paths.
-pub(crate) fn index_paths_from_py(index: Option<&Bound<'_, PyAny>>) -> PyResult<Option<Vec<String>>> {
+pub(crate) fn index_paths_from_py(
+    index: Option<&Bound<'_, PyAny>>,
+) -> PyResult<Option<Vec<String>>> {
     let Some(index) = index.filter(|value| !value.is_none()) else {
         return Ok(None);
     };
     if let Ok(flag) = index.extract::<bool>() {
         return Ok(if flag { None } else { Some(Vec::new()) });
     }
-    let paths = index
-        .extract::<Vec<String>>()
-        .map_err(|error| PyTypeError::new_err(format!("put(index=...) must be False, None or a list of paths: {error}")))?;
+    let paths = index.extract::<Vec<String>>().map_err(|error| {
+        PyTypeError::new_err(format!(
+            "put(index=...) must be False, None or a list of paths: {error}"
+        ))
+    })?;
     Ok(Some(paths))
 }
 
 /// Parse `InMemoryStore(index={...})` into an engine index configuration.
-pub(crate) fn index_config_from_py(index: &Bound<'_, PyAny>) -> PyResult<crate::store::IndexConfig> {
+pub(crate) fn index_config_from_py(
+    index: &Bound<'_, PyAny>,
+) -> PyResult<crate::store::IndexConfig> {
     let dict = index
         .cast::<PyDict>()
         .map_err(|error| PyTypeError::new_err(format!("index must be a dict: {error}")))?;
@@ -159,9 +173,9 @@ pub(crate) fn index_config_from_py(index: &Bound<'_, PyAny>) -> PyResult<crate::
         .map(|value| value.extract::<usize>())
         .transpose()?
         .unwrap_or(0);
-    let embed = dict
-        .get_item("embed")?
-        .ok_or_else(|| PyTypeError::new_err("index must include an `embed` embeddings object or callable"))?;
+    let embed = dict.get_item("embed")?.ok_or_else(|| {
+        PyTypeError::new_err("index must include an `embed` embeddings object or callable")
+    })?;
     let fields = dict
         .get_item("fields")?
         .filter(|value| !value.is_none())
@@ -248,7 +262,11 @@ pub(crate) fn store_list_namespaces(
         .map_err(|error| PyTypeError::new_err(error.to_string()))?;
     namespaces
         .into_iter()
-        .map(|namespace| Ok(pyo3::types::PyTuple::new(py, namespace)?.into_any().unbind()))
+        .map(|namespace| {
+            Ok(pyo3::types::PyTuple::new(py, namespace)?
+                .into_any()
+                .unbind())
+        })
         .collect()
 }
 fn store_item_to_py(py: Python<'_>, item: &StoreItem) -> PyResult<Py<PyAny>> {
@@ -315,7 +333,9 @@ pub struct PyStoreItem {
 impl PyStoreItem {
     #[getter]
     fn namespace(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        Ok(PyTuple::new(py, self.namespace.clone())?.into_any().unbind())
+        Ok(PyTuple::new(py, self.namespace.clone())?
+            .into_any()
+            .unbind())
     }
 
     #[getter]
@@ -335,7 +355,9 @@ impl PyStoreItem {
     fn __getitem__(&self, py: Python<'_>, key: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
         if let Ok(name) = key.extract::<String>() {
             return match name.as_str() {
-                "namespace" => Ok(PyTuple::new(py, self.namespace.clone())?.into_any().unbind()),
+                "namespace" => Ok(PyTuple::new(py, self.namespace.clone())?
+                    .into_any()
+                    .unbind()),
                 "key" => Ok(self.key.clone().into_py_any(py)?),
                 "value" => Ok(self.value.clone_ref(py)),
                 "created_at" => Ok(self.created_at(py)),
@@ -356,7 +378,9 @@ impl PyStoreItem {
         }
         let index = key.extract::<isize>()?;
         let field = match index.rem_euclid(5) {
-            0 => PyTuple::new(py, self.namespace.clone())?.into_any().unbind(),
+            0 => PyTuple::new(py, self.namespace.clone())?
+                .into_any()
+                .unbind(),
             1 => self.key.clone().into_py_any(py)?,
             2 => self.value.clone_ref(py),
             3 => self.created_at(py),
@@ -372,8 +396,16 @@ impl PyStoreItem {
         Ok(format!(
             "Item(namespace={namespace:?}, key={:?}, value={value}, created_at={:?}, updated_at={:?}, score={:?})",
             self.key,
-            self.created_at(py).bind(py).str().map(|text| text.to_string()).unwrap_or_default(),
-            self.updated_at(py).bind(py).str().map(|text| text.to_string()).unwrap_or_default(),
+            self.created_at(py)
+                .bind(py)
+                .str()
+                .map(|text| text.to_string())
+                .unwrap_or_default(),
+            self.updated_at(py)
+                .bind(py)
+                .str()
+                .map(|text| text.to_string())
+                .unwrap_or_default(),
             self.score
         ))
     }
@@ -468,7 +500,15 @@ impl PyInMemoryStore {
         refresh_ttl: Option<bool>,
     ) -> PyResult<Vec<Py<PyAny>>> {
         let _ = refresh_ttl;
-        store_search(py, self.store.as_ref(), namespace_prefix, query, filter, limit, offset)
+        store_search(
+            py,
+            self.store.as_ref(),
+            namespace_prefix,
+            query,
+            filter,
+            limit,
+            offset,
+        )
     }
 
     #[allow(dead_code)]
@@ -588,7 +628,15 @@ impl PySqliteStore {
         refresh_ttl: Option<bool>,
     ) -> PyResult<Vec<Py<PyAny>>> {
         let _ = refresh_ttl;
-        store_search(py, self.store.as_ref(), namespace_prefix, query, filter, limit, offset)
+        store_search(
+            py,
+            self.store.as_ref(),
+            namespace_prefix,
+            query,
+            filter,
+            limit,
+            offset,
+        )
     }
 
     #[allow(dead_code)]

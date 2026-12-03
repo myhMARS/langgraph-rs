@@ -272,10 +272,7 @@ impl RunConfig {
 
     /// Install the queue that records pause/resume transitions.
     #[must_use]
-    pub fn with_lifecycle_sink(
-        mut self,
-        sink: crate::_internal::lifecycle::LifecycleSink,
-    ) -> Self {
+    pub fn with_lifecycle_sink(mut self, sink: crate::_internal::lifecycle::LifecycleSink) -> Self {
         self.lifecycle = Some(sink);
         self
     }

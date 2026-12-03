@@ -381,7 +381,9 @@ pub(crate) fn infer_as_node(
             continue;
         };
         for version in seen.values().filter_map(Value::as_str) {
-            let entry = latest.entry(node.clone()).or_insert_with(|| version.to_string());
+            let entry = latest
+                .entry(node.clone())
+                .or_insert_with(|| version.to_string());
             if version > entry.as_str() {
                 *entry = version.to_string();
             }
@@ -418,7 +420,10 @@ pub(crate) fn slice_history(
     limit: Option<usize>,
 ) -> Vec<Checkpoint> {
     if let Some(before) = before {
-        match checkpoints.iter().position(|checkpoint| checkpoint.id == before) {
+        match checkpoints
+            .iter()
+            .position(|checkpoint| checkpoint.id == before)
+        {
             Some(index) => {
                 checkpoints.drain(0..=index);
             }

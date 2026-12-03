@@ -524,8 +524,7 @@ pub(crate) fn new_task_id(node: &str) -> String {
         .map(|duration| duration.as_millis() as u64)
         .unwrap_or_default();
     // SplitMix64 over the clock/pid/counter gives 128 usable bits, spread over two rounds.
-    let mut seed = millis
-        .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+    let mut seed = millis.wrapping_mul(0x9E37_79B9_7F4A_7C15)
         ^ (u64::from(std::process::id())).rotate_left(32)
         ^ sequence.wrapping_mul(0xD6E8_FEB8_6659_FD93);
     let mut next = || {
@@ -540,11 +539,22 @@ pub(crate) fn new_task_id(node: &str) -> String {
     let bytes = ((u128::from(high) << 64) | u128::from(low)).to_be_bytes();
     format!(
         "{:02x}{:02x}{:02x}{:02x}-{:02x}{:02x}-4{:01x}{:02x}-{:02x}{:02x}-{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
-        bytes[0], bytes[1], bytes[2], bytes[3],
-        bytes[4], bytes[5],
-        bytes[6] & 0x0f, bytes[7],
-        (bytes[8] & 0x3f) | 0x80, bytes[9],
-        bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]
+        bytes[0],
+        bytes[1],
+        bytes[2],
+        bytes[3],
+        bytes[4],
+        bytes[5],
+        bytes[6] & 0x0f,
+        bytes[7],
+        (bytes[8] & 0x3f) | 0x80,
+        bytes[9],
+        bytes[10],
+        bytes[11],
+        bytes[12],
+        bytes[13],
+        bytes[14],
+        bytes[15]
     )
 }
 

@@ -189,7 +189,5 @@ fn default_retry_on(message: &str) -> bool {
         "StopIteration",
         "OSError",
     ];
-    !NOT_RETRYABLE
-        .iter()
-        .any(|name| message.contains(name))
+    !NOT_RETRYABLE.iter().any(|name| message.contains(name))
 }

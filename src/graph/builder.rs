@@ -305,8 +305,9 @@ impl<S: State> StateGraph<S> {
         let schema = self.schema.clone();
         // The parent hands its saver to the child at compile time (LangGraph inheritance).
         let child = subgraph.clone();
-        self.subgraph_hooks
-            .push(Arc::new(move |saver| child.set_inherited_saver(saver.clone())));
+        self.subgraph_hooks.push(Arc::new(move |saver| {
+            child.set_inherited_saver(saver.clone())
+        }));
         self.add_node(name.clone(), move |state: &S| {
             let before = state_to_values(state)?;
             crate::runtime::context::clear_parent_command();
@@ -347,8 +348,9 @@ impl<S: State> StateGraph<S> {
         self.subgraph_names.push(name.clone());
         let schema = self.schema.clone();
         let child = subgraph.clone();
-        self.subgraph_hooks
-            .push(Arc::new(move |saver| child.set_inherited_saver(saver.clone())));
+        self.subgraph_hooks.push(Arc::new(move |saver| {
+            child.set_inherited_saver(saver.clone())
+        }));
         self.add_node(name.clone(), move |state: &S| {
             let sub_state = input(state)?;
             crate::runtime::context::clear_parent_command();
@@ -569,9 +571,13 @@ fn run_subgraph<Sub: State>(subgraph: &CompiledGraph<Sub>, input: &Sub, name: &s
             return subgraph.stream_with(input, &config, sink);
         }
         return match (thread, resume) {
-            (Some(thread), Some(value)) => {
-                subgraph.resume_in_streaming(&thread, &resume_namespace, value, Some(&config), &mut sink)
-            }
+            (Some(thread), Some(value)) => subgraph.resume_in_streaming(
+                &thread,
+                &resume_namespace,
+                value,
+                Some(&config),
+                &mut sink,
+            ),
             (Some(thread), None) => subgraph.stream_with(input, &config.with_thread(thread), sink),
             (None, _) => subgraph.stream_with(input, &config, sink),
         };

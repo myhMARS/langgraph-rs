@@ -1,10 +1,10 @@
 //! The superstep execution engine.
 //!
-//! [`execute`] is the only loop in the crate. It delegates:
+//! `execute` is the only loop in the crate. It delegates:
 //!
-//! - node execution to [`superstep`],
-//! - edge evaluation / scheduling to [`scheduling`],
-//! - persistence to [`checkpointing`],
+//! - node execution to `superstep`,
+//! - edge evaluation / scheduling to `scheduling`,
+//! - persistence to `checkpointing`,
 //!
 //! and owns the per-step merge + control flow, which keeps each file focused on one
 //! concern.
@@ -86,7 +86,10 @@ fn require_thread_for_checkpointer<S: State>(
         return Ok(());
     }
     if config.thread_id.is_some()
-        || config.checkpoint_ns.as_deref().is_some_and(|ns| !ns.is_empty())
+        || config
+            .checkpoint_ns
+            .as_deref()
+            .is_some_and(|ns| !ns.is_empty())
         || config.checkpoint_id.is_some()
     {
         return Ok(());

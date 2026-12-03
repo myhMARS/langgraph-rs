@@ -109,7 +109,9 @@ fn deferred_nodes_may_be_entries_and_have_edges() {
         .set_finish_point("entry")
         .compile()
         .expect("deferred entry point compiles");
-    let output = graph.invoke(&DeferredState::default(), &RunConfig::new()).unwrap();
+    let output = graph
+        .invoke(&DeferredState::default(), &RunConfig::new())
+        .unwrap();
     assert_eq!(output.value, 7);
 
     let graph = StateGraph::<DeferredState>::new()
@@ -124,7 +126,9 @@ fn deferred_nodes_may_be_entries_and_have_edges() {
         .set_finish_point("summary")
         .compile()
         .expect("deferred node with outgoing edges compiles");
-    let output = graph.invoke(&DeferredState::default(), &RunConfig::new()).unwrap();
+    let output = graph
+        .invoke(&DeferredState::default(), &RunConfig::new())
+        .unwrap();
     assert_eq!(output.value, 1);
     assert_eq!(output.log, vec!["a".to_string()]);
 }

@@ -30,11 +30,7 @@ impl PyStreamChunks {
         Py::new(
             py,
             PyStreamChunks {
-                items: self
-                    .items
-                    .iter()
-                    .map(|item| item.clone_ref(py))
-                    .collect(),
+                items: self.items.iter().map(|item| item.clone_ref(py)).collect(),
                 index: 0,
             },
         )

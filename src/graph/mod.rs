@@ -2,12 +2,12 @@
 //!
 //! The module is intentionally split by responsibility:
 //!
-//! - [`builder`] holds [`StateGraph`], the mutable builder and its validation rules.
-//! - [`compiled`] holds [`CompiledGraph`], the immutable runnable form and the
+//! - `builder` holds [`StateGraph`], the mutable builder and its validation rules.
+//! - `compiled` holds [`CompiledGraph`], the immutable runnable form and the
 //!   `invoke` / `stream` / `resume` facade.
-//! - [`options`] holds [`CompileOptions`], [`RunConfig`], [`Targets`] and the
+//! - `options` holds [`CompileOptions`], [`RunConfig`], [`Targets`] and the
 //!   default recursion limit.
-//! - [`snapshot`] holds [`StateSnapshot`], the typed view of a checkpoint.
+//! - `snapshot` holds [`StateSnapshot`], the typed view of a checkpoint.
 
 mod builder;
 mod compiled;
@@ -17,9 +17,12 @@ mod state_api;
 mod threads;
 pub(crate) mod visualize;
 
+// Used by the Python binding's run configuration only.
+#[cfg_attr(not(feature = "python"), allow(unused_imports))]
 pub(crate) use options::default_recursion_limit;
-pub(crate) use state_api::metadata_matches;
 pub use state_api::StateUpdateGroup;
+#[cfg_attr(not(feature = "python"), allow(unused_imports))]
+pub(crate) use state_api::metadata_matches;
 
 use crate::_internal::node::ConditionalEdge;
 

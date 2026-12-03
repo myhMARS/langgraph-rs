@@ -101,12 +101,9 @@ impl<S: State> AsyncCompiledGraph<S> {
                     || checkpoint.namespace.starts_with(&format!("{base}:")))
                     && (checkpoint.interrupted || !checkpoint.next.is_empty())
             })
-            .min_by_key(|checkpoint| {
-                (checkpoint.namespace.len(), usize::MAX - checkpoint.step)
-            })
+            .min_by_key(|checkpoint| (checkpoint.namespace.len(), usize::MAX - checkpoint.step))
             .map(|checkpoint| checkpoint.namespace)
     }
-
 
     pub(crate) async fn saver_history(&self, thread_id: &str) -> Result<Vec<Checkpoint>> {
         if let Some(saver) = &self.async_checkpointer {
@@ -149,7 +146,6 @@ impl<S: State> AsyncCompiledGraph<S> {
             Err(Error::MissingCheckpointer("threads"))
         }
     }
-
 
     pub(crate) fn saver_history_sync(&self, thread_id: &str) -> Result<Vec<Checkpoint>> {
         futures::executor::block_on(self.saver_history(thread_id))

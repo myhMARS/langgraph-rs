@@ -190,9 +190,8 @@ impl PyStateGraph {
         name: String,
         subgraph: &Bound<'_, PyAny>,
     ) -> PyResult<Py<Self>> {
-        let child = compiled_graph_of(slf.py(), subgraph).ok_or_else(|| {
-            PyTypeError::new_err("add_subgraph expects a compiled graph")
-        })?;
+        let child = compiled_graph_of(slf.py(), subgraph)
+            .ok_or_else(|| PyTypeError::new_err("add_subgraph expects a compiled graph"))?;
         let builder = std::mem::take(&mut slf.inner);
         slf.inner = builder.add_subgraph(name, child);
         Ok(slf.into())
@@ -219,7 +218,8 @@ impl PyStateGraph {
             options = options.with_name(name);
         }
         if let Some(schema) = context_schema {
-            options = options.with_context_schema(super::convert::context_schema_value(py, schema)?);
+            options =
+                options.with_context_schema(super::convert::context_schema_value(py, schema)?);
         }
         let mut saver = None;
         let mut builder = slf.inner.clone();
@@ -256,7 +256,8 @@ impl PyStateGraph {
         // builder definition so `ainvoke` / `astream` are native rather than thread-backed.
         #[cfg(feature = "python-async")]
         let async_twin = {
-            let mut async_builder = crate::tokio_runtime::AsyncStateGraph::from_sync(builder.clone());
+            let mut async_builder =
+                crate::tokio_runtime::AsyncStateGraph::from_sync(builder.clone());
             if let Some(checkpointer) = options.checkpointer.clone() {
                 async_builder = async_builder.with_checkpointer(checkpointer);
             }
@@ -278,13 +279,12 @@ impl PyStateGraph {
             if !options.interrupt_after.is_empty() {
                 async_builder = async_builder.interrupt_after(options.interrupt_after.clone());
             }
-            async_builder
-                .compile()
-                .ok()
-                .map(std::sync::Arc::new)
+            async_builder.compile().ok().map(std::sync::Arc::new)
         };
         #[cfg(not(feature = "python-async"))]
-        let async_twin: Option<std::sync::Arc<crate::tokio_runtime::AsyncCompiledGraph<JsonState>>> = None;
+        let async_twin: Option<
+            std::sync::Arc<crate::tokio_runtime::AsyncCompiledGraph<JsonState>>,
+        > = None;
         let compiled = builder
             .compile_with(options)
             .map_err(|error| to_pyerr(py, error))?;
@@ -319,7 +319,6 @@ impl PyStateGraph {
         Ok(native.into_any())
     }
 }
-
 
 /// Resolve a compiled graph from either the native object or the `Runnable` façade around it.
 pub(crate) fn compiled_graph_of(

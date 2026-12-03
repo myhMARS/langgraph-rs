@@ -207,19 +207,22 @@ impl<S: State> StateSnapshot<S> {
             if scheduled.iter().any(|(_, known)| known.id == task.id) {
                 continue;
             }
-            scheduled.push((task.schedule_index, StateTask {
-                id: task.id.clone(),
-                node: task.node.clone(),
-                state: None,
-                error: None,
-                resume: None,
-                result: checkpoint
-                    .task_writes
-                    .get(&task.id)
-                    .or_else(|| checkpoint.task_results.get(&task.id))
-                    .cloned(),
-                interrupts: Vec::new(),
-            }));
+            scheduled.push((
+                task.schedule_index,
+                StateTask {
+                    id: task.id.clone(),
+                    node: task.node.clone(),
+                    state: None,
+                    error: None,
+                    resume: None,
+                    result: checkpoint
+                        .task_writes
+                        .get(&task.id)
+                        .or_else(|| checkpoint.task_results.get(&task.id))
+                        .cloned(),
+                    interrupts: Vec::new(),
+                },
+            ));
         }
         // Pending tasks keep their relative order after the completed ones unless the schedule
         // index says otherwise; a stable sort by index reproduces LangGraph's order.

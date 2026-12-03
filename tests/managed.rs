@@ -251,5 +251,8 @@ async fn async_idle_timeout_fires_without_progress() {
     // the idle wording, not a plain run timeout.
     let message = error.to_string().to_lowercase();
     assert!(message.contains("idle"), "unexpected message: {message}");
-    assert!(!message.contains("timed out after"), "unexpected message: {message}");
+    assert!(
+        !message.contains("timed out after"),
+        "unexpected message: {message}"
+    );
 }

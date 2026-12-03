@@ -257,10 +257,17 @@ impl TaskContext {
 /// Install `context` for the duration of `run`, returning its result, any custom
 /// stream writes and any consumption records the node reported.
 /// Value returned by [`with_task`]: the node result plus everything its context collected.
-pub(crate) type TaskOutcomeOf<R> =
-    (R, Vec<Value>, Vec<Value>, Vec<Value>, Vec<(String, Value)>, Vec<Usage>);
+pub(crate) type TaskOutcomeOf<R> = (
+    R,
+    Vec<Value>,
+    Vec<Value>,
+    Vec<Value>,
+    Vec<(String, Value)>,
+    Vec<Usage>,
+);
 
 /// Take (and clear) the channel writes the running node performed itself.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn take_writes() -> Vec<(String, Value)> {
     CURRENT_TASK.with(|slot| {
         slot.borrow_mut()
@@ -272,7 +279,11 @@ pub(crate) fn take_writes() -> Vec<(String, Value)> {
 
 /// The running task's progress counter, when a node is executing on this thread.
 pub(crate) fn current_progress_counter() -> Option<std::sync::Arc<std::sync::atomic::AtomicU64>> {
-    CURRENT_TASK.with(|slot| slot.borrow().as_ref().map(|context| context.progress.clone()))
+    CURRENT_TASK.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .map(|context| context.progress.clone())
+    })
 }
 
 /// Bump the running task's progress counter.
@@ -284,6 +295,7 @@ pub(crate) fn current_progress_counter() -> Option<std::sync::Arc<std::sync::ato
 static HEARTBEATS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// Heartbeats recorded so far, for the idle watchdog and `_progress_counter()`.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn heartbeat_count() -> u64 {
     HEARTBEATS.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -295,10 +307,7 @@ pub(crate) fn bump_progress() {
     }
 }
 
-pub(crate) fn with_task<R>(
-    context: TaskContext,
-    run: impl FnOnce() -> R,
-) -> TaskOutcomeOf<R> {
+pub(crate) fn with_task<R>(context: TaskContext, run: impl FnOnce() -> R) -> TaskOutcomeOf<R> {
     let previous = CURRENT_TASK.with(|slot| slot.borrow_mut().replace(context));
     let result = run();
     let context = CURRENT_TASK.with(|slot| {

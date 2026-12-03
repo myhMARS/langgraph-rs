@@ -146,7 +146,10 @@ impl Checkpointer for InMemorySaver {
             .inner
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        Ok(inner.get(thread_id).and_then(|checkpoints| checkpoints.last()).cloned())
+        Ok(inner
+            .get(thread_id)
+            .and_then(|checkpoints| checkpoints.last())
+            .cloned())
     }
 
     fn latest_in_shared(
@@ -193,7 +196,13 @@ impl Checkpointer for InMemorySaver {
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         Ok(inner
             .get(thread_id)
-            .map(|checkpoints| checkpoints.iter().rev().map(|arc| (**arc).clone()).collect())
+            .map(|checkpoints| {
+                checkpoints
+                    .iter()
+                    .rev()
+                    .map(|arc| (**arc).clone())
+                    .collect()
+            })
             .unwrap_or_default())
     }
 
@@ -241,7 +250,10 @@ impl Checkpointer for InMemorySaver {
             .filter(|checkpoint| checkpoint.namespace == namespace)
             .collect();
         if let Some(before) = before {
-            match selected.iter().position(|checkpoint| checkpoint.id == before) {
+            match selected
+                .iter()
+                .position(|checkpoint| checkpoint.id == before)
+            {
                 Some(index) => {
                     selected.drain(0..=index);
                 }
@@ -672,10 +684,18 @@ impl BaseStore for InMemoryStore {
                 continue;
             }
             for vector in vectors {
-                scored.push((crate::store::cosine_similarity(&embedding, &vector), item.clone()));
+                scored.push((
+                    crate::store::cosine_similarity(&embedding, &vector),
+                    item.clone(),
+                ));
             }
         }
-        scored.sort_by(|left, right| right.0.partial_cmp(&left.0).unwrap_or(std::cmp::Ordering::Equal));
+        scored.sort_by(|left, right| {
+            right
+                .0
+                .partial_cmp(&left.0)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
         let mut seen = std::collections::HashSet::new();
         let mut kept: Vec<crate::store::SearchHit> = Vec::new();
         for (score, item) in scored {
@@ -689,11 +709,19 @@ impl BaseStore for InMemoryStore {
             if position < options.offset {
                 continue;
             }
-            kept.push(crate::store::SearchHit { item, score: Some(score) });
+            kept.push(crate::store::SearchHit {
+                item,
+                score: Some(score),
+            });
         }
         if !scoreless.is_empty() && kept.len() < limit {
             let room = limit - kept.len();
-            kept.extend(scoreless.into_iter().take(room).map(crate::store::SearchHit::new));
+            kept.extend(
+                scoreless
+                    .into_iter()
+                    .take(room)
+                    .map(crate::store::SearchHit::new),
+            );
         }
         Ok(kept)
     }

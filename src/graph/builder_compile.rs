@@ -3,8 +3,6 @@
 const ENTRYPOINT_MESSAGE: &str =
     "Graph must have an entrypoint: add at least one edge from START to another node";
 
-
-
 use super::*;
 
 impl<S: State> StateGraph<S> {

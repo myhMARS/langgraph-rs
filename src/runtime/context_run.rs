@@ -21,6 +21,8 @@ static LAST_MESSAGES_CHANNELS: std::sync::LazyLock<std::sync::Mutex<Vec<String>>
     std::sync::LazyLock::new(|| std::sync::Mutex::new(Vec::new()));
 
 /// Install `sink` for the next run started on this thread.
+/// Only the Python binding installs a live sink.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn set_pending_live_sink(sink: LiveSink) {
     PENDING_LIVE_SINK.with(|slot| {
         *slot.borrow_mut() = Some(sink);
@@ -57,6 +59,8 @@ pub(crate) struct RunContext {
     /// Channels holding LangChain message lists (`add_messages`).
     pub(crate) messages_channels: Vec<String>,
     /// Run control of the current run, so node code can reach `runtime.control`.
+    // Read by the Python binding's `runtime.control`; unused in pure-Rust builds.
+    #[cfg_attr(not(feature = "python"), allow(dead_code))]
     pub(crate) control: Option<std::sync::Arc<crate::RunControl>>,
 }
 
@@ -79,15 +83,18 @@ impl Drop for RunGuard {
 ///
 /// LangGraph always returns message objects; the extension is migrating to that representation, and
 /// the switch keeps the old dictionary shape available until the whole surface is ready.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 static MESSAGES_AS_OBJECTS: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(true);
 
 /// Enable or disable message-object conversion.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn set_messages_as_objects(enabled: bool) {
     MESSAGES_AS_OBJECTS.store(enabled, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// Whether message channels should be converted to LangChain message objects.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn messages_as_objects() -> bool {
     MESSAGES_AS_OBJECTS.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -105,6 +112,7 @@ pub(crate) fn set_messages_channels(channels: Vec<String>) {
 }
 
 /// Whether `name` is an `add_messages` channel of the running graph.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn is_messages_channel(name: &str) -> bool {
     let in_run = CURRENT_RUN
         .try_with(|slot| {
@@ -120,10 +128,7 @@ pub(crate) fn is_messages_channel(name: &str) -> bool {
 }
 
 /// Tags and metadata of the active run.
-pub(crate) fn user_config() -> (
-    Vec<String>,
-    serde_json::Map<String, serde_json::Value>,
-) {
+pub(crate) fn user_config() -> (Vec<String>, serde_json::Map<String, serde_json::Value>) {
     CURRENT_RUN.with(|slot| {
         slot.borrow()
             .as_ref()
@@ -153,7 +158,9 @@ pub(crate) fn install_run(
     live_sink: Option<LiveSink>,
     control: Option<std::sync::Arc<crate::RunControl>>,
 ) -> RunGuard {
-    let live_sink = live_sink.or_else(take_pending_live_sink).or_else(current_live_sink);
+    let live_sink = live_sink
+        .or_else(take_pending_live_sink)
+        .or_else(current_live_sink);
     let previous = CURRENT_RUN.with(|slot| {
         slot.borrow_mut().replace(RunContext {
             tags: Vec::new(),
@@ -207,7 +214,12 @@ pub(crate) async fn with_async_run<F: std::future::Future>(
 ) -> F::Output {
     let results = RefCell::new(Map::new());
     let writes = RefCell::new(Map::new());
-    ASYNC_TASK_WRITES.scope(writes, ASYNC_TASK_RESULTS.scope(results, ASYNC_RUN.scope(run, future))).await
+    ASYNC_TASK_WRITES
+        .scope(
+            writes,
+            ASYNC_TASK_RESULTS.scope(results, ASYNC_RUN.scope(run, future)),
+        )
+        .await
 }
 
 /// Scope an async node future with its task identity for context accessors.
@@ -259,6 +271,7 @@ pub(crate) fn capture_run_context() -> Option<RunContext> {
 }
 
 /// Run control of the active run, when the caller passed one.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn current_control() -> Option<std::sync::Arc<crate::RunControl>> {
     CURRENT_RUN.with(|slot| slot.borrow().as_ref().and_then(|run| run.control.clone()))
 }

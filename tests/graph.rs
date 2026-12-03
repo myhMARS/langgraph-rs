@@ -454,9 +454,7 @@ fn a_checkpointer_is_required_for_thread_bound_runs() {
         .expect("a thread id without a checkpointer must not fail the run");
     assert_eq!(output.value, 0);
 
-    let error = graph
-        .resume("thread", serde_json::json!(1))
-        .unwrap_err();
+    let error = graph.resume("thread", serde_json::json!(1)).unwrap_err();
     assert!(matches!(error, Error::MissingCheckpointer(_)));
 }
 

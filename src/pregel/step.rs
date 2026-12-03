@@ -145,11 +145,7 @@ pub(crate) fn begin_run(
         })?;
     }
     let run = crate::runtime::context::install_run(
-        thread_id,
-        namespace,
-        store,
-        context,
-        live_sink,
+        thread_id, namespace, store, context, live_sink,
         // The run context owns a handle so node code can reach `runtime.control`.
         control,
     );

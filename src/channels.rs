@@ -466,111 +466,124 @@ pub mod reducers {
         })
     }
 
+    /// LangGraph's sentinel id that clears the whole message list.
+    const REMOVE_ALL_MESSAGES: &str = "__remove_all__";
 
-/// LangGraph's sentinel id that clears the whole message list.
-const REMOVE_ALL_MESSAGES: &str = "__remove_all__";
-
-/// The id a `RemoveMessage` marker asks to delete, when `message` is one.
-///
-/// `Some(Some(id))` removes that id, `Some(None)` is a marker without an id, and `None` means the
-/// value is an ordinary message write.
-fn removal_id(message: &Value) -> Option<Option<String>> {
-    let object = message.as_object()?;
-    // Our own marker, or LangChain's serialized `RemoveMessage` (its fields live under `kwargs`
-    // and the class is recorded in `id`).
-    let kind = object.get("type").and_then(Value::as_str);
-    let kwargs = object.get("kwargs").and_then(Value::as_object);
-    let class_name = object
-        .get("id")
-        .and_then(Value::as_array)
-        .and_then(|path| path.last())
-        .and_then(Value::as_str);
-    let remove = kind == Some("remove")
-        || kwargs
-            .and_then(|kwargs| kwargs.get("type"))
-            .and_then(Value::as_str)
-            == Some("remove")
-        || class_name == Some("RemoveMessage")
-        || object
-            .get("__remove__")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
-    remove.then(|| message_id(message).map(str::to_owned))
-}
-
-/// Give every incoming message an id, so a later write that echoes it dedupes by id.
-///
-/// Engine-side writes (`ToolNode` output, dict input, `update_state`) never pass through the Python
-/// encoder, so ids have to be assigned here as well as there.
-fn ensure_message_ids(incoming: &mut [serde_json::Value]) {
-    for message in incoming.iter_mut() {
-        // Only message-like objects carry `content`; plain state values are left alone.
-        let Some(object) = message.as_object_mut() else {
-            continue;
-        };
-        let has_content = object.contains_key("content")
+    /// The id a `RemoveMessage` marker asks to delete, when `message` is one.
+    ///
+    /// `Some(Some(id))` removes that id, `Some(None)` is a marker without an id, and `None` means the
+    /// value is an ordinary message write.
+    fn removal_id(message: &Value) -> Option<Option<String>> {
+        let object = message.as_object()?;
+        // Our own marker, or LangChain's serialized `RemoveMessage` (its fields live under `kwargs`
+        // and the class is recorded in `id`).
+        let kind = object.get("type").and_then(Value::as_str);
+        let kwargs = object.get("kwargs").and_then(Value::as_object);
+        let class_name = object
+            .get("id")
+            .and_then(Value::as_array)
+            .and_then(|path| path.last())
+            .and_then(Value::as_str);
+        let remove = kind == Some("remove")
+            || kwargs
+                .and_then(|kwargs| kwargs.get("type"))
+                .and_then(Value::as_str)
+                == Some("remove")
+            || class_name == Some("RemoveMessage")
             || object
-                .get("kwargs")
-                .and_then(serde_json::Value::as_object)
-                .map(|kwargs| kwargs.contains_key("content"))
+                .get("__remove__")
+                .and_then(Value::as_bool)
                 .unwrap_or(false);
-        if !has_content {
-            continue;
-        }
-        let filled = if object.contains_key("kwargs") {
-            let kwargs = object
-                .get_mut("kwargs")
-                .and_then(serde_json::Value::as_object_mut);
-            match kwargs {
-                Some(kwargs) => {
-                    if kwargs.get("id").map(serde_json::Value::is_string).unwrap_or(false) {
-                        continue;
-                    }
-                    kwargs.insert("id".to_string(), serde_json::Value::String(new_message_id()));
-                    true
-                }
-                None => false,
-            }
-        } else {
-            if object.get("id").map(serde_json::Value::is_string).unwrap_or(false) {
+        remove.then(|| message_id(message).map(str::to_owned))
+    }
+
+    /// Give every incoming message an id, so a later write that echoes it dedupes by id.
+    ///
+    /// Engine-side writes (`ToolNode` output, dict input, `update_state`) never pass through the Python
+    /// encoder, so ids have to be assigned here as well as there.
+    fn ensure_message_ids(incoming: &mut [serde_json::Value]) {
+        for message in incoming.iter_mut() {
+            // Only message-like objects carry `content`; plain state values are left alone.
+            let Some(object) = message.as_object_mut() else {
+                continue;
+            };
+            let has_content = object.contains_key("content")
+                || object
+                    .get("kwargs")
+                    .and_then(serde_json::Value::as_object)
+                    .map(|kwargs| kwargs.contains_key("content"))
+                    .unwrap_or(false);
+            if !has_content {
                 continue;
             }
-            object.insert("id".to_string(), serde_json::Value::String(new_message_id()));
-            true
-        };
-        let _ = filled;
+            let filled = if object.contains_key("kwargs") {
+                let kwargs = object
+                    .get_mut("kwargs")
+                    .and_then(serde_json::Value::as_object_mut);
+                match kwargs {
+                    Some(kwargs) => {
+                        if kwargs
+                            .get("id")
+                            .map(serde_json::Value::is_string)
+                            .unwrap_or(false)
+                        {
+                            continue;
+                        }
+                        kwargs.insert(
+                            "id".to_string(),
+                            serde_json::Value::String(new_message_id()),
+                        );
+                        true
+                    }
+                    None => false,
+                }
+            } else {
+                if object
+                    .get("id")
+                    .map(serde_json::Value::is_string)
+                    .unwrap_or(false)
+                {
+                    continue;
+                }
+                object.insert(
+                    "id".to_string(),
+                    serde_json::Value::String(new_message_id()),
+                );
+                true
+            };
+            let _ = filled;
+        }
     }
-}
 
-/// A fresh message id (`uuid4`, dashed like LangGraph's).
-fn new_message_id() -> String {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    use std::time::{SystemTime, UNIX_EPOCH};
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let seed = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_nanos() as u64)
-        .unwrap_or_default()
-        ^ (COUNTER.fetch_add(1, Ordering::Relaxed) << 17)
-        ^ std::process::id() as u64;
-    let mut state = seed | 1;
-    let mut next = || {
-        state ^= state << 13;
-        state ^= state >> 7;
-        state ^= state << 17;
-        state
-    };
-    let a = next();
-    let b = next();
-    format!(
-        "{:08x}-{:04x}-{:04x}-{:04x}-{:012x}",
-        (a >> 32) as u32,
-        ((a >> 16) & 0xffff) as u16,
-        (a & 0xffff) as u16,
-        ((b >> 48) & 0xffff) as u16,
-        b & 0xffff_ffff_ffff
-    )
-}
+    /// A fresh message id (`uuid4`, dashed like LangGraph's).
+    fn new_message_id() -> String {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        use std::time::{SystemTime, UNIX_EPOCH};
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let seed = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|duration| duration.as_nanos() as u64)
+            .unwrap_or_default()
+            ^ (COUNTER.fetch_add(1, Ordering::Relaxed) << 17)
+            ^ std::process::id() as u64;
+        let mut state = seed | 1;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let a = next();
+        let b = next();
+        format!(
+            "{:08x}-{:04x}-{:04x}-{:04x}-{:012x}",
+            (a >> 32) as u32,
+            ((a >> 16) & 0xffff) as u16,
+            (a & 0xffff) as u16,
+            ((b >> 48) & 0xffff) as u16,
+            b & 0xffff_ffff_ffff
+        )
+    }
 
     /// Merge chat-message style arrays by `id`.
     ///

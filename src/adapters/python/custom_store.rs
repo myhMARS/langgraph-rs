@@ -12,8 +12,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 
 use crate::_internal::error::{Error, Result};
-use crate::store::{BaseStore, StoreItem};
 use crate::Value;
+use crate::store::{BaseStore, StoreItem};
 
 /// A store implemented by a Python object following LangGraph's `BaseStore` protocol.
 pub struct PyStore {
@@ -69,7 +69,14 @@ impl BaseStore for PyStore {
             let call = self
                 .object
                 .bind(py)
-                .call_method1("get", (self.namespace(namespace).map_err(|error| self.store_error("get", error))?, key))
+                .call_method1(
+                    "get",
+                    (
+                        self.namespace(namespace)
+                            .map_err(|error| self.store_error("get", error))?,
+                        key,
+                    ),
+                )
                 .map_err(|error| self.store_error("get", error))?;
             Ok(Self::item_value(&call))
         })

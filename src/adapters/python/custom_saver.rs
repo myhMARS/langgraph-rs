@@ -15,8 +15,8 @@ use pyo3::types::{PyDict, PyList};
 
 use crate::_internal::error::{Error, Result};
 use crate::_internal::ports::Checkpointer;
-use crate::checkpoint::{Checkpoint, PendingWrite};
 use crate::Value;
+use crate::checkpoint::{Checkpoint, PendingWrite};
 
 /// Metadata key carrying the fields LangGraph has no slot for.
 const PRIVATE_KEY: &str = "langgraph_rs";
@@ -30,8 +30,6 @@ impl PySaver {
     pub fn new(object: Py<PyAny>) -> Self {
         Self { object }
     }
-
-
 }
 
 fn config_for<'py>(
@@ -65,7 +63,10 @@ fn langgraph_payload(
     let mut document = crate::interop::checkpoint_to_langgraph(checkpoint);
     let lg_id = langgraph_id(checkpoint);
     let interrupt_entries = langgraph_interrupt_entries(&lg_id, checkpoint);
-    if let Some(object) = document.get_mut("checkpoint").and_then(Value::as_object_mut) {
+    if let Some(object) = document
+        .get_mut("checkpoint")
+        .and_then(Value::as_object_mut)
+    {
         object.insert("id".to_string(), Value::String(lg_id.clone()));
         // LangGraph 1.2 writes v4 checkpoints; keep the payload version in step with it.
         object.insert("v".to_string(), serde_json::json!(4));
@@ -122,7 +123,10 @@ fn langgraph_payload(
         versions.insert("__root__".to_string(), version);
         // LangGraph only re-runs a pending node when `versions_seen` does not already cover the
         // channels it reads, so pending nodes are dropped from the map.
-        if let Some(seen) = object.get_mut("versions_seen").and_then(Value::as_object_mut) {
+        if let Some(seen) = object
+            .get_mut("versions_seen")
+            .and_then(Value::as_object_mut)
+        {
             for task in &checkpoint.next {
                 seen.remove(&task.node);
             }
@@ -138,7 +142,10 @@ fn langgraph_payload(
     }
     if let Some(metadata) = document.get_mut("metadata").and_then(Value::as_object_mut) {
         // LangGraph's metadata step matches the checkpoint step, like the SQLite saver.
-        metadata.insert("step".to_string(), serde_json::json!(checkpoint.step as i64));
+        metadata.insert(
+            "step".to_string(),
+            serde_json::json!(checkpoint.step as i64),
+        );
         metadata
             .entry("source".to_string())
             .or_insert_with(|| Value::String("loop".to_string()));
@@ -163,7 +170,11 @@ fn langgraph_payload(
     ))
 }
 
-fn checkpoint_from_py(py: Python<'_>, tuple: &Bound<'_, PyAny>, thread: &str) -> Result<Checkpoint> {
+fn checkpoint_from_py(
+    py: Python<'_>,
+    tuple: &Bound<'_, PyAny>,
+    thread: &str,
+) -> Result<Checkpoint> {
     let payload = py_to_json(
         &tuple
             .get_item(1)
@@ -199,14 +210,16 @@ fn checkpoint_from_py(py: Python<'_>, tuple: &Bound<'_, PyAny>, thread: &str) ->
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_string(),
-        thread_id: field("thread_id")
-            .as_str()
-            .unwrap_or(thread)
-            .to_string(),
+        thread_id: field("thread_id").as_str().unwrap_or(thread).to_string(),
         step: field("step")
             .as_u64()
             .map(|step| step as usize)
-            .or_else(|| metadata.get("step").and_then(Value::as_u64).map(|s| s as usize))
+            .or_else(|| {
+                metadata
+                    .get("step")
+                    .and_then(Value::as_u64)
+                    .map(|s| s as usize)
+            })
             .unwrap_or_default(),
         // `__root__` / `branch:to:*` / `__pregel_tasks` are LangGraph scheduling markers, not
         // user channels; the LangGraph-schema reader filters them the same way.
@@ -219,7 +232,11 @@ fn checkpoint_from_py(py: Python<'_>, tuple: &Bound<'_, PyAny>, thread: &str) ->
                     .filter(|(channel, value)| {
                         !matches!(
                             channel.as_str(),
-                            "__root__" | "__start__" | "__end__" | "__interrupt__" | "__pregel_tasks"
+                            "__root__"
+                                | "__start__"
+                                | "__end__"
+                                | "__interrupt__"
+                                | "__pregel_tasks"
                         ) && !channel.starts_with("branch:to:")
                             && !value.is_null()
                     })
@@ -250,7 +267,7 @@ fn checkpoint_from_py(py: Python<'_>, tuple: &Bound<'_, PyAny>, thread: &str) ->
             .unwrap_or_default(),
         namespace: field("namespace").as_str().unwrap_or_default().to_string(),
         task_results: to_map("task_results")?,
-            task_writes: to_map("task_writes")?,
+        task_writes: to_map("task_writes")?,
         channel_versions: payload
             .get("channel_versions")
             .and_then(Value::as_object)
@@ -299,8 +316,10 @@ fn checkpoint_from_langgraph_tuple(
             branch_nodes.push((node.to_string(), String::new()));
             continue;
         }
-        if matches!(channel.as_str(), "__root__" | "__start__" | "__end__" | "__interrupt__")
-            || value.is_null()
+        if matches!(
+            channel.as_str(),
+            "__root__" | "__start__" | "__end__" | "__interrupt__"
+        ) || value.is_null()
         {
             continue;
         }
@@ -547,9 +566,14 @@ fn langgraph_send_task_id(checkpoint_id: &str, node: &str, step: usize, index: u
 }
 
 /// `(interrupt id, task id, task path)` triples LangGraph expects for a paused checkpoint.
-fn langgraph_interrupt_entries(checkpoint_id: &str, checkpoint: &Checkpoint) -> Vec<(String, String, String)> {
-    let mut send_queues: std::collections::BTreeMap<String, std::collections::VecDeque<(usize, String)>> =
-        std::collections::BTreeMap::new();
+fn langgraph_interrupt_entries(
+    checkpoint_id: &str,
+    checkpoint: &Checkpoint,
+) -> Vec<(String, String, String)> {
+    let mut send_queues: std::collections::BTreeMap<
+        String,
+        std::collections::VecDeque<(usize, String)>,
+    > = std::collections::BTreeMap::new();
     for (index, task) in checkpoint
         .next
         .iter()
@@ -572,7 +596,11 @@ fn langgraph_interrupt_entries(checkpoint_id: &str, checkpoint: &Checkpoint) -> 
             {
                 let key = format!("{}:{}", interrupt.node, task_id);
                 let id = format!("{:032x}", xxhash_rust::xxh3::xxh3_128(key.as_bytes()));
-                return (id, task_id, format!("~__pregel_push, {index:010}, 0000000000"));
+                return (
+                    id,
+                    task_id,
+                    format!("~__pregel_push, {index:010}, 0000000000"),
+                );
             }
             let count = *answered.entry(interrupt.node.clone()).or_insert(0);
             *answered.get_mut(&interrupt.node).expect("counter") += 1;
@@ -589,7 +617,9 @@ fn langgraph_interrupt_entries(checkpoint_id: &str, checkpoint: &Checkpoint) -> 
         .collect()
 }
 fn saver_error(_py: Python<'_>, method: &str, error: PyErr) -> Error {
-    Error::Checkpoint(format!("saved tuples returned by `{method}` are malformed: {error}"))
+    Error::Checkpoint(format!(
+        "saved tuples returned by `{method}` are malformed: {error}"
+    ))
 }
 
 fn py_to_json(obj: &Bound<'_, PyAny>) -> Result<Value> {
@@ -680,7 +710,12 @@ impl Checkpointer for PySaver {
 }
 
 impl PySaver {
-    fn put_write(&self, py: Python<'_>, checkpoint: &Checkpoint, write: &PendingWrite) -> Result<()> {
+    fn put_write(
+        &self,
+        py: Python<'_>,
+        checkpoint: &Checkpoint,
+        write: &PendingWrite,
+    ) -> Result<()> {
         let config = config_for(
             py,
             &checkpoint.thread_id,
@@ -767,13 +802,8 @@ impl PySaver {
             .map_err(|error| Error::Checkpoint(error.to_string()))?;
             let writes =
                 PyList::new(py, [entry]).map_err(|error| Error::Checkpoint(error.to_string()))?;
-            put.call1((
-                config.clone(),
-                writes,
-                task_id.clone(),
-                task_path.clone(),
-            ))
-            .map_err(|error| saver_error(py, "put_writes", error))?;
+            put.call1((config.clone(), writes, task_id.clone(), task_path.clone()))
+                .map_err(|error| saver_error(py, "put_writes", error))?;
         }
         Ok(())
     }

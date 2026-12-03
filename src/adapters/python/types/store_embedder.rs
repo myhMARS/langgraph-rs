@@ -53,8 +53,8 @@ impl PyEmbedder {
     fn call_batch(&self, texts: Vec<String>) -> Result<Vec<Vec<f32>>> {
         Python::attach(|py| {
             let object = self.object.bind(py);
-            let list = PyList::new(py, texts.clone())
-                .map_err(|error| Error::other(error.to_string()))?;
+            let list =
+                PyList::new(py, texts.clone()).map_err(|error| Error::other(error.to_string()))?;
             if object.hasattr("embed_documents").unwrap_or(false) {
                 let produced = object
                     .call_method1("embed_documents", (list,))
@@ -76,9 +76,17 @@ impl PyEmbedder {
                 // A bare vector (`[0.1, 0.2, ...]`) is the common single-text shape.
                 if Self::is_flat_vector(&produced) {
                     let mut vector = Vec::new();
-                    for number in produced.try_iter().map_err(|error| Error::other(error.to_string()))? {
+                    for number in produced
+                        .try_iter()
+                        .map_err(|error| Error::other(error.to_string()))?
+                    {
                         let number = number.map_err(|error| Error::other(error.to_string()))?;
-                        vector.push(number.extract::<f64>().map_err(|error| Error::other(error.to_string()))? as f32);
+                        vector.push(
+                            number
+                                .extract::<f64>()
+                                .map_err(|error| Error::other(error.to_string()))?
+                                as f32,
+                        );
                     }
                     vectors.push(vector);
                 } else {
@@ -96,12 +104,8 @@ impl Embedder for PyEmbedder {
     }
 
     fn embed_query(&self, text: &str) -> Result<Vec<f32>> {
-        let uses_query = Python::attach(|py| {
-            self.object
-                .bind(py)
-                .hasattr("embed_query")
-                .unwrap_or(false)
-        });
+        let uses_query =
+            Python::attach(|py| self.object.bind(py).hasattr("embed_query").unwrap_or(false));
         if uses_query {
             let vector = Python::attach(|py| {
                 let produced = self

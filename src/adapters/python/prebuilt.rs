@@ -93,8 +93,7 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                     let failed = |error: pyo3::PyErr| {
                         // An `interrupt()` raised inside a tool must pause the graph, exactly as it
                         // does inside a node; only real failures become ToolMessages.
-                        if error.is_instance_of::<crate::adapters::python::GraphInterrupt>(py)
-                        {
+                        if error.is_instance_of::<crate::adapters::python::GraphInterrupt>(py) {
                             return pyerr_to_error(py, error);
                         }
                         let repr = error
@@ -105,9 +104,7 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                         // The exception object travels with the message so error handlers receive
                         // it unchanged; the policies strip the marker before formatting.
                         let id = crate::adapters::python::convert::stash_python_error(py, &error);
-                        crate::_internal::error::Error::other(format!(
-                            "{repr}\u{1}pyerr:{id}\u{1}"
-                        ))
+                        crate::_internal::error::Error::other(format!("{repr}\u{1}pyerr:{id}\u{1}"))
                     };
                     let result = if injected.is_empty() {
                         call_plain_tool(py, &function, py_args.bind(py), &keywords)
@@ -158,12 +155,12 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                                         .ok(),
                                         tool_call_id: None,
                                         store: match crate::get_store() {
-                                            Some(store) => Some(
-                                                pyo3::IntoPyObjectExt::into_py_any(
+                                            Some(store) => {
+                                                Some(pyo3::IntoPyObjectExt::into_py_any(
                                                     super::types::PyStore::new(store),
                                                     py,
-                                                )?,
-                                            ),
+                                                )?)
+                                            }
                                             None => None,
                                         },
                                         tools: None,
@@ -172,7 +169,7 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                                     };
                                     Ok(Py::new(py, runtime)?.into_any())
                                 })()
-                                .map_err(|error| pyerr_to_error(py, error))?
+                                .map_err(|error| pyerr_to_error(py, error))?,
                             };
                             kwargs
                                 .set_item(parameter, value)
@@ -180,13 +177,9 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                         }
                         if is_tool {
                             // LangChain tools take the argument mapping as one positional value.
-                            function
-                                .call1(py, (kwargs,))
-                                .map_err(failed)?
+                            function.call1(py, (kwargs,)).map_err(failed)?
                         } else {
-                            function
-                                .call(py, (), Some(&kwargs))
-                                .map_err(failed)?
+                            function.call(py, (), Some(&kwargs)).map_err(failed)?
                         }
                     };
                     py_to_value(result.bind(py)).map_err(|error| pyerr_to_error(py, error))
@@ -428,9 +421,12 @@ fn tool_error_policy(
     let strip = crate::adapters::python::convert::strip_python_error_marker;
     // A type (or tuple of types) only handles the exceptions it matches; others propagate.
     let is_type = handler.is_instance_of::<pyo3::types::PyType>();
-    let is_type_tuple = handler
-        .cast::<pyo3::types::PyTuple>()
-        .is_ok_and(|items| !items.is_empty() && items.iter().all(|item| item.is_instance_of::<pyo3::types::PyType>()));
+    let is_type_tuple = handler.cast::<pyo3::types::PyTuple>().is_ok_and(|items| {
+        !items.is_empty()
+            && items
+                .iter()
+                .all(|item| item.is_instance_of::<pyo3::types::PyType>())
+    });
     if is_type || is_type_tuple {
         let types = handler.clone().unbind();
         return Ok(Some(Arc::new(move |message: &str| {
@@ -662,9 +658,7 @@ fn call_plain_tool<'py>(
 ) -> PyResult<Py<PyAny>> {
     let mapping = args.cast::<pyo3::types::PyDict>().ok();
     let mut use_keywords = keywords.accepts_any;
-    if !use_keywords
-        && let (Some(names), Some(mapping)) = (keywords.names.as_ref(), mapping)
-    {
+    if !use_keywords && let (Some(names), Some(mapping)) = (keywords.names.as_ref(), mapping) {
         use_keywords = mapping.iter().all(|(key, _)| {
             key.extract::<String>()
                 .map(|key| names.contains(&key))
@@ -699,7 +693,8 @@ fn runnable_model_node(
                 value_to_py(py, &messages).map_err(|error| pyerr_to_error(py, error))?;
             // Stream the model when it supports it, forwarding each chunk on the `messages`
             // stream and aggregating the chunks into the final message (LangChain's `+`).
-            let (result, streamed) = streamed_model_result(py, model.bind(py), py_messages.bind(py))?;
+            let (result, streamed) =
+                streamed_model_result(py, model.bind(py), py_messages.bind(py))?;
             let _ = streamed;
             // Encode the message the way the state stores LangChain objects (`{"lc": 1, ...}`), so
             // reviving it rebuilds an `AIMessage` instead of a flat dict whose extra `model_dump`
@@ -711,8 +706,10 @@ fn runnable_model_node(
                 }
                 other => other,
             };
-            let mut output =
-                NodeOutput::new().update(&messages_key, serde_json::Value::Array(vec![message.clone()]));
+            let mut output = NodeOutput::new().update(
+                &messages_key,
+                serde_json::Value::Array(vec![message.clone()]),
+            );
             // When the model finished (no tool calls) and a structured output was requested,
             // LangGraph stores the parsed object under `structured_response`.
             let has_calls = crate::prebuilt::message_field(&message, "tool_calls")
@@ -790,8 +787,12 @@ pub(super) fn create_react_agent(
 ) -> PyResult<super::graph::PyCompiledGraph> {
     let _ = debug;
     let response_format = response_format.filter(|value| !value.is_none()).cloned();
-    let pre_model_hook = pre_model_hook.filter(|value| !value.is_none()).map(|value| value.clone().unbind());
-    let post_model_hook = post_model_hook.filter(|value| !value.is_none()).map(|value| value.clone().unbind());
+    let pre_model_hook = pre_model_hook
+        .filter(|value| !value.is_none())
+        .map(|value| value.clone().unbind());
+    let post_model_hook = post_model_hook
+        .filter(|value| !value.is_none())
+        .map(|value| value.clone().unbind());
     let context_schema = context_schema.filter(|value| !value.is_none()).cloned();
     if let Some(version) = version.as_deref()
         && !matches!(version, "v1" | "v2")

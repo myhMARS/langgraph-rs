@@ -39,14 +39,17 @@ fn checkpoint_tuple_to_py(
     body.set_item("ts", "1970-01-01T00:00:00+00:00")?;
     body.set_item(
         "updated_channels",
-        value_to_py(py, &serde_json::Value::Array(
-            checkpoint
-                .updated_channels
-                .iter()
-                .cloned()
-                .map(serde_json::Value::String)
-                .collect(),
-        ))?,
+        value_to_py(
+            py,
+            &serde_json::Value::Array(
+                checkpoint
+                    .updated_channels
+                    .iter()
+                    .cloned()
+                    .map(serde_json::Value::String)
+                    .collect(),
+            ),
+        )?,
     )?;
     body.set_item(
         "channel_values",
@@ -54,7 +57,10 @@ fn checkpoint_tuple_to_py(
     )?;
     body.set_item(
         "channel_versions",
-        value_to_py(py, &serde_json::Value::Object(checkpoint.channel_versions.clone()))?,
+        value_to_py(
+            py,
+            &serde_json::Value::Object(checkpoint.channel_versions.clone()),
+        )?,
     )?;
     body.set_item(
         "versions_seen",
@@ -67,7 +73,14 @@ fn checkpoint_tuple_to_py(
     dict.set_item("checkpoint", body)?;
 
     let metadata = PyDict::new(py);
-    metadata.set_item("source", checkpoint.metadata.get("source").and_then(|value| value.as_str()).unwrap_or("loop"))?;
+    metadata.set_item(
+        "source",
+        checkpoint
+            .metadata
+            .get("source")
+            .and_then(|value| value.as_str())
+            .unwrap_or("loop"),
+    )?;
     metadata.set_item("step", checkpoint.step as i64 - 1)?;
     metadata.set_item("writes", py.None())?;
     metadata.set_item("parents", PyDict::new(py))?;
@@ -87,7 +100,11 @@ fn checkpoint_tuple_to_py(
     }
     let writes = pyo3::types::PyList::empty(py);
     for write in &checkpoint.pending_writes {
-        writes.append((&write.task_id, &write.channel, value_to_py(py, &write.value)?))?;
+        writes.append((
+            &write.task_id,
+            &write.channel,
+            value_to_py(py, &write.value)?,
+        ))?;
     }
     dict.set_item("pending_writes", writes)?;
     Ok(dict.into_any().unbind())
@@ -199,7 +216,11 @@ impl PyInMemorySaver {
 
     /// LangGraph's channel version counter (`"<counter:032x>.<hash>.<timestamp>"`).
     #[pyo3(signature = (_current=None, _channel=None))]
-    fn get_next_version(&self, _current: Option<&Bound<'_, PyAny>>, _channel: Option<&str>) -> String {
+    fn get_next_version(
+        &self,
+        _current: Option<&Bound<'_, PyAny>>,
+        _channel: Option<&str>,
+    ) -> String {
         static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         use std::time::{SystemTime, UNIX_EPOCH};
         let value = COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
@@ -318,9 +339,11 @@ pub(crate) fn checkpointer_from_py(
     }
     // A custom saver written against LangGraph's `BaseCheckpointSaver` protocol.
     if obj.hasattr("get_tuple").unwrap_or(false) && obj.hasattr("put").unwrap_or(false) {
-        return Ok(Some(Arc::new(
-            crate::adapters::python::custom_saver::PySaver::new(obj.clone().unbind()),
-        ) as Arc<dyn Checkpointer>));
+        return Ok(Some(
+            Arc::new(crate::adapters::python::custom_saver::PySaver::new(
+                obj.clone().unbind(),
+            )) as Arc<dyn Checkpointer>,
+        ));
     }
     Err(PyTypeError::new_err(
         "checkpointer must be a bool, one of the built-in savers, or an object implementing \

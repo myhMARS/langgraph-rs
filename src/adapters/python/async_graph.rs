@@ -139,10 +139,11 @@ impl PyAsyncCompiledGraph {
         context: Option<&Bound<'_, PyAny>>,
         config: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let (thread, mut config) =
-            super::convert::config_from_py(py, config.or(thread_id))?;
+        let (thread, mut config) = super::convert::config_from_py(py, config.or(thread_id))?;
         if let Some(context) = context {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         let mut resume_start: Option<(
             Option<crate::Value>,
@@ -177,7 +178,11 @@ impl PyAsyncCompiledGraph {
         let continue_thread =
             resume_start.is_none() && input.is_none_or(|value| value.is_none()) && thread.is_some();
         // Report a resume to `GraphCallbackHandler` before the run continues.
-        if resume_start.as_ref().is_some_and(|(resume, ..)| resume.is_some()) || continue_thread {
+        if resume_start
+            .as_ref()
+            .is_some_and(|(resume, ..)| resume.is_some())
+            || continue_thread
+        {
             if let Some(thread_id) = thread.as_deref() {
                 let snapshot = match config.checkpoint_ns.as_deref() {
                     Some(namespace) => self.graph.get_state_in(thread_id, namespace).ok().flatten(),
@@ -206,7 +211,8 @@ impl PyAsyncCompiledGraph {
                 let thread = stream_thread.as_deref();
                 match thread {
                     Some(thread) => {
-                        let exists = futures::executor::block_on(graph.has_thread(thread)).unwrap_or(false);
+                        let exists =
+                            futures::executor::block_on(graph.has_thread(thread)).unwrap_or(false);
                         match (resume, exists) {
                             (Some(value), _) if goto.is_empty() => {
                                 graph
@@ -339,10 +345,11 @@ impl PyAsyncCompiledGraph {
         context: Option<&Bound<'_, PyAny>>,
         checkpoint_ns: Option<String>,
     ) -> PyResult<Py<PyAny>> {
-        let (thread, mut config) =
-            super::convert::config_from_py(py, config.or(thread_id))?;
+        let (thread, mut config) = super::convert::config_from_py(py, config.or(thread_id))?;
         if let Some(context) = context.filter(|value| !value.is_none()) {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         if let Some(namespace) = checkpoint_ns {
             config.checkpoint_ns = Some(namespace);
@@ -375,13 +382,21 @@ impl PyAsyncCompiledGraph {
         let result = py.detach(move || {
             pyo3_async_runtimes::tokio::get_runtime().block_on(async move {
                 match (command, state, continue_thread) {
-                    (Some(command), _, _) => graph.run_command(command, &config).await.map(|outcome| outcome.state),
-                    (None, Some(state), _) => graph.run(&state, &config).await.map(|outcome| outcome.state),
+                    (Some(command), _, _) => graph
+                        .run_command(command, &config)
+                        .await
+                        .map(|outcome| outcome.state),
+                    (None, Some(state), _) => graph
+                        .run(&state, &config)
+                        .await
+                        .map(|outcome| outcome.state),
                     (None, None, true) => {
                         let thread = thread.clone().unwrap_or_default();
                         graph.continue_thread_with_config(&thread, &config).await
                     }
-                    (None, None, false) => Err(crate::Error::validation("invoke requires an input")),
+                    (None, None, false) => {
+                        Err(crate::Error::validation("invoke requires an input"))
+                    }
                 }
             })
         });
@@ -598,7 +613,9 @@ impl PyAsyncCompiledGraph {
         let (thread, mut config) = super::convert::config_from_py(py, config.or(thread_id))?;
         let _ = thread;
         if let Some(context) = context.filter(|value| !value.is_none()) {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         if subgraphs {
             config = config.with_stream_subgraphs(true);
@@ -612,13 +629,15 @@ impl PyAsyncCompiledGraph {
         let graph = self.graph.clone();
         let modes = requested.clone();
         let result = py.detach(move || {
-            pyo3_async_runtimes::tokio::get_runtime().block_on(async move {
-                graph.stream_modes(&state, &config, &modes).await
-            })
+            pyo3_async_runtimes::tokio::get_runtime()
+                .block_on(async move { graph.stream_modes(&state, &config, &modes).await })
         });
         let chunks = result.map_err(|error| to_pyerr(py, error))?;
         let converted = convert_stream_chunks(py, &chunks, v2, &requested)?;
-        Py::new(py, crate::adapters::python::types::PyStreamChunks::new(converted))
+        Py::new(
+            py,
+            crate::adapters::python::types::PyStreamChunks::new(converted),
+        )
     }
 
     /// Blocking batch over the async engine.
@@ -640,17 +659,22 @@ impl PyAsyncCompiledGraph {
             .collect::<PyResult<Vec<_>>>()?;
         let (_, mut config) = super::convert::config_from_py(py, config)?;
         if let Some(context) = context.filter(|value| !value.is_none()) {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         let graph = self.graph.clone();
         let results = py.detach(move || {
-            pyo3_async_runtimes::tokio::get_runtime().block_on(async move { graph.batch(states, &config).await })
+            pyo3_async_runtimes::tokio::get_runtime()
+                .block_on(async move { graph.batch(states, &config).await })
         });
         results
             .into_iter()
             .map(|result| match result {
                 Ok(state) => json_state_to_py(py, &state),
-                Err(error) if return_exceptions => Ok(to_pyerr(py, error).into_value(py).into_any()),
+                Err(error) if return_exceptions => {
+                    Ok(to_pyerr(py, error).into_value(py).into_any())
+                }
                 Err(error) => Err(to_pyerr(py, error)),
             })
             .collect()
@@ -679,7 +703,9 @@ impl PyAsyncCompiledGraph {
         let configs = super::graph::graph_compiled::per_input_configs(py, config, states.len())?;
         let mut base = run_config(thread_id);
         if let Some(context) = context.filter(|value| !value.is_none()) {
-            base = base.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            base = base.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         let graph = self.graph.clone();
         pyo3_async_runtimes::tokio::future_into_py(py, async move {
@@ -687,7 +713,12 @@ impl PyAsyncCompiledGraph {
                 Some(configs) => {
                     let mut out = Vec::with_capacity(configs.len());
                     for (state, config) in states.into_iter().zip(configs) {
-                        out.push(graph.run(&state, &config).await.map(|outcome| outcome.state));
+                        out.push(
+                            graph
+                                .run(&state, &config)
+                                .await
+                                .map(|outcome| outcome.state),
+                        );
                     }
                     out
                 }
@@ -708,7 +739,6 @@ impl PyAsyncCompiledGraph {
             })
         })
     }
-
 
     #[pyo3(signature = (input=None, thread_id=None, context=None, stream_mode=None, subgraphs=false, version=None, live_sink=None, config=None))]
     #[allow(clippy::too_many_arguments, clippy::type_complexity)]
@@ -733,11 +763,12 @@ impl PyAsyncCompiledGraph {
                 )));
             }
         };
-        let (thread, mut config) =
-            super::convert::config_from_py(py, config.or(thread_id))?;
+        let (thread, mut config) = super::convert::config_from_py(py, config.or(thread_id))?;
 
         if let Some(context) = context {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         if subgraphs {
             config = config.with_stream_subgraphs(true);
@@ -749,18 +780,17 @@ impl PyAsyncCompiledGraph {
             // Node-produced chunks go straight to the caller instead of being buffered per node.
             let callback = callback.clone().unbind();
             let modes = requested.clone();
-            let sink: crate::runtime::context::LiveSink =
-                std::sync::Arc::new(std::sync::Mutex::new(
-                    move |chunk: crate::_internal::stream::StreamChunk| {
-                        Python::attach(|py| {
-                            if let Ok(parts) = convert_stream_chunks(py, &[chunk], true, &modes)
-                                && let Some(part) = parts.into_iter().next()
-                            {
-                                let _ = callback.bind(py).call1((part,));
-                            }
-                        });
-                    },
-                ));
+            let sink: crate::runtime::context::LiveSink = std::sync::Arc::new(
+                std::sync::Mutex::new(move |chunk: crate::_internal::stream::StreamChunk| {
+                    Python::attach(|py| {
+                        if let Ok(parts) = convert_stream_chunks(py, &[chunk], true, &modes)
+                            && let Some(part) = parts.into_iter().next()
+                        {
+                            let _ = callback.bind(py).call1((part,));
+                        }
+                    });
+                }),
+            );
             config = config.with_live_sink(sink);
         }
         let mut resume_start: Option<(
@@ -805,14 +835,7 @@ impl PyAsyncCompiledGraph {
                 let thread = stream_thread.as_deref().expect("command thread checked");
                 graph
                     .stream_thread_with(
-                        thread,
-                        resume,
-                        updates,
-                        goto,
-                        sends,
-                        &config,
-                        &requested,
-                        &sink,
+                        thread, resume, updates, goto, sends, &config, &requested, &sink,
                     )
                     .await
             } else if continue_thread {

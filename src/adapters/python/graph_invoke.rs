@@ -34,7 +34,9 @@ pub(crate) fn invoke(
         None => crate::RunControl::new(),
     });
     if let Some(context) = context {
-        invoke_config = invoke_config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+        invoke_config = invoke_config.with_context(
+            crate::adapters::python::convert::context_to_value(py, context)?,
+        );
     }
     if let Some(lifecycle) = lifecycle {
         invoke_config = invoke_config.with_lifecycle_sink(lifecycle.clone());
@@ -87,7 +89,7 @@ pub(crate) fn invoke(
                         static_ns.as_deref(),
                         &error,
                         config.lifecycle.as_ref(),
-                )? {
+                    )? {
                         Some(value) => Ok(value),
                         None => Err(to_pyerr(py, error)),
                     },
@@ -119,7 +121,7 @@ pub(crate) fn invoke(
                         static_ns.as_deref(),
                         &error,
                         config.lifecycle.as_ref(),
-                )? {
+                    )? {
                         Some(value) => Ok(value),
                         None => Err(to_pyerr(py, error)),
                     },
@@ -267,7 +269,7 @@ pub(crate) fn invoke(
                         static_ns.as_deref(),
                         &error,
                         config.lifecycle.as_ref(),
-                )? {
+                    )? {
                         Some(value) => Ok(value),
                         None => Err(to_pyerr(py, error)),
                     },

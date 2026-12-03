@@ -62,6 +62,7 @@ serde_json = "1"
 name = "bench_rust"
 path = "benchmarks/rust/bench_rust.rs"
 harness = false
+required-features = ["async"]
 
 # Per-feature examples: each feature keeps its LangGraph reference, the Python binding and the
 # native Rust version side by side under `examples/<feature>/`.
@@ -88,6 +89,7 @@ path = "examples/subgraph/native_demo.rs"
 [[example]]
 name = "async_native"
 path = "examples/async/native_demo.rs"
+required-features = ["async"]
 
 [[example]]
 name = "routing_native"
@@ -116,3 +118,4 @@ path = "benchmarks/rust/mega_workflow_native.rs"
 [[example]]
 name = "mega_workflow_async_native"
 path = "benchmarks/rust/mega_workflow_async_native.rs"
+required-features = ["async"]

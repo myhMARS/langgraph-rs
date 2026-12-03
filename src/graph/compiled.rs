@@ -282,13 +282,13 @@ impl<S: State> CompiledGraph<S> {
         history
             .into_iter()
             .filter(|checkpoint| {
-                (checkpoint.namespace == base || checkpoint.namespace.starts_with(&format!("{base}:")))
+                (checkpoint.namespace == base
+                    || checkpoint.namespace.starts_with(&format!("{base}:")))
                     && (checkpoint.interrupted || !checkpoint.next.is_empty())
             })
             .min_by_key(|checkpoint| (checkpoint.namespace.len(), usize::MAX - checkpoint.step))
             .map(|checkpoint| checkpoint.namespace)
     }
-
 
     /// Export the latest checkpoint of a thread as LangGraph-shaped JSON.
     pub fn export_checkpoint(&self, thread_id: &str) -> Result<Option<Value>> {

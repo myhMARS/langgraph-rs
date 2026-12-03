@@ -120,7 +120,3 @@ pub(crate) fn stream_modes_from_py(
     }
     Ok(Some(modes))
 }
-
-
-
-

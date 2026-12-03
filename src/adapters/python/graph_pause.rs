@@ -10,7 +10,6 @@ use pyo3::types::{PyAny, PyDict, PyList};
 use crate::adapters::python::types::PyInterrupt;
 use crate::adapters::python::{json_state_to_py, value_to_py};
 
-
 /// Record a pause for the callback layer.
 ///
 /// The engine does not call into Python here: it appends an event to the run's
@@ -124,11 +123,14 @@ pub(crate) fn pause_values(
     }
     record_interrupt(
         lifecycle,
-        if interrupt.static_pause { "interrupt_before" } else { "pending" },
+        if interrupt.static_pause {
+            "interrupt_before"
+        } else {
+            "pending"
+        },
         &checkpoint_id,
         namespace.unwrap_or(""),
         &interrupts,
     );
     Ok(Some(values))
 }
-

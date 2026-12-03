@@ -616,7 +616,12 @@ pub(crate) fn task_start_chunks(
             node: task.node.clone(),
             // LangGraph reports the state a task receives; a scheduled task without an explicit
             // input (the common case) sees the current channel values.
-            input: Some(task.input.clone().map(Value::Object).unwrap_or_else(|| values.clone())),
+            input: Some(
+                task.input
+                    .clone()
+                    .map(Value::Object)
+                    .unwrap_or_else(|| values.clone()),
+            ),
             result: None,
             error: None,
             started: true,

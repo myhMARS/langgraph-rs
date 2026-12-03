@@ -15,12 +15,6 @@ enum LiveItem {
     Error(String),
 }
 
-
-
-
-
-
-
 /// Parse LangGraph's `batch` config argument: `None`, one config, or one config per input.
 pub(crate) fn per_input_configs(
     py: Python<'_>,
@@ -124,7 +118,10 @@ impl PyLiveStream {
             .receiver
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        matches!(receiver.try_recv(), Err(std::sync::mpsc::TryRecvError::Disconnected))
+        matches!(
+            receiver.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Disconnected)
+        )
     }
 
     /// Take the next chunk, if one is ready (`None` = nothing yet).
@@ -189,7 +186,10 @@ impl PyLiveStream {
                     if let crate::StreamChunk::Values { step, values } = chunk.as_ref() {
                         // Only a repeated payload for the *same* step is a duplicate; two supersteps
                         // may legitimately produce identical values.
-                        let key = (Some(*step), serde_json::to_string(values).unwrap_or_default());
+                        let key = (
+                            Some(*step),
+                            serde_json::to_string(values).unwrap_or_default(),
+                        );
                         let mut last = self
                             .last_values
                             .lock()
@@ -218,7 +218,6 @@ impl PyLiveStream {
         }
     }
 }
-
 
 /// Record LangGraph's "pending" interrupt lifecycle event for a paused live run.
 ///
@@ -275,7 +274,8 @@ impl Drop for PyLiveStream {
 pub struct PyCompiledGraph {
     pub(crate) graph: Arc<CompiledGraph<JsonState>>,
     /// The same graph compiled for the async runtime, so `ainvoke`/`astream` are native.
-    pub(crate) async_twin: Option<std::sync::Arc<crate::tokio_runtime::AsyncCompiledGraph<JsonState>>>,
+    pub(crate) async_twin:
+        Option<std::sync::Arc<crate::tokio_runtime::AsyncCompiledGraph<JsonState>>>,
     pub(crate) saver: Option<Arc<dyn Checkpointer>>,
     /// Transformers registered at compile time for `stream_events(version="v3")`.
     pub(crate) stream_transformers: Vec<Py<PyAny>>,
@@ -292,10 +292,7 @@ pub struct PyCompiledGraph {
 
 impl PyCompiledGraph {
     /// Move the run's recorded transitions onto the object, replacing the previous run's.
-    pub(crate) fn store_lifecycle(
-        &self,
-        sink: &crate::_internal::lifecycle::LifecycleSink,
-    ) {
+    pub(crate) fn store_lifecycle(&self, sink: &crate::_internal::lifecycle::LifecycleSink) {
         let Ok(mut recorded) = sink.lock() else {
             return;
         };
@@ -337,7 +334,9 @@ impl PyCompiledGraph {
             let wrapper = crate::adapters::python::async_graph::PyAsyncCompiledGraph::from_parts(
                 twin,
                 self.saver.clone(),
-                self.checkpointer_py.as_ref().map(|value| value.clone_ref(py)),
+                self.checkpointer_py
+                    .as_ref()
+                    .map(|value| value.clone_ref(py)),
                 self.builder_py.as_ref().map(|value| value.clone_ref(py)),
             );
             Ok(Some(Py::new(py, wrapper)?.into_any()))
@@ -348,7 +347,6 @@ impl PyCompiledGraph {
             Ok(None)
         }
     }
-
 
     /// Run the graph and return the final state dict.
     #[pyo3(signature = (input=None, thread_id=None, context=None, control=None, checkpoint_ns=None, config=None))]
@@ -381,7 +379,6 @@ impl PyCompiledGraph {
         result
     }
 
-
     /// Run the graph and return `{"state": ..., "report": ...}`.
     #[pyo3(signature = (input=None, thread_id=None, context=None))]
     fn run(
@@ -394,7 +391,9 @@ impl PyCompiledGraph {
         let state = state_from_py(input)?;
         let mut config = run_config(thread_id);
         if let Some(context) = context {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         let outcome = py
             .detach(|| self.graph.run(&state, &config))
@@ -448,8 +447,8 @@ impl PyCompiledGraph {
                     .filter(|value| !value.is_none())
                     .and_then(|value| value.extract::<String>().ok())
             });
-        let requested = stream_modes_from_py(stream_mode)?
-            .unwrap_or_else(|| vec![crate::StreamMode::Updates]);
+        let requested =
+            stream_modes_from_py(stream_mode)?.unwrap_or_else(|| vec![crate::StreamMode::Updates]);
         // Live consumers (the events API) need model tokens, as LangGraph's tracer does.
         crate::adapters::python::convert::set_stream_tokens(true);
         // Keep the caller's configuration (callbacks, metadata, durability, recursion limit) and
@@ -472,7 +471,9 @@ impl PyCompiledGraph {
             config = config.with_stream_subgraphs(true);
         }
         if let Some(context) = context.filter(|value| !value.is_none()) {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         let state = match input.filter(|value| !value.is_none()) {
             Some(value) => state_from_py(Some(value))?,
@@ -503,9 +504,14 @@ impl PyCompiledGraph {
                         let _ = sink_sender.send(LiveItem::Chunk(Box::new(chunk)));
                     }),
                 ));
-                let outcome = graph.stream_modes_with(&state, &config_for_worker, &modes_for_worker, |chunk| {
-                    let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
-                });
+                let outcome = graph.stream_modes_with(
+                    &state,
+                    &config_for_worker,
+                    &modes_for_worker,
+                    |chunk| {
+                        let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
+                    },
+                );
                 match outcome {
                     Ok(_) | Err(crate::Error::Interrupt(_)) => {}
                     Err(error) => {
@@ -520,7 +526,10 @@ impl PyCompiledGraph {
                 );
             })
             .map_err(|error| PyRuntimeError::new_err(error.to_string()))?;
-        Py::new(py, PyLiveStream::new(receiver, handle, v2, requested, wrap_subgraphs))
+        Py::new(
+            py,
+            PyLiveStream::new(receiver, handle, v2, requested, wrap_subgraphs),
+        )
     }
     #[pyo3(signature = (input=None, thread_id=None, stream_mode=None, context=None, subgraphs=false, version=None, control=None, config=None))]
     #[allow(clippy::too_many_arguments)]
@@ -559,7 +568,9 @@ impl PyCompiledGraph {
             None => crate::RunControl::new(),
         });
         if let Some(context) = context {
-            config = config.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            config = config.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         if subgraphs {
             config = config.with_stream_subgraphs(true);
@@ -676,14 +687,12 @@ impl PyCompiledGraph {
         self.store_lifecycle(&lifecycle);
         let converted =
             crate::adapters::python::convert::stream_convert::convert_stream_chunks_full(
-                py,
-                &chunks,
-                v2,
-                &requested,
-                subgraphs,
-                multi_mode,
+                py, &chunks, v2, &requested, subgraphs, multi_mode,
             )?;
-        Py::new(py, crate::adapters::python::types::PyStreamChunks::new(converted))
+        Py::new(
+            py,
+            crate::adapters::python::types::PyStreamChunks::new(converted),
+        )
     }
 
     /// Invoke the graph over a list of inputs.
@@ -713,7 +722,9 @@ impl PyCompiledGraph {
         });
         let mut base = RunConfig::new();
         if let Some(context) = context.filter(|value| !value.is_none()) {
-            base = base.with_context(crate::adapters::python::convert::context_to_value(py, context)?);
+            base = base.with_context(crate::adapters::python::convert::context_to_value(
+                py, context,
+            )?);
         }
         let results: Vec<crate::Result<JsonState>> = match (shared, configs) {
             (true, None) => py.detach(|| self.graph.batch(states, &base)),
@@ -745,7 +756,6 @@ impl PyCompiledGraph {
             .collect()
     }
 
-
     /// Apply several supersteps of updates at once (LangGraph's `bulk_update_state`).
     ///
     /// LangGraph's `supersteps` are lists of `(values, as_node, task_id)` tuples and each list
@@ -776,41 +786,51 @@ impl PyCompiledGraph {
             for update in updates.iter() {
                 // `(values, as_node, task_id)` is LangGraph's shape; the dict spelling is accepted
                 // as a superset because it reads better in Python.
-                let (values, as_node, task_id) = if let Ok(items) =
-                    update.cast::<pyo3::types::PyTuple>()
-                {
-                    (
-                        items.get_item(0)?,
-                        items.get_item(1).ok().and_then(|node| node.extract::<String>().ok()),
-                        items.get_item(2).ok().and_then(|task| task.extract::<String>().ok()),
-                    )
-                } else if let Ok(items) = update.cast::<PyList>() {
-                    (
-                        items.get_item(0)?,
-                        items.get_item(1).ok().and_then(|node| node.extract::<String>().ok()),
-                        items.get_item(2).ok().and_then(|task| task.extract::<String>().ok()),
-                    )
-                } else {
-                    let values = update.get_item("values").map_err(|_| {
-                        PyTypeError::new_err(
-                            "bulk_update_state expects `(values, as_node, task_id)` tuples",
+                let (values, as_node, task_id) =
+                    if let Ok(items) = update.cast::<pyo3::types::PyTuple>() {
+                        (
+                            items.get_item(0)?,
+                            items
+                                .get_item(1)
+                                .ok()
+                                .and_then(|node| node.extract::<String>().ok()),
+                            items
+                                .get_item(2)
+                                .ok()
+                                .and_then(|task| task.extract::<String>().ok()),
                         )
-                    })?;
-                    let as_node = update
-                        .get_item("as_node")
-                        .ok()
-                        .and_then(|node| node.extract::<String>().ok());
-                    let task_id = update
-                        .get_item("task_id")
-                        .ok()
-                        .and_then(|task| task.extract::<String>().ok());
-                    (values, as_node, task_id)
-                };
+                    } else if let Ok(items) = update.cast::<PyList>() {
+                        (
+                            items.get_item(0)?,
+                            items
+                                .get_item(1)
+                                .ok()
+                                .and_then(|node| node.extract::<String>().ok()),
+                            items
+                                .get_item(2)
+                                .ok()
+                                .and_then(|task| task.extract::<String>().ok()),
+                        )
+                    } else {
+                        let values = update.get_item("values").map_err(|_| {
+                            PyTypeError::new_err(
+                                "bulk_update_state expects `(values, as_node, task_id)` tuples",
+                            )
+                        })?;
+                        let as_node = update
+                            .get_item("as_node")
+                            .ok()
+                            .and_then(|node| node.extract::<String>().ok());
+                        let task_id = update
+                            .get_item("task_id")
+                            .ok()
+                            .and_then(|task| task.extract::<String>().ok());
+                        (values, as_node, task_id)
+                    };
                 let value = py_to_value(&values)?;
-                let map = value
-                    .as_object()
-                    .cloned()
-                    .ok_or_else(|| PyTypeError::new_err("bulk_update_state expects dict updates"))?;
+                let map = value.as_object().cloned().ok_or_else(|| {
+                    PyTypeError::new_err("bulk_update_state expects dict updates")
+                })?;
                 groups.push(crate::graph::StateUpdateGroup {
                     values: map.into_iter().collect(),
                     as_node,
@@ -835,11 +855,6 @@ impl PyCompiledGraph {
             None => Ok(()),
         }
     }
-
-
-
-
-
 
     /// The long-term store this graph was compiled with.
     #[getter]
@@ -871,7 +886,11 @@ impl PyCompiledGraph {
 
     /// LangGraph's `validate`: the graph is validated when it is compiled, so this is the graph.
     #[pyo3(signature = (*_args, **_kwargs))]
-    fn validate(slf: PyRef<'_, Self>, _args: &Bound<'_, pyo3::types::PyTuple>, _kwargs: Option<&Bound<'_, pyo3::types::PyDict>>) -> PyResult<Py<PyAny>> {
+    fn validate(
+        slf: PyRef<'_, Self>,
+        _args: &Bound<'_, pyo3::types::PyTuple>,
+        _kwargs: Option<&Bound<'_, pyo3::types::PyDict>>,
+    ) -> PyResult<Py<PyAny>> {
         let py = slf.py();
         Ok(slf.into_pyobject(py)?.into_any().unbind())
     }
@@ -1017,7 +1036,10 @@ impl PyCompiledGraph {
     /// Transformers registered at compile time for `stream_events(version="v3")`.
     #[getter]
     fn stream_transformers(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let list = pyo3::types::PyList::new(py, self.stream_transformers.iter().map(|item| item.bind(py)))?;
+        let list = pyo3::types::PyList::new(
+            py,
+            self.stream_transformers.iter().map(|item| item.bind(py)),
+        )?;
         Ok(list.into_any().unbind())
     }
 
@@ -1119,7 +1141,11 @@ impl PyCompiledGraph {
     fn copy(&self, py: Python<'_>, update: Option<&Bound<'_, PyAny>>) -> PyResult<Py<Self>> {
         let mut graph = (*self.graph).clone();
         if let Some(update) = update.filter(|value| !value.is_none()) {
-            if let Some(name) = update.get_item("name").ok().and_then(|value| value.extract::<String>().ok()) {
+            if let Some(name) = update
+                .get_item("name")
+                .ok()
+                .and_then(|value| value.extract::<String>().ok())
+            {
                 graph.name = Some(name);
             }
         }
@@ -1129,7 +1155,10 @@ impl PyCompiledGraph {
                 graph: std::sync::Arc::new(graph),
                 async_twin: None,
                 saver: self.saver.clone(),
-                checkpointer_py: self.checkpointer_py.as_ref().map(|value| value.clone_ref(py)),
+                checkpointer_py: self
+                    .checkpointer_py
+                    .as_ref()
+                    .map(|value| value.clone_ref(py)),
                 cache_py: self.cache_py.as_ref().map(|value| value.clone_ref(py)),
                 builder_py: self.builder_py.as_ref().map(|value| value.clone_ref(py)),
                 last_lifecycle: std::sync::Arc::new(std::sync::Mutex::new(
@@ -1159,8 +1188,14 @@ impl PyCompiledGraph {
         match result {
             Ok(state) => json_state_to_py(py, &state),
             Err(error) => {
-                match crate::adapters::python::graph_pause::pause_values(py, &self.graph, Some(thread_id.as_str()), None, &error, None)?
-                {
+                match crate::adapters::python::graph_pause::pause_values(
+                    py,
+                    &self.graph,
+                    Some(thread_id.as_str()),
+                    None,
+                    &error,
+                    None,
+                )? {
                     Some(value) => Ok(value),
                     None => Err(to_pyerr(py, error)),
                 }
@@ -1188,8 +1223,14 @@ impl PyCompiledGraph {
         match result {
             Ok(state) => json_state_to_py(py, &state),
             Err(error) => {
-                match crate::adapters::python::graph_pause::pause_values(py, &self.graph, Some(thread_id.as_str()), None, &error, None)?
-                {
+                match crate::adapters::python::graph_pause::pause_values(
+                    py,
+                    &self.graph,
+                    Some(thread_id.as_str()),
+                    None,
+                    &error,
+                    None,
+                )? {
                     Some(value) => Ok(value),
                     None => Err(to_pyerr(py, error)),
                 }
@@ -1218,8 +1259,14 @@ impl PyCompiledGraph {
         match result {
             Ok(state) => json_state_to_py(py, &state),
             Err(error) => {
-                match crate::adapters::python::graph_pause::pause_values(py, &self.graph, Some(thread_id.as_str()), None, &error, None)?
-                {
+                match crate::adapters::python::graph_pause::pause_values(
+                    py,
+                    &self.graph,
+                    Some(thread_id.as_str()),
+                    None,
+                    &error,
+                    None,
+                )? {
                     Some(value) => Ok(value),
                     None => Err(to_pyerr(py, error)),
                 }
@@ -1233,8 +1280,14 @@ impl PyCompiledGraph {
         match result {
             Ok(state) => json_state_to_py(py, &state),
             Err(error) => {
-                match crate::adapters::python::graph_pause::pause_values(py, &self.graph, Some(thread_id.as_str()), None, &error, None)?
-                {
+                match crate::adapters::python::graph_pause::pause_values(
+                    py,
+                    &self.graph,
+                    Some(thread_id.as_str()),
+                    None,
+                    &error,
+                    None,
+                )? {
                     Some(value) => Ok(value),
                     None => Err(to_pyerr(py, error)),
                 }
@@ -1564,9 +1617,6 @@ impl PyCompiledGraph {
             .copy_thread(&source_thread, &target_thread)
             .map_err(|error| to_pyerr(py, error))
     }
-
-
-
 }
 
 #[path = "graph_support.rs"]

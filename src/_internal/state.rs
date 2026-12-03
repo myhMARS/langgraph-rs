@@ -46,7 +46,7 @@ impl StateSchema {
 
     /// Create a schema that accepts any channel and treats it as [`Channel::LastValue`].
     ///
-    /// This is used by [`JsonState`](crate::JsonState) and keeps ad-hoc graphs convenient.
+    /// This is used by [`JsonState`] and keeps ad-hoc graphs convenient.
     pub fn dynamic() -> Self {
         Self {
             channels: IndexMap::new(),
@@ -339,9 +339,9 @@ impl StateSchema {
     /// LangGraph's aggregating channels hold a default (`[]` for a list reducer) before the first
     /// write, so snapshots and node state show it.
     pub fn default_values(&self) -> impl Iterator<Item = (String, Value)> + '_ {
-        self.channels
-            .iter()
-            .filter_map(|(name, channel)| channel.default_value().map(|value| (name.clone(), value)))
+        self.channels.iter().filter_map(|(name, channel)| {
+            channel.default_value().map(|value| (name.clone(), value))
+        })
     }
 
     /// Iterate over declared channel names.

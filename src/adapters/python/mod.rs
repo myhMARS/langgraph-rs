@@ -21,8 +21,8 @@ pub(crate) mod async_graph;
 pub(crate) mod convert;
 mod custom_saver;
 mod custom_store;
-mod graph_pause;
 mod graph;
+mod graph_pause;
 mod prebuilt;
 mod types;
 
@@ -191,7 +191,8 @@ fn get_config(py: Python<'_>) -> PyResult<Py<PyAny>> {
     // LangGraph reports these metadata entries as tuples.
     if let Ok(dict) = value.bind(py).cast::<pyo3::types::PyDict>()
         && let Ok(metadata) = dict.get_item("metadata")
-        && let Some(metadata) = metadata.and_then(|meta| meta.cast_into::<pyo3::types::PyDict>().ok())
+        && let Some(metadata) =
+            metadata.and_then(|meta| meta.cast_into::<pyo3::types::PyDict>().ok())
     {
         for key in ["langgraph_triggers", "langgraph_path"] {
             if let Ok(Some(entry)) = metadata.get_item(key)
@@ -362,13 +363,12 @@ pub(super) fn langchain_callback_handler(
     streaming: bool,
 ) -> PyResult<Py<PyAny>> {
     // The shim registers `langchain_callback_handler` at import time; Rust never imports it.
-    let factory = convert::shim_hook(py, "callback_handler")
-        .ok_or_else(|| pyo3::exceptions::PyRuntimeError::new_err(
+    let factory = convert::shim_hook(py, "callback_handler").ok_or_else(|| {
+        pyo3::exceptions::PyRuntimeError::new_err(
             "langgraph_rs is not initialised: the callback handler factory is missing",
-        ))?;
-    let handler = factory
-        .bind(py)
-        .call1((model, tags, streaming))?;
+        )
+    })?;
+    let handler = factory.bind(py).call1((model, tags, streaming))?;
     Ok(handler.unbind())
 }
 
@@ -460,7 +460,7 @@ fn langgraph_rs(module: &Bound<'_, PyModule>) -> PyResult<()> {
     {
         module.add_class::<PyAsyncStateGraph>()?;
         module.add_class::<PyAsyncCompiledGraph>()?;
-    module.add_class::<async_graph::PyAsyncStreamChunks>()?;
+        module.add_class::<async_graph::PyAsyncStreamChunks>()?;
     }
     module.add_function(wrap_pyfunction!(message_graph, module)?)?;
     module.add_function(wrap_pyfunction!(convert::_register_error_classes, module)?)?;
@@ -494,11 +494,17 @@ fn langgraph_rs(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(is_last_step, module)?)?;
     module.add("GraphBubbleUp", module.py().get_type::<GraphBubbleUp>())?;
     module.add("GraphInterrupt", module.py().get_type::<GraphInterrupt>())?;
-    module.add("_set_messages_objects", wrap_pyfunction!(_set_messages_objects, module)?)?;
+    module.add(
+        "_set_messages_objects",
+        wrap_pyfunction!(_set_messages_objects, module)?,
+    )?;
     module.add_function(wrap_pyfunction!(messages_as_objects, module)?)?;
     module.add_function(wrap_pyfunction!(_send, module)?)?;
     module.add("GraphDrained", module.py().get_type::<GraphDrained>())?;
-    module.add("GraphRecursionError", module.py().get_type::<GraphRecursionError>())?;
+    module.add(
+        "GraphRecursionError",
+        module.py().get_type::<GraphRecursionError>(),
+    )?;
     module.add_function(wrap_pyfunction!(interrupt, module)?)?;
     module.add_function(wrap_pyfunction!(custom, module)?)?;
     module.add_function(wrap_pyfunction!(message, module)?)?;
