@@ -59,6 +59,75 @@ A graph that routes back to itself is a loop; the engine stops with `GraphRecurs
 step budget is exhausted, reporting the state it reached. Raise the budget per run with
 `config["recursion_limit"]`.
 
+## `Command` in detail
+
+`goto` takes a node name, a **list** of names (fan-out in the same step), or `END`. `update` is
+applied before the jump, so the destination sees it.
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"seen": "append"})
+graph.add_node("start", lambda state: lg.Command(update={"seen": ["start"]}, goto=["x", "y"]))
+graph.add_node("x", lambda state: {"seen": ["x"]})
+graph.add_node("y", lambda state: {"seen": ["y"]})
+graph.add_edge(lg.START, "start")
+graph.add_edge("x", lg.END)
+graph.add_edge("y", lg.END)
+
+print(sorted(graph.compile().invoke({"seen": []})["seen"]))   # ['start', 'x', 'y']
+```
+
+Without `goto`, a `Command` is just an update and the static edge is followed:
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"v": "last_value"})
+graph.add_node("a", lambda state: lg.Command(update={"v": 1}))
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", lg.END)
+
+print(graph.compile().invoke({"v": 0}))          # {'v': 1}
+```
+
+`Command(goto=lg.END)` ends the branch from inside the node, which is how a node decides "we are done"
+without a router.
+
+## `Send` in detail
+
+The payload must be a JSON object — it becomes the worker's whole state, so there is nothing to merge
+it with:
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"items": "append"})
+graph.add_node("w", lambda state: {"items": [state["i"]]})
+graph.add_conditional_edges(lg.START, lambda state: [lg.Send("w", 5)])
+graph.add_edge("w", lg.END)
+
+try:
+    graph.compile().invoke({"items": []})
+except RuntimeError as error:
+    print(error)      # ... Send toward `w` needs a JSON object arg, found `5`
+```
+
+Each `Send` is an independent task in the same super-step, so a hundred of them are a hundred parallel
+tasks, not a loop.
+
+## `Command` or `Send`?
+
+| Situation | Use |
+|---|---|
+| The node knows where to go next, and the jump depends on what it just wrote | `Command(goto=...)` |
+| The number of next tasks is decided at runtime (map over a list) | `Send(...)` per item |
+| The next node is fixed | A plain edge |
+| The next node depends on the state but nothing is written | A router (`add_conditional_edges`) |
+
+Returning a `Command` from a **router** (rather than a node) is not supported here; LangGraph warns and
+ignores it ([Compatibility](../../compatibility.md)).
+
 ## Next steps
 
 - [Configure nodes](nodes.md) — retries, timeouts and caching.

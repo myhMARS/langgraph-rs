@@ -55,7 +55,72 @@ print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 路由回自身就构成循环；步数预算用尽时引擎抛 `GraphRecursionError`，并报告当时的状态。可以在单次
 运行里用 `config["recursion_limit"]` 提高预算。
 
-## 下一步
+## `Command` 的细节
+
+`goto` 接受节点名、名字的**列表**（同一步扇出）或 `END`。`update` 在跳转之前应用，所以目的地能看到它。
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"seen": "append"})
+graph.add_node("start", lambda state: lg.Command(update={"seen": ["start"]}, goto=["x", "y"]))
+graph.add_node("x", lambda state: {"seen": ["x"]})
+graph.add_node("y", lambda state: {"seen": ["y"]})
+graph.add_edge(lg.START, "start")
+graph.add_edge("x", lg.END)
+graph.add_edge("y", lg.END)
+
+print(sorted(graph.compile().invoke({"seen": []})["seen"]))   # ['start', 'x', 'y']
+```
+
+不带 `goto` 的 `Command` 就是一次更新，之后仍走静态边：
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"v": "last_value"})
+graph.add_node("a", lambda state: lg.Command(update={"v": 1}))
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", lg.END)
+
+print(graph.compile().invoke({"v": 0}))          # {'v': 1}
+```
+
+`Command(goto=lg.END)` 在节点内部结束分支 —— 这就是节点自己判断"到此为止"而不需要路由器的方式。
+
+## `Send` 的细节
+
+payload 必须是 JSON 对象 —— 它成为 worker 的完整状态，没有可以合并的对象：
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"items": "append"})
+graph.add_node("w", lambda state: {"items": [state["i"]]})
+graph.add_conditional_edges(lg.START, lambda state: [lg.Send("w", 5)])
+graph.add_edge("w", lg.END)
+
+try:
+    graph.compile().invoke({"items": []})
+except RuntimeError as error:
+    print(error)      # ... Send toward `w` needs a JSON object arg, found `5`
+```
+
+每个 `Send` 都是同一个 super-step 里的独立任务，所以一百个 `Send` 是一百个并行任务，不是循环。
+
+## 用 `Command` 还是 `Send`？
+
+| 情况 | 用什么 |
+|---|---|
+| 节点知道下一步去哪，且跳转取决于它刚写了什么 | `Command(goto=...)` |
+| 下一批任务的数量在运行时才确定（对列表做 map） | 每个元素一个 `Send(...)` |
+| 下一步固定 | 普通边 |
+| 下一步取决于状态、但不写任何东西 | 路由器（`add_conditional_edges`） |
+
+从**路由器**（而不是节点）返回 `Command` 在这里不受支持；LangGraph 会警告并忽略
+（见[兼容性](../../compatibility.md)）。
+
+## Next steps
 
 - [配置节点](nodes.md) —— 重试、超时与缓存。
 - [子图](../subgraphs.md) —— 把编译好的图当作节点。
