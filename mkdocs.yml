@@ -1,5 +1,5 @@
 site_name: langgraph-rs
-site_description: 用 Rust 实现的 LangGraph 运行时，附 Python 绑定（与 LangGraph 1.2.22 对齐）
+site_description: A Rust implementation of the LangGraph runtime with Python bindings, aligned with LangGraph 1.2.25
 site_url: https://myhMARS.github.io/langgraph-rs/
 repo_url: https://github.com/myhMARS/langgraph-rs
 repo_name: myhMARS/langgraph-rs
