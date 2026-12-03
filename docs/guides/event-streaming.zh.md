@@ -34,7 +34,7 @@ with app.stream_events({"n": 0}, version="v3") as run:
 | `run.subgraphs` | 子运行，按子图路径命名 |
 | `run.lifecycle` | 运行生命周期事件（`on_chain_start` / `on_chain_end` 形状） |
 | `run.output` | 最终状态 |
-| `run.interrupts`、`run.interrupted` | 中断载荷，以及运行是否暂停 |
+| `run.interrupts`、`run.interrupted` | 中断 payload，以及运行是否暂停 |
 
 ## 中断也是数据
 

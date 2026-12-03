@@ -36,7 +36,7 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 
 ## 同时使用多个模式
 
-传列表时每块都是 `(模式, 载荷)` 对 —— 即使列表里只有一个元素。
+传列表时每块都是 `(模式, payload)` 对 —— 即使列表里只有一个元素。
 
 ```python
 import langgraph_rs as lg
@@ -77,7 +77,7 @@ print(list(graph.compile().stream({"x": 0}, stream_mode="custom")))
 
 ## 子图命名空间
 
-`subgraphs=True` 时每块都是 `(命名空间, 载荷)`：顶层是空命名空间，嵌套图是 `("sub:<uuid>",)`。
+`subgraphs=True` 时每块都是 `(命名空间, payload)`：顶层是空命名空间，嵌套图是 `("sub:<uuid>",)`。
 
 ```python
 import langgraph_rs as lg

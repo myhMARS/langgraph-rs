@@ -118,14 +118,14 @@ writes 保留，路由种子存进 `deferred_routes`，`goto`/`Send` 目标存�
 
 `StreamChunk` 由执行器同步推给 `FnMut(StreamChunk)` 接收器：
 
-| 变体 | 时机 | 载荷 |
+| 变体 | 时机 | payload |
 | --- | --- | --- |
 | `Usage` | 每个节点、合并写入之前 | `NodeExecution` |
 | `Updates` | 每个有写入的节点，按任务顺序 | `{channel: write}` |
 | `Custom` | 每次 `custom()` / `push_custom()` | 任意 JSON |
 | `Values` | 每个 superstep 合并之后 | 完整状态 |
 | `Checkpoint` | 每次落盘 | 检查点 id |
-| `Interrupt` | 返回 `Error::Interrupt` 之前 | 载荷（静态断点为 `null`） |
+| `Interrupt` | 返回 `Error::Interrupt` 之前 | payload（静态断点为 `null`） |
 
 一个 superstep 内的顺序是：`Usage`/`Custom`/`Updates`（任务顺序）→ `Values` → `Checkpoint` →
 可选的 `Interrupt`。`stream` 收集块；`stream_with` 返回最终状态，但中断时仍先交付已产生的块。
@@ -155,7 +155,7 @@ Python 侧通过 `__usage__` 返回键与 `compiled.run(...)["report"]` 暴露�
 - **GIL**：`CompiledGraph` 的方法在引擎调用外 `py.detach(...)`，节点执行时各自 `Python::attach`，
   避免调用线程与 scoped 线程死锁。
 - **中断**：`langgraph_rs.interrupt(payload)` 调 Rust 的 `context::interrupt`；暂停以
-  `__interrupt__` 载荷出现在返回状态里，`Command(resume=...)` 把答案喂回被重跑的节点。
+  `__interrupt__` payload 出现在返回状态里，`Command(resume=...)` 把答案喂回被重跑的节点。
 - **形状**：`invoke` 返回状态 dict（暂停时附 `__interrupt__`），`stream` 返回块，状态查询返回快照。
 
 ## 重试、错误路由与子图

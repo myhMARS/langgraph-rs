@@ -43,8 +43,8 @@ graph.add_edge(lg.START, "src")
 print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 ```
 
-1. 一个 super-step 里被多个工作者写的通道需要 reducer；`append` 负责拼接。
-2. 路由器为每个元素返回一个 `Send`。每个携带 `{"i": i}`，它就是该工作者的状态。
+1. 一个 super-step 里被多个worker写的通道需要 reducer；`append` 负责拼接。
+2. 路由器为每个元素返回一个 `Send`。每个携带 `{"i": i}`，它就是该worker的状态。
 
 !!! note "顺序由 reducer 决定，不是完成顺序"
 

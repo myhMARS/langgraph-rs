@@ -10,7 +10,7 @@
 | 层次 | 覆盖范围 |
 |---|---|
 | [逐项对照页](comparison/index.md) | 十个同一程序的两种写法，两半都在 CI 中执行，输出必须逐字节相同 |
-| Python 测试套件（约 700 个） | API 面、载荷形状、错误信息 |
+| Python 测试套件（约 700 个） | API 面、payload 形状、错误信息 |
 | `benchmarks/parity.py`（101 个场景） | 与真实 LangGraph 1.2.25 逐元素比对 |
 
 ## 迁移只需改 import
@@ -41,11 +41,11 @@
 | `runtime.heartbeat()` 计数器 | 每次运行独立 | 进程级共享 | 只影响并行异步节点的超时统计 |
 | `entrypoint.stream(stream_mode="values")` | 只产出最终值 | 会先回显输入（`[3, 7]` vs `[7]`） | 取最后一块比对 |
 | `entrypoint.stream(stream_mode="updates")` | 先 `{'task': …}` 再 `{'entrypoint': …}` | 只有一个 `None` 块 | 需要结果请用 `invoke`；功能式流不是按任务粒度的 |
-| ~~`stream_mode="tools"` 载荷~~ | 已对齐：`tool-finished` 携带 `ToolMessage`（id 与状态里的消息一致） | 同左 | — |
+| ~~`stream_mode="tools"` payload~~ | 已对齐：`tool-finished` 携带 `ToolMessage`（id 与状态里的消息一致） | 同左 | — |
 | `stream_events(Command(resume=...))` | `run.values` / `run.output` 带恢复后的状态 | 两个投影都是空的；`invoke` / `stream` / `get_state` 正确 | 修好之前用 `get_state` 读恢复后的状态 |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
 
-已对齐、因此不再列出的：`created_at` 格式、`Interrupt` 相等性、暂停载荷形状、
+已对齐、因此不再列出的：`created_at` 格式、`Interrupt` 相等性、暂停payload形状、
 `get_delta_channel_history`（两侧都没有这个 API）、静态断点、`Command` 路由、子图命名空间与恢复、`stream_mode="tools"`（两侧都会发
 `tool-started` / `tool-finished`），以及未写入 reducer 通道的默认值（两侧都会物化 `[]`、`0`、`""`、`{}`）。
 

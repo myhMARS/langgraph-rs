@@ -128,7 +128,7 @@ print(snapshot.values)     # 暂停时的状态
 ## 静态断点
 
 `compile(interrupt_before=[...])` / `interrupt_after=[...]` 不需要调用 `interrupt()`：运行会在这些节点
-前后停下，中断载荷为空。
+前后停下，中断payload为空。
 
 ## 暂停的流式表现
 
