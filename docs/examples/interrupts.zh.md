@@ -1,0 +1,27 @@
+# 中断
+
+<p class="subtitle">暂停一次运行，再带着答案恢复。</p>
+
+`interrupt()` 抛出的值会落进 `__interrupt__`；恢复时 `Command(resume=...)` 的返回值就是
+`interrupt()` 的返回值，节点随后**从头重跑**（所以有副作用的节点要幂等）。
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"answer": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
+
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "ex"}}
+
+print(app.invoke({"answer": None}, config))
+# {'answer': None, '__interrupt__': [Interrupt(value='approve?', id='…', response_schema=None)]}
+
+print(app.invoke(lg.Command(resume="yes"), config))   # {'answer': 'yes'}
+```
+
+## 下一步
+
+- [示例概览](index.md) —— 其他示例。

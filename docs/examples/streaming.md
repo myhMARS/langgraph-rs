@@ -1,0 +1,27 @@
+# Streaming
+
+<p class="subtitle">The same run seen as values, updates and custom chunks.</p>
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"value": "last_value"})
+graph.add_node("a", lambda state: {"value": 1})
+graph.add_node("b", lambda state: {"value": 2})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", "b")
+graph.add_edge("b", lg.END)
+
+app = graph.compile()
+print(list(app.stream({"value": 0}, stream_mode="updates")))
+# [{'a': {'value': 1}}, {'b': {'value': 2}}]
+print(list(app.stream({"value": 0}, stream_mode="values")))
+# [{'value': 0}, {'value': 1}, {'value': 2}]
+```
+
+Inside a node, `lg.custom(...)` emits custom events (consumed with `stream_mode="custom"`);
+`stream_mode="messages"` emits model tokens.
+
+## Next steps
+
+- [Examples overview](index.md) — the other examples.

@@ -158,4 +158,5 @@ print(out["messages"][-1].content)                             # the sum is 5
 - [Graph API 概览](graph-api/index.md) —— 这些模式由哪些原语搭成。
 - [使用 `Send` 与 `Command`](graph-api/send-command.md) —— 扇出的细节。
 - [容错](fault-tolerance.md) —— 重试、超时与错误处理。
-- [示例](../examples/index.md) —— 同样的模式作为完整程序。
+- [示例](../examples/index.md) —— 同样的模式作为完整程序：
+  [最小图](../examples/minimal-state-graph.md)、[路由](../examples/conditional-routing.md)、[并行](../examples/parallelism-and-send.md)。

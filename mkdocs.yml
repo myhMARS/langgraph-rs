@@ -98,6 +98,13 @@ plugins:
             Async: 异步
             Cooperative stop: 协作式停止
             Examples: 示例
+            Minimal state graph: 最小状态图
+            Channels and reducers: 通道与 reducer
+            Conditional routing: 条件路由
+            Checkpoints and time travel: 检查点与时间旅行
+            Parallelism and Send: 并行与 Send
+            Memory and stores: 记忆与 store
+            Async nodes: 异步节点
             LangGraph comparison: 与 LangGraph 对照
             Architecture: 架构
             Compatibility: 兼容性
@@ -137,7 +144,18 @@ nav:
   - Functional API: guides/functional-api.md
   - Async: guides/async.md
   - Cooperative stop: guides/cooperative-stop.md
-  - Examples: examples/index.md
+  - Examples:
+      - Overview: examples/index.md
+      - Minimal state graph: examples/minimal-state-graph.md
+      - Channels and reducers: examples/channels-and-reducers.md
+      - Conditional routing: examples/conditional-routing.md
+      - Interrupts: examples/interrupts.md
+      - Streaming: examples/streaming.md
+      - Checkpoints and time travel: examples/checkpoints-and-time-travel.md
+      - Parallelism and Send: examples/parallelism-and-send.md
+      - Memory and stores: examples/memory-store.md
+      - Async nodes: examples/async-nodes.md
+      - Cooperative stop: examples/cooperative-stop.md
   - LangGraph comparison: comparison/index.md
   - Architecture: architecture.md
   - Compatibility: compatibility.md

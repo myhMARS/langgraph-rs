@@ -164,4 +164,5 @@ conversation survives across turns ([Memory](memory.md)).
 - [Graph API overview](graph-api/index.md) — the primitives these patterns are built from.
 - [Use `Send` and `Command`](graph-api/send-command.md) — the fan-out details.
 - [Fault tolerance](fault-tolerance.md) — retries, timeouts and error handlers.
-- [Examples](../examples/index.md) — the same patterns as complete programs.
+- [Examples](../examples/index.md) — the same patterns as complete programs:
+  [minimal graph](../examples/minimal-state-graph.md), [routing](../examples/conditional-routing.md), [parallelism](../examples/parallelism-and-send.md).

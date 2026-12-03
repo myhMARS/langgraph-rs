@@ -1,0 +1,31 @@
+# 通道与 reducer
+
+<p class="subtitle">写入如何合并：最新值、自定义 reducer、默认值。</p>
+
+`"append"` 让每次写入追加到列表；也可以直接传 Python 函数作为 reducer。
+
+```python
+import operator
+from typing import Annotated, TypedDict
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"items": "append"})
+graph.add_node("add", lambda state: {"items": ["b"]})
+graph.add_edge(lg.START, "add")
+graph.add_edge("add", lg.END)
+print(graph.compile().invoke({"items": ["a"]}))  # {'items': ['a', 'b']}
+
+# TypedDict + Annotated 的写法同样可用
+class State(TypedDict, total=False):
+    total: Annotated[int, operator.add]
+
+g2 = lg.StateGraph(State)
+g2.add_node("n", lambda state: {"total": 5})
+g2.add_edge(lg.START, "n")
+g2.add_edge("n", lg.END)
+print(g2.compile().invoke({"total": 10}))        # {'total': 15}
+```
+
+## 下一步
+
+- [示例概览](index.md) —— 其他示例。
