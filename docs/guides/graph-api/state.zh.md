@@ -108,3 +108,9 @@ print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
 ### 私有通道
 
 `private_schema=[...]` 把通道标记为内部：`invoke` 不返回它们，快照的 values 里也看不到。
+
+## 下一步
+
+- [组合顺序、分支与循环](control-flow.md) —— 把通道连起来。
+- [配置节点](nodes.md) —— 重试、超时与缓存。
+- [持久化](../persistence/index.md) —— 把每一步的产物存下来。

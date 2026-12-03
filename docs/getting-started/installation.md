@@ -79,3 +79,9 @@ python examples\quickstart\compare.py --check-only
 | Timings are 4–5× slower than the README | A debug build is in place; rebuild with `--release` |
 | `cargo build` fails on `libsqlite3-sys` | Enable the bundled SQLite (default) or install the system library and set `SQLITE3_LIB_DIR` |
 | Two `langgraph` packages collide | `langgraph_rs` is deliberately **not** named `langgraph`, so both can be installed side by side |
+
+## Next steps
+
+- [Quickstart](quickstart.md) — the first graph, step by step.
+- [Architecture](../architecture.md) — what the build produces.
+- [Contributing](../contributing/index.md) — the four gates a change must pass.

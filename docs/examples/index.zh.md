@@ -94,3 +94,9 @@
 仓库的 [`examples/`](https://github.com/myhMARS/langgraph-rs/tree/master/examples) 目录为每个特性
 准备了三份实现 —— **LangGraph 参考实现**、**Python 绑定实现**、**原生 Rust 实现**，外加一个断言三者
 一致的对照脚本。
+
+## 下一步
+
+- [工作流与智能体](../guides/workflows-and-agents.md) —— 这些示例所属的模式。
+- [与 LangGraph 对照](../comparison/index.md) —— 每个示例的两侧写法。
+- [快速上手](../getting-started/quickstart.md) —— 如果还没写过图。

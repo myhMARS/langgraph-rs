@@ -95,3 +95,9 @@ against Python LangGraph in `docs/comparison/`.
 The repository's [`examples/`](https://github.com/myhMARS/langgraph-rs/tree/master/examples)
 directory has three implementations per feature — the **LangGraph reference**, the **Python-binding**
 version and the **native Rust** one — plus a comparison script that asserts all three agree.
+
+## Next steps
+
+- [Workflows and agents](../guides/workflows-and-agents.md) — the patterns these examples belong to.
+- [LangGraph comparison](../comparison/index.md) — each example written against both libraries.
+- [Quickstart](../getting-started/quickstart.md) — if you have not built a graph yet.

@@ -57,3 +57,9 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 2}
 
 路由到不存在的节点时，引擎会丢弃该路由并在 stderr 打一条警告（`routed to unknown node ...;
 ignoring it`），运行带着已有写入正常结束 —— 与 LangGraph 一致。
+
+## 下一步
+
+- [使用 Send 与 Command](send-command.md) —— 带数据的路由。
+- [配置节点](nodes.md) —— 重试、超时与缓存。
+- [工作流与智能体](../workflows-and-agents.md) —— 这些边产生的形状。

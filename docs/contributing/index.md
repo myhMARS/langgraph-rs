@@ -71,3 +71,9 @@ expected output. If it is a crash, the Rust backtrace or the Python traceback is
 ## License
 
 Contributions are accepted under the [MIT license](../license.md).
+
+## Next steps
+
+- [Architecture](../architecture.md) — the module map you will be editing.
+- [Compatibility](../compatibility.md) — the page that must stay honest.
+- [Performance report](../performance-report.md) — what the benchmarks measure.

@@ -473,3 +473,9 @@ print(sorted(graph.compile().invoke({"count": 1}).items()))
 Behaviour that still differs — cancellation, `AsyncStateGraph`, empty list defaults, `Interrupt`
 dataclass-ness, three-mode chunk order — is listed with measurements in
 [Compatibility](../compatibility.md). This page only shows what is identical, and CI proves it.
+
+## Next steps
+
+- [Compatibility](../compatibility.md) — the differences that are not behavioural.
+- [Examples](../examples/index.md) — the same programs as standalone pages.
+- [Architecture](../architecture.md) — how the Rust side is put together.

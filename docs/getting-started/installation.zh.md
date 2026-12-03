@@ -78,3 +78,9 @@ python examples\quickstart\compare.py --check-only
 | 耗时比 README 慢 4–5 倍 | 用了 debug 构建；改用 `--release` |
 | `libsqlite3-sys` 编译失败 | 启用内置 SQLite（默认）或安装系统库并设置 `SQLITE3_LIB_DIR` |
 | 两个 `langgraph` 包冲突 | `langgraph_rs` 刻意**不叫** `langgraph`，两者可以共存 |
+
+## 下一步
+
+- [快速上手](quickstart.md) —— 分步写出第一张图。
+- [架构](../architecture.md) —— 构建产物是什么。
+- [参与贡献](../contributing/index.md) —— 一次改动要过的四道闸门。

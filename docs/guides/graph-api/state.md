@@ -114,3 +114,9 @@ print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
 
 `private_schema=[...]` marks channels as internal: they are never returned by `invoke` and never
 exposed in a snapshot's values.
+
+## Next steps
+
+- [Build sequences, branches, and loops](control-flow.md) — wire the channels up.
+- [Configure nodes](nodes.md) — retries, timeouts and caching.
+- [Persistence](../persistence/index.md) — checkpoint what each step produced.

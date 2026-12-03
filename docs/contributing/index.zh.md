@@ -70,3 +70,9 @@ backtrace 或 Python traceback 即可。
 ## 许可
 
 贡献按 [MIT 许可](../license.md) 接受。
+
+## 下一步
+
+- [架构](../architecture.md) —— 你将要改动的模块地图。
+- [兼容性](../compatibility.md) —— 必须保持诚实的那一页。
+- [性能报告](../performance-report.md) —— 基准测的是什么。

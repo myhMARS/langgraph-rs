@@ -89,6 +89,7 @@ plugins:
             Persistence: 持久化
             Checkpointers: Checkpointers
             Stores: Stores
+            Memory: 记忆
             Interrupts: 中断
             Streaming: 流式输出
             Event streaming: 事件流

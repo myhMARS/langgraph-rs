@@ -62,3 +62,9 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 2}
 A route to a node that does not exist is dropped: the engine prints a warning on stderr (`routed to
 unknown node ...; ignoring it`) and the run finishes with the writes it already has, matching
 LangGraph.
+
+## Next steps
+
+- [Use `Send` and `Command`](send-command.md) — routing that carries data.
+- [Configure nodes](nodes.md) — retries, timeouts and caching.
+- [Workflows and agents](../workflows-and-agents.md) — the shapes these edges produce.

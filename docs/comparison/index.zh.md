@@ -472,3 +472,9 @@ print(sorted(graph.compile().invoke({"count": 1}).items()))
 仍然存在差异的行为 —— 取消语义、`AsyncStateGraph`、空列表默认值、`Interrupt` 是否为 dataclass、
 三模式块顺序 —— 都在[兼容性](../compatibility.md)里带实测数据列出。本页只展示完全一致的部分，
 并由 CI 证明。
+
+## 下一步
+
+- [兼容性](../compatibility.md) —— 不属于行为层面的差异。
+- [示例](../examples/index.md) —— 同样的程序，独立成页。
+- [架构](../architecture.md) —— Rust 侧是怎么组织的。
