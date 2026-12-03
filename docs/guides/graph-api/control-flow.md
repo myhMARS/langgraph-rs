@@ -148,7 +148,7 @@ except GraphRecursionError:
 |---|---|
 | Router returns a name missing from `path_map` | `RuntimeError: invalid route from 'a': router returned 'c' which is not present in the path map` |
 | Router returns a node that was never added | A warning on stderr, and the run finishes with the writes it already has |
-| Router returns `None` | The run ends — LangGraph raises here instead ([Compatibility](../../compatibility.md)) |
+| Router returns `None` | `ValueError: Branch did not return a valid destination`, on both sides |
 
 The `path_map` form is therefore the stricter choice: it catches a typo at the point of the decision
 rather than silently ending the run.

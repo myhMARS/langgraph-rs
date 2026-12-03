@@ -278,3 +278,26 @@ class FaultToleranceTest(unittest.TestCase):
         with self.assertRaises(Exception):
             graph.compile().invoke({"n": 0})
         self.assertEqual(calls["n"], 1)
+
+class RouterDestinationTest(unittest.TestCase):
+    """A router must name a destination; `None` is a bug, an empty list means "stop"."""
+
+    def _graph(self, router):
+        graph = langgraph_rs.StateGraph({"n": "last_value"})
+        graph.add_node("a", lambda state: {"n": 1})
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_conditional_edges("a", router)
+        return graph.compile()
+
+    def test_none_raises_like_langgraph(self) -> None:
+        with self.assertRaises(ValueError) as caught:
+            self._graph(lambda state: None).invoke({"n": 0})
+        self.assertIn("Branch did not return a valid destination", str(caught.exception))
+
+    def test_empty_list_stops_the_run(self) -> None:
+        self.assertEqual(self._graph(lambda state: []).invoke({"n": 0}), {"n": 1})
+
+    def test_end_stops_the_run(self) -> None:
+        self.assertEqual(
+            self._graph(lambda state: langgraph_rs.END).invoke({"n": 0}), {"n": 1}
+        )

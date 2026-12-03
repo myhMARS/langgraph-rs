@@ -26,8 +26,8 @@ print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 ## Variations
 
 Raise the threshold to `>= 5` to watch the loop run longer, or return `lg.END` straight from the
-router to skip the `stop` node. Returning an empty list also stops the run; returning `None` is
-treated the same way here, while LangGraph rejects it — see [Compatibility](../compatibility.md).
+router to skip the `stop` node. Returning an empty list stops the run; returning `None` raises
+`ValueError`, as in LangGraph.
 
 ## Next steps
 

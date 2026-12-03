@@ -141,7 +141,7 @@ except GraphRecursionError:
 |---|---|
 | 路由器返回的名字不在 `path_map` 里 | `RuntimeError: invalid route from 'a': router returned 'c' which is not present in the path map` |
 | 路由器返回从未添加过的节点 | stderr 上一条警告，运行带着已有写入正常结束 |
-| 路由器返回 `None` | 运行结束 —— LangGraph 在这里会抛错（见[兼容性](../../compatibility.md)） |
+| 路由器返回 `None` | 两侧都抛 `ValueError: Branch did not return a valid destination` |
 
 所以 `path_map` 形式是更严格的选择：它在决策点就抓住拼写错误，而不是悄悄结束运行。
 

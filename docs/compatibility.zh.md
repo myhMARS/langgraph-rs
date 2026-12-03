@@ -43,7 +43,6 @@
 | `entrypoint.stream(stream_mode="updates")` | 先 `{'task': …}` 再 `{'entrypoint': …}` | 只有一个 `None` 块 | 需要结果请用 `invoke`；功能式流不是按任务粒度的 |
 | ~~`stream_mode="tools"` payload~~ | 已对齐：`tool-finished` 携带 `ToolMessage`（id 与状态里的消息一致） | 同左 | — |
 | `stream_events(Command(resume=...))` | `run.values` / `run.output` 带恢复后的状态 | 两个投影都是空的；`invoke` / `stream` / `get_state` 正确 | 修好之前用 `get_state` 读恢复后的状态 |
-| 条件路由器返回 `None` | `ValueError: Branch did not return a valid destination` | 当作"没有目的地"：运行结束 | 显式返回 `END`，不要返回 `None` |
 | 从**路由器**返回 `Command` | 警告 `wrote to unknown channel branch:to:Command(...)`，运行继续 | `RuntimeError: invalid route ...` | 改为从节点返回 `Command` |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
 

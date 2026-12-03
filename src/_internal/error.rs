@@ -247,6 +247,14 @@ impl Error {
         }
     }
 
+    /// Returns `true` when the message carries a stashed Python exception.
+    ///
+    /// The Python adapter appends a `\u{1}pyerr:<id>\u{1}` marker so `to_pyerr` can re-raise the
+    /// original exception object; anything that unwraps and re-wraps the message would lose it.
+    pub fn has_python_exception(&self) -> bool {
+        matches!(self, Error::Other(message) if message.contains("\u{1}pyerr:"))
+    }
+
     /// Returns `true` when the error is a human-in-the-loop interrupt.
     pub fn is_interrupt(&self) -> bool {
         matches!(self, Error::Interrupt(_))

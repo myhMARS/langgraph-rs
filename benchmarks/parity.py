@@ -313,7 +313,7 @@ def rs_loop():
     graph.add_node("inc", lambda state: {"value": state["value"] + 1})
     graph.set_entry_point("inc")
     graph.add_conditional_edges(
-        "inc", lambda state: "inc" if state["value"] < 5 else None
+        "inc", lambda state: "inc" if state["value"] < 5 else rs.END
     )
     return graph.compile()
 

@@ -29,7 +29,7 @@ class BuilderTests(unittest.TestCase):
         graph.set_entry_point("increment")
         graph.add_conditional_edges(
             "increment",
-            lambda state: "increment" if state["count"] < 3 else None,
+            lambda state: "increment" if state["count"] < 3 else lg.END,
         )
         compiled = graph.compile()
         result = compiled.invoke({"count": 0, "log": []})

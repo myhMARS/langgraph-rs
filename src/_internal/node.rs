@@ -464,6 +464,9 @@ impl<S> ConditionalEdge<S> {
             Err(crate::Error::Interrupt(interrupt)) => {
                 return Err(crate::Error::Interrupt(interrupt));
             }
+            // A router that raised keeps its Python exception type: LangGraph surfaces `ValueError`
+            // for a `None` destination, and wrapping it here would raise `RuntimeError` instead.
+            Err(error) if error.has_python_exception() => return Err(error),
             Err(error) => return Err(crate::Error::routing(source, error)),
         };
 

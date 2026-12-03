@@ -25,8 +25,8 @@ print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 
 ## 变体
 
-把阈值提到 `>= 5`，循环会跑更久；或者让路由器直接返回 `lg.END`，跳过 `stop` 节点。返回空列表也会结束运行；
-返回 `None` 在这里同样如此，而 LangGraph 会拒绝 —— 见[兼容性](../compatibility.md)。
+把阈值提到 `>= 5`，循环会跑更久；或者让路由器直接返回 `lg.END`，跳过 `stop` 节点。返回空列表结束运行；
+返回 `None` 会抛 `ValueError`，与 LangGraph 一致。
 
 ## 下一步
 

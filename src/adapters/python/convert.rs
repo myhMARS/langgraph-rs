@@ -806,7 +806,11 @@ pub(super) fn normalize_node(name: &str) -> String {
 
 pub(super) fn route_from_py(obj: &Bound<'_, PyAny>) -> PyResult<Route> {
     if obj.is_none() {
-        return Ok(Route::end());
+        // LangGraph rejects a router that returns nothing: `None` is not "go to END", it is a bug in
+        // the router. An empty list still means "no destination" on both sides.
+        return Err(pyo3::exceptions::PyValueError::new_err(
+            "Branch did not return a valid destination",
+        ));
     }
     // Type checks first: raise-free lookups avoid building a cleared exception per call, which
     // matters because routers run once per superstep.
@@ -841,7 +845,7 @@ pub(super) fn route_from_py(obj: &Bound<'_, PyAny>) -> PyResult<Route> {
         return Ok(Route::nodes(names).with_sends(sends));
     }
     Err(PyTypeError::new_err(
-        "router must return None, a node name, a Send, or a list of node names / Send objects",
+        "router must return a node name, END, a Send, or a list of node names / Send objects",
     ))
 }
 
@@ -1419,8 +1423,9 @@ pub(super) fn router_from_python(
             let result = callable
                 .call1(py, (state_obj,))
                 .map_err(|error| pyerr_to_error(py, error))?;
-            route_from_py(result.bind(py))
-                .map_err(|error| Error::other(format!("router returned an invalid route: {error}")))
+            // A router may raise (LangGraph raises `ValueError` for `None`), so keep the exception
+            // object: `to_pyerr` re-raises it unchanged.
+            route_from_py(result.bind(py)).map_err(|error| pyerr_to_error(py, error))
         })
     }
 }
