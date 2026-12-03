@@ -276,7 +276,7 @@ where
 {
     let tool_node = ToolNode::new(tools);
     StateGraph::<JsonState>::with_schema(
-        StateSchema::dynamic()
+        StateSchema::declared_channels()
             .with_reducer("messages", reducers::messages())
             .with_managed_values(),
     )

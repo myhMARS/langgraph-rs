@@ -23,6 +23,8 @@ pub(crate) async fn save_fresh_start<S, B, F>(
     raw_input: Option<&Map<String, Value>>,
     persist: bool,
     emit: bool,
+    // Stop once the input checkpoint is written (a drain requested before the first superstep).
+    stop_after_input: bool,
     sink: &mut F,
 ) -> Result<(usize, bool)>
 where
@@ -94,6 +96,11 @@ where
             ));
         }
         base_step += 1;
+        if stop_after_input {
+            // LangGraph leaves the thread on its `source="input"` checkpoint when a drain arrives
+            // before the first superstep, so `invoke(None)` can still run the graph later.
+            return Ok((base_step, persist));
+        }
     }
     // LangGraph's snapshots show aggregating channels' defaults (`[]` for a list reducer) even
     // before anything writes to them.
@@ -203,6 +210,7 @@ pub(crate) async fn open_run<S, B, F>(
     raw_input: Option<&Map<String, Value>>,
     persist: bool,
     emit: bool,
+    stop_after_input: bool,
     sink: &mut F,
 ) -> Result<(usize, bool)>
 where
@@ -213,7 +221,7 @@ where
     crate::runtime::context::clear_task_results();
     let (step, persisted) = save_fresh_start(
         backend, thread_id, namespace, addressed, parent, previous, values, tasks, raw_input,
-        persist, emit, sink,
+        persist, emit, stop_after_input, sink,
     )
     .await?;
     Ok((step, !persisted))

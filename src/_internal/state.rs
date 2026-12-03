@@ -26,6 +26,12 @@ pub struct StateSchema {
     messages_channels: std::collections::HashSet<String>,
     channels: IndexMap<String, Channel>,
     allow_implicit_channels: bool,
+    /// Accept only the declared channels: other input keys / writes are ignored.
+    ///
+    /// `dynamic()` schemas are permissive instead, so a Rust caller can declare a reducer and still
+    /// carry ad-hoc channels; the Python builder wants LangGraph's stricter behaviour, so it builds
+    /// on [`StateSchema::declared_channels`].
+    drop_undeclared: bool,
     input_channels: Option<std::collections::HashSet<String>>,
     output_channels: Option<std::collections::HashSet<String>>,
     private_channels: std::collections::HashSet<String>,
@@ -47,6 +53,27 @@ impl StateSchema {
             allow_implicit_channels: true,
             ..Self::default()
         }
+    }
+
+    /// Create a schema that accepts only the channels declared on it.
+    ///
+    /// Writes and input keys that name no declared channel are ignored, matching LangGraph's
+    /// `StateGraph(SomeSchema)`. `dynamic()` stays permissive even after a reducer is added.
+    pub fn declared_channels() -> Self {
+        Self {
+            allow_implicit_channels: true,
+            drop_undeclared: true,
+            ..Self::default()
+        }
+    }
+
+    /// Whether undeclared input keys and writes are ignored.
+    ///
+    /// A schema that declares no channels at all stays permissive: LangGraph's
+    /// `StateGraph({}, input_schema=[...])` form declares only the input/output layers, and node
+    /// writes to channels outside them are kept.
+    pub(crate) fn drops_undeclared(&self) -> bool {
+        self.drop_undeclared && !self.channels.is_empty()
     }
 
     /// Restrict the channels accepted as graph input (LangGraph input schema).
@@ -106,11 +133,12 @@ impl StateSchema {
                 if let Some(allowed) = self.input_channels.as_ref() {
                     return allowed.contains(name.as_str());
                 }
-                // A declared (strict) schema declares its input keys; LangGraph drops the rest
-                // instead of carrying unknown keys through the run. A dynamic schema without
-                // declared channels stays permissive.
-                self.channels.is_empty() && self.allow_implicit_channels
-                    || self.channels.contains_key(name)
+                // A declared schema keeps only its own keys, as LangGraph does; a dynamic one
+                // stays permissive even when it also declares reducers.
+                if self.drop_undeclared {
+                    return self.channels.contains_key(name);
+                }
+                self.allow_implicit_channels || self.channels.contains_key(name)
             })
             .collect()
     }
@@ -507,7 +535,7 @@ pub(crate) fn apply_updates(
     if updates.len() == 1 {
         let update = updates.into_iter().next().expect("length checked");
         let Some(definition) = schema.resolve(&update.channel)? else {
-            if !schema.channels.is_empty() {
+            if schema.drops_undeclared() || !schema.allows_implicit_channels() {
                 // LangGraph ignores writes to keys the state does not declare.
                 return Ok(());
             }
@@ -542,7 +570,8 @@ pub(crate) fn apply_updates(
 
     for (channel, (incoming, nodes)) in grouped {
         match schema.resolve(&channel)? {
-            None if !schema.channels.is_empty() => continue,
+            // Declared (and strict) schemas drop writes to undeclared channels.
+            None if schema.drops_undeclared() || !schema.allows_implicit_channels() => continue,
             Some(definition) => {
                 // Accumulating topics append in place instead of cloning the whole
                 // accumulated array on every merge.

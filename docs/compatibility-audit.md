@@ -5187,3 +5187,38 @@ Measured:
 
 Suite is 697 tests (two new), parity 101/101, examples 10/10, clippy and Rust tests clean; the suite was run three
 times to check the new timing-sensitive tests are stable.
+
+### Round 254: pre-run drain writes the input checkpoint; one `GraphDrained` class
+
+**Pre-run drain.** A drain requested before the first superstep used to raise `GraphDrained` and write nothing, so
+`invoke(None)` could not resume (LangGraph leaves the thread on its `source="input"` checkpoint). `save_fresh_start`
+now takes a `stop_after_input` flag, and the run loop passes it when a drain is pending, then reports the drain.
+Measured against LangGraph 1.2.22 on the same graph:
+
+| | LangGraph | engine |
+|---|---|---|
+| exception | `GraphDrained("Graph drained: pre")` | same |
+| `get_state` | `values {}`, `next ("__start__",)` | same |
+| history | 1 row, `source="input"`, `step -1` | same |
+| `invoke(None)` afterwards | `{"x": "2"}` | same |
+
+**Streaming kept the wrong exception type.** `stream()`/`astream()` surface live failures as `RuntimeError`
+messages; a drain now re-raises `errors.GraphDrained(reason)` instead (LangGraph raises `GraphDrained` from
+`stream()` too).
+
+**Two `GraphDrained` classes.** The extension had a native class plus a Python one in `errors`, so
+`except errors.GraphDrained` missed exceptions raised by the engine. The shim class is now registered with the
+native side (the existing `_register_error_classes` registry), both spellings point at the same object, and
+`.reason` survives.
+
+**Latent regression found by the examples.** `checkpointing` and `subgraph` examples failed: their native demos
+call `StateSchema::dynamic().with_reducer(...)` and pass the whole state back in, but round 148's change routed
+input through `apply_updates`, which dropped "undeclared" channels whenever *any* channel was declared — so
+`count` vanished and the demo produced `final: 0`. Fixed by splitting the two intents: `dynamic()` stays
+permissive even with reducers, and the Python builder (plus `prebuilt`) now uses the new
+`StateSchema::declared_channels()`, which keeps only declared keys. `drops_undeclared()` additionally requires at
+least one declared channel, so `StateGraph({}, input_schema=[...], output_schema=[...])` keeps its node writes.
+Guarded by `tests/schema_layers.rs` (three Rust tests).
+
+Suite is 699 tests, parity 101/101, examples 10/10 (these two were silently failing before), clippy and Rust tests
+clean; the suite was run repeatedly to confirm the new timing-sensitive tests are stable.

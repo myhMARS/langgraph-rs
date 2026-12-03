@@ -100,3 +100,10 @@ def _register_native_hooks() -> None:
 
 
 _register_native_hooks()
+
+# `GraphDrained` lives in `errors` (as in LangGraph). The native module also defines one; keep a
+# single class so `except GraphDrained` works whichever spelling was imported.
+try:  # pragma: no cover - the shim is always present at runtime
+    from .errors import GraphDrained as GraphDrained  # noqa: F401
+except Exception:  # pragma: no cover - defensive
+    pass

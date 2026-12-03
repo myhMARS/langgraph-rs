@@ -650,6 +650,15 @@ class _LiveIterator:
             except StopIteration:
                 self._finish()
                 return False
+            except RuntimeError as error:
+                # The live worker reports failures as messages; a drain must keep its type (and the
+                # reason, which `GraphDrained` formats itself) so `except GraphDrained` works here.
+                reason = getattr(self._control, "drain_reason", None)
+                if reason:
+                    from ..errors import GraphDrained
+
+                    raise GraphDrained(reason) from None
+                raise
             if part is not None:
                 if self._wrap_namespaces and not _is_namespaced(part):
                     part = ((), part)

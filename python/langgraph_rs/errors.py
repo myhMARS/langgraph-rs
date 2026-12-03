@@ -224,6 +224,7 @@ def _register_native_error_classes() -> None:
                 "EmptyInputError": EmptyInputError,
                 "EmptyChannelError": EmptyChannelError,
                 "TaskNotFound": TaskNotFound,
+                "GraphDrained": GraphDrained,
             }
         )
     except Exception:  # pragma: no cover - defensive
@@ -231,3 +232,13 @@ def _register_native_error_classes() -> None:
 
 
 _register_native_error_classes()
+
+# LangGraph exposes `GraphDrained` only under `errors`; the extension also had a native class of
+# that name. Point the top-level attribute at this one so `except GraphDrained` catches either
+# spelling, and `.reason` stays available.
+try:  # pragma: no cover - the extension is always present at runtime
+    from . import langgraph_rs as _native_module
+
+    _native_module.GraphDrained = GraphDrained
+except Exception:  # pragma: no cover - defensive
+    pass

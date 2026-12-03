@@ -51,7 +51,7 @@ class CooperativeStopTest(unittest.TestCase):
     """Walking away from a stream, or requesting a drain, stops the run at a boundary."""
 
     @staticmethod
-    def _app(slow_nodes=(), delay=0.3):
+    def _app(slow_nodes=(), delay=0.6):
         """n1 -> n2 -> n3, with `slow_nodes` sleeping so the run cannot finish instantly."""
         import time
 
@@ -84,7 +84,7 @@ class CooperativeStopTest(unittest.TestCase):
         stream = app.stream({"value": 0}, config, stream_mode="updates")
         next(iter(stream))
         stream.close()
-        time.sleep(1.2)
+        time.sleep(2.0)
         self.assertIn("n1", ran)
         self.assertNotIn("n3", ran)
         snapshot = app.get_state(config)
@@ -115,3 +115,48 @@ class CooperativeStopTest(unittest.TestCase):
         snapshot = app.get_state(config)
         self.assertIn("n1", ran)
         self.assertEqual(snapshot["next"], ("n2",))
+
+class PreRunDrainTest(unittest.TestCase):
+    """A drain requested before the first superstep still stores LangGraph's input checkpoint."""
+
+    @staticmethod
+    def _app():
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("n1", lambda state: {"value": 1})
+        graph.add_node("n2", lambda state: {"value": 2})
+        graph.add_edge(langgraph_rs.START, "n1")
+        graph.add_edge("n1", "n2")
+        graph.add_edge("n2", langgraph_rs.END)
+        return graph.compile(checkpointer=langgraph_rs.InMemorySaver())
+
+    def test_input_checkpoint_is_written_and_resumable(self):
+        from langgraph_rs.errors import GraphDrained
+
+        app = self._app()
+        config = {"configurable": {"thread_id": "pre-drain"}}
+        control = langgraph_rs.RunControl()
+        control.request_drain("pre")
+        with self.assertRaises(GraphDrained) as raised:
+            app.invoke({"value": 0}, config, control=control)
+        self.assertEqual(str(raised.exception), "Graph drained: pre")
+        self.assertEqual(raised.exception.reason, "pre")
+        snapshot = app.get_state(config)
+        self.assertEqual(snapshot["next"], ("__start__",))
+        rows = list(app.get_state_history(config))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0].metadata or {}).get("source"), "input")
+        # The submitted input survived, so the thread can still run.
+        self.assertEqual(app.invoke(None, config), {"value": 2})
+
+    def test_stream_reports_graph_drained(self):
+        from langgraph_rs.errors import GraphDrained
+
+        app = self._app()
+        config = {"configurable": {"thread_id": "pre-drain-stream"}}
+        control = langgraph_rs.RunControl()
+        control.request_drain("pre")
+        with self.assertRaises(GraphDrained) as raised:
+            list(app.stream({"value": 0}, config, stream_mode="updates", control=control))
+        self.assertEqual(raised.exception.reason, "pre")
+        self.assertEqual(app.get_state(config)["next"], ("__start__",))
+

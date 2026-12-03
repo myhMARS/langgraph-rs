@@ -207,17 +207,24 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         tasks = backend.entry_tasks(&state)?;
         expanded_entry = true;
     }
-    if let Some(control) = config.control.as_ref()
-        && let Some(reason) = control.drain_reason()
-    {
-        // LangGraph reports a requested drain as `GraphDrained`, before the first step. (It also
-        // checkpoints the submitted input; ours reports the drain first — see the audit notes.)
-        return Err(crate::_internal::error::Error::Drained { reason });
-    }
-    if config
+    // A drain requested before the first superstep still writes LangGraph's `source="input"`
+    // checkpoint, so the thread stays resumable; the drain is reported once that row is stored.
+    let early_drain = config
         .control
         .as_ref()
-        .is_some_and(crate::RunControl::is_aborted)
+        .and_then(|control| control.drain_reason());
+    if early_drain.is_some() && !fresh {
+        // Resuming a thread with a pending drain changes nothing: report it straight away.
+        return Err(crate::_internal::error::Error::Drained {
+            reason: early_drain.unwrap_or_default(),
+        });
+    }
+    // `request_drain` also sets the abort flag, so only honour a plain abort here.
+    if early_drain.is_none()
+        && config
+            .control
+            .as_ref()
+            .is_some_and(crate::RunControl::is_aborted)
     {
         return Err(Error::other("run aborted by RunControl"));
     }
@@ -272,11 +279,15 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
             raw_input.as_ref(),
             durability != crate::graph::Durability::Exit,
             checkpoint_emit,
+            early_drain.is_some(),
             sink,
         )
         .await?;
         step = base_step;
         pause_force_new = force_new;
+    }
+    if let Some(reason) = early_drain {
+        return Err(crate::_internal::error::Error::Drained { reason });
     }
     // Task ids are hashed from the checkpoint the tick starts from (LangGraph v4 scheme).
     crate::pregel::scheduling::assign_v4_ids(

@@ -63,8 +63,11 @@ ctl.request_drain("用户点了停止")      # 在下一个 superstep 边界停�
 **3. 取消 await** —— 保持与 LG 一致：抛 `CancelledError`，并**丢弃**在飞的 superstep（恢复时该节点重跑）。
 想要"优雅取消"时，请先 `request_drain(...)` 再取消。
 
-注意：若 drain 在第一个 superstep 之前就到达，运行会直接抛 `GraphDrained` 且不写检查点
-（LG 会先写一行输入检查点，这是已知差异）。
+若 drain 在第一个 superstep 之前到达，运行会先写入 LangGraph 的 `source="input"` 检查点
+（`next=("__start__",)`），再抛 `GraphDrained` —— 线程因此仍可 `invoke(None)` 续跑，与 LG 一致。
+
+`GraphDrained` 只有**一个**类：`langgraph_rs.errors.GraphDrained`（`langgraph_rs.GraphDrained` 是同一个对象），
+带 `.reason`，`invoke`/`stream`/`astream` 抛的都是它。
 
 ### 未复现的记录
 

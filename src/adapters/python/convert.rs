@@ -516,10 +516,14 @@ pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
         }
         // LangGraph reports the recursion budget as `GraphRecursionError(RecursionError)` with a
         // fixed message shape that includes the troubleshooting link.
-        // LangGraph's message is `Graph drained: <reason>`.
-        Error::Drained { reason } => {
-            PyErr::new::<GraphDrained, _>(format!("Graph drained: {reason}"))
-        }
+        // LangGraph's `errors.GraphDrained` formats the message itself (`Graph drained: <reason>`).
+        Error::Drained { reason } => match error_class(py, "GraphDrained") {
+            Some(class) => match class.bind(py).call1((reason.clone(),)) {
+                Ok(error) => PyErr::from_value(error),
+                Err(error) => error,
+            },
+            None => PyErr::new::<GraphDrained, _>(format!("Graph drained: {reason}")),
+        },
         Error::RecursionLimit(limit) => PyErr::new::<GraphRecursionError, _>(format!(
             "Recursion limit of {limit} reached without hitting a stop condition. \
              You can increase the limit by setting the `recursion_limit` config key.\n\
@@ -924,7 +928,7 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
     })?.clone();
 
     let kernel = Kernel::builtin();
-    let mut out = StateSchema::dynamic();
+    let mut out = StateSchema::declared_channels();
     for (key, spec) in dict.iter() {
         let name: String = key.extract()?;
         // A channel that implements its own merge arrives wrapped by the Python builder as
