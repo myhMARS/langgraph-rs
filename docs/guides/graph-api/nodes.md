@@ -59,8 +59,10 @@ opt-in per exception type.
 ## Timeouts
 
 `timeout=` accepts seconds, a `timedelta` or a `TimeoutPolicy(run_timeout=..., idle_timeout=...)`.
-Timeouts are only supported for **async** nodes: a synchronous node runs on a worker thread that
-cannot be interrupted, so `compile()` rejects the combination instead of silently abandoning work.
+!!! warning "Timeouts are async-only"
+
+    A synchronous node runs on a worker thread that cannot be interrupted, so `compile()` rejects a
+    timeout on a sync node instead of silently abandoning work.
 
 ```python
 import asyncio

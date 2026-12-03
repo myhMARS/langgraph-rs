@@ -57,8 +57,9 @@ print(graph.compile().invoke({"n": 0}))          # {'n': 3}
 ## 超时
 
 `timeout=` 接受秒数、`timedelta` 或 `TimeoutPolicy(run_timeout=..., idle_timeout=...)`。
-超时只支持**异步**节点：同步节点跑在无法中断的工作线程上，因此 `compile()` 会直接拒绝这种组合，
-而不是悄悄把任务丢在一边。
+!!! warning "超时只对异步节点有效"
+
+    同步节点跑在无法中断的工作线程上，因此 `compile()` 会直接拒绝这种组合，而不是悄悄把任务丢在一边。
 
 ```python
 import asyncio

@@ -17,14 +17,16 @@ cargo add langgraph-rs serde --features serde/derive
 cargo add serde_json
 ```
 
-For the Python bindings, build the extension in release mode and assemble the package (details in
-[Installation](installation.md)):
+!!! note "Python needs a release build"
 
-```powershell
-cargo build --release --features "python python-async sqlite redis msgpack"
-python python/build_package.py --release
-$env:PYTHONPATH = "<repo>\target\python"
-```
+    Build the extension in release mode and assemble the package (details in
+    [Installation](installation.md)):
+
+    ```powershell
+    cargo build --release --features "python python-async sqlite redis msgpack"
+    python python/build_package.py --release
+    $env:PYTHONPATH = "<repo>\target\python"
+    ```
 
 ## 1. Define the state
 

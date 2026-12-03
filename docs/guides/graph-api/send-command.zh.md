@@ -32,17 +32,23 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 11}
 ```python
 import langgraph_rs as lg
 
-graph = lg.StateGraph({"items": "append"})
+graph = lg.StateGraph({"items": "append"})            # (1)!
 graph.add_node("src", lambda state: {})
 graph.add_node("w", lambda state: {"items": [state["i"]]})
-graph.add_conditional_edges("src", lambda state: [lg.Send("w", {"i": i}) for i in range(3)])
+graph.add_conditional_edges(                          # (2)!
+    "src", lambda state: [lg.Send("w", {"i": i}) for i in range(3)]
+)
 graph.add_edge(lg.START, "src")
 
 print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 ```
 
-扇出任务并行执行，写入经 reducer 合并，所以最终列表顺序由 reducer 决定、而不是完成顺序。
-`stream_mode="tasks"` 能看到每个任务的开始与结束。
+1. 一个 super-step 里被多个工作者写的通道需要 reducer；`append` 负责拼接。
+2. 路由器为每个元素返回一个 `Send`。每个携带 `{"i": i}`，它就是该工作者的状态。
+
+!!! note "顺序由 reducer 决定，不是完成顺序"
+
+    扇出任务并行执行，写入经 reducer 合并。`stream_mode="tasks"` 能看到每个任务的开始与结束。
 
 ## 循环与递归上限
 

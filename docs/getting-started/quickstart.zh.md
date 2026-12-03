@@ -16,7 +16,9 @@ cargo add langgraph-rs serde --features serde/derive
 cargo add serde_json
 ```
 
-Python 绑定需要 release 构建并组装成包（细节见[安装](installation.md)）：
+!!! note "Python 绑定要先构建 release 版"
+
+    扩展以 **release** 模式构建，再组装成可导入的包（细节见[安装](installation.md)）。
 
 ```powershell
 cargo build --release --features "python python-async sqlite redis msgpack"

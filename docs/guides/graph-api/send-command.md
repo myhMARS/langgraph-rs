@@ -34,17 +34,23 @@ a subgraph.
 ```python
 import langgraph_rs as lg
 
-graph = lg.StateGraph({"items": "append"})
+graph = lg.StateGraph({"items": "append"})            # (1)!
 graph.add_node("src", lambda state: {})
 graph.add_node("w", lambda state: {"items": [state["i"]]})
-graph.add_conditional_edges("src", lambda state: [lg.Send("w", {"i": i}) for i in range(3)])
+graph.add_conditional_edges(                          # (2)!
+    "src", lambda state: [lg.Send("w", {"i": i}) for i in range(3)]
+)
 graph.add_edge(lg.START, "src")
 
 print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 ```
 
-The fan-out tasks run in parallel and their writes merge through the reducers, so the order in the
-final list is the reducer's order, not the completion order. `stream_mode="tasks"` reports each
+1. A channel written by several workers in one super-step needs a reducer; `append` concatenates.
+2. The router returns one `Send` per item. Each carries `{"i": i}`, which becomes that worker's state.
+
+!!! note "Order is the reducer's, not completion order"
+
+    The fan-out tasks run in parallel and their writes merge through the reducers. `stream_mode="tasks"` reports each
 task's start and end.
 
 ## Loops and the recursion limit
