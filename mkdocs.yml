@@ -80,9 +80,11 @@ plugins:
             Build sequences, branches, and loops: 组合顺序、分支与循环
             Use Send and Command: 使用 Send 与 Command
             Configure nodes: 配置节点
+            Visualize your graph: 可视化你的图
             Functional API: Functional API
             Persistence: 持久化
-            Memory: 记忆
+            Checkpointers: Checkpointers
+            Stores: Stores
             Interrupts: 中断
             Streaming: 流式输出
             Subgraphs: 子图
@@ -113,9 +115,12 @@ nav:
       - Build sequences, branches, and loops: guides/graph-api/control-flow.md
       - Use Send and Command: guides/graph-api/send-command.md
       - Configure nodes: guides/graph-api/nodes.md
+      - Visualize your graph: guides/graph-api/visualize.md
   - Functional API: guides/functional-api.md
-  - Persistence: guides/persistence.md
-  - Memory: guides/store.md
+  - Persistence:
+      - Overview: guides/persistence/index.md
+      - Checkpointers: guides/persistence/checkpointers.md
+      - Stores: guides/persistence/stores.md
   - Interrupts: guides/interrupts.md
   - Streaming: guides/streaming.md
   - Subgraphs: guides/subgraphs.md

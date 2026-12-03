@@ -91,10 +91,10 @@ A subgraph gets its own namespace, so its checkpoints can be inspected and forke
 
 When you only need to change the state and continue forward, `update_state(config, values,
 as_node=...)` writes a new checkpoint instead of branching from an old one. The full thread
-mechanics are in [Persistence](persistence.md).
+mechanics are in [Persistence](persistence/index.md).
 
 ## Next steps
 
-- [Persistence](persistence.md) — threads, savers and durability.
+- [Persistence](persistence/index.md) — threads, savers and durability.
 - [Interrupts](interrupts.md) — what a paused checkpoint contains.
 - [Examples](../examples/index.md) — the history/time-travel snippet.

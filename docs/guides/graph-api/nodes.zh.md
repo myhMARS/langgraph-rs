@@ -131,5 +131,5 @@ print(app.invoke({"n": 0}), seen["n"])           # {'n': 1} 1 —— 命中缓�
 ## 下一步
 
 - [组合顺序、分支与循环](control-flow.md) —— 节点如何被连接。
-- [持久化](../persistence.md) —— 把结果存成检查点。
+- [持久化](../persistence/index.md) —— 把结果存成检查点。
 - [协作式停止](../cooperative-stop.md) —— 从节点内部停下运行。

@@ -139,6 +139,6 @@ With `subgraphs=True`, a pause emits two chunks: the inner namespace and the par
 
 ## Next steps
 
-- [Persistence](persistence.md) — which savers can hold a paused thread.
+- [Persistence](persistence/index.md) — which savers can hold a paused thread.
 - [Examples §4](../examples/index.md) — the minimal interrupt snippet.
 - [Compatibility](../compatibility.md) — pause ordering and static breakpoint details.

@@ -88,10 +88,10 @@ print(len(list(app.get_state_history(config)))) # 两条分支都保留
 ## 不改历史、只改状态
 
 如果只是想改状态并继续向前，用 `update_state(config, values, as_node=...)` 写一个新的检查点即可，不需要
-从旧点分叉。完整的线程机制见[持久化](persistence.md)。
+从旧点分叉。完整的线程机制见[持久化](persistence/index.md)。
 
 ## 下一步
 
-- [持久化](persistence.md) —— 线程、saver 与持久化强度。
+- [持久化](persistence/index.md) —— 线程、saver 与持久化强度。
 - [中断与恢复](interrupts.md) —— 暂停的检查点里有什么。
 - [示例](../examples/index.md) —— 历史/时间旅行片段。

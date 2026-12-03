@@ -135,5 +135,5 @@ print(app.invoke({"n": 0}), seen["n"])           # {'n': 1} 1 — served from th
 ## Next steps
 
 - [Build sequences, branches, and loops](control-flow.md) — how nodes are wired.
-- [Persistence](../persistence.md) — checkpoint the results.
+- [Persistence](../persistence/index.md) — checkpoint the results.
 - [Cooperative stop](../cooperative-stop.md) — stopping from inside a node.

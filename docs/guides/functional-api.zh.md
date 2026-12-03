@@ -114,4 +114,4 @@ Functional API 接近但不完全相同 —— 见[兼容性](../compatibility.m
 
 - [Graph API](graph-api/index.md) —— 同一运行时的显式图形式。
 - [中断](interrupts.md) —— 与节点共享的暂停语义。
-- [持久化](persistence.md) —— 线程与 saver。
+- [持久化](persistence/index.md) —— 线程与 saver。

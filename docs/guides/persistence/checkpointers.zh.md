@@ -1,28 +1,7 @@
-# 持久化与检查点
+# Checkpointers
 
-检查点让一次运行变得可查询、可恢复、可回溯。没有检查点时图是无状态的：`interrupt()` 无处暂停，
-`get_state` 也没东西可读。
-
-## 选择 saver
-
-| Saver | 存储位置 | 说明 |
-|---|---|---|
-| `InMemorySaver` | 进程内存 | 测试与演示；进程退出即消失 |
-| `SqliteSaver(path)` | 单个文件 | `SqliteSaver.from_conn_string(path)` 可作上下文管理器 |
-| `RedisSaver(url)` | Redis | 跨进程共享；异步图用 `AsyncRedisSaver` |
-| `PostgresSaver(url)` | Postgres | 跨进程共享；异步图用 `AsyncPostgresSaver` |
-
-```python
-import langgraph_rs as lg
-
-graph = lg.StateGraph({"value": "last_value"})
-graph.add_node("inc", lambda state: {"value": state["value"] + 1})
-graph.add_edge(lg.START, "inc")
-graph.add_edge("inc", lg.END)
-
-compiled = graph.compile(checkpointer=lg.InMemorySaver())
-print(compiled.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))   # {'value': 1}
-```
+checkpointer 让一次运行变得可查询、可恢复、可回溯。每个产生了检查点的 super-step 都属于某个线程，
+线程由 `thread_id` 寻址。
 
 ## 线程
 
@@ -70,7 +49,7 @@ print(snapshot.interrupts)              # 未暂停时为 ()
 
 ## 历史与时间旅行
 
-每个检查点都可寻址，因此线程可以被查看、重放或分叉 —— 见[时间旅行](time-travel.md)里的
+每个检查点都可寻址，因此线程可以被查看、重放或分叉 —— 见[时间旅行](../time-travel.md)里的
 `get_state_history`、重放与分叉。
 
 ## 编辑状态
@@ -124,6 +103,7 @@ print(len(list(compiled.get_state_history(config))))              # 3 行：输�
 
 ## 下一步
 
-- [中断与恢复](interrupts.md) —— 暂停的检查点长什么样。
-- [时间旅行](time-travel.md) —— 历史、重放与分叉。
-- [示例 §6](../examples/index.md) —— 历史片段。
+- [中断](../interrupts.md) —— 暂停的检查点长什么样。
+- [时间旅行](../time-travel.md) —— 历史、重放与分叉。
+- [Stores](stores.md) —— 比线程活得更久的数据。
+- [示例 §6](../../examples/index.md) —— 历史片段。

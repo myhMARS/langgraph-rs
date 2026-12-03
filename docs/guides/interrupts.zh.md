@@ -135,6 +135,6 @@ print(snapshot.values)     # 暂停时的状态
 
 ## 下一步
 
-- [持久化](persistence.md) —— 哪些 saver 能保存暂停的线程。
+- [持久化](persistence/index.md) —— 哪些 saver 能保存暂停的线程。
 - [示例 §4](../examples/index.md) —— 最小中断片段。
 - [兼容性](../compatibility.md) —— 暂停顺序与静态断点的细节。

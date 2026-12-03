@@ -132,6 +132,6 @@ rather than state.
 
 ## Next steps
 
-- [Persistence](persistence.md) — the checkpoint side of streaming.
+- [Persistence](persistence/index.md) — the checkpoint side of streaming.
 - [Examples §5](../examples/index.md) — streaming snippets.
 - [Compatibility](../compatibility.md) — chunk ordering details.

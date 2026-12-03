@@ -97,5 +97,5 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ## 下一步
 
 - [中断与恢复](interrupts.md) —— 嵌套中断继承的暂停语义。
-- [持久化](persistence.md) —— 历史里的检查点命名空间。
+- [持久化](persistence/index.md) —— 历史里的检查点命名空间。
 - [架构](../architecture.md) —— 父图如何驱动子图的循环。

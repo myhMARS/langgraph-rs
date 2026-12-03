@@ -1,4 +1,4 @@
-# 记忆（Memory）
+# Stores
 
 检查点保存的是**一个线程**的状态；store 保存的是跨线程、跨运行的数据 —— 用户画像、缓存、学到的事实。
 store 是按命名空间组织的键值文档，支持过滤与分页。
@@ -80,6 +80,6 @@ print(store.get(("a", "b"), "k1"))                       # None
 
 ## 下一步
 
-- [持久化](persistence.md) —— 按线程的那一侧。
-- [示例 §8](../examples/index.md) —— 节点内使用 store。
-- [兼容性](../compatibility.md) —— 唯一的差异（`runtime.store` 是桥接对象）。
+- [持久化](index.md) —— 按线程的那一侧。
+- [示例 §8](../../examples/index.md) —— 节点内使用 store。
+- [兼容性](../../compatibility.md) —— 唯一的差异（`runtime.store` 是桥接对象）。

@@ -52,6 +52,6 @@ print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 - [配置节点](nodes.md) —— 重试、超时与缓存。
 - [子图](../subgraphs.md) —— 把编译好的图当作节点。
 
-- [持久化](../persistence.md) —— 把每个 super-step 的产物存下来。
+- [持久化](../persistence/index.md) —— 把每个 super-step 的产物存下来。
 - [中断与恢复](../interrupts.md) —— 在 super-step 之间暂停，带着答案继续。
 - [子图](../subgraphs.md) —— 把编译好的图当作节点。

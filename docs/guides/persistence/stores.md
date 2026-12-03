@@ -1,4 +1,4 @@
-# Memory
+# Stores
 
 A checkpointer keeps the state of one thread; a **store** keeps data across threads and runs —
 profiles, caches, learned facts. Stores are namespaced key/value documents with optional filtering.
@@ -80,6 +80,6 @@ it with `current_runtime().store`, or `get_store()` outside a node.
 
 ## Next steps
 
-- [Persistence](persistence.md) — the per-thread side.
-- [Examples §8](../examples/index.md) — store in a node.
-- [Compatibility](../compatibility.md) — the one difference (`runtime.store` is a bridge object).
+- [Persistence](index.md) — the per-thread side.
+- [Examples §8](../../examples/index.md) — store in a node.
+- [Compatibility](../../compatibility.md) — the one difference (`runtime.store` is a bridge object).

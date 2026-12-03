@@ -1,0 +1,73 @@
+# Visualize your graph
+
+`get_graph()` returns the static structure — node names, edges and branches — without running
+anything. From it you can render Mermaid text, a PNG, or a DOT file.
+
+## Structure
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("bump", lambda state: {"n": state["n"] + 1})
+graph.add_node("double", lambda state: {"n": state["n"] * 2})
+graph.add_edge(lg.START, "bump")
+graph.add_conditional_edges("bump", lambda state: "double" if state["n"] < 3 else lg.END)
+graph.add_edge("double", lg.END)
+
+app = graph.compile()
+structure = app.get_graph()
+print(sorted(structure.nodes))
+# ['__end__', '__start__', 'bump', 'double']
+```
+
+## Mermaid
+
+`draw_mermaid()` returns the diagram LangGraph's `draw_mermaid()` produces, so it can be pasted into
+any Mermaid renderer (GitHub, Notion, a docs page):
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("bump", lambda state: {"n": state["n"] + 1})
+graph.add_node("double", lambda state: {"n": state["n"] * 2})
+graph.add_edge(lg.START, "bump")
+graph.add_conditional_edges("bump", lambda state: "double" if state["n"] < 3 else lg.END)
+graph.add_edge("double", lg.END)
+
+mermaid = graph.compile().get_graph().draw_mermaid()
+print(mermaid.splitlines()[0])          # ---
+print("graph TD;" in mermaid)            # True
+print("bump" in mermaid and "double" in mermaid)   # True
+```
+
+The rendering lists every node and the static edges between them. Conditional edges appear only where
+they resolve to a single destination, exactly like LangGraph's renderer.
+
+## PNG and DOT
+
+`draw_png()` needs Graphviz's `dot` on `PATH`; without it the call fails with a message naming the
+missing program. `draw_dot()` returns the DOT source if you want to render it yourself.
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("bump", lambda state: {"n": state["n"] + 1})
+graph.add_edge(lg.START, "bump")
+graph.add_edge("bump", lg.END)
+app = graph.compile()
+
+print(hasattr(app, "draw_png"), hasattr(app, "draw_dot"))   # True True
+```
+
+## Subgraphs
+
+`get_subgraphs()` lists the compiled subgraphs a graph embeds, so a diagram can be built recursively.
+
+## Next steps
+
+- [Configure nodes](nodes.md) — retries, timeouts, caching.
+- [Subgraphs](../subgraphs.md) — a compiled graph as a node.
+- [Architecture](../../architecture.md) — what the structure means at runtime.

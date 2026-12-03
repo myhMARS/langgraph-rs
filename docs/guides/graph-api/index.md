@@ -44,4 +44,4 @@ parallel on the first super-step. `add_conditional_edges(START, router)` picks t
 
 - [Define and update state](state.md) — start with the shape of the state.
 - [Build sequences, branches, and loops](control-flow.md) — then the control flow.
-- [Persistence](../persistence.md) — checkpoint what each super-step produced.
+- [Persistence](../persistence/index.md) — checkpoint what each super-step produced.

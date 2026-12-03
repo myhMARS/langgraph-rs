@@ -56,6 +56,6 @@ step budget is exhausted, reporting the state it reached. Raise the budget per r
 - [Configure nodes](nodes.md) — retries, timeouts and caching.
 - [Subgraphs](../subgraphs.md) — a compiled graph as a node.
 
-- [Persistence](../persistence.md) — checkpoint what each super-step produced.
+- [Persistence](../persistence/index.md) — checkpoint what each super-step produced.
 - [Interrupts](../interrupts.md) — pause between super-steps and resume with the answer.
 - [Subgraphs](../subgraphs.md) — use a compiled graph as a node.

@@ -1,28 +1,8 @@
-# Persistence and checkpoints
+# Checkpointers
 
-A checkpointer turns a run into something that can be inspected, resumed and rewound. Without one a
-graph is stateless: `interrupt()` has nowhere to pause and `get_state` has nothing to read.
-
-## Choosing a saver
-
-| Saver | Where | Notes |
-|---|---|---|
-| `InMemorySaver` | process memory | Tests and demos; gone when the process exits |
-| `SqliteSaver(path)` | one file | `SqliteSaver.from_conn_string(path)` works as a context manager |
-| `RedisSaver(url)` | Redis | Shared between processes; `AsyncRedisSaver` for async graphs |
-| `PostgresSaver(url)` | Postgres | Shared between processes; `AsyncPostgresSaver` for async graphs |
-
-```python
-import langgraph_rs as lg
-
-graph = lg.StateGraph({"value": "last_value"})
-graph.add_node("inc", lambda state: {"value": state["value"] + 1})
-graph.add_edge(lg.START, "inc")
-graph.add_edge("inc", lg.END)
-
-compiled = graph.compile(checkpointer=lg.InMemorySaver())
-print(compiled.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))   # {'value': 1}
-```
+A checkpointer turns a run into something that can be inspected, resumed and rewound. Every
+super-step that produced a checkpoint belongs to a thread, and the thread is addressed by
+`thread_id`.
 
 ## Threads
 
@@ -72,7 +52,7 @@ print(snapshot.interrupts)              # () unless the run is paused
 ## History and time travel
 
 Every checkpoint is addressable, so a thread can be inspected, replayed or branched from — see
-[Time travel](time-travel.md) for `get_state_history`, replay and fork.
+[Time travel](../time-travel.md) for `get_state_history`, replay and fork.
 
 ## Editing state
 
@@ -127,6 +107,7 @@ print(len(list(compiled.get_state_history(config))))              # 3 rows: inpu
 
 ## Next steps
 
-- [Interrupts](interrupts.md) — what a paused checkpoint looks like.
-- [Time travel](time-travel.md) — history, replay and forks.
-- [Examples §6](../examples/index.md) — the history snippet.
+- [Interrupts](../interrupts.md) — what a paused checkpoint looks like.
+- [Time travel](../time-travel.md) — history, replay and forks.
+- [Stores](stores.md) — data that outlives a thread.
+- [Examples §6](../../examples/index.md) — the history snippet.

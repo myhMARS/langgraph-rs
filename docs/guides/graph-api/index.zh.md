@@ -42,4 +42,4 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 1}
 
 - [定义与更新状态](state.md) —— 先从状态的形状开始。
 - [组合顺序、分支与循环](control-flow.md) —— 然后是控制流。
-- [持久化](../persistence.md) —— 把每个 super-step 的产物存下来。
+- [持久化](../persistence/index.md) —— 把每个 super-step 的产物存下来。

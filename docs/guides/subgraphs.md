@@ -100,5 +100,5 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ## Next steps
 
 - [Interrupts](interrupts.md) — the pause semantics a nested interrupt inherits.
-- [Persistence](persistence.md) — checkpoint namespaces in history.
+- [Persistence](persistence/index.md) — checkpoint namespaces in history.
 - [Architecture](../architecture.md) — how the parent drives a child's loop.

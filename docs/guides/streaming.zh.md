@@ -128,6 +128,6 @@ asyncio.run(main())
 
 ## 下一步
 
-- [持久化](persistence.md) —— 流式背后的检查点机制。
+- [持久化](persistence/index.md) —— 流式背后的检查点机制。
 - [示例 §5](../examples/index.md) —— 流式片段。
 - [兼容性](../compatibility.md) —— 块顺序的细节。

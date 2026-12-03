@@ -186,7 +186,7 @@ Python 侧通过 `__usage__` 返回键与 `compiled.run(...)["report"]` 暴露�
 
 `SqliteSaver` / `RedisSaver` / `PostgresSaver` 把 JSON 检查点按线程索引存放，支持 `latest` / `history` /
 `prune_thread` / `delete_thread`；异步侧对应 `AsyncRedisSaver` / `AsyncPostgresSaver`（SQLite 通过
-`BlockingSaver` 包装）。与 LangGraph 的互通见[持久化](guides/persistence.md)。
+`BlockingSaver` 包装）。与 LangGraph 的互通见[持久化](guides/persistence/index.md)。
 
 ## 扩展点
 
