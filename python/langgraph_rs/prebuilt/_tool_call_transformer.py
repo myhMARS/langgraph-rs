@@ -28,19 +28,22 @@ def _is_serialized_tool_message(value: Any) -> bool:
 
 
 def _normalize_tool_output(output: Any) -> Any:
-    """Unwrap a tool message / its serialized form down to the content payload."""
-    try:  # a real `ToolMessage` when langchain-core is installed
-        from langchain_core.messages import ToolMessage
+    """Expose the terminal payload as LangGraph does.
 
-        if isinstance(output, ToolMessage):
-            return output.content
-    except Exception:  # pragma: no cover - langchain-core absent
-        pass
-    if _is_serialized_tool_message(output):
-        kwargs = output.get("kwargs")
-        if isinstance(kwargs, dict):
-            return kwargs.get("content")
+    `tool-finished` carries the ``ToolMessage``: a real message is passed through, a message-shaped
+    dict (ours, or LangChain's serialized form) is rehydrated, and anything else is returned as-is.
+    """
+    from ..graph._tool_events import _message_from_dict
+
+    if isinstance(output, dict):
+        if output.get("role") == "tool":
+            return _message_from_dict(output)
+        if _is_serialized_tool_message(output):
+            kwargs = output.get("kwargs")
+            if isinstance(kwargs, dict):
+                return _message_from_dict({"role": "tool", **kwargs})
     return output
+
 
 
 class ToolCallTransformer(StreamTransformer):

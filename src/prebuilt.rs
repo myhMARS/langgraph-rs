@@ -124,6 +124,42 @@ impl std::fmt::Debug for ToolNode {
     }
 }
 
+/// A UUID-shaped id for a tool message, like the ones `langchain_core` generates.
+///
+/// `ToolMessage`s created by LangGraph carry an id, and the `tools` stream event exposes the same
+/// message object. Generating it here keeps the state message and the streamed event identical.
+fn new_message_id(seed: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let sequence = COUNTER.fetch_add(1, Ordering::Relaxed);
+    let millis = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis() as u64)
+        .unwrap_or_default();
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    seed.hash(&mut hasher);
+    millis.hash(&mut hasher);
+    sequence.hash(&mut hasher);
+    let tail = hasher.finish();
+    // 32 hex digits in the UUID grouping: 8-4-4-4-12.
+    let hex = format!(
+        "{:08x}{:08x}{:08x}{:08x}",
+        millis & 0xffff_ffff,
+        (sequence as u32) ^ (std::process::id() << 8),
+        (tail >> 32) & 0xffff_ffff,
+        tail & 0xffff_ffff
+    );
+    format!(
+        "{}-{}-{}-{}-{}",
+        &hex[0..8],
+        &hex[8..12],
+        &hex[12..16],
+        &hex[16..20],
+        &hex[20..32]
+    )
+}
+
 impl ToolNode {
     /// Build a tool node from tool definitions.
     pub fn new<I>(tools: I) -> Self
@@ -231,24 +267,9 @@ impl ToolNode {
                 ),
             };
             let errored = failed.is_some();
-            match failed {
-                Some(message) => {
-                    let _ = crate::runtime::context::push_tool_event(json!({
-                        "event": "tool-error",
-                        "tool_call_id": id,
-                        "message": message,
-                    }));
-                }
-                None => {
-                    let _ = crate::runtime::context::push_tool_event(json!({
-                        "event": "tool-finished",
-                        "tool_call_id": id,
-                        "output": content,
-                    }));
-                }
-            }
             let mut message = json!({
                 "role": "tool",
+                "id": new_message_id(&format!("{name}:{id}")),
                 "tool_call_id": id,
                 "name": name,
                 "content": content,
@@ -256,6 +277,24 @@ impl ToolNode {
             if errored {
                 // LangGraph marks a failed tool call on the `ToolMessage`.
                 message["status"] = Value::String("error".to_string());
+            }
+            // LangGraph's `tool-finished` payload carries the `ToolMessage` itself, not the raw
+            // return value, so emit the same message the state receives.
+            match failed {
+                Some(message_) => {
+                    let _ = crate::runtime::context::push_tool_event(json!({
+                        "event": "tool-error",
+                        "tool_call_id": id,
+                        "message": message_,
+                    }));
+                }
+                None => {
+                    let _ = crate::runtime::context::push_tool_event(json!({
+                        "event": "tool-finished",
+                        "tool_call_id": id,
+                        "output": message,
+                    }));
+                }
             }
             results.push(message);
         }

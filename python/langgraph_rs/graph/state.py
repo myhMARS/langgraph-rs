@@ -1190,12 +1190,17 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                     modes,
                 )
             if live is not None:
-                # Lifecycle events are recorded during the run, so they are drained once it ends.
-                return _LiveIterator(
+                iterator = _LiveIterator(
                     live,
                     lambda: _dispatch_lifecycle(self._inner, config),
                     control=control,
                 )
+                # `tools` payloads need rehydration; every other mode keeps the iterator as-is.
+                if "tools" in mode_list or modes == "tools":
+                    from ._tool_events import map_chunks as _tool_chunks
+
+                    return _tool_chunks(iterator, modes)
+                return iterator
         if self._root_state:
             from ._root import wrap_input
 
@@ -1212,7 +1217,11 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         if self._root_state:
             from ._root import map_chunks
 
-            return map_chunks(chunks, modes)
+            chunks = map_chunks(chunks, modes)
+        if "tools" in mode_list or modes == "tools":
+            from ._tool_events import map_chunks as _tool_chunks
+
+            return _tool_chunks(chunks, modes)
         return chunks
 
     async def astream(
@@ -1230,8 +1239,15 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             from ..stream import AsyncStream
 
             _dispatch_lifecycle(self._inner, config)
+            requested = call.get("stream_mode")
+            wants_tools = requested == "tools" or (
+                isinstance(requested, (list, tuple)) and "tools" in requested
+            )
+            multi = isinstance(requested, (list, tuple))
+            from ._tool_events import _maybe_convert
+
             async for chunk in AsyncStream(stream):
-                yield chunk
+                yield _maybe_convert(chunk, multi) if wants_tools else chunk
             return
         # Async generator over the synchronous stream. Every `next()` hops to a worker thread:
         # iterating the live stream on the loop thread would freeze the process and make the

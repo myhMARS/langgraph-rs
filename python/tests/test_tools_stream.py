@@ -72,7 +72,8 @@ class ToolsStreamTest(unittest.TestCase):
         self.assertEqual(events, ["tool-started", "tool-finished"])
         self.assertEqual(parts[0]["data"]["tool_call_id"], "call_1")
         self.assertEqual(parts[0]["data"]["tool_name"], "add")
-        self.assertEqual(parts[1]["data"]["output"], "3")
+        # LangGraph 1.2.25 puts the `ToolMessage` on `tool-finished`, not the raw value.
+        self.assertEqual(parts[1]["data"]["output"].content, "3")
 
     def test_tool_call_transformer_projects_a_completed_handle(self):
         app = _agent_graph(self._tool_node())
@@ -85,7 +86,7 @@ class ToolsStreamTest(unittest.TestCase):
         self.assertEqual(handle.tool_call_id, "call_1")
         self.assertEqual(handle.tool_name, "add")
         self.assertEqual(handle.input, {"a": 1, "b": 2})
-        self.assertEqual(handle.output, "3")
+        self.assertEqual(handle.output.content, "3")
         self.assertIsNone(handle.error)
         self.assertTrue(handle.completed)
 
@@ -136,7 +137,7 @@ class ToolsStreamTest(unittest.TestCase):
 
         handles = asyncio.run(collect())
         self.assertEqual(len(handles), 1)
-        self.assertEqual(handles[0].output, "5")
+        self.assertEqual(handles[0].output.content, "5")
 
 
 if __name__ == "__main__":

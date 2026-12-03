@@ -13,6 +13,7 @@
 | `"debug"` | 检查点 / 任务 / 任务结果记录 |
 | `"tasks"` | 任务开始与结束 |
 | `"checkpoints"` | 每个检查点一块 |
+| `"tools"` | 工具调用事件：`tool-started`、`tool-output-delta`、`tool-finished`、`tool-error` |
 
 ```python
 import langgraph_rs as lg

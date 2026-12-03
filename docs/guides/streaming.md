@@ -14,6 +14,7 @@ also how you observe work before a pause.
 | `"debug"` | checkpoint / task / task-result records |
 | `"tasks"` | task start and end |
 | `"checkpoints"` | a chunk per checkpoint |
+| `"tools"` | tool-call events: `tool-started`, `tool-output-delta`, `tool-finished`, `tool-error` |
 
 ```python
 import langgraph_rs as lg

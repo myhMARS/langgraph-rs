@@ -147,7 +147,7 @@ class ToolCallTransformerTest(unittest.TestCase):
             "kwargs": {"content": "raw result", "tool_call_id": "c1"},
         }
         handles, _ = _run(ToolCallTransformer, [_started(), _finished(serialized)])
-        self.assertEqual(handles[0].output, "raw result")
+        self.assertEqual(handles[0].output.content, "raw result")
 
     def test_unknown_events_are_ignored(self):
         handles, _ = _run(

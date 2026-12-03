@@ -39,7 +39,7 @@
 | `runtime.heartbeat()` 计数器 | 每次运行独立 | 进程级共享 | 只影响并行异步节点的超时统计 |
 | `entrypoint.stream(stream_mode="values")` | 只产出最终值 | 会先回显输入（`[3, 7]` vs `[7]`） | 取最后一块比对 |
 | `entrypoint.stream(stream_mode="updates")` | 先 `{'task': …}` 再 `{'entrypoint': …}` | 只有一个 `None` 块 | 需要结果请用 `invoke`；功能式流不是按任务粒度的 |
-| `stream_mode="tools"` | `{'event': 'tool-finished', 'output': ToolMessage(...)}` | `{'event': 'tool-finished', 'output': '3'}` —— output 是工具的原始返回值 | 把 `output` 当结果读，别当消息读 |
+| ~~`stream_mode="tools"` 载荷~~ | 已对齐：`tool-finished` 携带 `ToolMessage`（id 与状态里的消息一致） | 同左 | — |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
 
 已对齐、因此不再列出的：`created_at` 格式、`Interrupt` 相等性、暂停载荷形状、

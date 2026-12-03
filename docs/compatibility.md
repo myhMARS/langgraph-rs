@@ -39,7 +39,7 @@ Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `
 | `runtime.heartbeat()` counter | Per run | Process-wide | Only affects timeout accounting of parallel async nodes |
 | `entrypoint.stream(stream_mode="values")` | Yields only the final value | Echoes the input first (`[3, 7]` vs `[7]`) | Compare the last chunk |
 | `entrypoint.stream(stream_mode="updates")` | `{'task': …}` then `{'entrypoint': …}` | A single `None` chunk | Use `invoke` for the result; the functional stream is not per-task |
-| `stream_mode="tools"` | `{'event': 'tool-finished', 'output': ToolMessage(...)}` | `{'event': 'tool-finished', 'output': '3'}` — the output is the tool's plain return value | Read `output` as the tool result, not as a message |
+| ~~`stream_mode="tools"` payload~~ | Fixed: `tool-finished` carries the `ToolMessage` (with the same id as the state message) | same | — |
 | `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep | Use `StateGraph` + `async def` nodes for incremental delivery |
 
 Aligned and therefore no longer listed: `created_at` formatting, `Interrupt` equality, pause payload

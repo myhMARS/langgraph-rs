@@ -190,3 +190,91 @@ class FunctionalEntrypointTest(unittest.TestCase):
         workflow.invoke(langgraph_rs.Command(resume="yes"), config)
 
         self.assertEqual(workflow.get_state(config).values, "x:yes")
+
+class ToolsStreamTest(unittest.TestCase):
+    """`stream_mode="tools"` reports the ToolMessage, like LangGraph 1.2.25."""
+
+    def _run(self):
+        from langgraph_rs.graph.message import add_messages
+        from langgraph_rs.prebuilt import ToolNode
+        from langchain_core.messages import AIMessage, ToolMessage
+
+        def add(a: int, b: int) -> int:
+            """Add two numbers."""
+            return a + b
+
+        graph = langgraph_rs.StateGraph({"messages": add_messages})
+        graph.add_node("tools", ToolNode([add]))
+        graph.add_edge(langgraph_rs.START, "tools")
+        graph.add_edge("tools", langgraph_rs.END)
+        app = graph.compile(checkpointer=langgraph_rs.InMemorySaver())
+        config = {"configurable": {"thread_id": "tools-stream"}}
+        call = AIMessage(
+            content="", tool_calls=[{"name": "add", "args": {"a": 1, "b": 2}, "id": "c1"}]
+        )
+        events = list(app.stream({"messages": [call]}, config, stream_mode="tools"))
+        state = app.get_state(config).values["messages"][-1]
+        return events, state, ToolMessage
+
+    def test_finished_event_carries_the_message(self) -> None:
+        events, state, ToolMessage = self._run()
+        self.assertEqual([event["event"] for event in events], ["tool-started", "tool-finished"])
+        started, finished = events
+        self.assertEqual(started["tool_name"], "add")
+        self.assertEqual(started["input"], {"a": 1, "b": 2})
+
+        output = finished["output"]
+        self.assertIsInstance(output, ToolMessage)
+        self.assertEqual(output.content, "3")
+        self.assertEqual(output.name, "add")
+        self.assertEqual(output.tool_call_id, "c1")
+
+    def test_finished_event_and_state_share_the_message_id(self) -> None:
+        events, state, _ = self._run()
+        self.assertEqual(events[-1]["output"].id, state.id)
+
+
+class FaultToleranceTest(unittest.TestCase):
+    """Retry policies are opt-in per exception type, as in LangGraph."""
+
+    def test_retry_on_absorbs_the_listed_exception(self) -> None:
+        calls = {"n": 0}
+
+        def flaky(state):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise RuntimeError("boom")
+            return {"n": calls["n"]}
+
+        graph = langgraph_rs.StateGraph({"n": "last_value"})
+        graph.add_node(
+            "flaky",
+            flaky,
+            retry_policy=langgraph_rs.RetryPolicy(
+                max_attempts=3, initial_interval=0.001, retry_on=(RuntimeError,)
+            ),
+        )
+        graph.add_edge(langgraph_rs.START, "flaky")
+        graph.add_edge("flaky", langgraph_rs.END)
+
+        self.assertEqual(graph.compile().invoke({"n": 0}), {"n": 3})
+
+    def test_without_retry_on_nothing_is_retried(self) -> None:
+        calls = {"n": 0}
+
+        def flaky(state):
+            calls["n"] += 1
+            raise RuntimeError("boom")
+
+        graph = langgraph_rs.StateGraph({"n": "last_value"})
+        graph.add_node(
+            "flaky",
+            flaky,
+            retry_policy=langgraph_rs.RetryPolicy(max_attempts=3, initial_interval=0.001),
+        )
+        graph.add_edge(langgraph_rs.START, "flaky")
+        graph.add_edge("flaky", langgraph_rs.END)
+
+        with self.assertRaises(Exception):
+            graph.compile().invoke({"n": 0})
+        self.assertEqual(calls["n"], 1)
