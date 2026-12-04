@@ -302,7 +302,7 @@ async def abatch_via_sync(graph: Any, inputs: Any, config: Any = None, kwargs: A
     return await loop.run_in_executor(None, lambda: graph.batch(inputs, config, **kwargs))
 
 
-async def astream_via_sync(graph: Any, input: Any, config: Any = None, kwargs: Any = None):
+async def astream_via_sync(graph: Any, input: Any, config: Any = None, kwargs: Any = None) -> AsyncIterator[Any]:
     """Async generator over the synchronous ``stream`` result (LangGraph's ``astream`` shape)."""
     loop = asyncio.get_running_loop()
     kwargs = dict(kwargs or {})
@@ -510,7 +510,7 @@ async def _astream_events_v3(
             mux,
         )
 
-    async def lazy_astream():
+    async def lazy_astream() -> AsyncIterator[Any]:
         async for part in graph.astream(
             input,
             thread_id=thread_id,

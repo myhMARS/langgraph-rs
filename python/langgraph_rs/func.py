@@ -94,19 +94,19 @@ S = TypeVar("S")
 T = TypeVar("T")
 
 
-async def is_async_callable(func):
+async def is_async_callable(func: Any) -> bool:
 
     import inspect as _inspect
 
     return _inspect.iscoroutinefunction(func)
 
 
-def identifier(obj):
+def identifier(obj: Any) -> str:
 
     return getattr(obj, "__name__", None) or type(obj).__name__
 
 
-def coerce_timeout_policy(policy):
+def coerce_timeout_policy(policy: Any) -> Any:
 
     import numbers
 
@@ -117,7 +117,7 @@ def coerce_timeout_policy(policy):
     raise TypeError(f"cannot coerce {type(policy).__name__} into a TimeoutPolicy")
 
 
-def sync_timeout_unsupported():
+def sync_timeout_unsupported() -> None:
 
     raise RuntimeError(
         "timeouts are only supported for async graphs; use ainvoke/astream or remove the timeout"
@@ -127,23 +127,23 @@ def sync_timeout_unsupported():
 class _EntrypointRunnable:
     """Minimal ``Runnable``-like wrapper around an entrypoint callable."""
 
-    def __init__(self, func):
+    def __init__(self, func: Any) -> None:
         self.func = func
         functools.update_wrapper(self, func)
 
-    def invoke(self, input, config=None, **kwargs):
+    def invoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
         if config is not None:
             return self.func(input, config=config)
         return self.func(input)
 
-    async def ainvoke(self, input, config=None, **kwargs):
+    async def ainvoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
         result = self.invoke(input, config=config)
         if inspect.isawaitable(result):
             return await result
         return result
 
 
-def get_runnable_for_entrypoint(func):
+def get_runnable_for_entrypoint(func: Any) -> Any:
     """Wrap an entrypoint callable so it exposes `invoke` / `ainvoke`."""
 
     return _EntrypointRunnable(func)

@@ -25,7 +25,7 @@ $env:PYTHONPATH = "$PWD\target\python"
 | Rust 测试 | `cargo test --all-targets --features "async msgpack sqlite"` | 不需要数据库 |
 | Python 测试 | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | 约 710 个 |
 | 静态检查 | `cargo fmt --all --check` 与 `cargo clippy --all-targets --all-features -- -D warnings` | CI 里警告即错误 |
-| 类型 | `python python/gen_stub.py --check` | 随扩展发布的 stub 与其签名一致 |
+| 类型 | `python python/check_types.py`、`python python/gen_stub.py --check` | 随扩展发布的 stub 与其签名一致 |
 | 文档 | `python python/check_docs_coverage.py`、`python python/check_docs_structure.py`、`python python/check_docs_snippets.py`、`python python/check_docs_parity.py` + `mkdocs build --strict` | 每个片段都执行；每个 LangGraph 章节都映射到页面；导航标签、译文与副标题保持一致 |
 
 需要数据库的测试（`sqlite`、`redis`、`postgres`）通过环境变量按需启用：`REDIS_URL`、

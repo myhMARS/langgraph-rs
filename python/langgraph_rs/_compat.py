@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from . import langgraph_rs as _native
 
 NATIVE = _native
@@ -26,10 +28,10 @@ def unsupported(name: str, hint: str = "") -> type:
     with the reason instead of silently misbehaving.
     """
 
-    def _raise(self, *args, **kwargs):
+    def _raise(self: Any, *args: Any, **kwargs: Any) -> Any:
         raise NotImplementedError(f"{name} is not implemented by the langgraph_rs extension. {hint}")
 
-    def _init_subclass(cls, **kwargs):
+    def _init_subclass(cls: Any, **kwargs: Any) -> None:
         raise NotImplementedError(
             f"{name} cannot be subclassed: the langgraph_rs extension does not implement it. {hint}"
         )
@@ -53,10 +55,10 @@ def fill_unsupported(namespace: dict, names: list[str], hint: str = "") -> list[
     return missing
 
 
-def module_getattr(module: str, namespace: dict, missing: list[str]):
+def module_getattr(module: str, namespace: dict, missing: list[str]) -> Any:
     """Build a ``__getattr__`` that explains which symbols the shim cannot provide."""
 
-    def __getattr__(name: str):
+    def __getattr__(name: str) -> Any:
         try:
             return getattr(_native, name)
         except AttributeError:

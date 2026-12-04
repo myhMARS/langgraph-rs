@@ -13,6 +13,8 @@ Switching an existing LangGraph program therefore only requires rewriting its
 
 from __future__ import annotations
 
+from typing import Any
+
 try:
     from . import langgraph_rs as _native
 except ImportError as _native_error:  # pragma: no cover - environment problem, not a code path
@@ -71,7 +73,7 @@ from .prebuilt.chat_agent_executor import create_react_agent
 from .func import entrypoint as entrypoint  # noqa: E402
 from .func import task as task  # noqa: E402
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     try:
         return getattr(_native, name)
     except AttributeError:
@@ -96,7 +98,7 @@ def _register_native_hooks() -> None:
         return
     from ._callbacks import LangChainCallbackHandler, StreamingLangChainCallbackHandler
 
-    def callback_handler(model=None, tags=None, streaming=False):
+    def callback_handler(model: Any = None, tags: Any = None, streaming: bool = False) -> Any:
         """Build the handler class LangGraph attaches to model calls."""
         cls = StreamingLangChainCallbackHandler if streaming else LangChainCallbackHandler
         return cls(model, tags)

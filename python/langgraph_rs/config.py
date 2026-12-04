@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from ._compat import module_getattr, re_export
 from contextvars import ContextVar
 
@@ -13,7 +15,7 @@ CONF = "configurable"
 # LangGraph stores the runnable config in this context variable.
 var_child_runnable_config: ContextVar = ContextVar("var_child_runnable_config", default=None)
 
-def _get_store_or_raise():
+def _get_store_or_raise() -> Any:
     """The store of the current run.
 
     Outside a run LangGraph raises (`Called get_config outside of a runnable context`); inside a run

@@ -5,8 +5,10 @@ module exists only so ``import`` statements keep working."""
 
 from __future__ import annotations
 
+from typing import Any
 
-def __getattr__(name: str):
+
+def __getattr__(name: str) -> Any:
     raise AttributeError(
         f"module {__name__!r} has no attribute {name!r}: this LangGraph-internal module"
         " has no counterpart in the langgraph_rs extension"

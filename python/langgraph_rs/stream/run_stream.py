@@ -18,8 +18,8 @@ from typing import Any, NoReturn
 try:  # LangGraph marks the v3 run streams as beta; keep the same module surface.
     from langchain_core._api import beta
 except Exception:  # pragma: no cover - langchain-core absent
-    def beta(*args, **kwargs):
-        def decorator(func):
+    def beta(*args: Any, **kwargs: Any) -> Any:
+        def decorator(func: Any) -> Any:
             return func
 
         return decorator

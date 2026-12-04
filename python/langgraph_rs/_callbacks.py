@@ -35,7 +35,7 @@ class _CallbackHandlerBody(_LcBase):
     ignore_retry = False
     ignore_custom_event = False
 
-    def __init__(self, model=None, tags=None):
+    def __init__(self, model: Any = None, tags: Any = None) -> None:
         self.model = model
         self.tags = list(tags or [])
         # LLM runs that already streamed tokens; a run without tokens still has to reach
@@ -43,7 +43,7 @@ class _CallbackHandlerBody(_LcBase):
         self._streamed = set()
         self._run_metadata = {}
 
-    def _emit(self, token, kwargs=None, complete=False):
+    def _emit(self, token: Any, kwargs: Any = None, complete: bool = False) -> None:
         metadata = {}
         if self.model:
             metadata["model"] = self.model
@@ -110,7 +110,7 @@ class _CallbackHandlerBody(_LcBase):
             pass
         _native.message(payload)
 
-    def _pick_model(self, kwargs):
+    def _pick_model(self, kwargs: Any) -> Any:
         metadata = kwargs.get("metadata") or {}
         name = metadata.get("ls_model_name") or metadata.get("model")
         if name:
@@ -126,22 +126,22 @@ class _CallbackHandlerBody(_LcBase):
             if value is not None:
                 self._run_metadata[key] = value
 
-    def on_llm_start(self, serialized, prompts, **kwargs):
+    def on_llm_start(self, serialized: Any, prompts: Any, **kwargs: Any) -> None:
         self._pick_model(kwargs)
         if not self.model and isinstance(serialized, dict):
             self.model = serialized.get("name") or serialized.get("model")
 
-    def on_chat_model_start(self, serialized, messages, **kwargs):
+    def on_chat_model_start(self, serialized: Any, messages: Any, **kwargs: Any) -> None:
         self._pick_model(kwargs)
 
-    def on_llm_new_token(self, token, **kwargs):
+    def on_llm_new_token(self, token: Any, **kwargs: Any) -> None:
         if isinstance(token, str):
             run_id = kwargs.get("run_id")
             if run_id is not None:
                 self._streamed.add(run_id)
             self._emit(token, kwargs)
 
-    def _final_message_text(self, response):
+    def _final_message_text(self, response: Any) -> Any:
         try:
             generation = response.generations[0][0]
         except Exception:
@@ -163,7 +163,7 @@ class _CallbackHandlerBody(_LcBase):
         text = getattr(generation, "text", None)
         return text if isinstance(text, str) else None
 
-    def on_llm_end(self, response, **kwargs):
+    def on_llm_end(self, response: Any, **kwargs: Any) -> None:
         usage = None
         try:
             usage = (getattr(response, "llm_output", None) or {}).get("token_usage")
@@ -187,43 +187,43 @@ class _CallbackHandlerBody(_LcBase):
             if text:
                 self._emit(text, kwargs, complete=True)
 
-    def on_llm_error(self, error, **kwargs):
+    def on_llm_error(self, error: Any, **kwargs: Any) -> None:
         pass
 
-    def on_chain_start(self, serialized, inputs, **kwargs):
+    def on_chain_start(self, serialized: Any, inputs: Any, **kwargs: Any) -> None:
         pass
 
-    def on_chain_end(self, outputs, **kwargs):
+    def on_chain_end(self, outputs: Any, **kwargs: Any) -> None:
         pass
 
-    def on_chain_error(self, error, **kwargs):
+    def on_chain_error(self, error: Any, **kwargs: Any) -> None:
         pass
 
-    def on_tool_start(self, serialized, input_str, **kwargs):
+    def on_tool_start(self, serialized: Any, input_str: Any, **kwargs: Any) -> None:
         pass
 
-    def on_tool_end(self, output, **kwargs):
+    def on_tool_end(self, output: Any, **kwargs: Any) -> None:
         pass
 
-    def on_tool_error(self, error, **kwargs):
+    def on_tool_error(self, error: Any, **kwargs: Any) -> None:
         pass
 
-    def on_retriever_start(self, serialized, query, **kwargs):
+    def on_retriever_start(self, serialized: Any, query: Any, **kwargs: Any) -> None:
         pass
 
-    def on_retriever_end(self, documents, **kwargs):
+    def on_retriever_end(self, documents: Any, **kwargs: Any) -> None:
         pass
 
-    def on_retriever_error(self, error, **kwargs):
+    def on_retriever_error(self, error: Any, **kwargs: Any) -> None:
         pass
 
-    def on_agent_action(self, action, **kwargs):
+    def on_agent_action(self, action: Any, **kwargs: Any) -> None:
         pass
 
-    def on_agent_finish(self, finish, **kwargs):
+    def on_agent_finish(self, finish: Any, **kwargs: Any) -> None:
         pass
 
-    def on_text(self, text, **kwargs):
+    def on_text(self, text: Any, **kwargs: Any) -> None:
         pass
 
 

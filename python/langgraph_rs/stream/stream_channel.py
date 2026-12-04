@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections import deque
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
-from typing import Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
 T = TypeVar("T")
 
@@ -38,7 +38,7 @@ class StreamChannel(Generic[T]):
 
     # -- binding ---------------------------------------------------------
 
-    def _bind_mux(self, mux) -> None:
+    def _bind_mux(self, mux: Any) -> None:
         self._mux = mux
 
     def _bind(self, *, is_async: bool) -> None:
