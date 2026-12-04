@@ -106,6 +106,12 @@ plugins:
             Async: 异步
             Cooperative stop: 协作式停止
             Examples: 示例
+            Reference: 参考
+            Running and operations: 运行与运维
+            Streaming and interfaces: 流式与界面
+            Reliability: 可靠性
+            State and memory: 状态与记忆
+            Core concepts: 核心概念
             Minimal state graph: 最小状态图
             Channels and reducers: 通道与 reducer
             Conditional routing: 条件路由
@@ -145,30 +151,45 @@ nav:
   - Get started:
       - Installation: getting-started/installation.md
       - Quickstart: getting-started/quickstart.md
-  - Persistence:
-      - Overview: guides/persistence/index.md
-      - Checkpointers: guides/persistence/checkpointers.md
-      - Stores: guides/persistence/stores.md
-  - Fault tolerance: guides/fault-tolerance.md
-  - Memory: guides/memory.md
-  - Streaming: guides/streaming.md
-  - Event streaming: guides/event-streaming.md
-  - Interrupts: guides/interrupts.md
-  - Time travel: guides/time-travel.md
-  - Subgraphs: guides/subgraphs.md
-  - Workflows and agents: guides/workflows-and-agents.md
-  - Thinking in the Graph API: guides/thinking-in-graph-api.md
-  - Graph API:
-      - Overview: guides/graph-api/index.md
-      - Build checklist for the Graph API: guides/graph-api/checklist.md
-      - Define and update state: guides/graph-api/state.md
-      - Build sequences, branches, and loops: guides/graph-api/control-flow.md
-      - Use Send and Command: guides/graph-api/send-command.md
-      - Configure nodes: guides/graph-api/nodes.md
-      - Visualize your graph: guides/graph-api/visualize.md
-  - Functional API: guides/functional-api.md
-  - Async: guides/async.md
-  - Cooperative stop: guides/cooperative-stop.md
+  - Core concepts:
+      - Architecture: architecture.md
+      - Graph API:
+          - Overview: guides/graph-api/index.md
+          - Build checklist for the Graph API: guides/graph-api/checklist.md
+          - Define and update state: guides/graph-api/state.md
+          - Build sequences, branches, and loops: guides/graph-api/control-flow.md
+          - Use Send and Command: guides/graph-api/send-command.md
+          - Configure nodes: guides/graph-api/nodes.md
+          - Visualize your graph: guides/graph-api/visualize.md
+      - Thinking in the Graph API: guides/thinking-in-graph-api.md
+      - Functional API: guides/functional-api.md
+      - Async: guides/async.md
+      - Subgraphs: guides/subgraphs.md
+      - Workflows and agents: guides/workflows-and-agents.md
+  - State and memory:
+      - Persistence:
+          - Overview: guides/persistence/index.md
+          - Checkpointers: guides/persistence/checkpointers.md
+          - Stores: guides/persistence/stores.md
+      - Memory: guides/memory.md
+      - Time travel: guides/time-travel.md
+  - Reliability:
+      - Fault tolerance: guides/fault-tolerance.md
+      - Cooperative stop: guides/cooperative-stop.md
+  - Streaming and interfaces:
+      - Streaming: guides/streaming.md
+      - Event streaming: guides/event-streaming.md
+      - Custom stream channels: guides/custom-stream-channels.md
+      - Interrupts: guides/interrupts.md
+      - Frontend integration: guides/frontend.md
+      - Studio and Agent Chat UI: guides/studio.md
+  - Running and operations:
+      - Application structure: guides/application-structure.md
+      - Test: guides/testing.md
+      - Run a local server: guides/local-server.md
+      - Deployment: guides/deployment.md
+      - Observability: guides/observability.md
+      - Backward compatibility: guides/backward-compatibility.md
   - Examples:
       - Overview: examples/index.md
       - Minimal state graph: examples/minimal-state-graph.md
@@ -183,22 +204,13 @@ nav:
       - Stop a run early: examples/cooperative-stop.md
       - Build a retrieval agent: examples/agentic-rag.md
       - Build a query agent: examples/sql-agent.md
-  - Case studies: case-studies.md
-  - LangGraph comparison: comparison/index.md
-  - Architecture: architecture.md
-  - Run a local server: guides/local-server.md
-  - Application structure: guides/application-structure.md
-  - Test: guides/testing.md
-  - Backward compatibility: guides/backward-compatibility.md
-  - Frontend integration: guides/frontend.md
-  - Custom stream channels: guides/custom-stream-channels.md
-  - Studio and Agent Chat UI: guides/studio.md
-  - Deployment: guides/deployment.md
-  - Observability: guides/observability.md
-  - Compatibility: compatibility.md
-  - Performance:
-      - Performance report: performance-report.md
-      - Performance audit: performance-audit.md
+  - Reference:
+      - Case studies: case-studies.md
+      - LangGraph comparison: comparison/index.md
+      - Compatibility: compatibility.md
+      - Performance:
+          - Performance report: performance-report.md
+          - Performance audit: performance-audit.md
   - Project:
       - Contributing: contributing/index.md
       - FAQ: faq.md

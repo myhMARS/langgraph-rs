@@ -130,5 +130,5 @@ print(app.invoke({"question": "why", "answer": ""}))     # {'question': 'why', '
 ## Next steps
 
 - [Test](testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures
-- [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
-- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
+- [Run a local server](local-server.md) — Exposing a compiled graph over HTTP without a built-in server
+- [Deployment](deployment.md) — Building and distributing the native extension

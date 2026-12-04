@@ -95,6 +95,6 @@ graph = RemoteGraph("assistant", url="http://127.0.0.1:8000")
 
 ## 下一步
 
-- [自定义流通道](custom-stream-channels.md) — 不进入状态、直接送往界面的进度与部分结果
 - [Studio 与 Agent Chat UI](studio.md) — 通过 HTTP 层接入 Studio 与对话界面
-- [部署](deployment.md) — 构建与分发这个原生扩展
+- [应用结构](application-structure.md) — 托管一张图的项目该怎么分层
+- [测试](testing.md) — 测试节点、整图、检查点、中断与失败路径

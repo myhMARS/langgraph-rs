@@ -487,6 +487,6 @@ synchronous and hold a `Mutex` around their connection.
 
 ## Next steps
 
-- [Run a local server](guides/local-server.md) — Exposing a compiled graph over HTTP without a built-in server
-- [Application structure](guides/application-structure.md) — How to lay out a project that hosts a graph
-- [Test](guides/testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures
+- [Overview](guides/graph-api/index.md) — Model a workflow as state, nodes and edges
+- [Build checklist for the Graph API](guides/graph-api/checklist.md) — The decisions a working graph needs, as a checklist
+- [Define and update state](guides/graph-api/state.md) — Declare channels, reducers, messages and schema layers

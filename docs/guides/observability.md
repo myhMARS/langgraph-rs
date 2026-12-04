@@ -112,6 +112,6 @@ OpenTelemetry is the adapter's job, not the engine's.
 
 ## Next steps
 
-- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
-- [Performance report](../performance-report.md) — Measurement method, optimisations and current results
-- [Performance audit](../performance-audit.md) — The audit behind the numbers, including reverted experiments
+- [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
+- [Examples](../examples/index.md) — Twelve runnable examples covering the documented surface
+- [Minimal state graph](../examples/minimal-state-graph.md) — The smallest complete graph: START, one node, END

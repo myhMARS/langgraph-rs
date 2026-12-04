@@ -131,6 +131,6 @@ print(asyncio.run(main())[:2])      # ['on_chain_start', 'on_chain_start']
 
 ## Next steps
 
+- [Custom stream channels](custom-stream-channels.md) — Progress and partial results that stay out of the state
 - [Interrupts](interrupts.md) — Pause inside a node, inspect the state, resume with an answer
-- [Time travel](time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it
-- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to

@@ -107,6 +107,6 @@ the handler turns into `Command(resume=...)`.
 
 ## Next steps
 
-- [Application structure](application-structure.md) — How to lay out a project that hosts a graph
-- [Test](testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures
+- [Deployment](deployment.md) — Building and distributing the native extension
+- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust
 - [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads

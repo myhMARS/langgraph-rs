@@ -110,6 +110,6 @@ print(len(list(app.get_state_history(config)))) # 两条分支都保留
 
 ## 下一步
 
-- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
-- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序
-- [用 Graph API 思考](thinking-in-graph-api.md) — 决定一张图可读性的五个选择
+- [容错](fault-tolerance.md) — 节点失败时的重试、超时与错误处理
+- [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作
+- [流式输出](streaming.md) — 流式输出状态更新、自定义事件、模型 token 与工具调用

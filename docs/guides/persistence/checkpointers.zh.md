@@ -121,5 +121,5 @@ print(len(list(compiled.get_state_history(config))))              # 3 行：输�
 ## 下一步
 
 - [Stores](stores.md) — 带命名空间与搜索的跨线程键值记忆
-- [容错](../fault-tolerance.md) — 节点失败时的重试、超时与错误处理
 - [记忆](../memory.md) — 线程内的短期记忆 vs store 的长期记忆
+- [时间旅行](../time-travel.md) — 查看线程历史、从检查点重放，或分叉

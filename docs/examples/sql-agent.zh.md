@@ -95,4 +95,4 @@ def run_query(table: str, where: str = "") -> str:
 
 - [案例](../case-studies.md) — 六个可运行程序，以及各自背后的指南
 - [与 LangGraph 对照](../comparison/index.md) — 同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍
-- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
+- [兼容性](../compatibility.md) — 迁移路径与仍然存在的行为差异

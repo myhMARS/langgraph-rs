@@ -154,5 +154,5 @@ print(app.invoke({"n": 0}), seen["n"])           # {'n': 1} 1 —— 命中缓�
 ## 下一步
 
 - [可视化你的图](visualize.md) — 把图渲染成 Mermaid、PNG 或 DOT
+- [用 Graph API 思考](../thinking-in-graph-api.md) — 决定一张图可读性的五个选择
 - [Functional API](../functional-api.md) — 用持久化、中断与流式能力包装普通函数
-- [异步](../async.md) — await 异步节点、并发执行 superstep，并安全地取消

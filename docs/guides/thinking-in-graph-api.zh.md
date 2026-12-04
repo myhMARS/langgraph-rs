@@ -115,6 +115,6 @@ print(saved.get_state(config).values)                  # {'n': 1}
 
 ## 下一步
 
-- [Graph API](graph-api/index.md) — 把工作流建模为状态、节点与边
-- [Graph API 建设清单](graph-api/checklist.md) — 一张能跑的图需要的决定，做成清单
-- [定义与更新状态](graph-api/state.md) — 声明通道、reducer、消息与 schema 分层
+- [Functional API](functional-api.md) — 用持久化、中断与流式能力包装普通函数
+- [异步](async.md) — await 异步节点、并发执行 superstep，并安全地取消
+- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间

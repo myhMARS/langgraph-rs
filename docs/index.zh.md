@@ -72,52 +72,64 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 
 下表按导航顺序排列：从上往下读即可。
 
-| 页面 | 内容 |
-|---|---|
-| [概览](index.md) | 是什么、安装、最小示例、能力清单 |
-| [安装](getting-started/installation.md) | 环境要求、feature 开关、Python 构建 |
-| [快速上手](getting-started/quickstart.md) | 分步写出第一张图（Rust 与 Python） |
-| [持久化](guides/persistence/index.md) | 线程用 checkpoint，跨线程数据用 store |
-| [Checkpointers](guides/persistence/checkpointers.md) | Saver、线程、`get_state`、持久化强度、与 LangGraph 互通 |
-| [Stores](guides/persistence/stores.md) | 带命名空间与搜索的跨线程键值记忆 |
-| [容错](guides/fault-tolerance.md) | 重试、超时、错误处理，以及失败后还留下什么 |
-| [记忆](guides/memory.md) | 线程内短期记忆 vs store 长期记忆 |
-| [流式输出](guides/streaming.md) | 各个流模式与它们的块形状 |
-| [事件流](guides/event-streaming.md) | 用类型化投影观察一次运行 |
-| [中断](guides/interrupts.md) | 在节点内暂停，带着答案恢复 |
-| [时间旅行](guides/time-travel.md) | 历史、重放、分叉 |
-| [子图](guides/subgraphs.md) | 把编译好的图当作节点 |
-| [工作流与智能体](guides/workflows-and-agents.md) | 六种编排形状，每种都是一个完整程序 |
-| [用 Graph API 思考](guides/thinking-in-graph-api.md) | 动手写图之前的五个决定 |
-| [建设清单](guides/graph-api/checklist.md) | 同样的决定，做成逐页清单 |
-| [Graph API](guides/graph-api/index.md) | 概览 —— 状态、节点、边、super-step |
-| [定义与更新状态](guides/graph-api/state.md) | 通道、reducer、消息、schema 分层 |
-| [组合顺序、分支与循环](guides/graph-api/control-flow.md) | 静态边与条件边、递归上限 |
-| [使用 Send 与 Command](guides/graph-api/send-command.md) | 按任务输入扇出，带更新地跳转 |
-| [配置节点](guides/graph-api/nodes.md) | 运行时上下文、重试、超时、缓存 |
-| [可视化你的图](guides/graph-api/visualize.md) | Mermaid、PNG 与 DOT 输出 |
-| [Functional API](guides/functional-api.md) | `@entrypoint` 与 `@task` |
-| [异步](guides/async.md) | `async def` 节点与异步 API |
-| [协作式停止](guides/cooperative-stop.md) | 在 super-step 边界停手 |
-| [示例](examples/index.md) | 十个完整程序，每个一页 |
-| [案例](case-studies.md) | 六个可运行程序，以及各自背后的指南 |
-| [与 LangGraph 对照](comparison/index.md) | 同一程序的两侧写法 |
-| [架构](architecture.md) | 模块地图、superstep 算法、检查点模型 |
-| [应用结构](guides/application-structure.md) | 状态、节点、接线与构建入口 |
-| [测试](guides/testing.md) | 节点、整图、检查点、中断与失败路径 |
-| [向前兼容](guides/backward-compatibility.md) | 改动图对暂停线程的影响 |
-| [本地运行一个服务](guides/local-server.md) | 通过 HTTP 暴露一张图 |
-| [前端集成](guides/frontend.md) | 界面订阅的流模式 |
-| [自定义流通道](guides/custom-stream-channels.md) | 状态之外送往界面的进度与部分结果 |
-| [Studio 与对话界面](guides/studio.md) | 通过 HTTP 接入对话界面与 Studio |
-| [部署](guides/deployment.md) | Feature 开关、静态 SQLite、wheel |
-| [可观测性](guides/observability.md) | 流模式、检查点历史、Rust trace sink |
-| [兼容性](compatibility.md) | 迁移路径与仍然存在的差异 |
-| [性能](performance-report.md) | 方法、优化与结果 |
-| [性能审计](performance-audit.md) | 数字背后的审计 |
-| [常见问题](faq.md) | 反复出现的问题的简短回答 |
-| [许可](license.md) | MIT 与第三方许可 |
-| [参与贡献](contributing/index.md) | 构建、布局、四道闸门 |
+| 章节 | 页面 | 内容 |
+|---|---|---|
+| 概览 | [概览](index.md) | 是什么、安装、最小示例、能力清单 |
+| 开始使用 | [安装](getting-started/installation.md) | 环境要求、feature 开关、Python 构建 |
+| 开始使用 | [快速上手](getting-started/quickstart.md) | 分步写出第一张图（Rust 与 Python） |
+| 核心概念 | [架构](architecture.md) | 模块地图、superstep 算法、检查点模型 |
+| 核心概念 › Graph API | [概览](guides/graph-api/index.md) | 概览 —— 状态、节点、边、super-step |
+| 核心概念 › Graph API | [Graph API 建设清单](guides/graph-api/checklist.md) | 同样的决定，做成逐页清单 |
+| 核心概念 › Graph API | [定义与更新状态](guides/graph-api/state.md) | 通道、reducer、消息、schema 分层 |
+| 核心概念 › Graph API | [组合顺序、分支与循环](guides/graph-api/control-flow.md) | 静态边与条件边、递归上限 |
+| 核心概念 › Graph API | [使用 Send 与 Command](guides/graph-api/send-command.md) | 按任务输入扇出，带更新地跳转 |
+| 核心概念 › Graph API | [配置节点](guides/graph-api/nodes.md) | 运行时上下文、重试、超时、缓存 |
+| 核心概念 › Graph API | [可视化你的图](guides/graph-api/visualize.md) | Mermaid、PNG 与 DOT 输出 |
+| 核心概念 | [用 Graph API 思考](guides/thinking-in-graph-api.md) | 动手写图之前的五个决定 |
+| 核心概念 | [Functional API](guides/functional-api.md) | `@entrypoint` 与 `@task` |
+| 核心概念 | [异步](guides/async.md) | `async def` 节点与异步 API |
+| 核心概念 | [子图](guides/subgraphs.md) | 把编译好的图当作节点 |
+| 核心概念 | [工作流与智能体](guides/workflows-and-agents.md) | 六种编排形状，每种都是一个完整程序 |
+| 状态与记忆 › 持久化 | [概览](guides/persistence/index.md) | 线程用 checkpoint，跨线程数据用 store |
+| 状态与记忆 › 持久化 | [Checkpointers](guides/persistence/checkpointers.md) | Saver、线程、`get_state`、持久化强度、与 LangGraph 互通 |
+| 状态与记忆 › 持久化 | [Stores](guides/persistence/stores.md) | 带命名空间与搜索的跨线程键值记忆 |
+| 状态与记忆 | [记忆](guides/memory.md) | 线程内短期记忆 vs store 长期记忆 |
+| 状态与记忆 | [时间旅行](guides/time-travel.md) | 历史、重放、分叉 |
+| 可靠性 | [容错](guides/fault-tolerance.md) | 重试、超时、错误处理，以及失败后还留下什么 |
+| 可靠性 | [协作式停止](guides/cooperative-stop.md) | 在 super-step 边界停手 |
+| 流式与界面 | [流式输出](guides/streaming.md) | 各个流模式与它们的块形状 |
+| 流式与界面 | [事件流](guides/event-streaming.md) | 用类型化投影观察一次运行 |
+| 流式与界面 | [自定义流通道](guides/custom-stream-channels.md) | 状态之外送往界面的进度与部分结果 |
+| 流式与界面 | [中断](guides/interrupts.md) | 在节点内暂停，带着答案恢复 |
+| 流式与界面 | [前端集成](guides/frontend.md) | 界面订阅的流模式 |
+| 流式与界面 | [Studio 与 Agent Chat UI](guides/studio.md) | 通过 HTTP 接入对话界面与 Studio |
+| 运行与运维 | [应用结构](guides/application-structure.md) | 状态、节点、接线与构建入口 |
+| 运行与运维 | [测试](guides/testing.md) | 节点、整图、检查点、中断与失败路径 |
+| 运行与运维 | [本地运行一个服务](guides/local-server.md) | 通过 HTTP 暴露一张图 |
+| 运行与运维 | [部署](guides/deployment.md) | Feature 开关、静态 SQLite、wheel |
+| 运行与运维 | [可观测性](guides/observability.md) | 流模式、检查点历史、Rust trace sink |
+| 运行与运维 | [向前兼容](guides/backward-compatibility.md) | 改动图对暂停线程的影响 |
+| 示例 | [概览](examples/index.md) | 十个完整程序，每个一页 |
+| 示例 | [最小状态图](examples/minimal-state-graph.md) | 最小的完整图：START、一个节点、END |
+| 示例 | [通道与 reducer](examples/channels-and-reducers.md) | 写入如何合并：最新值、自定义 reducer、默认值 |
+| 示例 | [条件路由](examples/conditional-routing.md) | 把运行送进循环的路由器 |
+| 示例 | [暂停等待人工输入](examples/interrupts.md) | 暂停一次运行，再带着答案恢复 |
+| 示例 | [流式观察一次运行](examples/streaming.md) | 同一次运行，用 values、updates、custom 数据块观察 |
+| 示例 | [检查点与时间旅行](examples/checkpoints-and-time-travel.md) | 重放一个线程，并从更早的步骤分叉 |
+| 示例 | [并行与 Send](examples/parallelism-and-send.md) | 一个 super-step 里跑两个节点，然后按元素扇出任务 |
+| 示例 | [记忆与 store](examples/memory-store.md) | 活得比线程更久的事实 |
+| 示例 | [异步节点](examples/async-nodes.md) | await 节点与并发的 super-step |
+| 示例 | [提前停止运行](examples/cooperative-stop.md) | 在 super-step 边界停下，保留已完成的工作 |
+| 示例 | [构建检索 agent](examples/agentic-rag.md) | 由模型决定是否检索的 agent 循环 |
+| 示例 | [构建查询 agent](examples/sql-agent.md) | 由模型编写查询、而不是检索文本的 agent 循环 |
+| 参考 | [案例](case-studies.md) | 六个可运行程序，以及各自背后的指南 |
+| 参考 | [与 LangGraph 对照](comparison/index.md) | 同一程序的两侧写法 |
+| 参考 | [兼容性](compatibility.md) | 迁移路径与仍然存在的差异 |
+| 参考 › 性能 | [性能报告](performance-report.md) | 方法、优化与结果 |
+| 参考 › 性能 | [性能审计](performance-audit.md) | 数字背后的审计 |
+| 项目 | [参与贡献](contributing/index.md) | 构建、布局、四道闸门 |
+| 项目 | [常见问题](faq.md) | 反复出现的问题的简短回答 |
+| 项目 | [许可](license.md) | MIT 与第三方许可 |
 
 ## 文档是怎么校验的
 

@@ -108,6 +108,6 @@ asyncio.run(main())
 
 ## 下一步
 
-- [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作
-- [示例](../examples/index.md) — 十二个可直接运行的示例，覆盖文档所述的功能面
-- [最小状态图](../examples/minimal-state-graph.md) — 最小的完整图：START、一个节点、END
+- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
+- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序
+- [状态与记忆](persistence/index.md) — 线程用 checkpoint，跨线程数据用 store

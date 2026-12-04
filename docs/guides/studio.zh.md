@@ -61,6 +61,6 @@ graph = RemoteGraph("assistant", url="http://127.0.0.1:8123")
 
 ## 下一步
 
-- [部署](deployment.md) — 构建与分发这个原生扩展
-- [可观测性](observability.md) — 流模式、检查点历史，以及 Rust 侧的逐节点记录
-- [兼容性](../compatibility.md) — 迁移路径与仍然存在的行为差异
+- [应用结构](application-structure.md) — 托管一张图的项目该怎么分层
+- [测试](testing.md) — 测试节点、整图、检查点、中断与失败路径
+- [本地运行一个服务](local-server.md) — 不自带服务端时，如何通过 HTTP 暴露一张已编译的图

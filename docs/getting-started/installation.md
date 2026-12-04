@@ -114,5 +114,5 @@ python examples\quickstart\compare.py --check-only
 ## Next steps
 
 - [Quickstart](quickstart.md) — Build a counter graph that loops until it reaches a target
-- [Persistence](../guides/persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
-- [Checkpointers](../guides/persistence/checkpointers.md) — Save, inspect and resume a thread's state
+- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
+- [Overview](../guides/graph-api/index.md) — Model a workflow as state, nodes and edges

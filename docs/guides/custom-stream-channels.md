@@ -92,6 +92,6 @@ repository ships no JavaScript package, so a browser client reads the HTTP strea
 
 ## Next steps
 
+- [Interrupts](interrupts.md) — Pause inside a node, inspect the state, resume with an answer
+- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
 - [Studio and Agent Chat UI](studio.md) — Integrating with Studio and chat UIs through the HTTP layer
-- [Deployment](deployment.md) — Building and distributing the native extension
-- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust

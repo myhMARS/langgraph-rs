@@ -159,6 +159,6 @@ print(snapshot.values)     # 暂停时的状态
 
 ## 下一步
 
-- [时间旅行](time-travel.md) — 查看线程历史、从检查点重放，或分叉
-- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
-- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序
+- [前端集成](frontend.md) — 用户界面订阅的流模式
+- [Studio 与 Agent Chat UI](studio.md) — 通过 HTTP 层接入 Studio 与对话界面
+- [应用结构](application-structure.md) — 托管一张图的项目该怎么分层

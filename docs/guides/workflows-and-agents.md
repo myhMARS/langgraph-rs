@@ -190,6 +190,6 @@ conversation survives across turns ([Memory](memory.md)).
 
 ## Next steps
 
-- [Thinking in the Graph API](thinking-in-graph-api.md) — Five decisions that determine how a graph reads
-- [Graph API](graph-api/index.md) — Model a workflow as state, nodes and edges
-- [Build checklist for the Graph API](graph-api/checklist.md) — The decisions a working graph needs, as a checklist
+- [State and memory](persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
+- [Checkpointers](persistence/checkpointers.md) — Save, inspect and resume a thread's state
+- [Stores](persistence/stores.md) — Cross-thread key/value memory with namespaces and search

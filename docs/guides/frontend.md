@@ -100,6 +100,6 @@ expects.
 
 ## Next steps
 
-- [Custom stream channels](custom-stream-channels.md) — Progress and partial results that stay out of the state
 - [Studio and Agent Chat UI](studio.md) — Integrating with Studio and chat UIs through the HTTP layer
-- [Deployment](deployment.md) — Building and distributing the native extension
+- [Application structure](application-structure.md) — How to lay out a project that hosts a graph
+- [Test](testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures

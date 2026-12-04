@@ -184,6 +184,6 @@ print(out["messages"][-1].content)                             # the sum is 5
 
 ## 下一步
 
-- [用 Graph API 思考](thinking-in-graph-api.md) — 决定一张图可读性的五个选择
-- [Graph API](graph-api/index.md) — 把工作流建模为状态、节点与边
-- [Graph API 建设清单](graph-api/checklist.md) — 一张能跑的图需要的决定，做成清单
+- [状态与记忆](persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
+- [Checkpointers](persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态
+- [Stores](persistence/stores.md) — 带命名空间与搜索的跨线程键值记忆

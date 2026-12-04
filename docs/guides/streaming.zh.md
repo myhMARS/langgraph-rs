@@ -152,5 +152,5 @@ asyncio.run(main())
 ## 下一步
 
 - [事件流](event-streaming.md) — 用类型化投影替代原始数据块的运行对象
+- [自定义流通道](custom-stream-channels.md) — 不进入状态、直接送往界面的进度与部分结果
 - [中断](interrupts.md) — 在节点内部暂停、查看状态、带着答案继续
-- [时间旅行](time-travel.md) — 查看线程历史、从检查点重放，或分叉

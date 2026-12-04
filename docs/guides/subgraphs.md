@@ -127,5 +127,5 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ## Next steps
 
 - [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
-- [Thinking in the Graph API](thinking-in-graph-api.md) — Five decisions that determine how a graph reads
-- [Graph API](graph-api/index.md) — Model a workflow as state, nodes and edges
+- [State and memory](persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
+- [Checkpointers](persistence/checkpointers.md) — Save, inspect and resume a thread's state

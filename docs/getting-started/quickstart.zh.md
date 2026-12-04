@@ -166,6 +166,6 @@ print(app.invoke({"count": 0, "steps": []}))
 
 ## 下一步
 
-- [持久化](../guides/persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
-- [Checkpointers](../guides/persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态
-- [Stores](../guides/persistence/stores.md) — 带命名空间与搜索的跨线程键值记忆
+- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
+- [概览](../guides/graph-api/index.md) — 把工作流建模为状态、节点与边
+- [Graph API 建设清单](../guides/graph-api/checklist.md) — 一张能跑的图需要的决定，做成清单

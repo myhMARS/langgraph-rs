@@ -145,4 +145,4 @@ except RuntimeError as error:
 
 - [Checkpointers](checkpointers.md) — Save, inspect and resume a thread's state
 - [Stores](stores.md) — Cross-thread key/value memory with namespaces and search
-- [Fault tolerance](../fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail
+- [Memory](../memory.md) — Short-term thread memory versus long-term store memory

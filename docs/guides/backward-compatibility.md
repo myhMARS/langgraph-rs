@@ -99,6 +99,6 @@ exists.
 
 ## Next steps
 
-- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
-- [Custom stream channels](custom-stream-channels.md) — Progress and partial results that stay out of the state
-- [Studio and Agent Chat UI](studio.md) — Integrating with Studio and chat UIs through the HTTP layer
+- [Examples](../examples/index.md) — Twelve runnable examples covering the documented surface
+- [Minimal state graph](../examples/minimal-state-graph.md) — The smallest complete graph: START, one node, END
+- [Channels and reducers](../examples/channels-and-reducers.md) — How writes merge: last value, custom reducers, defaults

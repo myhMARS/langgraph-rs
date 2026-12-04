@@ -101,6 +101,6 @@ print(app.invoke(lg.Command(resume="yes"), config))     # {'answer': 'yes'}
 
 ## 下一步
 
-- [应用结构](application-structure.md) — 托管一张图的项目该怎么分层
-- [测试](testing.md) — 测试节点、整图、检查点、中断与失败路径
+- [部署](deployment.md) — 构建与分发这个原生扩展
+- [可观测性](observability.md) — 流模式、检查点历史，以及 Rust 侧的逐节点记录
 - [向前兼容](backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本

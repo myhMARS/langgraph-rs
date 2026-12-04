@@ -111,5 +111,5 @@ python examples\quickstart\compare.py --check-only
 ## 下一步
 
 - [快速上手](quickstart.md) — 做一个循环到目标值的计数器图
-- [持久化](../guides/persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
-- [Checkpointers](../guides/persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态
+- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
+- [概览](../guides/graph-api/index.md) — 把工作流建模为状态、节点与边

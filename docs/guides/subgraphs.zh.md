@@ -122,5 +122,5 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 ## 下一步
 
 - [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序
-- [用 Graph API 思考](thinking-in-graph-api.md) — 决定一张图可读性的五个选择
-- [Graph API](graph-api/index.md) — 把工作流建模为状态、节点与边
+- [状态与记忆](persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
+- [Checkpointers](persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态

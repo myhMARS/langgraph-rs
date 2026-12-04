@@ -87,6 +87,6 @@ JavaScript 包，因此浏览器端直接读取 HTTP 流（见[前端集成](fro
 
 ## 下一步
 
+- [中断](interrupts.md) — 在节点内部暂停、查看状态、带着答案继续
+- [前端集成](frontend.md) — 用户界面订阅的流模式
 - [Studio 与 Agent Chat UI](studio.md) — 通过 HTTP 层接入 Studio 与对话界面
-- [部署](deployment.md) — 构建与分发这个原生扩展
-- [可观测性](observability.md) — 流模式、检查点历史，以及 Rust 侧的逐节点记录

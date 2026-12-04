@@ -139,6 +139,6 @@ except InvalidUpdateError as error:
 
 ## 下一步
 
-- [向前兼容](backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
-- [前端集成](frontend.md) — 用户界面订阅的流模式
-- [自定义流通道](custom-stream-channels.md) — 不进入状态、直接送往界面的进度与部分结果
+- [本地运行一个服务](local-server.md) — 不自带服务端时，如何通过 HTTP 暴露一张已编译的图
+- [部署](deployment.md) — 构建与分发这个原生扩展
+- [可观测性](observability.md) — 流模式、检查点历史，以及 Rust 侧的逐节点记录

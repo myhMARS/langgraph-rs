@@ -171,6 +171,6 @@ and interrupted. See [Architecture](../architecture.md) for the full loop.
 
 ## Next steps
 
-- [Persistence](../guides/persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
-- [Checkpointers](../guides/persistence/checkpointers.md) — Save, inspect and resume a thread's state
-- [Stores](../guides/persistence/stores.md) — Cross-thread key/value memory with namespaces and search
+- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
+- [Overview](../guides/graph-api/index.md) — Model a workflow as state, nodes and edges
+- [Build checklist for the Graph API](../guides/graph-api/checklist.md) — The decisions a working graph needs, as a checklist

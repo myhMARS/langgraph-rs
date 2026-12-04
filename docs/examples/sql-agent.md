@@ -100,4 +100,4 @@ values, and open the connection inside the tool so a retry does not reuse a brok
 
 - [Case studies](../case-studies.md) — Six runnable programs and the guide behind each
 - [LangGraph comparison](../comparison/index.md) — The same programs written against `langgraph` and `langgraph_rs`
-- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
+- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain

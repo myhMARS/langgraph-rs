@@ -129,6 +129,6 @@ print(asyncio.run(main())[:2])      # ['on_chain_start', 'on_chain_start']
 
 ## 下一步
 
+- [自定义流通道](custom-stream-channels.md) — 不进入状态、直接送往界面的进度与部分结果
 - [中断](interrupts.md) — 在节点内部暂停、查看状态、带着答案继续
-- [时间旅行](time-travel.md) — 查看线程历史、从检查点重放，或分叉
-- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
+- [前端集成](frontend.md) — 用户界面订阅的流模式

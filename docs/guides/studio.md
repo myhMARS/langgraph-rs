@@ -66,6 +66,6 @@ graph = RemoteGraph("assistant", url="http://127.0.0.1:8123")
 
 ## Next steps
 
-- [Deployment](deployment.md) — Building and distributing the native extension
-- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust
-- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
+- [Application structure](application-structure.md) — How to lay out a project that hosts a graph
+- [Test](testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures
+- [Run a local server](local-server.md) — Exposing a compiled graph over HTTP without a built-in server

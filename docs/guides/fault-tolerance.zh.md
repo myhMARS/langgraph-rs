@@ -122,6 +122,6 @@ handler 内 `last_error()` 返回 `{node, message, attempts}`。多个节点共�
 
 ## 下一步
 
-- [记忆](memory.md) — 线程内的短期记忆 vs store 的长期记忆
+- [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作
 - [流式输出](streaming.md) — 流式输出状态更新、自定义事件、模型 token 与工具调用
 - [事件流](event-streaming.md) — 用类型化投影替代原始数据块的运行对象

@@ -136,6 +136,6 @@ print(asyncio.run(main()))       # ({'v': 1}, ['k'], None)
 
 ## Next steps
 
-- [Fault tolerance](../fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail
 - [Memory](../memory.md) — Short-term thread memory versus long-term store memory
-- [Streaming](../streaming.md) — Stream state updates, custom events, model tokens and tool calls
+- [Time travel](../time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it
+- [Fault tolerance](../fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail

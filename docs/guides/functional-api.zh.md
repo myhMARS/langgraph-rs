@@ -130,5 +130,5 @@ Functional API 接近但不完全相同 —— 见[兼容性](../compatibility.m
 ## 下一步
 
 - [异步](async.md) — await 异步节点、并发执行 superstep，并安全地取消
-- [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作
-- [示例](../examples/index.md) — 十二个可直接运行的示例，覆盖文档所述的功能面
+- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
+- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序

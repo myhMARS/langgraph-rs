@@ -134,6 +134,6 @@ print(asyncio.run(main()))       # ({'v': 1}, ['k'], None)
 
 ## 下一步
 
-- [容错](../fault-tolerance.md) — 节点失败时的重试、超时与错误处理
 - [记忆](../memory.md) — 线程内的短期记忆 vs store 的长期记忆
-- [流式输出](../streaming.md) — 流式输出状态更新、自定义事件、模型 token 与工具调用
+- [时间旅行](../time-travel.md) — 查看线程历史、从检查点重放，或分叉
+- [容错](../fault-tolerance.md) — 节点失败时的重试、超时与错误处理

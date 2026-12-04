@@ -96,5 +96,5 @@ The repository's CI builds the module with `cargo build` and assembles the packa
 ## Next steps
 
 - [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust
-- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
-- [Performance report](../performance-report.md) — Measurement method, optimisations and current results
+- [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
+- [Examples](../examples/index.md) — Twelve runnable examples covering the documented surface

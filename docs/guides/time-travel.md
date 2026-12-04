@@ -115,6 +115,6 @@ mechanics are in [Persistence](persistence/index.md).
 
 ## Next steps
 
-- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
-- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
-- [Thinking in the Graph API](thinking-in-graph-api.md) — Five decisions that determine how a graph reads
+- [Fault tolerance](fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail
+- [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
+- [Streaming](streaming.md) — Stream state updates, custom events, model tokens and tool calls

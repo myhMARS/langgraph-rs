@@ -123,6 +123,6 @@ graph becomes impossible to read.
 
 ## Next steps
 
-- [Graph API](graph-api/index.md) — Model a workflow as state, nodes and edges
-- [Build checklist for the Graph API](graph-api/checklist.md) — The decisions a working graph needs, as a checklist
-- [Define and update state](graph-api/state.md) — Declare channels, reducers, messages and schema layers
+- [Functional API](functional-api.md) — Wrap ordinary functions with persistence, interrupts and streaming
+- [Async](async.md) — Await async nodes, run supersteps concurrently, and cancel safely
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace

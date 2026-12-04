@@ -165,6 +165,6 @@ With `subgraphs=True`, a pause emits two chunks: the inner namespace and the par
 
 ## Next steps
 
-- [Time travel](time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it
-- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
-- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
+- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
+- [Studio and Agent Chat UI](studio.md) — Integrating with Studio and chat UIs through the HTTP layer
+- [Application structure](application-structure.md) — How to lay out a project that hosts a graph

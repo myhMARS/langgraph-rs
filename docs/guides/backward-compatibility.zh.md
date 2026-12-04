@@ -92,6 +92,6 @@ print(upgraded.invoke(lg.Command(resume="yes"), config))   # {'draft': 'yes', 'a
 
 ## 下一步
 
-- [前端集成](frontend.md) — 用户界面订阅的流模式
-- [自定义流通道](custom-stream-channels.md) — 不进入状态、直接送往界面的进度与部分结果
-- [Studio 与 Agent Chat UI](studio.md) — 通过 HTTP 层接入 Studio 与对话界面
+- [示例](../examples/index.md) — 十二个可直接运行的示例，覆盖文档所述的功能面
+- [最小状态图](../examples/minimal-state-graph.md) — 最小的完整图：START、一个节点、END
+- [通道与 reducer](../examples/channels-and-reducers.md) — 写入如何合并：最新值、自定义 reducer、默认值

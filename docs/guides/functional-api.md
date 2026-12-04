@@ -136,5 +136,5 @@ results. Chunk shapes are close to but not identical to LangGraph's functional A
 ## Next steps
 
 - [Async](async.md) — Await async nodes, run supersteps concurrently, and cancel safely
-- [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
-- [Examples](../examples/index.md) — Twelve runnable examples covering the documented surface
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program

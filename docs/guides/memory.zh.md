@@ -91,6 +91,6 @@ print(app.invoke({"user": "ada", "known": 0}, {"configurable": {"thread_id": "t1
 
 ## 下一步
 
-- [流式输出](streaming.md) — 流式输出状态更新、自定义事件、模型 token 与工具调用
-- [事件流](event-streaming.md) — 用类型化投影替代原始数据块的运行对象
-- [中断](interrupts.md) — 在节点内部暂停、查看状态、带着答案继续
+- [时间旅行](time-travel.md) — 查看线程历史、从检查点重放，或分叉
+- [容错](fault-tolerance.md) — 节点失败时的重试、超时与错误处理
+- [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作

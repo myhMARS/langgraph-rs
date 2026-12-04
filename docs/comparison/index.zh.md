@@ -493,6 +493,6 @@ print(sorted(graph.compile().invoke({"count": 1}).items()))
 
 ## 下一步
 
-- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
-- [本地运行一个服务](../guides/local-server.md) — 不自带服务端时，如何通过 HTTP 暴露一张已编译的图
-- [应用结构](../guides/application-structure.md) — 托管一张图的项目该怎么分层
+- [兼容性](../compatibility.md) — 迁移路径与仍然存在的行为差异
+- [性能报告](../performance-report.md) — 测量方法、优化项与当前结果
+- [性能审计](../performance-audit.md) — 数字背后的审计，包括被回退的实验

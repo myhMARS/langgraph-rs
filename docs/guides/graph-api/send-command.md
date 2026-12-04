@@ -153,4 +153,4 @@ both sides: a route has no channel to carry the update. Return it from the node 
 
 - [Configure nodes](nodes.md) — Runtime context, retries, timeouts, error handlers and caching
 - [Visualize your graph](visualize.md) — Render the graph as Mermaid, PNG or DOT
-- [Functional API](../functional-api.md) — Wrap ordinary functions with persistence, interrupts and streaming
+- [Thinking in the Graph API](../thinking-in-graph-api.md) — Five decisions that determine how a graph reads

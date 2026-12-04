@@ -91,5 +91,5 @@ Windows 上运行，每个目标平台都需要各自构建。本仓库的 CI �
 ## 下一步
 
 - [可观测性](observability.md) — 流模式、检查点历史，以及 Rust 侧的逐节点记录
-- [兼容性](../compatibility.md) — 迁移路径与仍然存在的行为差异
-- [性能报告](../performance-report.md) — 测量方法、优化项与当前结果
+- [向前兼容](backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
+- [示例](../examples/index.md) — 十二个可直接运行的示例，覆盖文档所述的功能面

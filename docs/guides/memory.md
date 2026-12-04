@@ -99,6 +99,6 @@ pruned with the store's own `delete`.
 
 ## Next steps
 
-- [Streaming](streaming.md) — Stream state updates, custom events, model tokens and tool calls
-- [Event streaming](event-streaming.md) — A run object with typed projections instead of raw chunks
-- [Interrupts](interrupts.md) — Pause inside a node, inspect the state, resume with an answer
+- [Time travel](time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it
+- [Fault tolerance](fault-tolerance.md) — Retries, timeouts and error handlers for nodes that fail
+- [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed

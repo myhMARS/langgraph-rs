@@ -142,6 +142,6 @@ except InvalidUpdateError as error:
 
 ## Next steps
 
-- [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
-- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
-- [Custom stream channels](custom-stream-channels.md) — Progress and partial results that stay out of the state
+- [Run a local server](local-server.md) — Exposing a compiled graph over HTTP without a built-in server
+- [Deployment](deployment.md) — Building and distributing the native extension
+- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust

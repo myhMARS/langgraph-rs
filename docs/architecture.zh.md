@@ -260,6 +260,6 @@ Python 侧通过 `__usage__` 返回键与 `compiled.run(...)["report"]` 暴露�
 
 ## 下一步
 
-- [本地运行一个服务](guides/local-server.md) — 不自带服务端时，如何通过 HTTP 暴露一张已编译的图
-- [应用结构](guides/application-structure.md) — 托管一张图的项目该怎么分层
-- [测试](guides/testing.md) — 测试节点、整图、检查点、中断与失败路径
+- [概览](guides/graph-api/index.md) — 把工作流建模为状态、节点与边
+- [Graph API 建设清单](guides/graph-api/checklist.md) — 一张能跑的图需要的决定，做成清单
+- [定义与更新状态](guides/graph-api/state.md) — 声明通道、reducer、消息与 schema 分层

@@ -160,5 +160,5 @@ print(app.invoke({"n": 0}), seen["n"])           # {'n': 1} 1 — served from th
 ## Next steps
 
 - [Visualize your graph](visualize.md) — Render the graph as Mermaid, PNG or DOT
+- [Thinking in the Graph API](../thinking-in-graph-api.md) — Five decisions that determine how a graph reads
 - [Functional API](../functional-api.md) — Wrap ordinary functions with persistence, interrupts and streaming
-- [Async](../async.md) — Await async nodes, run supersteps concurrently, and cancel safely

@@ -143,4 +143,4 @@ except RuntimeError as error:
 
 - [配置节点](nodes.md) — 运行时上下文、重试、超时、错误处理与缓存
 - [可视化你的图](visualize.md) — 把图渲染成 Mermaid、PNG 或 DOT
-- [Functional API](../functional-api.md) — 用持久化、中断与流式能力包装普通函数
+- [用 Graph API 思考](../thinking-in-graph-api.md) — 决定一张图可读性的五个选择

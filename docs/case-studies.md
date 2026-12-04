@@ -83,5 +83,5 @@ A chat that carries context within a thread and facts across threads.
 ## Next steps
 
 - [LangGraph comparison](comparison/index.md) — The same programs written against `langgraph` and `langgraph_rs`
-- [Architecture](architecture.md) — Module map, the super-step algorithm and the checkpoint model
-- [Run a local server](guides/local-server.md) — Exposing a compiled graph over HTTP without a built-in server
+- [Compatibility](compatibility.md) — The migration path and the behavioural differences that remain
+- [Performance report](performance-report.md) — Measurement method, optimisations and current results

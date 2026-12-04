@@ -157,5 +157,5 @@ rather than state.
 ## Next steps
 
 - [Event streaming](event-streaming.md) — A run object with typed projections instead of raw chunks
+- [Custom stream channels](custom-stream-channels.md) — Progress and partial results that stay out of the state
 - [Interrupts](interrupts.md) — Pause inside a node, inspect the state, resume with an answer
-- [Time travel](time-travel.md) — Inspect a thread's history, replay from a checkpoint, or fork it

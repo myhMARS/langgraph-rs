@@ -127,6 +127,6 @@ node that may be retried must be idempotent.
 
 ## Next steps
 
-- [Memory](memory.md) — Short-term thread memory versus long-term store memory
+- [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
 - [Streaming](streaming.md) — Stream state updates, custom events, model tokens and tool calls
 - [Event streaming](event-streaming.md) — A run object with typed projections instead of raw chunks

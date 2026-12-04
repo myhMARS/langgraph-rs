@@ -114,6 +114,6 @@ async closures receiving the state by value. `AsyncRedisSaver` / `AsyncPostgresS
 
 ## Next steps
 
-- [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
-- [Examples](../examples/index.md) — Twelve runnable examples covering the documented surface
-- [Minimal state graph](../examples/minimal-state-graph.md) — The smallest complete graph: START, one node, END
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
+- [State and memory](persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
