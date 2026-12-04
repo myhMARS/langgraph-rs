@@ -32,6 +32,27 @@ __all__ = [
 ]
 
 
+try:  # LangChain's renderable graph, when available
+    from langchain_core.runnables.graph import Graph as _LcGraph
+except Exception:  # pragma: no cover - langchain-core is optional
+    _LcGraph = None  # type: ignore[assignment,misc]
+
+
+if _LcGraph is not None:
+
+    class Graph(_LcGraph):  # type: ignore[misc,valid-type]
+        """LangGraph's renderable graph, plus the `to_dict()` helper this package adds."""
+
+        _description: dict[str, Any] = {}
+
+        def to_dict(self) -> dict[str, Any]:
+            """The raw description the graph was built from (nodes, edges, conditional edges)."""
+            return self._description
+
+else:  # pragma: no cover - without langchain-core `get_graph` returns the native object
+    Graph = Any  # type: ignore[misc,assignment]
+
+
 class ChannelRead:
     """Marker telling the engine which channels a branch reads (LangGraph internal)."""
 
@@ -1180,7 +1201,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
     async def aget_subgraphs(self, *, namespace: Any = None, recurse: bool = False) -> Any:
         return list(self._inner.get_subgraphs(namespace=namespace, recurse=recurse))
 
-    def get_graph(self, config: Any = None, *, xray: Any = False) -> Any:
+    def get_graph(self, config: Any = None, *, xray: Any = False) -> "Graph":
         """Return the renderable graph.
 
         LangGraph returns a `langchain_core.runnables.graph.Graph`; when langchain-core is
@@ -1188,12 +1209,11 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         helpers behave exactly as they do there. Without it the native graph object is returned.
         """
         native = self._inner.get_graph(config, xray=xray)
-        try:
-            from langchain_core.runnables.graph import Graph
-        except Exception:  # pragma: no cover - langchain-core is optional
-            return native
+        if _LcGraph is None:  # pragma: no cover - langchain-core is optional
+            return native  # type: ignore[return-value]  # the native graph, same helpers
         description = native.to_dict()
         graph = Graph()
+        graph._description = description
         nodes: dict[str, Any] = {}
         for item in description.get("nodes", ()):
             node_id = item["id"]
@@ -1218,9 +1238,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             if source not in nodes or target not in nodes:
                 continue
             graph.add_edge(nodes[source], nodes[target], data=None, conditional=conditional)
-        # Convenience kept from the native graph: the raw description LangGraph derives from the
-        # same data via `draw_mermaid()` / `to_json()`.
-        setattr(graph, "to_dict", lambda: description)
+        # The raw description LangGraph derives `draw_mermaid()` / `to_json()` from.
         return graph
 
     # -- run methods ------------------------------------------------------------------------
