@@ -45,10 +45,18 @@ xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
 
 [features]
 default = []
-python = ["dep:pyo3"]
+# The bindings carry an async twin of every compiled graph, so the Tokio runtime is part of the
+# `python` feature; `python-async` adds the PyO3 bridge that drives it from `ainvoke`/`astream`.
+python = ["dep:pyo3", "async"]
 python-async = ["python", "async", "dep:pyo3-async-runtimes"]
 async = ["dep:tokio", "dep:futures"]
 sqlite = ["dep:rusqlite"]
+# A self-contained SQLite for the published wheels: the source tree is compiled in, so the wheel does
+# not depend on a system libsqlite3 (the `sqlite` feature alone links against one).
+sqlite-bundled = ["sqlite", "rusqlite/bundled"]
+# A stable ABI for the published wheels: one wheel per platform serves every supported Python instead of
+# one wheel per interpreter version. The full Python test suite runs against an abi3 build.
+abi3 = ["python", "pyo3/abi3-py312"]
 msgpack = []
 redis = ["dep:redis"]
 postgres = ["dep:postgres", "dep:tokio-postgres"]

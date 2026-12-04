@@ -7,22 +7,36 @@ name = "langgraph-rs"
 version = "0.1.0"
 description = "Python bindings for langgraph-rs, a Rust port of LangGraph's stateful node orchestration engine"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 # The public API mirrors LangGraph's, whose types come from langchain-core. CI verifies the
 # version pinned by `langgraph==1.2.25`; the floor follows LangGraph's own requirement.
-dependencies = ["langchain-core>=0.3.11"]
-license = { text = "MIT" }
+dependencies = ["langchain-core>=0.3.11", "typing_extensions>=4.6"]
+# PEP 639: the licence expression plus the file it comes from, so the wheel carries both.
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "myhMARS" }]
 keywords = ["langgraph", "graph", "agent", "orchestration", "workflow"]
 classifiers = [
-  "Programming Language :: Rust",
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: Implementation :: CPython",
-  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Rust",
   "Topic :: Software Development :: Libraries",
+  "Typing :: Typed",
 ]
 
 [project.urls]
 Repository = "https://github.com/myhMARS/langgraph-rs"
+Documentation = "https://myhmars.github.io/langgraph-rs/"
+Issues = "https://github.com/myhMARS/langgraph-rs/issues"
+Changelog = "https://github.com/myhMARS/langgraph-rs/releases"
 
 [tool.maturin]
 # The Python shim lives in `python/langgraph_rs` and loads the extension as
@@ -31,6 +45,8 @@ Repository = "https://github.com/myhMARS/langgraph-rs"
 python-source = "python"
 module-name = "langgraph_rs.langgraph_rs"
 # `python-async` lets `ainvoke` / `astream` run, and `msgpack` matches the checkpoint encoding the test
-# suite uses. The persistent backends (`sqlite`, `redis`, `postgres`) stay opt-in: they pull in extra
-# native libraries, and the repository builds those through cargo with `SQLITE3_STATIC` set.
-features = ["python", "python-async", "msgpack"]
+# suite uses. Every persistence backend ships in the wheel: a user who moves a LangGraph program over
+# expects `from langgraph_rs.checkpoint.sqlite import SqliteSaver` to work, and a feature that is off
+# would surface as "the extension does not implement it". `sqlite-bundled` compiles SQLite into the
+# extension so the wheel needs no system library; the Redis and Postgres clients are pure Rust.
+features = ["python", "python-async", "msgpack", "sqlite-bundled", "redis", "postgres", "abi3"]
