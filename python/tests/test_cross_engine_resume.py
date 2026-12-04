@@ -10,6 +10,7 @@ Both directions are exercised with a two-node graph that pauses on `interrupt()`
 
 from __future__ import annotations
 
+import shutil
 import typing
 import unittest
 
@@ -122,6 +123,7 @@ class SqliteSchemaResumeTest(unittest.TestCase):
 
         # LangGraph pauses, the extension resumes.
         path = Path(tempfile.mkdtemp()) / "lg-first.sqlite"
+        self.addCleanup(shutil.rmtree, path.parent, ignore_errors=True)
         connection = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         lg_saver = SqliteSaver(connection)
         lg_saver.setup()
@@ -133,6 +135,7 @@ class SqliteSchemaResumeTest(unittest.TestCase):
 
         # The extension pauses, LangGraph resumes.
         path = Path(tempfile.mkdtemp()) / "rs-first.sqlite"
+        self.addCleanup(shutil.rmtree, path.parent, ignore_errors=True)
         rs_app = rs_graph(rs.LangGraphSqliteSaver(str(path)))
         rs_app.invoke({"attempts": 0, "log": []}, thread_id="d2")
         connection = sqlite3.connect(path, check_same_thread=False, isolation_level=None)

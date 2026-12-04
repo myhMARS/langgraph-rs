@@ -13,8 +13,19 @@ or with a plain cargo build::
 """
 
 import os
+import shutil
+import tempfile
 import time
 import unittest
+
+def scratch_dir(test: unittest.TestCase) -> "Path":
+    """A temporary directory removed when the test finishes."""
+    from pathlib import Path
+
+    path = Path(tempfile.mkdtemp())
+    test.addCleanup(shutil.rmtree, path, ignore_errors=True)
+    return path
+
 
 import langgraph_rs as lg
 
@@ -1861,7 +1872,7 @@ class AsyncPythonTests(unittest.TestCase):
         except ImportError:
             self.skipTest("langgraph sqlite saver is not installed")
 
-        path = Path(tempfile.mkdtemp()) / "subgraph.sqlite"
+        path = scratch_dir(self) / "subgraph.sqlite"
 
         child = lg.StateGraph({"value": "last_value"})
         child.add_node(
@@ -1921,7 +1932,7 @@ class AsyncPythonTests(unittest.TestCase):
         except ImportError:
             self.skipTest("langgraph sqlite saver is not installed")
 
-        path = Path(tempfile.mkdtemp()) / "send.sqlite"
+        path = scratch_dir(self) / "send.sqlite"
 
         def worker(state):
             return {"seen": [state["item"], lg.interrupt("item")]}
@@ -1986,7 +1997,7 @@ class AsyncPythonTests(unittest.TestCase):
         except ImportError:
             self.skipTest("langgraph sqlite saver is not installed")
 
-        path = Path(tempfile.mkdtemp()) / "parallel.sqlite"
+        path = scratch_dir(self) / "parallel.sqlite"
 
         def left(state):
             return {"left": lg.interrupt("left-question")}
@@ -2056,7 +2067,7 @@ class AsyncPythonTests(unittest.TestCase):
         except ImportError:
             self.skipTest("langgraph sqlite saver is not installed")
 
-        path = Path(tempfile.mkdtemp()) / "sequential.sqlite"
+        path = scratch_dir(self) / "sequential.sqlite"
 
         def ask(state):
             first = lg.interrupt("first")
@@ -2108,7 +2119,7 @@ class AsyncPythonTests(unittest.TestCase):
         except ImportError:
             self.skipTest("langgraph sqlite saver is not installed")
 
-        path = Path(tempfile.mkdtemp()) / "typed.sqlite"
+        path = scratch_dir(self) / "typed.sqlite"
 
         def ask(state):
             return {"value": lg.interrupt("question")}
@@ -2157,7 +2168,7 @@ class AsyncPythonTests(unittest.TestCase):
         except ImportError:
             self.skipTest("langgraph sqlite saver is not installed")
 
-        path = Path(tempfile.mkdtemp()) / "cross.sqlite"
+        path = scratch_dir(self) / "cross.sqlite"
 
         def ask(state):
             return {"value": lg.interrupt("question")}
@@ -2195,7 +2206,7 @@ class AsyncPythonTests(unittest.TestCase):
         import os
         import tempfile
 
-        path = os.path.join(tempfile.mkdtemp(), "lg-saver.sqlite")
+        path = str(scratch_dir(self) / "lg-saver.sqlite")
         graph = lg.StateGraph({"value": "last_value"})
         graph.add_node("inc", lambda state: {"value": state["value"] + 1})
         graph.set_entry_point("inc")
