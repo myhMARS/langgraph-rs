@@ -1,0 +1,80 @@
+# Deployment
+
+<p class="subtitle">Building and distributing the native extension.</p>
+
+The extension is a native module: deploying it means building the right target and shipping the
+resulting package or wheel. There is no server component to deploy.
+
+## Build the extension
+
+The build is one cargo invocation plus one assembly step:
+
+```powershell
+cargo build --release --features "python python-async sqlite redis postgres msgpack"
+python python/build_package.py --release
+```
+
+`build_package.py` copies the compiled module next to the Python sources in `target/python/langgraph_rs`,
+which is the layout the tests and the docs use. Copying the `.so` alone is not enough: the shim modules
+initialise the extension.
+
+## Feature flags
+
+| Feature | Adds |
+|---|---|
+| `python` | The PyO3 module (`import langgraph_rs`) |
+| `python-async` | Async nodes and `AsyncStateGraph` |
+| `sqlite` | `SqliteSaver` / `SqliteStore` |
+| `redis` | `RedisSaver` / `RedisStore` |
+| `postgres` | `PostgresSaver` / `PostgresStore` |
+| `msgpack` | MessagePack serialisation for checkpoints |
+
+Every feature is optional at the crate level; the Python package is built with all of them. A
+persistent backend is only linked when its feature is enabled, so a deployment that only needs memory
+compiles less.
+
+## Static SQLite
+
+A prebuilt SQLite keeps the wheel self-contained. The repository's own builds use a static library:
+
+```powershell
+$env:SQLITE3_STATIC = "1"
+$env:SQLITE3_LIB_DIR = "$env:USERPROFILE\.cargo\sqlite3-lib"
+cargo build --release --features "python sqlite"
+```
+
+Without `SQLITE3_STATIC` the linker needs a system SQLite at build time and a matching one at runtime.
+
+## Wheels
+
+`pyproject.toml` declares maturin as the build backend, with the Python feature enabled:
+
+```toml
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[tool.maturin]
+features = ["python"]
+module-name = "langgraph_rs"
+```
+
+`maturin build --release` produces a wheel for the current platform. A native module is
+platform-specific: a Linux wheel does not run on macOS or Windows, so each target needs its own build.
+The repository's CI builds the module with `cargo build` and assembles the package with
+`build_package.py`; maturin is used for distribution artefacts.
+
+## Checklist before shipping
+
+- [ ] Built with `--release`; a debug build is several times slower.
+- [ ] The features the deployment needs are enabled, and no others.
+- [ ] The SQLite linkage matches the target (static for self-contained wheels).
+- [ ] `python -c "import langgraph_rs"` works in a clean environment.
+- [ ] The checkpointer backend is reachable from the deployed host ([Persistence](persistence/index.md)).
+- [ ] The graph is compiled once at startup, not per request ([Run a local server](local-server.md)).
+
+## Next steps
+
+- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust
+- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
+- [Performance report](../performance-report.md) — Measurement method, optimisations and current results

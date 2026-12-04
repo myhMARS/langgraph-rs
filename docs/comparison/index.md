@@ -477,5 +477,5 @@ dataclass-ness, three-mode chunk order — is listed with measurements in
 ## Next steps
 
 - [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
-- [Application structure](../guides/application-structure.md)
-- [Test](../guides/testing.md)
+- [Run a local server](../guides/local-server.md) — Exposing a compiled graph over HTTP without a built-in server
+- [Application structure](../guides/application-structure.md) — How to lay out a project that hosts a graph

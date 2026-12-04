@@ -130,5 +130,5 @@ except InvalidUpdateError as error:
 ## Next steps
 
 - [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
-- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
-- [Performance report](../performance-report.md) — Measurement method, optimisations and current results
+- [Deployment](deployment.md) — Building and distributing the native extension
+- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust

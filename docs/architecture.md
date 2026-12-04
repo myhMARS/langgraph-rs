@@ -455,6 +455,6 @@ synchronous and hold a `Mutex` around their connection.
 
 ## Next steps
 
-- [Application structure](guides/application-structure.md)
-- [Test](guides/testing.md)
-- [Backward compatibility](guides/backward-compatibility.md) — Deploying a new graph version without breaking paused threads
+- [Run a local server](guides/local-server.md) — Exposing a compiled graph over HTTP without a built-in server
+- [Application structure](guides/application-structure.md) — How to lay out a project that hosts a graph
+- [Test](guides/testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures

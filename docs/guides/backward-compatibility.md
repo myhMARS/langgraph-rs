@@ -81,6 +81,6 @@ exists.
 
 ## Next steps
 
+- [Deployment](deployment.md) — Building and distributing the native extension
+- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust
 - [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
-- [Performance report](../performance-report.md) — Measurement method, optimisations and current results
-- [Performance audit](../performance-audit.md) — The audit behind the numbers, including reverted experiments

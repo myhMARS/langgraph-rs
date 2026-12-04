@@ -127,5 +127,5 @@ except InvalidUpdateError as error:
 ## 下一步
 
 - [向前兼容](backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
-- [兼容性](../compatibility.md) — 迁移路径与仍然存在的行为差异
-- [性能报告](../performance-report.md) — 测量方法、优化项与当前结果
+- [部署](deployment.md) — 构建与分发这个原生扩展
+- [可观测性](observability.md) — 流模式、检查点历史，以及 Rust 侧的逐节点记录

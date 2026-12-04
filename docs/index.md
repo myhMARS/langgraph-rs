@@ -93,6 +93,9 @@ The pages below are ordered the way the navigation is: start at the top, work do
 | [Application structure](guides/application-structure.md) | State, nodes, wiring and the build entry point |
 | [Test](guides/testing.md) | Nodes, graphs, checkpoints, interrupts and failures |
 | [Backward compatibility](guides/backward-compatibility.md) | What a graph change does to a paused thread |
+| [Run a local server](guides/local-server.md) | Exposing a graph over HTTP |
+| [Deployment](guides/deployment.md) | Feature flags, static SQLite, wheels |
+| [Observability](guides/observability.md) | Stream modes, checkpoint history, Rust trace sinks |
 | [Compatibility](compatibility.md) | The migration path and the remaining differences |
 | [Performance](performance-report.md) | Method, optimisations and results |
 | [Performance](performance-audit.md) | The audit behind the numbers |

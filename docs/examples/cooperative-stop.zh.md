@@ -75,4 +75,4 @@ def node(state):
 
 - [与 LangGraph 对照](../comparison/index.md) — 同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍
 - [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
-- [应用结构](../guides/application-structure.md)
+- [本地运行一个服务](../guides/local-server.md) — 不自带服务端时，如何通过 HTTP 暴露一张已编译的图

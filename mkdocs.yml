@@ -114,9 +114,12 @@ plugins:
             Stop a run early: 提前停止运行
             LangGraph comparison: 与 LangGraph 对照
             Architecture: 架构
+            Run a local server: 本地运行一个服务
             Application structure: 应用结构
             Test: 测试
             Backward compatibility: 向前兼容
+            Deployment: 部署
+            Observability: 可观测性
             Compatibility: 兼容性
             Performance: 性能
             Performance report: 性能报告
@@ -170,9 +173,12 @@ nav:
       - Stop a run early: examples/cooperative-stop.md
   - LangGraph comparison: comparison/index.md
   - Architecture: architecture.md
+  - Run a local server: guides/local-server.md
   - Application structure: guides/application-structure.md
   - Test: guides/testing.md
   - Backward compatibility: guides/backward-compatibility.md
+  - Deployment: guides/deployment.md
+  - Observability: guides/observability.md
   - Compatibility: compatibility.md
   - Performance:
       - Performance report: performance-report.md

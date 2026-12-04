@@ -114,6 +114,6 @@ print(app.invoke({"question": "why", "answer": ""}))     # {'question': 'why', '
 
 ## Next steps
 
-- [Test](testing.md)
+- [Test](testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures
 - [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
-- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
+- [Deployment](deployment.md) — Building and distributing the native extension
