@@ -6,7 +6,6 @@ use pyo3::exceptions::PyTypeError;
 use pyo3::types::PyAny;
 
 use super::*;
-use crate::_internal::cache::NodeCache;
 use crate::store::BaseStore;
 
 #[cfg(feature = "redis")]

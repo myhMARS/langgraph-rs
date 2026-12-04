@@ -225,6 +225,8 @@ pub(crate) fn empty_snapshot_to_py(py: Python<'_>, thread_id: Option<&str>) -> P
 }
 
 /// Convert a task chunk into LangGraph debug `task` / `task_result` records.
+// Only the async bridge needs this conversion, so it is dead weight without `python-async`.
+#[cfg_attr(not(feature = "python-async"), allow(dead_code))]
 pub(crate) fn convert_stream_chunks(
     py: Python<'_>,
     chunks: &[StreamChunk],

@@ -295,7 +295,7 @@ pub(crate) fn current_progress_counter() -> Option<std::sync::Arc<std::sync::ato
 static HEARTBEATS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// Heartbeats recorded so far, for the idle watchdog and `_progress_counter()`.
-#[cfg_attr(not(feature = "python"), allow(dead_code))]
+#[cfg_attr(not(feature = "python-async"), allow(dead_code))]
 pub(crate) fn heartbeat_count() -> u64 {
     HEARTBEATS.load(std::sync::atomic::Ordering::Relaxed)
 }

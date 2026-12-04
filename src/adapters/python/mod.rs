@@ -115,7 +115,15 @@ fn current_triggers() -> Vec<String> {
 /// Progress counter of the running task (`custom()`, `message`, usage and tool events bump it).
 #[pyfunction]
 fn _progress_counter() -> u64 {
-    crate::adapters::python::async_graph::async_builder::current_progress()
+    // The counter lives on the async builder, which only exists with the PyO3 bridge.
+    #[cfg(feature = "python-async")]
+    {
+        crate::adapters::python::async_graph::async_builder::current_progress()
+    }
+    #[cfg(not(feature = "python-async"))]
+    {
+        0
+    }
 }
 
 #[pyfunction]
@@ -482,6 +490,7 @@ fn langgraph_rs(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(current_step, module)?)?;
     module.add_function(wrap_pyfunction!(_progress_counter, module)?)?;
     // Keep a reference so the async wrappers can call it without importing the shim package.
+    #[cfg(feature = "python-async")]
     async_graph::async_support::remember_progress_counter(
         module.getattr("_progress_counter")?.unbind(),
     );

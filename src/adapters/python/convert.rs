@@ -1398,6 +1398,8 @@ pub(super) fn node_from_python(
 ///
 /// A coroutine runs on a private asyncio loop, so the engine cannot watch it; the watchdog has to be
 /// installed in Python, exactly as the async builder does for `AsyncStateGraph`.
+// `idle_seconds` only reaches Python through the bridge, so it is inert without `python-async`.
+#[cfg_attr(not(feature = "python-async"), allow(unused_variables))]
 pub(super) fn node_from_python_with_idle(
     name: String,
     callable: Py<PyAny>,
@@ -1417,6 +1419,7 @@ pub(super) fn node_from_python_with_idle(
             let mut result = callable.call1(py, (state_obj,));
             // LangGraph accepts async nodes in a sync builder: the call returns a coroutine and
             // `ainvoke` drives it. Resolve it here so both run styles work.
+            #[cfg(feature = "python-async")]
             if let Ok(value) = &result {
                 let bound = value.bind(py);
                 if bound.hasattr("__await__").unwrap_or(false) {
@@ -1432,6 +1435,21 @@ pub(super) fn node_from_python_with_idle(
                             awaitable.bind(py),
                         )
                         .map(|value| value.unbind());
+                }
+            }
+            // Without the PyO3 bridge there is no way to drive a coroutine, so say so instead of
+            // handing the engine an awaitable it would choke on later.
+            #[cfg(not(feature = "python-async"))]
+            if let Ok(value) = &result {
+                let bound = value.bind(py);
+                if bound.hasattr("__await__").unwrap_or(false) {
+                    // Close the coroutine, otherwise Python warns that it was never awaited.
+                    let _ = bound.call_method0("close");
+                    result = Err(pyo3::exceptions::PyRuntimeError::new_err(format!(
+                        "node `{name}` returned an awaitable, but this build has no \
+                         `python-async` feature; rebuild with --features \"python python-async\" \
+                         or make the node synchronous"
+                    )));
                 }
             }
             let writes = crate::runtime::context::take_writes();

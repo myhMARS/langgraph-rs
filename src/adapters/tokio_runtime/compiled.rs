@@ -683,13 +683,13 @@ async fn run_with_idle_timeout(
     // the combined value is what the watchdog watches.
     let current = || {
         let _ = &progress;
-        // The Python bridge only exists with the `python` feature; without it the async context's
-        // own counter is the only source of progress.
-        #[cfg(feature = "python")]
+        // The progress counter lives on the PyO3 bridge; without it the async context's own counter
+        // is the only source of progress.
+        #[cfg(feature = "python-async")]
         {
             crate::adapters::python::async_graph::async_builder::current_progress()
         }
-        #[cfg(not(feature = "python"))]
+        #[cfg(not(feature = "python-async"))]
         {
             progress.load(std::sync::atomic::Ordering::Relaxed)
         }

@@ -17,11 +17,11 @@ mod state_api;
 mod threads;
 pub(crate) mod visualize;
 
-// Used by the Python binding's run configuration only.
-#[cfg_attr(not(feature = "python"), allow(unused_imports))]
+// Used by the async runtime adapter's run configuration only.
+#[cfg_attr(not(feature = "async"), allow(unused_imports))]
 pub(crate) use options::default_recursion_limit;
 pub use state_api::StateUpdateGroup;
-#[cfg_attr(not(feature = "python"), allow(unused_imports))]
+#[cfg_attr(not(feature = "async"), allow(unused_imports))]
 pub(crate) use state_api::metadata_matches;
 
 use crate::_internal::node::ConditionalEdge;
