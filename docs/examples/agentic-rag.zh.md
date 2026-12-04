@@ -10,6 +10,15 @@
 
 ## 图
 
+```mermaid
+flowchart LR
+    start(["START"]) --> model["model"]
+    model --> need{"要求检索吗"}
+    need -- 是 --> search["search<br/>检索工具"]
+    search --> model
+    need -- 否 --> finish(["END"])
+```
+
 ```python
 import langgraph_rs as lg
 from langchain_core.messages import AIMessage

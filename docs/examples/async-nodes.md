@@ -27,6 +27,18 @@ print(asyncio.run(main()))                        # [{'n': {'value': 1}}]
 `async` nodes work on `StateGraph`; `AsyncStateGraph` is an extra builder this extension provides
 (its `astream` is collected rather than incremental — see [Compatibility](../compatibility.md)).
 
+## The graph
+
+```mermaid
+flowchart TB
+    start(["START"]) --> gather["gather"]
+    gather --> a["async node a"]
+    gather --> b["async node b"]
+    a --> join["join"]
+    b --> join
+    join --> finish(["END"])
+```
+
 ## What it demonstrates
 
 - An `async def` node is awaited in place; `ainvoke` returns the final state.

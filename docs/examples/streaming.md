@@ -22,6 +22,17 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 Inside a node, `lg.custom(...)` emits custom events (consumed with `stream_mode="custom"`);
 `stream_mode="messages"` emits model tokens.
 
+## The graph and its streams
+
+```mermaid
+flowchart LR
+    start(["START"]) --> step["step<br/>writes state"]
+    step --> custom["custom<br/>progress event"]
+    custom --> finish(["END"])
+    step -.->|values, updates| consumer["the consumer"]
+    custom -.->|custom| consumer
+```
+
 ## What it demonstrates
 
 - `updates` is one chunk per node: only the writes it returned.

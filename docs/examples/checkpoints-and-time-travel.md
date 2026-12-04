@@ -24,6 +24,20 @@ fork = {"configurable": {"thread_id": "h", "checkpoint_id": row.config["configur
 print(app.invoke({"value": 10}, fork))            # {'value': 11}
 ```
 
+## The graph, and the timeline it leaves
+
+```mermaid
+flowchart LR
+    start(["START"]) --> a["step a"]
+    a --> b["step b"]
+    b --> c["step c"]
+    c --> finish(["END"])
+    a -.->|checkpoint| h1[("step 1")]
+    b -.->|checkpoint| h2[("step 2")]
+    c -.->|checkpoint| h3[("step 3<br/>latest")]
+    h2 -.->|replay or fork| b
+```
+
 ## What it demonstrates
 
 - History is newest-first; `metadata["step"]` says which super-step produced the row.

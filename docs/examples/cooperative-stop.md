@@ -61,6 +61,17 @@ def node(state):
     return {"value": 1}
 ```
 
+## The graph
+
+```mermaid
+flowchart LR
+    start(["START"]) --> one["first step"]
+    one --> two["second step"]
+    two --> three["third step"]
+    three --> finish(["END"])
+    two -.->|"drain requested here"| boundary["stop after this super-step"]
+```
+
 ## What it demonstrates
 
 - A drain request is honoured at the next super-step boundary, not inside a running node.

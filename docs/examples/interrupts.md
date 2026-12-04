@@ -23,6 +23,17 @@ print(app.invoke({"answer": None}, config))
 print(app.invoke(lg.Command(resume="yes"), config))   # {'answer': 'yes'}
 ```
 
+## The graph
+
+```mermaid
+flowchart LR
+    start(["START"]) --> draft["draft the reply"]
+    draft --> approve["approve<br/>interrupt asks the caller"]
+    approve -->|"Command resume yes"| publish["publish"]
+    approve -->|"Command resume no"| stop(["END"])
+    publish --> stop
+```
+
 ## What it demonstrates
 
 - `interrupt()` returns its payload to the caller inside `__interrupt__`.

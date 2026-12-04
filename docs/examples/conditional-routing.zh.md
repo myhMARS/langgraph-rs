@@ -17,6 +17,16 @@ graph.add_edge("stop", lg.END)
 print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 ```
 
+## 这张图
+
+```mermaid
+flowchart LR
+    start(["START"]) --> step["step<br/>count + 1"]
+    step --> route{"count 还没到上限吗"}
+    route -- 没到 --> step
+    route -- 到了 --> finish(["END"])
+```
+
 ## 示例说明
 
 - 路由器读状态，返回节点名或 `END`。

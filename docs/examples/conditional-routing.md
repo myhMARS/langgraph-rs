@@ -17,6 +17,16 @@ graph.add_edge("stop", lg.END)
 print(graph.compile().invoke({"n": 0}))          # {'n': 2}
 ```
 
+## The graph
+
+```mermaid
+flowchart LR
+    start(["START"]) --> step["step<br/>count + 1"]
+    step --> route{"count below the limit?"}
+    route -- yes --> step
+    route -- no --> finish(["END"])
+```
+
 ## What it demonstrates
 
 - A router reads the state and returns either a node name or `END`.

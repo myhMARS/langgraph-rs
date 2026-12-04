@@ -22,6 +22,17 @@ Inside a node, `from langgraph_rs.config import get_store` returns the same obje
 no store is configured). `runtime.store` implements the `BaseStore` protocol (`batch`, `abatch`,
 `isinstance`).
 
+## The graph
+
+```mermaid
+flowchart LR
+    start(["START"]) --> remember["remember<br/>writes a fact"]
+    remember --> recall["recall<br/>reads the store"]
+    recall --> finish(["END"])
+    remember -.-> store[("store<br/>cross-thread")]
+    recall -.-> store
+```
+
 ## What it demonstrates
 
 - `runtime.store` is available inside a node when the graph is compiled with `store=`.

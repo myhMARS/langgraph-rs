@@ -10,6 +10,15 @@ real backend keeps the signature and the graph is unchanged.
 
 ## The graph
 
+```mermaid
+flowchart LR
+    start(["START"]) --> model["model"]
+    model --> need{"asked for a query?"}
+    need -- yes --> run["run_query<br/>the query tool"]
+    run --> model
+    need -- no --> finish(["END"])
+```
+
 ```python
 import langgraph_rs as lg
 from langchain_core.messages import AIMessage

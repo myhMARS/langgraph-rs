@@ -105,6 +105,19 @@
 
 </div>
 
+## 每个示例练习什么
+
+十二个示例覆盖 API 的不同部分，因此可以任意顺序阅读。
+
+```mermaid
+flowchart LR
+    examples["十二个示例"] --> basics["基础<br/>最小图、通道"]
+    examples --> control["控制流<br/>路由、Send、提前停手"]
+    examples --> state["状态与记忆<br/>时间旅行、store"]
+    examples --> async["并发<br/>异步节点、流式输出"]
+    examples --> agents["智能体<br/>RAG、查询、中断"]
+```
+
 ## 更完整的形式
 
 仓库的 [`examples/`](https://github.com/myhMARS/langgraph-rs/tree/master/examples) 目录为每个特性

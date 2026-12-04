@@ -26,6 +26,18 @@ g2.add_edge("n", lg.END)
 print(g2.compile().invoke({"total": 10}))        # {'total': 15}
 ```
 
+## 这张图
+
+```mermaid
+flowchart LR
+    start(["START"]) --> node["节点 n<br/>返回 total 5 与 items [x]"]
+    node --> merge{"按通道分别合并"}
+    merge -->|"total，operator.add"| sum["10 + 5 = 15"]
+    merge -->|"items，append"| list["[已有项, x]"]
+    sum --> finish(["END"])
+    list --> finish
+```
+
 ## 示例说明
 
 - `append` 是内置 reducer：写入会扩展列表，而不是替换它。

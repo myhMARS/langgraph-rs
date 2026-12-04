@@ -21,6 +21,17 @@ print(app.invoke({"hit": 0}))                     # {'hit': 1}
 节点里也可以 `from langgraph_rs.config import get_store` 直接取（未配置 store 时返回 `None`）。
 `runtime.store` 兼容 `BaseStore` 协议（`batch` / `abatch` / `isinstance`）。
 
+## 这张图
+
+```mermaid
+flowchart LR
+    start(["START"]) --> remember["remember<br/>写入一条事实"]
+    remember --> recall["recall<br/>从 store 读取"]
+    recall --> finish(["END"])
+    remember -.-> store[("store<br/>跨线程")]
+    recall -.-> store
+```
+
 ## 示例说明
 
 - 图用 `store=` 编译后，节点内可以用 `runtime.store`。

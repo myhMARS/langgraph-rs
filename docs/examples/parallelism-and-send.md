@@ -17,6 +17,20 @@ print(graph.compile().invoke({"items": []}))      # {'items': [0, 1, 2]}
 Each `Send` task runs in parallel and the writes merge through the reducer;
 `stream_mode="tasks"` reports the start and end of every task.
 
+## The graph
+
+```mermaid
+flowchart TB
+    start(["START"]) --> dispatch["dispatch"]
+    dispatch -->|"Send with chunk A"| a["worker<br/>chunk A"]
+    dispatch -->|"Send with chunk B"| b["worker<br/>chunk B"]
+    dispatch -->|"Send with chunk C"| c["worker<br/>chunk C"]
+    a --> join["join<br/>append merges the results"]
+    b --> join
+    c --> join
+    join --> finish(["END"])
+```
+
 ## What it demonstrates
 
 - The router returns one `Send` per item, so the fan-out width is decided at runtime.

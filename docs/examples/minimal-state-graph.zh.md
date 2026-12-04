@@ -13,6 +13,14 @@ graph.add_edge("inc", lg.END)
 print(graph.compile().invoke({"value": 0}))      # {'value': 1}
 ```
 
+## 这张图
+
+```mermaid
+flowchart LR
+    start(["START"]) --> inc["inc<br/>value + 1"]
+    inc --> finish(["END"])
+```
+
 ## 示例说明
 
 - 一个通道（`value`）声明为 `last_value`：最新的写入获胜。

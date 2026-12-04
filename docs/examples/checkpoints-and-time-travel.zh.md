@@ -24,6 +24,20 @@ fork = {"configurable": {"thread_id": "h", "checkpoint_id": row.config["configur
 print(app.invoke({"value": 10}, fork))            # {'value': 11}
 ```
 
+## 这张图，以及它留下的时间线
+
+```mermaid
+flowchart LR
+    start(["START"]) --> a["step a"]
+    a --> b["step b"]
+    b --> c["step c"]
+    c --> finish(["END"])
+    a -.->|检查点| h1[("step 1")]
+    b -.->|检查点| h2[("step 2")]
+    c -.->|检查点| h3[("step 3<br/>最新")]
+    h2 -.->|重放或分叉| b
+```
+
 ## 示例说明
 
 - 历史是新的在前；`metadata["step"]` 说明这一行由哪个 super-step 产生。

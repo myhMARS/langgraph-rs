@@ -106,6 +106,19 @@ against Python LangGraph in `docs/comparison/`.
 
 </div>
 
+## What each example exercises
+
+The twelve examples cover distinct parts of the API, so they can be read in any order.
+
+```mermaid
+flowchart LR
+    examples["the twelve examples"] --> basics["basics<br/>minimal graph, channels"]
+    examples --> control["control flow<br/>routing, send, cooperative stop"]
+    examples --> state["state and memory<br/>time travel, memory store"]
+    examples --> async["concurrency<br/>async nodes, streaming"]
+    examples --> agents["agents<br/>rag, query, interrupts"]
+```
+
 ## The longer form
 
 The repository's [`examples/`](https://github.com/myhMARS/langgraph-rs/tree/master/examples)

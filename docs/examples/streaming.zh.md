@@ -21,6 +21,17 @@ print(list(app.stream({"value": 0}, stream_mode="values")))
 
 节点内还可以用 `lg.custom(...)` 发自定义事件，用 `stream_mode="custom"` 消费；`messages` 模式按 token 发放。
 
+## 这张图与它的流
+
+```mermaid
+flowchart LR
+    start(["START"]) --> step["step<br/>写入状态"]
+    step --> custom["custom<br/>进度事件"]
+    custom --> finish(["END"])
+    step -.->|values、updates| consumer["消费方"]
+    custom -.->|custom| consumer
+```
+
 ## 示例说明
 
 - `updates` 每个节点一块：只有它返回的写入。

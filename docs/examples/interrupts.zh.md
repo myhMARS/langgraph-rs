@@ -22,6 +22,17 @@ print(app.invoke({"answer": None}, config))
 print(app.invoke(lg.Command(resume="yes"), config))   # {'answer': 'yes'}
 ```
 
+## 这张图
+
+```mermaid
+flowchart LR
+    start(["START"]) --> draft["起草回复"]
+    draft --> approve["审批<br/>interrupt 询问调用方"]
+    approve -->|"Command resume yes"| publish["发布"]
+    approve -->|"Command resume no"| stop(["END"])
+    publish --> stop
+```
+
 ## 示例说明
 
 - `interrupt()` 把载荷放进 `__interrupt__` 交给调用方。

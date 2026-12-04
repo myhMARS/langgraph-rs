@@ -26,6 +26,18 @@ g2.add_edge("n", lg.END)
 print(g2.compile().invoke({"total": 10}))        # {'total': 15}
 ```
 
+## The graph
+
+```mermaid
+flowchart LR
+    start(["START"]) --> node["n<br/>returns total 5 and items [x]"]
+    node --> merge{"merge per channel"}
+    merge -->|total, operator.add| sum["10 + 5 = 15"]
+    merge -->|items, append| list["[existing, x]"]
+    sum --> finish(["END"])
+    list --> finish
+```
+
 ## What it demonstrates
 
 - `append` is a built-in reducer: a write extends the list instead of replacing it.

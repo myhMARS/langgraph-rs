@@ -11,6 +11,15 @@ or a vector store. Replacing `search` with a real retriever changes one function
 
 ## The graph
 
+```mermaid
+flowchart LR
+    start(["START"]) --> model["model"]
+    model --> need{"asked for a search?"}
+    need -- yes --> search["search<br/>retriever tool"]
+    search --> model
+    need -- no --> finish(["END"])
+```
+
 ```python
 import langgraph_rs as lg
 from langchain_core.messages import AIMessage

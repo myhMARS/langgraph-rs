@@ -8,6 +8,15 @@
 
 ## 图
 
+```mermaid
+flowchart LR
+    start(["START"]) --> model["model"]
+    model --> need{"要求查询吗"}
+    need -- 是 --> run["run_query<br/>查询工具"]
+    run --> model
+    need -- 否 --> finish(["END"])
+```
+
 ```python
 import langgraph_rs as lg
 from langchain_core.messages import AIMessage

@@ -60,6 +60,17 @@ def node(state):
     return {"value": 1}
 ```
 
+## 这张图
+
+```mermaid
+flowchart LR
+    start(["START"]) --> one["第一步"]
+    one --> two["第二步"]
+    two --> three["第三步"]
+    three --> finish(["END"])
+    two -.->|"此处请求停手"| boundary["在这个 super-step 之后停下"]
+```
+
 ## 示例说明
 
 - 排空请求在下一个 super-step 边界生效，而不是在运行中的节点内部。

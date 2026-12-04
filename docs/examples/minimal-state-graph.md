@@ -13,6 +13,14 @@ graph.add_edge("inc", lg.END)
 print(graph.compile().invoke({"value": 0}))      # {'value': 1}
 ```
 
+## The graph
+
+```mermaid
+flowchart LR
+    start(["START"]) --> inc["inc<br/>value + 1"]
+    inc --> finish(["END"])
+```
+
 ## What it demonstrates
 
 - One channel (`value`) declared as `last_value`: the newest write wins.

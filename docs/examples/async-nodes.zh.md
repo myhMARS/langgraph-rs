@@ -27,6 +27,18 @@ print(asyncio.run(main()))                        # [{'n': {'value': 1}}]
 `async` 节点用 `StateGraph` 即可；`AsyncStateGraph` 是本扩展额外的构建器（其 `astream` 为收集式，
 见[兼容性页](../compatibility.md)）。
 
+## 这张图
+
+```mermaid
+flowchart TB
+    start(["START"]) --> gather["gather"]
+    gather --> a["异步节点 a"]
+    gather --> b["异步节点 b"]
+    a --> join["汇合"]
+    b --> join
+    join --> finish(["END"])
+```
+
 ## 示例说明
 
 - `async def` 节点会被就地 await；`ainvoke` 返回最终状态。
