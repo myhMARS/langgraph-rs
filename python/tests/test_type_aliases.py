@@ -9,6 +9,7 @@ contracts.
 from __future__ import annotations
 
 import importlib
+import os
 import unittest
 
 import langgraph_rs
@@ -5267,12 +5268,13 @@ class SqliteSaverConstructionTest(unittest.TestCase):
     """`SqliteSaver.from_conn_string` and the context-manager protocol, as in LangGraph."""
 
     def test_from_conn_string_context_manager(self):
-        import os
         import tempfile
 
-        path = os.path.join(tempfile.gettempdir(), "lg-rs-from-conn-string.db")
-        if os.path.exists(path):
-            os.remove(path)
+        # A private directory, so the test leaves nothing behind and cannot collide with a parallel
+        # run in the shared temporary directory.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = os.path.join(directory.name, "from-conn-string.db")
         graph = langgraph_rs.StateGraph({"value": "last_value"})
         graph.add_node("a", lambda state: {"value": 1})
         graph.add_edge(langgraph_rs.START, "a")

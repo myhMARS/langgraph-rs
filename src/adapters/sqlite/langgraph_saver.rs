@@ -43,9 +43,10 @@ impl LangGraphSqliteSaver {
     }
 
     fn from_connection(connection: Connection) -> Result<Self> {
-        let _ = connection.execute_batch(
-            "PRAGMA journal_mode=DELETE; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000;",
-        );
+        // The journal mode is left alone: the file is often shared with LangGraph, which runs in WAL
+        // mode, and forcing a mode here leaves this connection unable to see commits that are still
+        // in the other process's write-ahead log (the cross-engine tests caught exactly that).
+        let _ = connection.execute_batch("PRAGMA busy_timeout=5000;");
         connection
             .execute_batch(
                 "CREATE TABLE IF NOT EXISTS checkpoints (
