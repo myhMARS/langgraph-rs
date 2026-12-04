@@ -3880,9 +3880,14 @@ def run_graph_export_scenario() -> list[dict]:
         return graph.compile()
 
     def describe(app):
+        from langchain_core.runnables.graph import Graph as LangChainGraph
+
         graph = app.get_graph()
         return {
-            "type": f"{type(graph).__module__}.{type(graph).__name__}",
+            # The class name, not the module path: `langgraph_rs` subclasses LangChain's `Graph`,
+            # so the module differs by design and only the relationship is meaningful.
+            "type": type(graph).__name__,
+            "is_langchain_graph": isinstance(graph, LangChainGraph),
             "nodes": sorted(graph.nodes),
             "edges": sorted(
                 (edge.source, edge.target, bool(edge.conditional)) for edge in graph.edges
@@ -3893,7 +3898,7 @@ def run_graph_export_scenario() -> list[dict]:
     rs_view = describe(rs_build())
     return [
         {
-            "scenario": "graph_export",
+            "scenario": "graph_export_conditional",
             "rs": rs_view,
             "lg": lg_view,
             "equivalent": rs_view == lg_view,
@@ -4211,6 +4216,68 @@ def run_bulk_update_scenario() -> list[dict]:
                 "lg": measure(
                     lambda: lg_build().invoke(
                         {"value": 0}, {"configurable": {"thread_id": "bulk-bench-lg"}}
+                    )
+                ),
+            },
+        }
+    ]
+
+
+def run_update_state_as_node_scenario() -> list[dict]:
+    """`update_state(as_node=...)` decides which node's edges run next, so both sides must agree."""
+
+    def lg_build():
+        graph = LgStateGraph(dict)
+        graph.add_node("a", lambda state: {"value": state["value"] + 1})
+        graph.add_node("b", lambda state: {"value": state["value"] * 10})
+        graph.add_edge(START, "a")
+        graph.add_edge("a", "b")
+        graph.add_edge("b", END)
+        return graph.compile(checkpointer=LgInMemorySaver())
+
+    def rs_build():
+        graph = rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {"value": state["value"] + 1})
+        graph.add_node("b", lambda state: {"value": state["value"] * 10})
+        graph.set_entry_point("a")
+        graph.add_edge("a", "b")
+        graph.set_finish_point("b")
+        return graph.compile(checkpointer=rs.InMemorySaver())
+
+    lg, rs_graph = lg_build(), rs_build()
+    lg_results, rs_results = {}, {}
+    for as_node in (None, "a", "b"):
+        suffix = "default" if as_node is None else as_node
+        lg_cfg = {"configurable": {"thread_id": f"as-node-lg-{suffix}"}}
+        rs_cfg = {"configurable": {"thread_id": f"as-node-rs-{suffix}"}}
+        lg.invoke({"value": 0}, lg_cfg)
+        rs_graph.invoke({"value": 0}, rs_cfg)
+        kwargs = {} if as_node is None else {"as_node": as_node}
+        lg.update_state(lg_cfg, {"value": 99}, **kwargs)
+        rs_graph.update_state(rs_cfg, {"value": 99}, **kwargs)
+        lg_results[suffix] = {
+            "values": dict(lg.get_state(lg_cfg).values),
+            "next": tuple(lg.get_state(lg_cfg).next),
+        }
+        rs_results[suffix] = {
+            "values": dict(rs_graph.get_state(rs_cfg).values),
+            "next": tuple(rs_graph.get_state(rs_cfg).next),
+        }
+    return [
+        {
+            "scenario": "update_state_as_node",
+            "rs": rs_results,
+            "lg": lg_results,
+            "equivalent": rs_results == lg_results,
+            "bench": {
+                "rs": measure(
+                    lambda: rs_build().invoke(
+                        {"value": 0}, {"configurable": {"thread_id": "as-node-bench-rs"}}
+                    )
+                ),
+                "lg": measure(
+                    lambda: lg_build().invoke(
+                        {"value": 0}, {"configurable": {"thread_id": "as-node-bench-lg"}}
                     )
                 ),
             },
@@ -6247,6 +6314,7 @@ def main() -> None:
         run_subgraph_updates_scenario,
         run_task_triggers_scenario,
         run_bulk_update_scenario,
+        run_update_state_as_node_scenario,
         run_message_stream_scenario,
         run_durability_pause_scenario,
         run_debug_stream_scenario,

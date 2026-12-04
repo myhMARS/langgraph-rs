@@ -1,7 +1,7 @@
 # Functional comparison with LangGraph
 
 > **Version note.** The audit below was produced against 1.2.22. The project now targets
-> **1.2.25**; the parity suite (101 scenarios) and the side-by-side docs pass against it, and
+> **1.2.25**; the parity suite (102 scenarios) and the side-by-side docs pass against it, and
 > `stream_mode="tools"` is supported (added in 1.2.24/1.2.25).
 
 Audited against **Python LangGraph 1.2.22** (with `langgraph-checkpoint` 4.3.2) on

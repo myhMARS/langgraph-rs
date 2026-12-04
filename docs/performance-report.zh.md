@@ -13,7 +13,7 @@
 | --- | --- | --- |
 | `benchmarks/rust/perf_probe.rs` | 引擎内部：单次运行、扇出、落盘、读取、历史 | `cargo run --release --example perf_probe --features async` |
 | `benchmarks/mega_workflow/bench*.py` | 同一个大工作流（节点、reducer、子图、中断、缓存、重试、deferred）分别跑在 LangGraph、Python 绑定和原生 API 上，交错执行、预热后取中位数 | `python benchmarks/mega_workflow/bench.py` |
-| `benchmarks/parity.py` | 101 个场景的行为等价性**与**单场景耗时 | `python benchmarks/parity.py` |
+| `benchmarks/parity.py` | 102 个场景的行为等价性**与**单场景耗时 | `python benchmarks/parity.py` |
 
 机器是一台 Windows 开发工作站；绝对值在多次运行间有 ±15% 波动，所以只在同一次运行内比较比值，
 只声明同一会话内的增量。
@@ -103,7 +103,7 @@ fan-out 3: 141 us   fan-out 8: 146 us
 get_state 2.1-2.5 us   history(5) 15.1 us   history(limit=50) 192 us
 ```
 
-Parity：**101/101 场景等价**（验证的四层见[兼容性](compatibility.md)）。非 I/O 场景比 LangGraph 快
+Parity：**102/102 场景等价**（验证的四层见[兼容性](compatibility.md)）。非 I/O 场景比 LangGraph 快
 3-30 倍；超时场景受计时器限制，SQLite 场景受数据库限制。
 
 ## 已知上限
@@ -135,7 +135,7 @@ cargo build --release --features "python python-async sqlite redis postgres msgp
 python python/build_package.py --release        # 组装 target/python/langgraph_rs
 $env:PYTHONPATH = "$PWD\target\python"
 python -m unittest discover -s python\tests      # 约 710 个测试
-python benchmarks\parity.py                      # 101/101 等价
+python benchmarks\parity.py                      # 102/102 等价
 cargo run --release --example perf_probe --features async
 python benchmarks\mega_workflow\bench.py
 python benchmarks\mega_workflow\bench_async.py
