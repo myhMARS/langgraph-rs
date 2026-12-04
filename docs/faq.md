@@ -62,7 +62,7 @@ extension. `grep -rn "langgraph_rs" src/` stays clean apart from comments.
 ## How is parity with LangGraph verified?
 
 Four layers: [the side-by-side page](comparison/index.md) (both halves executed in CI, output must be
-identical), 101 parity scenarios in `benchmarks/parity.py`, the Python test suite (~710 tests), and the
+identical), 102 parity scenarios in `benchmarks/parity.py`, the Python test suite (~710 tests), and the
 three implementations per feature under `examples/`.
 
 ## Why is a stream's chunk order different with `["debug", "tasks"]`?
@@ -78,8 +78,10 @@ See [Contributing](contributing/index.md). Every change needs a failing-first te
 
 ## Which Python versions are supported?
 
-3.9+ for the bindings (the extension is built against the interpreter's stable ABI surface used by
-PyO3 0.29). Rust 1.85+ is required for edition 2024.
+3.12+ for the bindings, which is where `typing.TypedDict` works with pydantic out of the box: the
+schemas are generated from the state definition, and a program written for 3.12 runs unchanged. There
+is no compatibility layer for 3.10 and 3.11. The extension is built against the stable ABI (`abi3`),
+so one wheel per platform covers every supported interpreter. Rust 1.85+ is required for edition 2024.
 
 ## Next steps
 

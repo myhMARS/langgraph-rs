@@ -20,7 +20,7 @@ The sections below build it one piece at a time.
 
 ## Prerequisites
 
-- Rust 1.85+ (edition 2024) for the crate, Python 3.9+ for the bindings.
+- Rust 1.85+ (edition 2024) for the crate, Python 3.12+ for the bindings.
 - A C toolchain (MSVC on Windows, `build-essential` on Linux, Xcode CLT on macOS).
 
 ## Setup

@@ -14,7 +14,7 @@ python python/build_package.py --release
 $env:PYTHONPATH = "$PWD\target\python"
 ```
 
-环境要求：Rust 1.85+（edition 2024），Python 绑定需要 3.9+，以及 C 工具链。
+环境要求：Rust 1.85+（edition 2024），Python 绑定需要 3.12+，以及 C 工具链。
 
 ## 四道闸门
 
@@ -43,7 +43,7 @@ flowchart LR
 | Python 测试 | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | 约 710 个 |
 | 静态检查 | `cargo fmt --all --check` 与 `cargo clippy --all-targets --all-features -- -D warnings` | CI 里警告即错误 |
 | 类型 | `python python/check_types.py`、`python python/gen_stub.py --check` | 随扩展发布的 stub 与其签名一致 |
-| 文档 | `python python/check_docs_coverage.py`、`python python/check_docs_structure.py`、`python python/check_docs_diagrams.py`、`python python/check_docs_snippets.py`、`python python/check_docs_parity.py` + `mkdocs build --strict` | 每个片段都执行；每个 LangGraph 章节都映射到页面；导航标签、译文与副标题保持一致 |
+| 文档 | `python python/check_docs_coverage.py`、`python python/check_docs_structure.py`、`python python/check_docs_links.py`、`python python/check_versions.py`、`python python/check_wheel_surface.py`（装配后的包与装好的 wheel 都审）、`python python/check_docs_diagrams.py`、`python python/check_docs_snippets.py`、`python python/check_docs_parity.py` + `mkdocs build --strict` | 每个片段都执行；每个 LangGraph 章节都映射到页面；导航标签、译文与副标题保持一致 |
 
 需要数据库的测试（`sqlite`、`redis`、`postgres`）通过环境变量按需启用：`REDIS_URL`、
 `POSTGRES_URL`，或一个 `langgraph_sqlite` 路径夹具。
@@ -84,6 +84,41 @@ benchmarks/         parity 场景与测量
 
 请附上：LangGraph 版本、能同时展示两侧行为的最小脚本、实际输出与期望输出。若是崩溃，Rust
 backtrace 或 Python traceback 即可。
+
+这些闸门背后的脚本、以及每个脚本守住什么，列在
+[`python/README.md`](https://github.com/myhMARS/langgraph-rs/blob/master/python/README.md) 里。
+
+## 发布一次版本
+
+一次发布就是一个 tag。`.github/workflows/release.yml` 按顺序执行这些任务：
+
+1. **version** —— `check_versions.py` 确认 tag 与 `Cargo.toml`、`pyproject.toml` 一致
+2. **wheel** —— 用 wheel 的 feature 组合（`sqlite-bundled`、`redis`、`postgres`、`abi3`）构建五个平台，
+   每个平台一个 wheel
+3. **sdist** —— 源码分发包
+4. **test-wheel / sdist** —— 两个产物各自在干净 runner 上安装，并跑 Python 测试与
+   `check_wheel_surface.py`，坏掉的 wheel 或 sdist 不会进索引
+5. **TestPyPI，然后 PyPI** —— 走 trusted publishing；PyPI 任务只在 `v*` tag 上运行，因此手动
+   `workflow_dispatch` 可以只演练 TestPyPI
+
+```bash
+# 1. 在 Cargo.toml 与 pyproject.toml 里同步改版本号（两者必须一致）
+# 2. 合入 master 后打 tag
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+发布任务走 PyPI 的 trusted publishing，因此仓库需要在 `pypi` 与 `testpypi` 两个 environment 里把本工作流
+注册为可信发布者——仓库中不保存任何 token。
+
+### 发布失败了怎么办
+
+PyPI 不接受同一版本的第二次上传，因此按失败发生的位置处理：
+
+- **上传之前** —— 修好代码、删除旧 tag，再为同一版本重新打 tag；此时还没有任何东西发布出去。
+- **上传了部分文件** —— 直接重跑失败的任务。两个发布步骤都带 `skip-existing: true`，已经上传的文件会被跳过，
+  而不是让本次运行失败。
+- **上传之后** —— 这个版本已经用掉了。升一个 patch 版本、重新打 tag 再发；在 PyPI 上删除已发布的版本虽然可行，
+  但通常不划算。
 
 ## 许可
 

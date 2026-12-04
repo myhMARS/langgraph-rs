@@ -18,7 +18,7 @@ flowchart LR
 
 ## 前置条件
 
-- Rust 1.85+（edition 2024）；Python 绑定需要 Python 3.9+。
+- Rust 1.85+（edition 2024）；Python 绑定需要 Python 3.12+。
 - C 工具链（Windows 用 MSVC，Linux 用 `build-essential`，macOS 用 Xcode CLT）。
 
 ## 准备依赖

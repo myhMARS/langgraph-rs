@@ -41,7 +41,8 @@ python python/build_package.py --release
 |---|---|
 | `python` | PyO3 模块（`import langgraph_rs`） |
 | `python-async` | 异步节点与 `AsyncStateGraph` |
-| `sqlite` | `SqliteSaver` / `SqliteStore` |
+| `sqlite` | `SqliteSaver` / `SqliteStore`；链接系统 SQLite |
+| `sqlite-bundled` | 同上，但把 SQLite 编入 —— 发布出去的 wheel 用的就是这个 |
 | `redis` | `RedisSaver` / `RedisStore` |
 | `postgres` | `PostgresSaver` / `PostgresStore` |
 | `msgpack` | 检查点的 MessagePack 序列化 |
@@ -63,7 +64,8 @@ cargo build --release --features "python sqlite"
 
 ## Wheel
 
-`pyproject.toml` 声明 maturin 为构建后端，并启用 Python feature：
+`pyproject.toml` 把 maturin 声明为构建后端。包由 `python/` 装配，编译好的模块作为
+`langgraph_rs.langgraph_rs` 随包分发：
 
 ```toml
 [build-system]
@@ -71,13 +73,16 @@ requires = ["maturin>=1.7,<2.0"]
 build-backend = "maturin"
 
 [tool.maturin]
-features = ["python"]
-module-name = "langgraph_rs"
+python-source = "python"
+module-name = "langgraph_rs.langgraph_rs"
+features = ["python", "python-async", "msgpack", "sqlite-bundled", "redis", "postgres", "abi3"]
 ```
 
-`maturin build --release` 为当前平台产出 wheel。原生模块是平台相关的：Linux 的 wheel 不能在 macOS 或
-Windows 上运行，每个目标平台都需要各自构建。本仓库的 CI 用 `cargo build` 构建模块、用 `build_package.py`
-组装包；maturin 用于分发产物。
+`abi3` 面向 Python 的稳定 ABI，因此每个平台一个 wheel 就能覆盖 3.12 以上的所有版本，而不是每个解释器版本
+一个。`maturin build --release` 在本地产出这个 wheel；原生模块仍然与平台绑定，Linux、macOS、Windows 各自
+需要构建。`.github/workflows/release.yml` 在 `v*` 标签上构建这五个平台、安装 wheel 并跑 Python 测试，然后
+通过 trusted publishing 发布到 TestPyPI 与 PyPI。仓库自己的测试用 `cargo build` 构建、用
+`build_package.py` 装配。
 
 ## 发布前的检查
 

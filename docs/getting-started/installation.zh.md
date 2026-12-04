@@ -21,7 +21,7 @@ shim 不是可选项：`import langgraph_rs` 解析到的是这个包，而包�
 ## 环境要求
 
 - **Rust 1.85+**（本 crate 使用 edition 2024）。
-- 想用 Python 绑定则需要 **Python 3.9+**；扩展是基于 PyO3 0.29 的 `cdylib`。
+- 想用 Python 绑定则需要 **Python 3.12+**；扩展是基于 PyO3 0.29 的 `cdylib`。
 - C 工具链（Windows 用 MSVC，Linux 用 `build-essential`，macOS 用 Xcode CLT）。
 - SQLite / Redis / Postgres 都是可选的 —— 仅启用的 feature 需要对应依赖。
 
@@ -39,12 +39,17 @@ serde_json = "1"
 | Feature | 增加的能力 |
 |---|---|
 | `async` | Tokio 适配层：`AsyncStateGraph`、异步节点、异步 saver |
-| `sqlite` | `SqliteSaver`、`SqliteStore`、`SqliteCache`（内置 SQLite） |
+| `sqlite` | `SqliteSaver`、`SqliteStore`、`SqliteCache`；链接系统 SQLite |
+| `sqlite-bundled` | 同上，但把 SQLite 编进扩展 —— 不依赖系统库 |
 | `redis` | `RedisSaver`、`RedisStore`、`RedisCache` |
 | `postgres` | `PostgresSaver`、`PostgresStore` |
 | `msgpack` | 与 LangGraph 兼容的 MessagePack 检查点字节 |
 | `python` | PyO3 绑定（`langgraph_rs`） |
 | `python-async` | Python 侧的 `AsyncStateGraph` 与异步辅助 |
+
+绑定为每个已编译图准备了一份异步副本，因此 `python` 会一并启用 Tokio 运行时；`python-async` 则加上
+PyO3 桥，让 `ainvoke` / `astream` 能驱动它。没有这个桥时包仍能导入并运行同步图：`AsyncStateGraph(...)`
+和返回协程的节点都会报错并点名缺失的 feature。发布出去的 wheel 两个 feature 都启用。
 
 ```bash
 cargo build --release --features "async sqlite msgpack"
@@ -105,7 +110,7 @@ python examples\quickstart\compare.py --check-only
 |---|---|
 | `import langgraph_rs` 能找到 `.so`，但没有 `langgraph_rs.graph` | 没有组装成包：应运行 `python python/build_package.py --release`，而不是直接拷贝动态库 |
 | 耗时比 README 慢 4–5 倍 | 用了 debug 构建；改用 `--release` |
-| `libsqlite3-sys` 编译失败 | 启用内置 SQLite（默认）或安装系统库并设置 `SQLITE3_LIB_DIR` |
+| `libsqlite3-sys` 编译失败 | 改用 `sqlite-bundled`，或安装系统库并把 `SQLITE3_LIB_DIR` 指向它 |
 | 两个 `langgraph` 包冲突 | `langgraph_rs` 刻意**不叫** `langgraph`，两者可以共存 |
 
 ## 下一步

@@ -1,6 +1,6 @@
 # langgraph-rs
 
-English | [简体中文](README.zh-CN.md) · [文档站](https://myhmars.github.io/langgraph-rs/)
+English | [简体中文](https://github.com/myhMARS/langgraph-rs/blob/master/README.zh-CN.md) · [文档站](https://myhmars.github.io/langgraph-rs/)
 
 **A Rust port of LangGraph's core runtime**: a synchronous, state-and-graph engine for
 orchestrating LLM agents and workflows. Work is a `StateGraph` whose nodes are plain
@@ -44,7 +44,7 @@ bindings for teams that need them.
   engine, ports) with adapters for checkpointing, tracing and language bindings; channel
   merge policies are plugins registered in a `Kernel`.
 - **Benchmarked against Python LangGraph** — same scenarios across Rust native, the PyO3
-  bindings and LangGraph, plus a feature-parity matrix (see [benchmarks/](benchmarks/)).
+  bindings and LangGraph, plus a feature-parity matrix (see [benchmarks/](https://github.com/myhMARS/langgraph-rs/blob/master/benchmarks/)).
 
 ## Why a Rust port?
 
@@ -192,7 +192,7 @@ PYTHONPATH=<repo>/target/python python python/examples/dropin_from_langgraph.py
 The mapping table, the verified surface and the remaining differences (the `interrupt` result of
 `invoke`, `stream` returning a list, `create_react_agent`'s narrower signature, and the two
 parity scenarios that still differ) are documented in
-[docs/langgraph-compat.md](docs/compatibility.zh.md).
+[docs/compatibility.md](https://github.com/myhMARS/langgraph-rs/blob/master/docs/compatibility.md).
 ## State channel types
 
 A channel is one field of the state and decides how a superstep's writes become the next value:
@@ -801,8 +801,8 @@ assert compiled.invoke({"count": 0, "log": []})["count"] == 3
 
 The repository ships a reproducible comparison against Python LangGraph 1.2.x: identical
 graphs, node counts and iteration counts, one protocol for all engines. See
-[benchmarks/README.md](benchmarks/README.md) for the scenarios and
-[benchmarks/RESULTS.md](benchmarks/RESULTS.md) for the current numbers; regenerate with
+[benchmarks/README.md](https://github.com/myhMARS/langgraph-rs/blob/master/benchmarks/README.md) for the scenarios and
+[benchmarks/RESULTS.md](https://github.com/myhMARS/langgraph-rs/blob/master/benchmarks/RESULTS.md) for the current numbers; regenerate with
 `python benchmarks/run.py`.
 
 Snapshot (Windows 11, rustc 1.99.1, Python 3.12.10, LangGraph 1.2.22):
@@ -817,14 +817,14 @@ Snapshot (Windows 11, rustc 1.99.1, Python 3.12.10, LangGraph 1.2.22):
 
 The full report also covers graph-size scaling (`scale_005` … `scale_100`), 8-thread
 throughput (`mt_8x_linear_10`) and peak allocated memory (`mem_linear_10`, `mem_loop_50`);
-see [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
+see [benchmarks/RESULTS.md](https://github.com/myhMARS/langgraph-rs/blob/master/benchmarks/RESULTS.md).
 
 These measure orchestration overhead only (no LLM or I/O calls): native Rust is one to two
 orders of magnitude faster, the bindings pay Python callable dispatch per node, and the
 fan-out scenario is the narrowest margin because native Rust spawns real threads per
 superstep. The functional matrix — what reaches parity and what does not (functional API,
 store, stream modes, subgraphs, async, Python surface) — is in
-[benchmarks/features.md](benchmarks/features.md).
+[benchmarks/features.md](https://github.com/myhMARS/langgraph-rs/blob/master/benchmarks/features.md).
 
 ## Status / roadmap
 
@@ -909,7 +909,7 @@ python -m unittest discover -s python/tests -v
 python benchmarks/run.py
 ```
 
-Requires Rust 1.85+ (edition 2024). Design and internals: [docs/architecture.md](docs/architecture.md).
+Requires Rust 1.85+ (edition 2024). Design and internals: [docs/architecture.md](https://github.com/myhMARS/langgraph-rs/blob/master/docs/architecture.md).
 
 ## License
 

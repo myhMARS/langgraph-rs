@@ -60,7 +60,7 @@ Command, interrupt, Send`，检查点相关模块在 `langgraph_rs.checkpoint.*`
 ## 与 LangGraph 的一致性怎么验证？
 
 四层：[逐项对照页](comparison/index.md)（两半都在 CI 中执行、输出必须一致）、`benchmarks/parity.py`
-的 101 个场景、约 710 个 Python 测试，以及 `examples/` 下每个功能的三份等价实现。
+的 102 个场景、约 710 个 Python 测试，以及 `examples/` 下每个功能的三份等价实现。
 
 ## 为什么 `["debug", "tasks"]` 的块顺序不同？
 
@@ -74,7 +74,9 @@ superstep 的 `debug` 块全部排在它的 `tasks` 块之前。请按内容比�
 
 ## 支持哪些 Python 版本？
 
-绑定支持 3.9+（扩展按 PyO3 0.29 使用的解释器 ABI 面构建）。Rust 需要 1.85+（edition 2024）。
+绑定支持 3.12+：从 3.12 起 `typing.TypedDict` 可以直接配合 pydantic 使用，而 schema 正是由状态定义生成的，
+因此为 3.12 写的程序无需改动。**不为 3.10 与 3.11 提供兼容层。** 扩展按稳定 ABI（`abi3`）构建，每个平台一个
+wheel 即可覆盖所有受支持的解释器。Rust 需要 1.85+（edition 2024）。
 
 ## 下一步
 

@@ -23,7 +23,7 @@ compiled module from inside itself.
 ## Requirements
 
 - **Rust 1.85+** (the crate uses edition 2024).
-- **Python 3.9+** for the bindings; the extension is a `cdylib` built with PyO3 0.29.
+- **Python 3.12+** for the bindings; the extension is a `cdylib` built with PyO3 0.29.
 - A C toolchain (MSVC on Windows, `build-essential` on Linux, Xcode CLT on macOS).
 - SQLite, Redis or Postgres are optional: only the enabled features require them.
 
@@ -41,12 +41,18 @@ Features (all optional):
 | Feature | Adds |
 |---|---|
 | `async` | Tokio adapter: `AsyncStateGraph`, async nodes, async savers |
-| `sqlite` | `SqliteSaver`, `SqliteStore`, `SqliteCache` (bundled SQLite) |
+| `sqlite` | `SqliteSaver`, `SqliteStore`, `SqliteCache`; links the system SQLite |
+| `sqlite-bundled` | The same, with SQLite compiled into the extension — no system library needed |
 | `redis` | `RedisSaver`, `RedisStore`, `RedisCache` |
 | `postgres` | `PostgresSaver`, `PostgresStore` |
 | `msgpack` | LangGraph-compatible MessagePack checkpoint bytes |
 | `python` | PyO3 bindings (`langgraph_rs`) |
 | `python-async` | `AsyncStateGraph` and async helpers on the Python side |
+
+The bindings carry an async twin of every compiled graph, so `python` enables the Tokio runtime;
+`python-async` adds the PyO3 bridge that drives it from `ainvoke` / `astream`. A build without the
+bridge still imports and runs synchronous graphs: `AsyncStateGraph(...)` and a node that returns a
+coroutine both raise an error naming the missing feature. The published wheel enables both.
 
 ```bash
 cargo build --release --features "async sqlite msgpack"
@@ -108,7 +114,7 @@ python examples\quickstart\compare.py --check-only
 |---|---|
 | `import langgraph_rs` finds the `.so` but `langgraph_rs.graph` is missing | The package was not assembled: run `python python/build_package.py --release` instead of copying the shared library |
 | Timings are 4–5× slower than the README | A debug build is in place; rebuild with `--release` |
-| `cargo build` fails on `libsqlite3-sys` | Enable the bundled SQLite (default) or install the system library and set `SQLITE3_LIB_DIR` |
+| `cargo build` fails on `libsqlite3-sys` | Use `sqlite-bundled`, or install the system library and point `SQLITE3_LIB_DIR` at it |
 | Two `langgraph` packages collide | `langgraph_rs` is deliberately **not** named `langgraph`, so both can be installed side by side |
 
 ## Next steps

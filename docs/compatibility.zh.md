@@ -11,7 +11,7 @@
 |---|---|
 | [逐项对照页](comparison/index.md) | 十个同一程序的两种写法，两半都在 CI 中执行，输出必须逐字节相同 |
 | Python 测试套件（约 700 个） | API 面、payload 形状、错误信息 |
-| `benchmarks/parity.py`（101 个场景） | 与真实 LangGraph 1.2.25 逐元素比对 |
+| `benchmarks/parity.py`（102 个场景） | 与真实 LangGraph 1.2.25 逐元素比对 |
 
 ## 迁移只需改 import
 
@@ -51,6 +51,11 @@ flowchart LR
 | `runtime.store` 身份 | 就是传给 `compile()` 的实例 | 一个实现 `BaseStore` 的桥接对象 | 按协议用（`get`/`put`/`search`/`batch`），不要用 `is` |
 | `stream_mode=["debug", "tasks"]` 的顺序 | 每个 superstep 内交错（`debug, debug, tasks, debug, tasks, …`） | 一个 superstep 的 `debug` 块全部先于其 `tasks` 块 | 按内容比对，不要按位置 |
 | `Send(target, arg)` | 任意 JSON 值 | 必须是 JSON 对象 | 标量请包一层：`Send("w", {"i": i})` |
+| `with SqliteSaver.from_conn_string(path)` | 退出时关闭连接 | saver 会一直持有句柄直到被回收，因此在 Windows 上文件仍被占用 | 移动或删除数据库前先 `del saver` |
+| `app.nodes` / `app.channels` | 名字到节点/通道对象的映射 | 同样是名字映射，但值为 `None` | 用 `in` / `list()` 做内省；对象本身不暴露 |
+| `ToolNode(store=...)` | 给 `InjectedStore` 工具提供节点级 store | 只接受 `None`；显式传入会抛 `NotImplementedError` | 把 `store=` 传给 `compile()`，由运行上下文注入 |
+| `InMemorySaver(serde=...)` / `factory=...` | 自定义序列化器决定检查点字节 | 只接受 `None`；传自定义对象会抛 `NotImplementedError` | 检查点按与 LangGraph 兼容的 msgpack 编码写出，换别的序列化器会让另一侧读不懂 |
+| `inspect.signature(app.invoke)` | 列出 LangGraph 接受的全部关键字 | `(input, config=None, *, durability=None, **kwargs)`：同名关键字在运行时都接受，但签名里不逐个列出 | 以调用能否成功为准，不要依赖签名 |
 | `runtime.heartbeat()` 计数器 | 每次运行独立 | 进程级共享 | 只影响并行异步节点的超时统计 |
 | `entrypoint.stream(stream_mode="values")` | 只产出最终值 | 会先回显输入（`[3, 7]` vs `[7]`） | 取最后一块比对 |
 | `entrypoint.stream(stream_mode="updates")` | 先 `{'task': …}` 再 `{'entrypoint': …}` | 只有一个 `None` 块 | 需要结果请用 `invoke`；功能式流不是按任务粒度的 |

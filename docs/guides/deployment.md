@@ -44,7 +44,8 @@ initialise the extension.
 |---|---|
 | `python` | The PyO3 module (`import langgraph_rs`) |
 | `python-async` | Async nodes and `AsyncStateGraph` |
-| `sqlite` | `SqliteSaver` / `SqliteStore` |
+| `sqlite` | `SqliteSaver` / `SqliteStore`; links the system SQLite |
+| `sqlite-bundled` | The same, with SQLite compiled in — what the published wheels use |
 | `redis` | `RedisSaver` / `RedisStore` |
 | `postgres` | `PostgresSaver` / `PostgresStore` |
 | `msgpack` | MessagePack serialisation for checkpoints |
@@ -67,7 +68,8 @@ Without `SQLITE3_STATIC` the linker needs a system SQLite at build time and a ma
 
 ## Wheels
 
-`pyproject.toml` declares maturin as the build backend, with the Python feature enabled:
+`pyproject.toml` declares maturin as the build backend. The package is assembled from `python/`, and the
+compiled module ships inside it as `langgraph_rs.langgraph_rs`:
 
 ```toml
 [build-system]
@@ -75,14 +77,17 @@ requires = ["maturin>=1.7,<2.0"]
 build-backend = "maturin"
 
 [tool.maturin]
-features = ["python"]
-module-name = "langgraph_rs"
+python-source = "python"
+module-name = "langgraph_rs.langgraph_rs"
+features = ["python", "python-async", "msgpack", "sqlite-bundled", "redis", "postgres", "abi3"]
 ```
 
-`maturin build --release` produces a wheel for the current platform. A native module is
-platform-specific: a Linux wheel does not run on macOS or Windows, so each target needs its own build.
-The repository's CI builds the module with `cargo build` and assembles the package with
-`build_package.py`; maturin is used for distribution artefacts.
+`abi3` targets Python's stable ABI, so one wheel per platform serves every Python >= 3.12 instead of one
+wheel per interpreter version. `maturin build --release` produces that wheel locally; a native module
+is still platform-specific, so Linux, macOS and Windows each need their own build.
+`.github/workflows/release.yml` builds the five published platforms on a `v*` tag, installs the wheel
+and runs the Python suite, then publishes to TestPyPI and PyPI through trusted publishing. The
+repository's own test runs build with `cargo build` and assemble the package with `build_package.py`.
 
 ## Checklist before shipping
 

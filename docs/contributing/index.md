@@ -15,7 +15,7 @@ python python/build_package.py --release
 $env:PYTHONPATH = "$PWD\target\python"
 ```
 
-Requirements: Rust 1.85+ (edition 2024), Python 3.9+ for the bindings, a C toolchain.
+Requirements: Rust 1.85+ (edition 2024), Python 3.12+ for the bindings, a C toolchain.
 
 ## The four gates
 
@@ -44,7 +44,7 @@ Every change must pass all four; CI runs the same commands.
 | Python tests | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | ~710 tests |
 | Lints | `cargo fmt --all --check` and `cargo clippy --all-targets --all-features -- -D warnings` | warnings are errors in CI |
 | Types | `python python/check_types.py`, `python python/gen_stub.py --check` | the stub shipped next to the extension matches its signatures |
-| Docs | `python python/check_docs_coverage.py`, `python python/check_docs_structure.py`, `python python/check_docs_diagrams.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py` + `mkdocs build --strict` | every snippet runs; every LangGraph chapter maps to a page; nav labels, translations and subtitles stay consistent |
+| Docs | `python python/check_docs_coverage.py`, `python python/check_docs_structure.py`, `python python/check_docs_links.py`, `python python/check_docs_diagrams.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py` + `mkdocs build --strict`; `python python/check_versions.py` keeps the crate and package versions equal; `python python/check_wheel_surface.py` audits the assembled package and the installed wheel | every snippet runs; every LangGraph chapter maps to a page; nav labels, translations and subtitles stay consistent |
 
 Database-backed tests (`sqlite`, `redis`, `postgres`) are opt-in through environment variables:
 `REDIS_URL`, `POSTGRES_URL`, or a `langgraph_sqlite` path fixture.
@@ -86,6 +86,42 @@ explains *why* and names the measurement or test that proves it.
 
 Include: the LangGraph version, a minimal script that shows both behaviours, and the observed vs
 expected output. If it is a crash, the Rust backtrace or the Python traceback is enough.
+
+The scripts behind these gates, with what each one protects, are listed in
+[`python/README.md`](https://github.com/myhMARS/langgraph-rs/blob/master/python/README.md).
+
+## Cutting a release
+
+A release is a tag. `.github/workflows/release.yml` runs these jobs in order:
+
+1. **version** — `check_versions.py` confirms the tag matches `Cargo.toml` and `pyproject.toml`.
+2. **wheel** — five platforms are built with the wheel feature set (`sqlite-bundled`, `redis`,
+   `postgres`, `abi3`), one wheel per platform.
+3. **sdist** — the source distribution.
+4. **test-wheel / sdist** — each artefact is installed on a clean runner and the Python suite plus
+   `check_wheel_surface.py` run against it, so a broken wheel or sdist never reaches the index.
+5. **TestPyPI, then PyPI** — trusted publishing; the PyPI job only runs for a `v*` tag, so a manual
+   `workflow_dispatch` can exercise TestPyPI without publishing for real.
+
+```bash
+# 1. bump the version in Cargo.toml and pyproject.toml (they must match)
+# 2. land it on master, then tag
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The publish jobs use PyPI trusted publishing, so the repository needs a `pypi` and a `testpypi`
+environment with this workflow registered as a trusted publisher — no API token lives in the repository.
+
+### If a publish fails
+
+PyPI does not accept a second upload of the same version, so the recovery differs by failure point:
+
+- **Before the upload** — fix the code, delete the old tag, and tag the same version again; nothing has
+  been published yet.
+- **Partway through the files** — re-run the failed job. Both publish steps pass `skip-existing: true`,
+  so the files that already landed are skipped instead of failing the run.
+- **After the upload** — the version is spent. Bump the patch version, tag again, and publish that;
+  deleting a released version on PyPI is possible but rarely worth it.
 
 ## License
 
