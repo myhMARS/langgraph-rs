@@ -14,7 +14,9 @@ pub struct AppState {
 
 impl langgraph_rs::State for AppState {
     fn schema() -> StateSchema {
-        StateSchema::new().last_value("question").last_value("answer")
+        StateSchema::new()
+            .last_value("question")
+            .last_value("answer")
     }
 }
 
