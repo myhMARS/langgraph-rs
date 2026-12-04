@@ -2,6 +2,22 @@
 
 <p class="subtitle">环境要求、feature 开关，以及 Python 扩展如何组装。</p>
 
+## 从 crate 到可导入的包
+
+产出两个东西：供原生使用的 Rust 库，以及供 `import` 的、装配好的 Python 包。
+
+```mermaid
+flowchart LR
+    src["src/（Rust）"] --> cargo["cargo build<br/>--features python ..."]
+    cargo --> dll["target/release<br/>编译好的扩展"]
+    dll --> assemble["build_package.py"]
+    shim["python/langgraph_rs<br/>shim 层"] --> assemble
+    assemble --> package["target/python/langgraph_rs<br/>shim + 扩展"]
+    package --> import["import langgraph_rs"]
+```
+
+shim 不是可选项：`import langgraph_rs` 解析到的是这个包，而包从自己内部加载编译好的模块。
+
 ## 环境要求
 
 - **Rust 1.85+**（本 crate 使用 edition 2024）。

@@ -2,6 +2,24 @@
 
 <p class="subtitle">Requirements, feature flags, and how the Python extension is assembled.</p>
 
+## From crate to importable package
+
+Two artefacts are produced: the Rust library for native use, and the assembled Python package the
+extension is imported from.
+
+```mermaid
+flowchart LR
+    src["src/ (Rust)"] --> cargo["cargo build<br/>--features python ..."]
+    cargo --> dll["target/release<br/>the compiled extension"]
+    dll --> assemble["build_package.py"]
+    shim["python/langgraph_rs<br/>the shim"] --> assemble
+    assemble --> package["target/python/langgraph_rs<br/>shim + extension"]
+    package --> import["import langgraph_rs"]
+```
+
+The shim is not optional: `import langgraph_rs` resolves the package, and the package loads the
+compiled module from inside itself.
+
 ## Requirements
 
 - **Rust 1.85+** (the crate uses edition 2024).

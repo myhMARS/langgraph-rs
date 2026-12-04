@@ -5,6 +5,19 @@
 Build a counter graph that loops until it reaches a target, in both languages. Later pages build on
 this one.
 
+## The graph we build
+
+Four steps, one node, one edge each way: the smallest graph that still exercises state, a node and
+the entry and exit sentinels.
+
+```mermaid
+flowchart LR
+    start(["START"]) --> add["add one<br/>state.value + 1"]
+    add --> finish(["END"])
+```
+
+The sections below build it one piece at a time.
+
 ## Prerequisites
 
 - Rust 1.85+ (edition 2024) for the crate, Python 3.9+ for the bindings.

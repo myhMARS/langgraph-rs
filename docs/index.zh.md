@@ -9,6 +9,22 @@
 - 默认路径没有隐藏的全局状态；异步是可选能力（`AsyncStateGraph` / `async` feature）；
 - 附带 Python 绑定：`import langgraph_rs` 替换 `import langgraph`（API 对齐 LangGraph 1.2.25）。
 
+## 一次运行如何推进
+
+一次调用先用输入给通道播种，然后反复执行 super-step，直到没有待执行任务。
+
+```mermaid
+flowchart LR
+    input["输入状态"] --> seed["通道播种"]
+    seed --> step["执行被调度的节点"]
+    step --> merge["经 reducer 合并写入"]
+    merge --> route{"还有节点吗？"}
+    route -- 有 --> step
+    route -- 没有 --> output["最终状态"]
+```
+
+`merge` 到 `step` 之间每一条箭头就是一个 super-step；递归上限统计的是它，而不是节点执行次数。
+
 ## 安装
 
 Rust（`Cargo.toml`）：

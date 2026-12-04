@@ -47,6 +47,38 @@ references a concrete adapter; `lib.rs` is a pure re-export facade.
   persistence or tracing, implement the port and attach the adapter via `CompileOptions` or
   `Kernel::builder().with_trace_sink(..)`. No kernel file needs to change.
 
+## How the layers depend on each other
+
+Dependencies point inward: the adapters know the kernel, and the kernel knows only its ports.
+
+```mermaid
+flowchart TB
+    subgraph outer["Public surface"]
+        lib["lib.rs<br/>re-exports"]
+        builder["graph/<br/>builder, compiled graph"]
+        pregel["pregel/<br/>the superstep loop"]
+    end
+    subgraph kernel["_internal, the kernel"]
+        state_rs["state.rs<br/>apply_updates"]
+        ports["ports.rs<br/>Checkpointer, Store, TraceSink"]
+    end
+    subgraph adapters["adapters/"]
+        memory["memory"]
+        sqlite["sqlite"]
+        redis["redis"]
+        postgres["postgres"]
+        python["python, PyO3"]
+    end
+    lib --> builder
+    builder --> pregel
+    pregel --> state_rs
+    pregel --> ports
+    memory --> ports
+    sqlite --> ports
+    redis --> ports
+    postgres --> ports
+    python --> builder
+```
 ## The superstep algorithm
 
 As implemented in `executor::pregel::run_loop`:

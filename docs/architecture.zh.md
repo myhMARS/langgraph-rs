@@ -42,6 +42,39 @@
 - **扩展规则。** 加策略就实现 `Plugin` 并注册工厂；加持久化或追踪就实现端口，并通过 `CompileOptions`
   或 `Kernel::builder().with_trace_sink(..)` 挂上适配器。内核文件不需要改。
 
+## 各层之间的依赖方向
+
+依赖指向内部：适配器知道内核，而内核只认识自己的端口。
+
+```mermaid
+flowchart TB
+    subgraph outer["对外接口"]
+        lib["lib.rs<br/>重导出"]
+        builder["graph/<br/>构建器、已编译的图"]
+        pregel["pregel/<br/>superstep 循环"]
+    end
+    subgraph kernel["_internal，内核"]
+        state_rs["state.rs<br/>apply_updates"]
+        ports["ports.rs<br/>Checkpointer、Store、TraceSink"]
+    end
+    subgraph adapters["adapters/"]
+        memory["memory"]
+        sqlite["sqlite"]
+        redis["redis"]
+        postgres["postgres"]
+        python["python，PyO3"]
+    end
+    lib --> builder
+    builder --> pregel
+    pregel --> state_rs
+    pregel --> ports
+    memory --> ports
+    sqlite --> ports
+    redis --> ports
+    postgres --> ports
+    python --> builder
+```
+
 ## superstep 算法
 
 实现见 `src/pregel/run_loop.rs`：

@@ -12,6 +12,23 @@ orchestrating LLM agents and workflows.
 - Python bindings ship with it: `import langgraph_rs` replaces `import langgraph` (API aligned
   with LangGraph 1.2.25).
 
+## How a run proceeds
+
+One invocation seeds the channels from the input, then repeats a super-step until no task remains.
+
+```mermaid
+flowchart LR
+    input["input state"] --> seed["seed channels"]
+    seed --> step["run scheduled nodes"]
+    step --> merge["merge writes<br/>through the reducers"]
+    merge --> route{"any node left?"}
+    route -- yes --> step
+    route -- no --> output["final state"]
+```
+
+Every arrow between `merge` and `step` is one super-step, and the recursion limit counts them rather
+than node executions.
+
 ## Install
 
 Rust (`Cargo.toml`):
