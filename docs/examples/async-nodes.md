@@ -42,5 +42,5 @@ extension extra for building graphs off the loop; its `astream` collects rather 
 ## Next steps
 
 - [Stop a run early](cooperative-stop.md) — Stop at a super-step boundary and keep the completed work
-- [LangGraph comparison](../comparison/index.md) — The same programs written against `langgraph` and `langgraph_rs`
-- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
+- [Build a retrieval agent](agentic-rag.md) — The agent loop where the model decides whether to retrieve
+- [Build a query agent](sql-agent.md) — The agent loop where the model writes a query instead of searching

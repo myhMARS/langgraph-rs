@@ -36,4 +36,4 @@ print(app.invoke({"hit": 0}))                     # {'hit': 1}
 
 - [异步节点](async-nodes.md) — await 节点与并发的 super-step
 - [提前停止运行](cooperative-stop.md) — 在 super-step 边界停下，保留已完成的工作
-- [与 LangGraph 对照](../comparison/index.md) — 同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍
+- [构建检索 agent](agentic-rag.md) — 由模型决定是否检索的 agent 循环

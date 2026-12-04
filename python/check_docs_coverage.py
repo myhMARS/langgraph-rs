@@ -48,13 +48,13 @@ MAPPED: dict[str, str] = {
     "LangGraph runtime": "architecture.md",
     "Graph execution": "guides/frontend.md",
     "Custom stream channels": "guides/custom-stream-channels.md",
+    "Build a custom RAG agent with LangGraph": "examples/agentic-rag.md",
+    "Build a custom SQL agent": "examples/sql-agent.md",
+    "Case studies": "case-studies.md",
 }
 
 # Pages that stay absent, with the reason. A page may only disappear from coverage deliberately.
 UNMAPPED: dict[str, str] = {
-    "Build a custom RAG agent with LangGraph": "an example needing a model and a vector store; the runnable stand-ins live in docs/examples/",
-    "Build a custom SQL agent": "an example needing a database; connecting to one is out of scope for the docs build",
-    "Case studies": "narrative about LangGraph users, not about this library",
 }
 
 # Chapters this repository adds on top of LangGraph's list.

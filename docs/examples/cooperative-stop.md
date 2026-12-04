@@ -75,6 +75,6 @@ kept and `next` points at the work that did not run.
 
 ## Next steps
 
-- [LangGraph comparison](../comparison/index.md) — The same programs written against `langgraph` and `langgraph_rs`
-- [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
-- [Run a local server](../guides/local-server.md) — Exposing a compiled graph over HTTP without a built-in server
+- [Build a retrieval agent](agentic-rag.md) — The agent loop where the model decides whether to retrieve
+- [Build a query agent](sql-agent.md) — The agent loop where the model writes a query instead of searching
+- [Case studies](../case-studies.md) — Six runnable programs and the guide behind each

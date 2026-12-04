@@ -1,6 +1,6 @@
 # 示例
 
-<p class="subtitle">十个可直接运行的示例，覆盖文档所述的功能面。</p>
+<p class="subtitle">十二个可直接运行的示例，覆盖文档所述的功能面。</p>
 
 每个示例都是完整程序：复制成文件就能跑，每个 `print` 后面的注释就是真实输出。它们都在 release 构建上
 执行过，同样的程序在 `docs/comparison/` 里还有 Python LangGraph 版本。
@@ -86,6 +86,22 @@
     在 super-step 边界停下，保留已完成的工作。
 
     [:octicons-arrow-right-24: 打开](cooperative-stop.md)
+
+-   __11. 构建检索 agent__
+
+    ---
+
+    由模型决定是否检索的 agent 循环。
+
+    [:octicons-arrow-right-24: 打开](agentic-rag.md)
+
+-   __12. 构建查询 agent__
+
+    ---
+
+    同样的循环，换成查询工具。
+
+    [:octicons-arrow-right-24: 打开](sql-agent.md)
 
 </div>
 

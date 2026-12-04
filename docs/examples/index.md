@@ -1,6 +1,6 @@
 # Examples
 
-<p class="subtitle">Ten runnable examples covering the documented surface.</p>
+<p class="subtitle">Twelve runnable examples covering the documented surface.</p>
 
 Every example is a complete program: copy it into a file, run it, and the comment after each `print`
 is the actual output. All of them were executed against a release build, and the same programs exist
@@ -87,6 +87,22 @@ against Python LangGraph in `docs/comparison/`.
     Stop at a super-step boundary and keep what completed.
 
     [:octicons-arrow-right-24: Open](cooperative-stop.md)
+
+-   __11. Build a retrieval agent__
+
+    ---
+
+    The agent loop where the model decides whether to search.
+
+    [:octicons-arrow-right-24: Open](agentic-rag.md)
+
+-   __12. Build a query agent__
+
+    ---
+
+    The same loop with a query tool instead of a retriever.
+
+    [:octicons-arrow-right-24: Open](sql-agent.md)
 
 </div>
 

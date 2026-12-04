@@ -73,6 +73,6 @@ def node(state):
 
 ## 下一步
 
-- [与 LangGraph 对照](../comparison/index.md) — 同一批程序分别用 `langgraph` 与 `langgraph_rs` 写一遍
-- [架构](../architecture.md) — 模块地图、superstep 算法与检查点模型
-- [本地运行一个服务](../guides/local-server.md) — 不自带服务端时，如何通过 HTTP 暴露一张已编译的图
+- [构建检索 agent](agentic-rag.md) — 由模型决定是否检索的 agent 循环
+- [构建查询 agent](sql-agent.md) — 由模型编写查询、而不是检索文本的 agent 循环
+- [案例](../case-studies.md) — 六个可运行程序，以及各自背后的指南

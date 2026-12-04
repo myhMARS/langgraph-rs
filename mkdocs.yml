@@ -112,6 +112,9 @@ plugins:
             Pause for human input: 暂停等待人工输入
             Stream a run: 流式观察一次运行
             Stop a run early: 提前停止运行
+            Build a retrieval agent: 构建检索 agent
+            Build a query agent: 构建查询 agent
+            Case studies: 案例
             LangGraph comparison: 与 LangGraph 对照
             Architecture: 架构
             Run a local server: 本地运行一个服务
@@ -174,6 +177,9 @@ nav:
       - Memory and stores: examples/memory-store.md
       - Async nodes: examples/async-nodes.md
       - Stop a run early: examples/cooperative-stop.md
+      - Build a retrieval agent: examples/agentic-rag.md
+      - Build a query agent: examples/sql-agent.md
+  - Case studies: case-studies.md
   - LangGraph comparison: comparison/index.md
   - Architecture: architecture.md
   - Run a local server: guides/local-server.md

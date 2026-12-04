@@ -84,6 +84,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [异步](guides/async.md) | `async def` 节点与异步 API |
 | [协作式停止](guides/cooperative-stop.md) | 在 super-step 边界停手 |
 | [示例](examples/index.md) | 十个完整程序，每个一页 |
+| [案例](case-studies.md) | 六个可运行程序，以及各自背后的指南 |
 | [与 LangGraph 对照](comparison/index.md) | 同一程序的两侧写法 |
 | [架构](architecture.md) | 模块地图、superstep 算法、检查点模型 |
 | [应用结构](guides/application-structure.md) | 状态、节点、接线与构建入口 |

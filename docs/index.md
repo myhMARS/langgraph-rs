@@ -88,6 +88,7 @@ The pages below are ordered the way the navigation is: start at the top, work do
 | [Async](guides/async.md) | `async def` nodes and the async API |
 | [Cooperative stop](guides/cooperative-stop.md) | Stopping a run at a super-step boundary |
 | [Examples](examples/index.md) | Ten complete programs, one page each |
+| [Case studies](case-studies.md) | Six runnable programs and the guide behind each |
 | [LangGraph comparison](comparison/index.md) | The same programs written against both libraries |
 | [Architecture](architecture.md) | Module map, the super-step algorithm, checkpoint model |
 | [Application structure](guides/application-structure.md) | State, nodes, wiring and the build entry point |
