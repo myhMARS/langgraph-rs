@@ -100,8 +100,10 @@ A release is a tag. `.github/workflows/release.yml` runs these jobs in order:
 3. **sdist** — the source distribution.
 4. **test-wheel / sdist** — each artefact is installed on a clean runner and the Python suite plus
    `check_wheel_surface.py` run against it, so a broken wheel or sdist never reaches the index.
-5. **TestPyPI, then PyPI** — trusted publishing; the PyPI job only runs for a `v*` tag, so a manual
-   `workflow_dispatch` can exercise TestPyPI without publishing for real.
+5. **GitHub Release** — the wheels and the sdist are attached to the release, so a tag alone gives
+   installable artifacts.
+6. **TestPyPI, then PyPI** — only when the repository variable `PUBLISH_ENABLED` is `true`; the PyPI
+   job also needs a `v*` tag, so a manual `workflow_dispatch` can exercise TestPyPI on its own.
 
 ```bash
 # 1. bump the version in Cargo.toml and pyproject.toml (they must match)
@@ -109,8 +111,16 @@ A release is a tag. `.github/workflows/release.yml` runs these jobs in order:
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-The publish jobs use PyPI trusted publishing, so the repository needs a `pypi` and a `testpypi`
-environment with this workflow registered as a trusted publisher — no API token lives in the repository.
+Without an index, install straight from the repository — this builds the extension, so the machine
+needs Rust 1.85+:
+
+```bash
+uv add "langgraph-rs @ git+https://github.com/myhMARS/langgraph-rs@v0.1.0"
+```
+
+Publishing to PyPI is opt-in. The workflow uses trusted publishing, so turning it on means a `pypi`
+and a `testpypi` environment with this workflow registered as a trusted publisher, plus the
+`PUBLISH_ENABLED` repository variable — no API token lives in the repository.
 
 ### If a publish fails
 

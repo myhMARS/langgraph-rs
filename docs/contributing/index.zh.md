@@ -98,8 +98,9 @@ backtrace 或 Python traceback 即可。
 3. **sdist** —— 源码分发包
 4. **test-wheel / sdist** —— 两个产物各自在干净 runner 上安装，并跑 Python 测试与
    `check_wheel_surface.py`，坏掉的 wheel 或 sdist 不会进索引
-5. **TestPyPI，然后 PyPI** —— 走 trusted publishing；PyPI 任务只在 `v*` tag 上运行，因此手动
-   `workflow_dispatch` 可以只演练 TestPyPI
+5. **GitHub Release** —— wheel 与 sdist 作为附件挂到 Release 上，因此只打 tag 也能拿到可安装的产物
+6. **TestPyPI，然后 PyPI** —— 仅当仓库变量 `PUBLISH_ENABLED` 为 `true` 时运行；PyPI 任务还要求 `v*` tag，
+   因此手动 `workflow_dispatch` 可以单独演练 TestPyPI
 
 ```bash
 # 1. 在 Cargo.toml 与 pyproject.toml 里同步改版本号（两者必须一致）
@@ -107,8 +108,15 @@ backtrace 或 Python traceback 即可。
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-发布任务走 PyPI 的 trusted publishing，因此仓库需要在 `pypi` 与 `testpypi` 两个 environment 里把本工作流
-注册为可信发布者——仓库中不保存任何 token。
+没有包索引时，直接从仓库安装——这会现场编译扩展，因此机器需要 Rust 1.85+：
+
+```bash
+uv add "langgraph-rs @ git+https://github.com/myhMARS/langgraph-rs@v0.1.0"
+```
+
+发布到 PyPI 是可选动作。工作流走 trusted publishing，因此开启它需要 `pypi` 与 `testpypi` 两个 environment、
+把本工作流注册为可信发布者，并设置 `PUBLISH_ENABLED` 仓库变量——仓库中不保存任何 token。
+
 
 ### 发布失败了怎么办
 
