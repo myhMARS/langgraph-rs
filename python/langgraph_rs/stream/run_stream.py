@@ -227,7 +227,12 @@ class GraphRunStream:
         for name, channel in channels.items():
             if channel is None:
                 raise AttributeError(f"no projection named {name!r}")
-        cursors = {name: iter(channel) for name, channel in channels.items()}
+        # A projection without an iterator is skipped; `channels` was validated just above.
+        cursors = {
+            name: iter(channel)
+            for name, channel in channels.items()
+            if channel is not None
+        }
         while cursors:
             progressed = False
             for name in list(cursors):

@@ -146,7 +146,7 @@ class Topic(BaseChannel[list[Value]]):
         super().__init__(typ)
         self.accumulate = accumulate
 
-    @property
+    @property  # type: ignore[no-redef]  # the class value above is replaced by this property
     def __channel_spec__(self) -> str:  # type: ignore[override]
         return "topic_accumulate" if self.accumulate else "topic"
 

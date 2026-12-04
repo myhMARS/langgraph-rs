@@ -54,10 +54,10 @@ except Exception:  # pragma: no cover - minimal fallbacks so imports keep workin
             if callable(callback):
                 callback(*args, **kwargs)
 
-    async def ahandle_event(
+    async def ahandle_event(  # type: ignore[misc]  # the sync twin above shares the name
         handlers: Sequence[Any], name: str, run_id: Any, *args: Any, **kwargs: Any
     ) -> None:
-        handle_event(handlers, name, run_id, *args, **kwargs)
+        handle_event(list(handlers), name, run_id, *args, **kwargs)
 
 
 from .types import Interrupt

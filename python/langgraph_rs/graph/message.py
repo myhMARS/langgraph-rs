@@ -49,10 +49,14 @@ from ..warnings import LangGraphDeprecatedSinceV10  # noqa: F401
 try:  # pragma: no cover - langchain-core is optional
     from langchain_core.messages import convert_to_messages, message_chunk_to_message  # noqa: F401
 except Exception:  # pragma: no cover
-    def convert_to_messages(messages: Any, **kwargs: Any) -> list[Any]:
+    def convert_to_messages(  # type: ignore[misc]  # replaced when langchain-core exists
+        messages: Any, **kwargs: Any
+    ) -> list[Any]:
         raise ImportError("convert_to_messages requires langchain-core")
 
-    def message_chunk_to_message(chunk: Any) -> Any:
+    def message_chunk_to_message(  # type: ignore[misc]  # replaced when langchain-core exists
+        chunk: Any,
+    ) -> Any:
         raise ImportError("message_chunk_to_message requires langchain-core")
 
 from .state import StateGraph
@@ -277,10 +281,10 @@ _MESSAGE_GRAPH_DEPRECATION = (
 class MessageGraph(StateGraph):
     """A ``StateGraph`` whose entire state is a single, append-only message list."""
 
-    def __new__(cls) -> "MessageGraph":
+    def __new__(cls) -> "MessageGraph":  # type: ignore[return-value]  # forwards the schema
         _warn_deprecated_v1(_MESSAGE_GRAPH_DEPRECATION)
         # The Rust builder exposes `#[new]`, so a Python subclass has to forward the schema here.
-        return super().__new__(cls, dict(_MESSAGES_SCHEMA))
+        return super().__new__(cls, dict(_MESSAGES_SCHEMA))  # type: ignore[return-value]  # the subclass instance
 
     def add_node(  # type: ignore[override]  # nodes receive the message list
         self, node: Any, action: Any = None, **kwargs: Any

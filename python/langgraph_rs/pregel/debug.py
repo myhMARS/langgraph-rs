@@ -148,7 +148,7 @@ def map_debug_task_results(
             [(channel, value) for channel, value in writes if channel in stream_channels or channel == RETURN]
         ),
         "interrupts": [
-            asdict(value) if is_dataclass(value) else value
+            asdict(value) if is_dataclass(value) and not isinstance(value, type) else value
             for channel, value in writes
             if channel == INTERRUPT
             for value in (value if isinstance(value, Sequence) and not isinstance(value, (str, bytes)) else [value])
@@ -204,7 +204,7 @@ def map_debug_checkpoint(
                 "id": _get(task, "id"),
                 "name": _get(task, "name"),
                 "interrupts": tuple(
-                    asdict(item) if is_dataclass(item) else item
+                    asdict(item) if is_dataclass(item) and not isinstance(item, type) else item
                     for item in (_get(task, "interrupts", ()) or ())
                 ),
                 "state": _get(task, "state"),

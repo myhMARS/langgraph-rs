@@ -413,7 +413,7 @@ def create_tool(
                 )
             except Exception:  # pragma: no cover - schema inference is best effort
                 inferred = None
-        return tool(
+        return tool(  # type: ignore[call-overload]  # forwards to langchain-core
             target,
             *args,
             description=description,
@@ -541,7 +541,7 @@ class ToolNode(_Runnable):
     def _request(self, tool_call: dict[str, Any], state: Any) -> Any:
         return ToolCallRequest(
             tool_call=tool_call,
-            tool=self.tools_by_name.get(tool_call.get("name")),
+            tool=self.tools_by_name.get(tool_call.get("name") or ""),
             state=state,
             runtime=None,
         )

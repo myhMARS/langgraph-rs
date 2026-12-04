@@ -138,7 +138,7 @@ def _coerce_context(schema: Any, context: Any) -> Any:
         return context
     if not dataclasses.is_dataclass(schema):
         return context
-    return schema(**context)
+    return schema(**context)  # type: ignore[operator]  # a dataclass is callable
 
 
 def _thread_id_of(config: Any) -> str | None:
@@ -190,7 +190,7 @@ def _dispatch_lifecycle(graph: Any, config: Any) -> None:
             except Exception:  # pragma: no cover - a broken handler must not break the run
                 pass
         else:
-            payload = GraphInterruptEvent(
+            interrupt_payload = GraphInterruptEvent(
                 run_id=manager.run_id,
                 status=event.get("status") or "pending",
                 checkpoint_id=event.get("checkpoint_id") or "",
@@ -198,7 +198,7 @@ def _dispatch_lifecycle(graph: Any, config: Any) -> None:
                 interrupts=tuple(event.get("interrupts") or ()),
             )
             try:
-                manager.on_interrupt(payload)
+                manager.on_interrupt(interrupt_payload)
             except Exception:  # pragma: no cover
                 pass
 
@@ -570,13 +570,17 @@ def _with_runtime(action: Any) -> Any:
         return action
     if inspect.iscoroutinefunction(action):
 
-        async def wrapper(state: Any, *args: Any, **kwargs: Any) -> Any:
+        async def wrapper(  # type: ignore[misc]  # the sync twin below shares the name
+            state: Any, *args: Any, **kwargs: Any
+        ) -> Any:
             kwargs.setdefault("runtime", _current_runtime())
             return await action(state, *args, **kwargs)
 
     else:
 
-        def wrapper(state: Any, *args: Any, **kwargs: Any) -> Any:
+        def wrapper(  # type: ignore[misc]  # the async twin above shares the name
+            state: Any, *args: Any, **kwargs: Any
+        ) -> Any:
             kwargs.setdefault("runtime", _current_runtime())
             return action(state, *args, **kwargs)
 
@@ -632,12 +636,16 @@ def _coerce_message_writes(action: Any, keys: list[str]) -> Any:
 
     if inspect.iscoroutinefunction(action):
 
-        async def wrapper(state: Any, *args: Any, **kwargs: Any) -> Any:
+        async def wrapper(  # type: ignore[misc]  # the sync twin below shares the name
+            state: Any, *args: Any, **kwargs: Any
+        ) -> Any:
             return convert_result(await action(state, *args, **kwargs))
 
     else:
 
-        def wrapper(state: Any, *args: Any, **kwargs: Any) -> Any:
+        def wrapper(  # type: ignore[misc]  # the async twin above shares the name
+            state: Any, *args: Any, **kwargs: Any
+        ) -> Any:
             return convert_result(action(state, *args, **kwargs))
 
     wrapper.__name__ = getattr(action, "__name__", "node")
@@ -979,7 +987,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         return f"{base}{suffix}" if suffix else base
 
     @property
-    def name(self) -> str:
+    def name(self) -> str:  # type: ignore[override]  # read-only on the native graph
         return self.get_name()
 
     @property

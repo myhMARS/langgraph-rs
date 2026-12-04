@@ -248,7 +248,7 @@ try:  # pragma: no cover - Python 3.12+
     from typing import TypeAliasType  # noqa: F401
 except ImportError:  # pragma: no cover
     try:
-        from typing_extensions import TypeAliasType  # noqa: F401  # type: ignore[assignment]
+        from typing_extensions import TypeAliasType  # type: ignore[assignment, no-redef]  # noqa: F401
     except ImportError:
         pass
 else:

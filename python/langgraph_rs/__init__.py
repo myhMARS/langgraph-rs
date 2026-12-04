@@ -101,7 +101,7 @@ def _register_native_hooks() -> None:
     def callback_handler(model: Any = None, tags: Any = None, streaming: bool = False) -> Any:
         """Build the handler class LangGraph attaches to model calls."""
         cls = StreamingLangChainCallbackHandler if streaming else LangChainCallbackHandler
-        return cls(model, tags)
+        return cls(model, tags)  # type: ignore[abstract]  # the body satisfies the hooks
 
     for name, value in (
         ("message_chunk", _compat.message_chunk),

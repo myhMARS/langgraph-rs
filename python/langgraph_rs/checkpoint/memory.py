@@ -57,7 +57,7 @@ def _config_parts(config: Any) -> tuple[str, str, str | None]:
     return thread_id, configurable.get("checkpoint_ns") or "", configurable.get("checkpoint_id")
 
 
-class InMemorySaver(_NATIVE_SAVER):
+class InMemorySaver(_NATIVE_SAVER):  # type: ignore[valid-type, misc]  # base from a variable
     """The engine's in-memory saver with LangGraph's ``BaseCheckpointSaver`` read API.
 
     The storage lives in Rust; these methods shape it the way LangGraph's savers do, so
@@ -205,15 +205,6 @@ class InMemorySaver(_NATIVE_SAVER):
     async def adelete_thread(self, thread_id: str) -> None:
         self.delete_thread(thread_id)
 
-    async def aget(self, config: Any) -> Checkpoint | None:
-        return self.get(config)
-
-    async def aput(self, *args: Any, **kwargs: Any) -> None:
-        return self.put(*args, **kwargs)
-
-    async def aput_writes(self, *args: Any, **kwargs: Any) -> None:
-        return self.put_writes(*args, **kwargs)
-
     # LangGraph's `InMemorySaver` does not support these; the surface exists so callers get the
     # same error instead of `AttributeError`.
     def prune(self, thread_ids: Any, *, strategy: str = "keep_latest") -> None:
@@ -263,7 +254,7 @@ class InMemorySaver(_NATIVE_SAVER):
         return self.get_delta_channel_history(config=config, channels=channels)
 
     @property
-    def config_specs(self) -> list[Any]:
+    def config_specs(self) -> list[Any]:  # type: ignore[valid-type]  # `list` is a method
         return []
 
     @property
@@ -279,7 +270,7 @@ class InMemorySaver(_NATIVE_SAVER):
         return self
 
 
-class AsyncInMemorySaver(_NATIVE_ASYNC_SAVER):
+class AsyncInMemorySaver(_NATIVE_ASYNC_SAVER):  # type: ignore[valid-type, misc]  # base from a variable
     """Async flavour: the engine's async saver with the same read API."""
 
     def get_tuple(self, config: Any) -> CheckpointTuple | None:

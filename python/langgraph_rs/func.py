@@ -134,7 +134,7 @@ class _EntrypointRunnable:
 
     def __init__(self, func: Any) -> None:
         self.func = func
-        functools.update_wrapper(self, func)
+        functools.update_wrapper(self, func)  # type: ignore[arg-type]  # the wrapper is callable
 
     def invoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
         if config is not None:
