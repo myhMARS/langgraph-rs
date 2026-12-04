@@ -29,8 +29,7 @@ CREATE INDEX IF NOT EXISTS langgraph_rs_checkpoints_thread
 /// Checkpointer backed by a SQLite database file.
 ///
 /// The connection lives in an `Option` so [`SqliteSaver::close`] can release the file handle; every
-/// method goes through [`SqliteSaver::lock`], which refuses a closed saver instead of touching a
-/// dropped connection.
+/// method goes through `lock`, which refuses a closed saver instead of touching a dropped connection.
 pub struct SqliteSaver {
     connection: Mutex<Option<Connection>>,
 }
