@@ -91,6 +91,13 @@ def render_class(name: str, cls: type) -> list[str]:
 
 
 def generate() -> str:
+    # The script lives in `python/`, so that directory is `sys.path[0]` and `import langgraph_rs`
+    # would find the source shim (no compiled module). The assembled package goes first when it
+    # exists; `PYTHONPATH` still works when it does not.
+    assembled = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "target", "python")
+    if os.path.isdir(assembled):
+        sys.path.insert(0, assembled)
+
     import langgraph_rs.langgraph_rs as native
 
     out = [HEADER]
