@@ -112,6 +112,12 @@ jobs:
         run: python3 python/build_package.py
       - name: Check the documentation structure
         run: python3 python/check_docs_structure.py
+      # Rendering needs `mermaid-cli`, which downloads a headless Chromium on first use. The step is
+      # not blocking yet: a runner without that download would fail for reasons unrelated to the
+      # pages. Locally the same check runs before committing.
+      - name: Render the documentation diagrams
+        continue-on-error: true
+        run: python3 python/check_docs_diagrams.py
       - name: Check the LangGraph chapter coverage
         run: python3 python/check_docs_coverage.py
       - name: Check the type stub is current

@@ -18,6 +18,23 @@ $env:PYTHONPATH = "$PWD\target\python"
 
 ## 四道闸门
 
+每道闸门本地与 CI 都会跑；全部通过才算一次改动完成。
+
+```mermaid
+flowchart LR
+    change["一次改动"] --> fmt["cargo fmt<br/>cargo clippy"]
+    fmt --> rust["cargo test<br/>引擎"]
+    rust --> python["python -m unittest<br/>绑定"]
+    python --> types["check_types<br/>gen_stub --check"]
+    types --> docs["文档闸门<br/>mkdocs --strict"]
+    docs --> merge["可以合并"]
+    fmt -.->|失败| fix["修好后重跑"]
+    python -.->|失败| fix
+    docs -.->|失败| fix
+```
+
+## 四道闸门
+
 任何改动都必须通过这四项；CI 跑的是同样的命令。
 
 | 闸门 | 命令 | 说明 |
@@ -26,7 +43,7 @@ $env:PYTHONPATH = "$PWD\target\python"
 | Python 测试 | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | 约 710 个 |
 | 静态检查 | `cargo fmt --all --check` 与 `cargo clippy --all-targets --all-features -- -D warnings` | CI 里警告即错误 |
 | 类型 | `python python/check_types.py`、`python python/gen_stub.py --check` | 随扩展发布的 stub 与其签名一致 |
-| 文档 | `python python/check_docs_coverage.py`、`python python/check_docs_structure.py`、`python python/check_docs_snippets.py`、`python python/check_docs_parity.py` + `mkdocs build --strict` | 每个片段都执行；每个 LangGraph 章节都映射到页面；导航标签、译文与副标题保持一致 |
+| 文档 | `python python/check_docs_coverage.py`、`python python/check_docs_structure.py`、`python python/check_docs_diagrams.py`、`python python/check_docs_snippets.py`、`python python/check_docs_parity.py` + `mkdocs build --strict` | 每个片段都执行；每个 LangGraph 章节都映射到页面；导航标签、译文与副标题保持一致 |
 
 需要数据库的测试（`sqlite`、`redis`、`postgres`）通过环境变量按需启用：`REDIS_URL`、
 `POSTGRES_URL`，或一个 `langgraph_sqlite` 路径夹具。
@@ -71,6 +88,20 @@ backtrace 或 Python traceback 即可。
 ## 许可
 
 贡献按 [MIT 许可](../license.md) 接受。
+
+## 配图
+
+页面里的图用 Mermaid 写成文本：它能随页面一起翻译，也能在 diff 里审阅。代码块就是普通的 `mermaid`，
+`mkdocs.yml` 通过 `pymdownx.superfences` 把它交给主题渲染。
+
+有三条规则来自解析器本身，任意一条写错都会渲染失败：
+
+- `graph`、`end`、`call`、`class`、`style`、`default` 是保留字，绝不能用作节点 id。
+- 边标签里的逗号会被当作分隔符：写 `yes attempts left`，不要写 `yes, attempts left`。
+- `subgraph` 的标题不能含括号。
+
+`python python/check_docs_diagrams.py` 会用 `mermaid-cli` 真实渲染每个块，因此坏图在上站之前就会失败。
+浏览器侧由主题从 CDN 加载 Mermaid 11，支持同样的图类型（`flowchart`、`sequenceDiagram`、`xychart-beta`）。
 
 ## 文档语气
 

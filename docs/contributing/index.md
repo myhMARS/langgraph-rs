@@ -19,6 +19,23 @@ Requirements: Rust 1.85+ (edition 2024), Python 3.9+ for the bindings, a C toolc
 
 ## The four gates
 
+Every gate runs locally and in CI; a change is ready when all of them pass.
+
+```mermaid
+flowchart LR
+    change["a change"] --> fmt["cargo fmt<br/>cargo clippy"]
+    fmt --> rust["cargo test<br/>the engine"]
+    rust --> python["python -m unittest<br/>the bindings"]
+    python --> types["check_types<br/>gen_stub --check"]
+    types --> docs["docs gates<br/>mkdocs --strict"]
+    docs --> merge["ready to merge"]
+    fmt -.->|fail| fix["fix and re-run"]
+    python -.->|fail| fix
+    docs -.->|fail| fix
+```
+
+## The four gates
+
 Every change must pass all four; CI runs the same commands.
 
 | Gate | Command | Notes |
@@ -27,7 +44,7 @@ Every change must pass all four; CI runs the same commands.
 | Python tests | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | ~710 tests |
 | Lints | `cargo fmt --all --check` and `cargo clippy --all-targets --all-features -- -D warnings` | warnings are errors in CI |
 | Types | `python python/check_types.py`, `python python/gen_stub.py --check` | the stub shipped next to the extension matches its signatures |
-| Docs | `python python/check_docs_coverage.py`, `python python/check_docs_structure.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py` + `mkdocs build --strict` | every snippet runs; every LangGraph chapter maps to a page; nav labels, translations and subtitles stay consistent |
+| Docs | `python python/check_docs_coverage.py`, `python python/check_docs_structure.py`, `python python/check_docs_diagrams.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py` + `mkdocs build --strict` | every snippet runs; every LangGraph chapter maps to a page; nav labels, translations and subtitles stay consistent |
 
 Database-backed tests (`sqlite`, `redis`, `postgres`) are opt-in through environment variables:
 `REDIS_URL`, `POSTGRES_URL`, or a `langgraph_sqlite` path fixture.
@@ -73,6 +90,21 @@ expected output. If it is a crash, the Rust backtrace or the Python traceback is
 ## License
 
 Contributions are accepted under the [MIT license](../license.md).
+
+## Diagrams
+
+Pages carry Mermaid diagrams: they are text, so they translate with the page and review in a diff. The
+fence is a plain `mermaid` block; `mkdocs.yml` maps it through `pymdownx.superfences`.
+
+Three rules come from the parser, and each one costs a render if broken:
+
+- `graph`, `end`, `call`, `class`, `style`, `default` are reserved: never use them as a node id.
+- A comma inside an edge label splits the label; write `yes attempts left`, not `yes, attempts left`.
+- A `subgraph` title cannot contain parentheses.
+
+`python python/check_docs_diagrams.py` renders every block with `mermaid-cli`, so a broken diagram fails
+before it reaches the site. The browser loads Mermaid 11 from the theme, which supports the same
+diagram types (`flowchart`, `sequenceDiagram`, `xychart-beta`).
 
 ## Documentation voice
 
