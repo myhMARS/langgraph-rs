@@ -13,7 +13,20 @@ Switching an existing LangGraph program therefore only requires rewriting its
 
 from __future__ import annotations
 
-from . import langgraph_rs as _native
+try:
+    from . import langgraph_rs as _native
+except ImportError as _native_error:  # pragma: no cover - environment problem, not a code path
+    raise ImportError(
+        "langgraph_rs: the compiled extension is not inside this package "
+        f"(imported from {__file__}).\n"
+        "Importing the repository's `python/` source tree directly does not work: it holds the shim "
+        "but not the compiled module.\n"
+        "Use the assembled package instead:\n"
+        "  cargo build --release --features \"python\" && python python/build_package.py --release, "
+        "then PYTHONPATH=<repo>/target/python\n"
+        "  or install it: `uv sync` in .playground (or `maturin develop`)\n"
+        "Remove `python/` from PYTHONPATH: it shadows the installed package."
+    ) from _native_error
 from .langgraph_rs import *  # noqa: F401,F403
 from . import channels, pregel
 from .graph._schema import MessagesState, _schema_from_class

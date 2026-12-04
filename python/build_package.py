@@ -15,6 +15,10 @@ Usage::
 Then point the tests at it::
 
     PYTHONPATH=<repo>/target/python python -m unittest discover -s python/tests
+
+``--inplace`` copies the extension into ``python/langgraph_rs`` as well, so importing the source tree
+directly (a stale ``PYTHONPATH=<repo>/python``, or an IDE that puts ``python/`` on ``sys.path``) works
+instead of failing with a missing native module. ``*.pyd`` / ``*.so`` are git-ignored.
 """
 
 from __future__ import annotations
@@ -49,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="use target/release instead of target/debug (recommended: debug is 4-5x slower)",
     )
+    parser.add_argument(
+        "--inplace",
+        action="store_true",
+        help="also copy the extension into python/langgraph_rs, so importing the source tree works",
+    )
     args = parser.parse_args(argv)
     profile = "release" if args.release else "debug"
     lib = library_path(profile)
@@ -68,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
     # it around makes `import langgraph_rs` depend on filesystem ordering rules.
     for stale in DEST.glob(f"langgraph_rs{suffix}"):
         stale.unlink()
+
+    if args.inplace:
+        # Git-ignored artefact: lets `PYTHONPATH=<repo>/python` (or an IDE source root) import too.
+        shutil.copy2(lib, HERE / "langgraph_rs" / f"langgraph_rs{suffix}")
+        print(f"also copied into {HERE / 'langgraph_rs'}")
 
     print(f"assembled {PACKAGE} from {lib}")
     print(f"run with: PYTHONPATH={DEST}{os.pathsep}$PYTHONPATH")

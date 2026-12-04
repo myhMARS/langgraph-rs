@@ -22,5 +22,12 @@ classifiers = [
 Repository = "https://github.com/myhMARS/langgraph-rs"
 
 [tool.maturin]
-features = ["python"]
-module-name = "langgraph_rs"
+# The Python shim lives in `python/langgraph_rs` and loads the extension as
+# `from . import langgraph_rs`, so the package is built from that source tree and the compiled module
+# ships inside it — the same layout `python/build_package.py` assembles for the test suite.
+python-source = "python"
+module-name = "langgraph_rs.langgraph_rs"
+# `python-async` lets `ainvoke` / `astream` run, and `msgpack` matches the checkpoint encoding the test
+# suite uses. The persistent backends (`sqlite`, `redis`, `postgres`) stay opt-in: they pull in extra
+# native libraries, and the repository builds those through cargo with `SQLITE3_STATIC` set.
+features = ["python", "python-async", "msgpack"]
