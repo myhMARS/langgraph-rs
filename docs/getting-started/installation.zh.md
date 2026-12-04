@@ -42,6 +42,8 @@ debug 版引擎慢 4–5 倍，会让所有基准和时序测试失去意义。
 ```powershell
 cargo build --release --features "python python-async sqlite redis postgres msgpack"
 python python/build_package.py --release      # 产出 target/python/langgraph_rs
+# 加上 --inplace 还会把扩展复制进 python/langgraph_rs，这样直接导入源码树（残留的
+# PYTHONPATH=<repo>/python，或 IDE 把 python/ 当作源码根）也能工作
 $env:PYTHONPATH = "<repo>\target\python"
 ```
 

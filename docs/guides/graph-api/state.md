@@ -115,6 +115,27 @@ print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
 `private_schema=[...]` marks channels as internal: they are never returned by `invoke` and never
 exposed in a snapshot's values.
 
+## Defaults
+
+A channel's entry in the schema is either a merge policy or a literal default. With a literal, the
+channel keeps last-value semantics and starts at that value until something writes to it:
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"count": 0, "log": "append"})
+graph.add_node("bump", lambda state: {"count": state["count"] + 1})
+graph.add_edge(lg.START, "bump")
+graph.add_edge("bump", lg.END)
+
+app = graph.compile()
+print(app.invoke({}))                 # {'count': 1, 'log': []}
+print(app.invoke({"count": 41}))      # {'count': 42, 'log': []}
+```
+
+A value in the input overrides the declared default. Reducer channels have their own starting value
+(`[]` for `append` and `messages`, `0` for `add`), and nodes see it from the first super-step.
+
 ## Next steps
 
 - [Build sequences, branches, and loops](control-flow.md) — Sequences, branches, loops and the recursion limit

@@ -43,6 +43,8 @@ makes every benchmark and timing-sensitive test meaningless.
 ```powershell
 cargo build --release --features "python python-async sqlite redis postgres msgpack"
 python python/build_package.py --release      # writes target/python/langgraph_rs
+# or add --inplace to also copy the extension into python/langgraph_rs, so importing the source
+# tree directly (a stray PYTHONPATH=<repo>/python, an IDE source root) works as well
 $env:PYTHONPATH = "<repo>\target\python"
 ```
 

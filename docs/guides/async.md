@@ -94,5 +94,5 @@ async closures receiving the state by value. `AsyncRedisSaver` / `AsyncPostgresS
 ## Next steps
 
 - [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
-- [Examples](../examples/index.md) — Ten runnable examples covering the documented surface
+- [Examples](../examples/index.md) — Twelve runnable examples covering the documented surface
 - [Minimal state graph](../examples/minimal-state-graph.md) — The smallest complete graph: START, one node, END

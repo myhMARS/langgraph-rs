@@ -109,6 +109,27 @@ print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
 
 `private_schema=[...]` 把通道标记为内部：`invoke` 不返回它们，快照的 values 里也看不到。
 
+## 默认值
+
+schema 里每一项可以是合并策略，也可以是一个字面量默认值。写字面量时该通道仍是 last-value 语义，只是在
+被写入之前从那个值开始：
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"count": 0, "log": "append"})
+graph.add_node("bump", lambda state: {"count": state["count"] + 1})
+graph.add_edge(lg.START, "bump")
+graph.add_edge("bump", lg.END)
+
+app = graph.compile()
+print(app.invoke({}))                 # {'count': 1, 'log': []}
+print(app.invoke({"count": 41}))      # {'count': 42, 'log': []}
+```
+
+输入里的值会覆盖声明的默认值。Reducer 通道有自己的起始值（`append` 与 `messages` 是 `[]`，`add` 是 `0`），
+节点在第一个 super-step 就能读到。
+
 ## 下一步
 
 - [组合顺序、分支与循环](control-flow.md) — 顺序、分支、循环与递归上限

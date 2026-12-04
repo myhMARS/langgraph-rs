@@ -121,4 +121,4 @@ results. Chunk shapes are close to but not identical to LangGraph's functional A
 
 - [Async](async.md) — Await async nodes, run supersteps concurrently, and cancel safely
 - [Cooperative stop](cooperative-stop.md) — Stop a run at a super-step boundary and keep what completed
-- [Examples](../examples/index.md) — Ten runnable examples covering the documented surface
+- [Examples](../examples/index.md) — Twelve runnable examples covering the documented surface

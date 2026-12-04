@@ -90,5 +90,5 @@ asyncio.run(main())
 ## 下一步
 
 - [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作
-- [示例](../examples/index.md) — 十个可直接运行的示例，覆盖文档所述的功能面
+- [示例](../examples/index.md) — 十二个可直接运行的示例，覆盖文档所述的功能面
 - [最小状态图](../examples/minimal-state-graph.md) — 最小的完整图：START、一个节点、END

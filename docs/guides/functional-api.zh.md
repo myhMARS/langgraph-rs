@@ -116,4 +116,4 @@ Functional API 接近但不完全相同 —— 见[兼容性](../compatibility.m
 
 - [异步](async.md) — await 异步节点、并发执行 superstep，并安全地取消
 - [协作式停止](cooperative-stop.md) — 在 super-step 边界停手，保留已完成的工作
-- [示例](../examples/index.md) — 十个可直接运行的示例，覆盖文档所述的功能面
+- [示例](../examples/index.md) — 十二个可直接运行的示例，覆盖文档所述的功能面
