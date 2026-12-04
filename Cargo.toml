@@ -70,6 +70,11 @@ required-features = ["async"]
 name = "quickstart_native"
 path = "examples/quickstart/native_demo.rs"
 
+# Included verbatim by docs/guides/application-structure.md; kept compilable so the docs cannot drift.
+[[example]]
+name = "docs_app_structure"
+path = "examples/app_structure/docs_snippet.rs"
+
 # Included verbatim by docs/getting-started/quickstart.md; kept compilable so the docs cannot drift.
 [[example]]
 name = "docs_quickstart"

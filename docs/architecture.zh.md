@@ -227,6 +227,6 @@ Python 侧通过 `__usage__` 返回键与 `compiled.run(...)["report"]` 暴露�
 
 ## 下一步
 
+- [应用结构](guides/application-structure.md)
+- [测试](guides/testing.md)
 - [向前兼容](guides/backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
-- [兼容性](compatibility.md) — 迁移路径与仍然存在的行为差异
-- [性能报告](performance-report.md) — 测量方法、优化项与当前结果

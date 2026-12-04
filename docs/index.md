@@ -90,6 +90,8 @@ The pages below are ordered the way the navigation is: start at the top, work do
 | [Examples](examples/index.md) | Ten complete programs, one page each |
 | [LangGraph comparison](comparison/index.md) | The same programs written against both libraries |
 | [Architecture](architecture.md) | Module map, the super-step algorithm, checkpoint model |
+| [Application structure](guides/application-structure.md) | State, nodes, wiring and the build entry point |
+| [Test](guides/testing.md) | Nodes, graphs, checkpoints, interrupts and failures |
 | [Backward compatibility](guides/backward-compatibility.md) | What a graph change does to a paused thread |
 | [Compatibility](compatibility.md) | The migration path and the remaining differences |
 | [Performance](performance-report.md) | Method, optimisations and results |

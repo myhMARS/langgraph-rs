@@ -114,6 +114,8 @@ plugins:
             Stop a run early: 提前停止运行
             LangGraph comparison: 与 LangGraph 对照
             Architecture: 架构
+            Application structure: 应用结构
+            Test: 测试
             Backward compatibility: 向前兼容
             Compatibility: 兼容性
             Performance: 性能
@@ -168,6 +170,8 @@ nav:
       - Stop a run early: examples/cooperative-stop.md
   - LangGraph comparison: comparison/index.md
   - Architecture: architecture.md
+  - Application structure: guides/application-structure.md
+  - Test: guides/testing.md
   - Backward compatibility: guides/backward-compatibility.md
   - Compatibility: compatibility.md
   - Performance:

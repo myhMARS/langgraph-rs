@@ -86,6 +86,8 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [示例](examples/index.md) | 十个完整程序，每个一页 |
 | [与 LangGraph 对照](comparison/index.md) | 同一程序的两侧写法 |
 | [架构](architecture.md) | 模块地图、superstep 算法、检查点模型 |
+| [应用结构](guides/application-structure.md) | 状态、节点、接线与构建入口 |
+| [测试](guides/testing.md) | 节点、整图、检查点、中断与失败路径 |
 | [向前兼容](guides/backward-compatibility.md) | 改动图对暂停线程的影响 |
 | [兼容性](compatibility.md) | 迁移路径与仍然存在的差异 |
 | [性能](performance-report.md) | 方法、优化与结果 |

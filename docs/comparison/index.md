@@ -477,5 +477,5 @@ dataclass-ness, three-mode chunk order — is listed with measurements in
 ## Next steps
 
 - [Architecture](../architecture.md) — Module map, the super-step algorithm and the checkpoint model
-- [Backward compatibility](../guides/backward-compatibility.md) — Deploying a new graph version without breaking paused threads
-- [Compatibility](../compatibility.md) — The migration path and the behavioural differences that remain
+- [Application structure](../guides/application-structure.md)
+- [Test](../guides/testing.md)
