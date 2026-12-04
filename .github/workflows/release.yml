@@ -184,8 +184,6 @@ jobs:
           path: dist
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          skip-existing: true
-        with:
           repository-url: https://test.pypi.org/legacy/
           # A retry after a partial upload should not fail on the files that already landed.
           skip-existing: true
