@@ -26,7 +26,7 @@ Every change must pass all four; CI runs the same commands.
 | Rust tests | `cargo test --all-targets --features "async msgpack sqlite"` | no database needed |
 | Python tests | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | ~710 tests |
 | Lints | `cargo fmt --all --check` and `cargo clippy --all-targets --all-features -- -D warnings` | warnings are errors in CI |
-| Docs | `python python/check_docs_structure.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py` + `mkdocs build --strict` | every published snippet must run; pages keep their nav label, translation and subtitle |
+| Docs | `python python/check_docs_coverage.py`, `python python/check_docs_structure.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py` + `mkdocs build --strict` | every snippet runs; every LangGraph chapter maps to a page; nav labels, translations and subtitles stay consistent |
 
 Database-backed tests (`sqlite`, `redis`, `postgres`) are opt-in through environment variables:
 `REDIS_URL`, `POSTGRES_URL`, or a `langgraph_sqlite` path fixture.

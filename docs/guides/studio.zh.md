@@ -1,4 +1,4 @@
-# Studio 与对话界面
+# Studio 与 Agent Chat UI
 
 <p class="subtitle">通过 HTTP 层接入 Studio 与对话界面。</p>
 

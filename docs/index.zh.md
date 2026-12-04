@@ -91,6 +91,7 @@ print(app.invoke({"value": 0}, {"configurable": {"thread_id": "t1"}}))
 | [向前兼容](guides/backward-compatibility.md) | 改动图对暂停线程的影响 |
 | [本地运行一个服务](guides/local-server.md) | 通过 HTTP 暴露一张图 |
 | [前端集成](guides/frontend.md) | 界面订阅的流模式 |
+| [自定义流通道](guides/custom-stream-channels.md) | 状态之外送往界面的进度与部分结果 |
 | [Studio 与对话界面](guides/studio.md) | 通过 HTTP 接入对话界面与 Studio |
 | [部署](guides/deployment.md) | Feature 开关、静态 SQLite、wheel |
 | [可观测性](guides/observability.md) | 流模式、检查点历史、Rust trace sink |

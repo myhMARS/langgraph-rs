@@ -112,6 +112,8 @@ jobs:
         run: python3 python/build_package.py
       - name: Check the documentation structure
         run: python3 python/check_docs_structure.py
+      - name: Check the LangGraph chapter coverage
+        run: python3 python/check_docs_coverage.py
       - name: Check the documentation voice
         run: python3 python/check_docs_tone.py
       - name: Check the Chinese documentation voice

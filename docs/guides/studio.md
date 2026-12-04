@@ -1,4 +1,4 @@
-# Studio and chat UIs
+# Studio and Agent Chat UI
 
 <p class="subtitle">Integrating with Studio and chat UIs through the HTTP layer.</p>
 

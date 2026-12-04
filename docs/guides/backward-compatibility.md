@@ -82,5 +82,5 @@ exists.
 ## Next steps
 
 - [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
-- [Studio and chat UIs](studio.md) — Integrating with Studio and chat UIs through the HTTP layer
-- [Deployment](deployment.md) — Building and distributing the native extension
+- [Custom stream channels](custom-stream-channels.md) — Progress and partial results that stay out of the state
+- [Studio and Agent Chat UI](studio.md) — Integrating with Studio and chat UIs through the HTTP layer

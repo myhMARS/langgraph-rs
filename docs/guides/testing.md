@@ -131,4 +131,4 @@ except InvalidUpdateError as error:
 
 - [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
 - [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
-- [Studio and chat UIs](studio.md) — Integrating with Studio and chat UIs through the HTTP layer
+- [Custom stream channels](custom-stream-channels.md) — Progress and partial results that stay out of the state

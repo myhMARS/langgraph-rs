@@ -76,5 +76,5 @@ print(upgraded.invoke(lg.Command(resume="yes"), config))   # {'draft': 'yes', 'a
 ## 下一步
 
 - [前端集成](frontend.md) — 用户界面订阅的流模式
-- [Studio 与对话界面](studio.md) — 通过 HTTP 层接入 Studio 与对话界面
-- [部署](deployment.md) — 构建与分发这个原生扩展
+- [自定义流通道](custom-stream-channels.md) — 不进入状态、直接送往界面的进度与部分结果
+- [Studio 与 Agent Chat UI](studio.md) — 通过 HTTP 层接入 Studio 与对话界面

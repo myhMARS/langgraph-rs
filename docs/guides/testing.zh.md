@@ -128,4 +128,4 @@ except InvalidUpdateError as error:
 
 - [向前兼容](backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
 - [前端集成](frontend.md) — 用户界面订阅的流模式
-- [Studio 与对话界面](studio.md) — 通过 HTTP 层接入 Studio 与对话界面
+- [自定义流通道](custom-stream-channels.md) — 不进入状态、直接送往界面的进度与部分结果

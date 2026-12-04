@@ -119,7 +119,8 @@ plugins:
             Test: 测试
             Backward compatibility: 向前兼容
             Frontend integration: 前端集成
-            Studio and chat UIs: Studio 与对话界面
+            Custom stream channels: 自定义流通道
+            Studio and Agent Chat UI: Studio 与 Agent Chat UI
             Deployment: 部署
             Observability: 可观测性
             Compatibility: 兼容性
@@ -180,7 +181,8 @@ nav:
   - Test: guides/testing.md
   - Backward compatibility: guides/backward-compatibility.md
   - Frontend integration: guides/frontend.md
-  - Studio and chat UIs: guides/studio.md
+  - Custom stream channels: guides/custom-stream-channels.md
+  - Studio and Agent Chat UI: guides/studio.md
   - Deployment: guides/deployment.md
   - Observability: guides/observability.md
   - Compatibility: compatibility.md
