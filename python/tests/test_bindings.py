@@ -1207,9 +1207,10 @@ class AsyncPythonTests(unittest.TestCase):
         )
         messages = output["messages"]
         self.assertEqual(len(messages), 2)
-        self.assertEqual(messages[-1]["role"], "tool")
-        self.assertEqual(messages[-1]["tool_call_id"], "call-1")
-        self.assertEqual(messages[-1]["content"], "3")
+        # The tool result is a ToolMessage, as LangGraph's ToolNode produces (not a raw dict).
+        self.assertEqual(messages[-1].type, "tool")
+        self.assertEqual(messages[-1].tool_call_id, "call-1")
+        self.assertEqual(messages[-1].content, "3")
 
     def test_tools_condition_and_create_react_agent(self):
         def add(args):

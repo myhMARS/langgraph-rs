@@ -348,3 +348,51 @@ class RouterCommandTest(unittest.TestCase):
 
         # The update never reaches the state: the run ends after `a`.
         self.assertEqual(graph.compile().invoke({"v": 0}), {"v": 1})
+
+class ChannelDefaultsTest(unittest.TestCase):
+    """A schema entry may be a literal default, and nodes see it from the first super-step."""
+
+    def test_literal_default_reaches_the_node(self) -> None:
+        seen: dict = {}
+        graph = langgraph_rs.StateGraph({"count": 0, "log": "append"})
+
+        def node(state):
+            seen.update({"count": state["count"], "log": state["log"]})
+            return {"count": state["count"] + 1}
+
+        graph.add_node("bump", node)
+        graph.add_edge(langgraph_rs.START, "bump")
+        graph.add_edge("bump", langgraph_rs.END)
+        app = graph.compile()
+
+        self.assertEqual(app.invoke({}), {"count": 1, "log": []})
+        self.assertEqual(seen, {"count": 0, "log": []})
+
+    def test_input_overrides_the_declared_default(self) -> None:
+        graph = langgraph_rs.StateGraph({"count": 0})
+        graph.add_node("bump", lambda state: {"count": state["count"] + 1})
+        graph.add_edge(langgraph_rs.START, "bump")
+        graph.add_edge("bump", langgraph_rs.END)
+        self.assertEqual(graph.compile().invoke({"count": 41}), {"count": 42})
+
+
+class MessageCoercionTest(unittest.TestCase):
+    """`messages` writes accept tuples and role dicts, as LangGraph's `add_messages` does."""
+
+    def test_node_writes_are_converted(self) -> None:
+        graph = langgraph_rs.StateGraph({"messages": langgraph_rs.graph.message.add_messages})
+        graph.add_node(
+            "n",
+            lambda state: {
+                "messages": [("user", "hi"), {"role": "assistant", "content": "hello"}]
+            },
+        )
+        graph.add_edge(langgraph_rs.START, "n")
+        graph.add_edge("n", langgraph_rs.END)
+
+        out = graph.compile().invoke({"messages": []})
+        self.assertEqual([(m.type, m.content) for m in out["messages"]], [("human", "hi"), ("ai", "hello")])
+
+    def test_add_messages_converts_directly(self) -> None:
+        merged = langgraph_rs.graph.message.add_messages([], [("user", "hi")])
+        self.assertEqual([(m.type, m.content) for m in merged], [("human", "hi")])

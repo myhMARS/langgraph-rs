@@ -1139,9 +1139,26 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
             );
             continue;
         }
-        return Err(PyTypeError::new_err(format!(
-            "channel spec for `{name}` must be a string policy or a callable reducer"
-        )));
+        // Anything else is a literal default: `{"count": 0}` starts `count` at 0 while the channel
+        // keeps last-value semantics, so an input value still overrides it.
+        match py_to_value(&spec) {
+            Ok(default) => {
+                out = out.with_channel(
+                    name,
+                    Channel::with_reducer(
+                        crate::Reducer::new(|_: &Value, incoming: &Value| Ok(incoming.clone()))
+                            .with_default(default),
+                    ),
+                );
+                continue;
+            }
+            Err(_) => {
+                return Err(PyTypeError::new_err(format!(
+                    "channel spec for `{name}` must be a policy string (\"last_value\", \"append\", \
+                     \"add\", ...), a callable reducer, or a literal default value"
+                )));
+            }
+        }
     }
     Ok(out)
 }

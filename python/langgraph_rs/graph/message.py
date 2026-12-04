@@ -67,6 +67,26 @@ def add_messages(left: Any, right: Any, *, format: Any = None) -> list[Any]:
     """
     import uuid
 
+    # LangGraph coerces both sides, so `("user", "hi")` and `{"role": "user", "content": ...}`
+    # merge as messages rather than staying raw lists.
+    def _coerce(values: Any) -> list[Any]:
+        if values is None:
+            return []
+        if not isinstance(values, (list, tuple)):
+            values = [values]
+        coerced: list[Any] = []
+        for value in values:
+            try:
+                coerced.extend(convert_to_messages([value]))
+            except Exception:
+                # Values langchain-core cannot read (a bare `{"id": ..., "content": ...}` dict)
+                # stay as they are; the reducer below handles them by id.
+                coerced.append(value)
+        return coerced
+
+    left = _coerce(left)
+    right = _coerce(right)
+
     def _kind(message: Any) -> Any:
         if isinstance(message, dict):
             return message.get("type")

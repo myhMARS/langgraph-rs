@@ -265,6 +265,9 @@ class StateGraph(_native.StateGraph):
             raise ValueError(f"Node `{key}` already present.")
         names.add(key)
         action = _with_runtime(action)
+        messages_keys = getattr(self, "_builder_messages_keys", None)
+        if messages_keys:
+            action = _coerce_message_writes(action, messages_keys)
         if getattr(self, "_builder_root_state", False):
             from ._root import wrap_action
 
@@ -504,6 +507,65 @@ def _with_runtime(action: Any) -> Any:
             return action(state, *args, **kwargs)
 
     wrapper._langgraph_runtime_wrapped = True  # type: ignore[attr-defined]
+    wrapper.__name__ = getattr(action, "__name__", "node")
+    wrapper.__doc__ = getattr(action, "__doc__", None)
+    return wrapper
+
+
+def _coerce_message_writes(action: Any, keys: list[str]) -> Any:
+    """Convert message-like writes on `keys` into message objects, as LangGraph does.
+
+    LangGraph's `add_messages` reducer coerces both sides, so `("user", "hi")` and
+    `{"role": "user", "content": "hi"}` reach the channel as messages. The native `messages` channel
+    stores JSON, where a tuple would arrive as a plain list, so the conversion happens at the write
+    boundary instead. A `Command` keeps its payload: it carries its own semantics.
+    """
+    if not keys:
+        return action
+    try:
+        from langchain_core.messages import BaseMessage, convert_to_messages
+    except Exception:  # pragma: no cover - langchain-core is optional
+        return action
+
+    def as_messages(value: Any) -> Any:
+        if isinstance(value, BaseMessage):
+            return value
+        items = list(value) if isinstance(value, (list, tuple)) else [value]
+        converted: list[Any] = []
+        for item in items:
+            try:
+                converted.extend(convert_to_messages([item]))
+            except Exception:
+                # Keep values langchain-core cannot read; `add_messages` handles them by id.
+                converted.append(item)
+        return converted
+
+    def convert_update(update: Any) -> Any:
+        if not isinstance(update, dict):
+            return update
+        converted = dict(update)
+        for key in keys:
+            if key in converted:
+                converted[key] = as_messages(converted[key])
+        return converted
+
+    def convert_result(result: Any) -> Any:
+        if isinstance(result, dict):
+            return convert_update(result)
+        if isinstance(result, (list, tuple)):
+            return [convert_result(item) for item in result]
+        return result
+
+    if inspect.iscoroutinefunction(action):
+
+        async def wrapper(state: Any, *args: Any, **kwargs: Any) -> Any:
+            return convert_result(await action(state, *args, **kwargs))
+
+    else:
+
+        def wrapper(state: Any, *args: Any, **kwargs: Any) -> Any:
+            return convert_result(action(state, *args, **kwargs))
+
     wrapper.__name__ = getattr(action, "__name__", "node")
     wrapper.__doc__ = getattr(action, "__doc__", None)
     return wrapper

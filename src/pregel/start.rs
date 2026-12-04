@@ -53,6 +53,12 @@ pub(crate) fn resolve_fresh_start<S: State>(
                 }
             }
             apply_updates(schema, &mut channel_values, reduced)?;
+            // Channels with a declared default hold it before the first write, exactly as
+            // LangGraph's aggregating channels do (`[]` for a list reducer, a schema literal such as
+            // `{"count": 0}`), and nodes see it from the first superstep.
+            for (name, value) in schema.default_values() {
+                channel_values.entry(name).or_insert(value);
+            }
             let state = values_to_state::<S>(&channel_values)?;
             let tasks = entry_tasks(&state)?;
             Ok(Some((channel_values, state, tasks)))
