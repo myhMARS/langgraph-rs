@@ -2,6 +2,21 @@
 
 <p class="subtitle">Short answers to the questions that keep coming up.</p>
 
+## Which page answers the question
+
+The questions below map onto one page each.
+
+```mermaid
+flowchart LR
+    q["a question"] --> dropin{"swapping LangGraph?"}
+    dropin -- yes --> compat["Compatibility"]
+    dropin -- no --> stop{"stopping a long run?"}
+    stop -- yes --> drain["Cooperative stop"]
+    stop -- no --> state{"where does state live?"}
+    state -- "in a thread" --> persistence["Checkpointers"]
+    state -- "across threads" --> store["Stores"]
+```
+
 ## Is this a drop-in replacement for `langgraph`?
 
 For import paths, yes: `from langgraph_rs.graph import StateGraph`, `from langgraph_rs.types import

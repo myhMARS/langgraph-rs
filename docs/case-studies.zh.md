@@ -4,6 +4,26 @@
 
 下面每个案例都是本仓库里可直接运行的程序，并配上解释其机制的指南。它们是团队最常起步的几种形状。
 
+## 哪个案例对应哪一页
+
+每个案例都指向一个可运行的示例，以及解释其机制的指南。
+
+```mermaid
+flowchart LR
+    hub["要搭的工作流"] --> approval["副作用之前<br/>先审批"]
+    hub --> retrieval["由模型决定<br/>是否检索"]
+    hub --> database["用数据库<br/>回答问题"]
+    hub --> pipeline["长文档<br/>流水线"]
+    hub --> revision["起草、评审、<br/>重写"]
+    hub --> memory["记得住的<br/>对话"]
+    approval --> e1["examples/interrupts"]
+    retrieval --> e2["examples/agentic-rag"]
+    database --> e3["examples/sql-agent"]
+    pipeline --> e4["examples/parallelism-and-send"]
+    revision --> e5["guides/workflows-and-agents"]
+    memory --> e6["examples/memory-store"]
+```
+
 ## 1. 副作用之前先审批
 
 客服 agent 起草回复，人工审批通过后，图才真正执行该动作。

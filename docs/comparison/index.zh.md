@@ -7,6 +7,24 @@
 两半都由 `python/check_docs_parity.py` 在 CI 中实际执行，并要求输出完全一致 —— 因此打印结果
 就是两个库真实的返回值。
 
+## 同样的程序，两行 import
+
+下面每一对只在 import 行不同，图的搭法完全一致。
+
+```mermaid
+flowchart LR
+    subgraph lg["LangGraph"]
+        l1["from langgraph.graph import StateGraph, START, END"]
+        l2["graph.compile().invoke(...)"]
+    end
+    subgraph rs["langgraph-rs"]
+        r1["from langgraph_rs.graph import StateGraph, START, END"]
+        r2["graph.compile().invoke(...)"]
+    end
+    l1 -.->|"改写 import"| r1
+    l2 -.->|保持不变| r2
+```
+
 ## 1. 最小图
 
 ```python title="LangGraph"

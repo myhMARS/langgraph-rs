@@ -5,6 +5,26 @@
 Each case below is a complete, runnable program in this repository, with the guide that explains the
 mechanism it relies on. They are the shapes teams most often start from.
 
+## Which case maps to which page
+
+Each case links to a runnable example and the guide that explains the mechanism.
+
+```mermaid
+flowchart LR
+    hub["a workflow to build"] --> approval["approval before<br/>a side effect"]
+    hub --> retrieval["retrieval the<br/>model requests"]
+    hub --> database["questions answered<br/>from a database"]
+    hub --> pipeline["a long<br/>document pipeline"]
+    hub --> revision["draft, critique,<br/>revise"]
+    hub --> memory["conversations<br/>that remember"]
+    approval --> e1["examples/interrupts"]
+    retrieval --> e2["examples/agentic-rag"]
+    database --> e3["examples/sql-agent"]
+    pipeline --> e4["examples/parallelism-and-send"]
+    revision --> e5["guides/workflows-and-agents"]
+    memory --> e6["examples/memory-store"]
+```
+
 ## 1. Approval before a side effect
 
 A support agent drafts a reply, a human approves it, and only then does the graph execute the action.

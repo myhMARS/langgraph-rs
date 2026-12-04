@@ -18,6 +18,19 @@ Audit performed by Claude Code (static source review) plus the repo's own benchm
 
 ## Measured results (Rust native, ns/op)
 
+Each bar is the **after** figure for that scenario; the table below also carries the "before" value and
+the percentage change.
+
+```mermaid
+xychart-beta
+    title "after: microseconds per scenario (Rust native)"
+    x-axis [linear_10, loop_50, fanout_4, checkpoint_5, build_compile, scale_100, mt_8x]
+    y-axis "microseconds" 0 --> 300
+    bar [30.01, 150.13, 251.03, 54.08, 10.77, 282.40, 7.18]
+```
+
+
+
 | Scenario | Before | After | Change |
 | --- | ---: | ---: | ---: |
 | `linear_10` | 45.15 µs | 30.01 µs | **-33.5%** |

@@ -27,6 +27,19 @@
 图的定义、节点函数、`compile`、`invoke` / `stream` / `astream`、`get_state`、`update_state`、
 `get_state_history` 以及异步 API 都不需要改。
 
+## 怎么读这张差异表
+
+每一行只会落在三种状态之一，只有第三种需要调用方改代码。
+
+```mermaid
+flowchart LR
+    row["表里的一行"] --> same{"两侧相同吗"}
+    same -- 相同 --> aligned["一致<br/>无需改动"]
+    same -- 不同 --> differs{"需要绕过吗"}
+    differs -- 不需要 --> note["已记录的差异<br/>读说明即可"]
+    differs -- 需要 --> action["一行改动<br/>行内已给出"]
+```
+
 ## 行为差异
 
 | 场景 | LangGraph 1.2.25 | langgraph_rs | 建议 |

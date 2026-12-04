@@ -27,6 +27,19 @@ The parity claim is measured, not asserted:
 Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `get_state`,
 `update_state`, `get_state_history` and the async API are unchanged.
 
+## How to read the differences table
+
+Every row falls into one of three states, and only the third needs a change on the caller's side.
+
+```mermaid
+flowchart LR
+    row["a row in the table"] --> same{"same on both sides?"}
+    same -- yes --> aligned["aligned<br/>nothing to do"]
+    same -- no --> differs{"needs a workaround?"}
+    differs -- no --> note["documented difference<br/>read the note"]
+    differs -- yes --> action["a one-line change<br/>listed in the row"]
+```
+
 ## Behavioural differences
 
 | Situation | LangGraph 1.2.25 | langgraph_rs | What to do |

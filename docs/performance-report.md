@@ -53,6 +53,19 @@ Python binding:
 
 ## Current results
 
+The chart below plots the **lowest** observed sync-binding speedup per phase, taken from the table
+underneath: a bar shows the floor of the range, not an average.
+
+```mermaid
+xychart-beta
+    title "sync binding: lowest observed speedup per phase (x)"
+    x-axis [invoke, resume, state, update_state, stream, batch]
+    y-axis "speedup" 0 --> 50
+    bar [14.8, 21.5, 40.8, 8.6, 16.9, 26.0]
+```
+
+Cross-engine medians, three consecutive runs of 12 interleaved suites each
+
 Cross-engine medians, three consecutive runs of 12 interleaved suites each
 (`benchmarks/mega_workflow`); the median of the three runs is shown:
 

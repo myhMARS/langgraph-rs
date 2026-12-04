@@ -51,6 +51,18 @@ Python 绑定：
 
 ## 当前结果
 
+下图画出每个阶段**观测到的最低**同步绑定加速比，数据取自下方表格：柱子表示区间的下界，而不是平均值。
+
+```mermaid
+xychart-beta
+    title "同步绑定：各阶段观测到的最低加速比（倍）"
+    x-axis [invoke, resume, state, update_state, stream, batch]
+    y-axis "加速比" 0 --> 50
+    bar [14.8, 21.5, 40.8, 8.6, 16.9, 26.0]
+```
+
+跨引擎中位数，三轮、每轮 12 组交错套件（`benchmarks/mega_workflow`），取三轮中位数：
+
 跨引擎中位数，三轮、每轮 12 组交错套件（`benchmarks/mega_workflow`），取三轮中位数：
 
 扩展**必须用 release 构建**（`cargo build --release --features ...`）再组装成包。下面的数字来自
