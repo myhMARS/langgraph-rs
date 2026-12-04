@@ -47,6 +47,8 @@ MAPPED: dict[str, str] = {
     "Functional API overview": "guides/functional-api.md",
     "LangGraph runtime": "architecture.md",
     "Graph execution": "guides/frontend.md",
+    # The frontend section's own entry page (`frontend/overview.md` in LangGraph's list).
+    "Overview (frontend)": "guides/frontend.md",
     "Custom stream channels": "guides/custom-stream-channels.md",
     "Build a custom RAG agent with LangGraph": "examples/agentic-rag.md",
     "Build a custom SQL agent": "examples/sql-agent.md",
