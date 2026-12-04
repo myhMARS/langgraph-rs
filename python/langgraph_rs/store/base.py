@@ -48,6 +48,7 @@ __all__ = [
     "validate_op_namespace",
 ]
 
+_LangChainEmbeddings: type[Any] | None
 try:  # pragma: no cover - langchain_core is optional
     from langchain_core.embeddings import Embeddings as _LangChainEmbeddings
 except Exception:  # pragma: no cover - fallback protocol
@@ -566,7 +567,7 @@ def ensure_embeddings(
 import sys as _sys
 import types as _types
 
-embed = _types.ModuleType(__name__ + ".embed")
+embed: Any = _types.ModuleType(__name__ + ".embed")
 embed.ensure_embeddings = ensure_embeddings
 embed.EmbeddingsLambda = _EmbeddingsLambda
 embed.Embeddings = Embeddings

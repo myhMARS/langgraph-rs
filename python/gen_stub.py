@@ -101,16 +101,17 @@ def generate() -> str:
     import langgraph_rs.langgraph_rs as native
 
     out = [HEADER]
-    exported = getattr(native, "__all__", None) or [
-        name for name in dir(native) if not name.startswith("_")
-    ]
+    # `__all__` misses names the shim still reaches for (`_bump_progress`, `GraphBubbleUp`), so the
+    # stub covers `dir()` as well — a stub that hides a real attribute is worse than a noisy one.
+    declared = set(getattr(native, "__all__", None) or [])
+    exported = sorted(declared | {name for name in dir(native) if not name.startswith("__")})
     out.append("__all__: list[str]\n")
 
     classes = []
     values = []
     seen: set[str] = set()
-    for name in sorted(exported):
-        if name.startswith("_") or name in seen:
+    for name in exported:
+        if name in seen:
             continue
         seen.add(name)
         member = getattr(native, name)

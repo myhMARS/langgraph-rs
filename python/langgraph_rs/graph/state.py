@@ -252,7 +252,9 @@ class StateGraph(_native.StateGraph):
         ]
         return instance
 
-    def add_node(self, name: Any, action: Any = None, **kwargs: Any) -> Any:
+    def add_node(  # type: ignore[override]  # accepts a callable error_handler
+        self, name: Any, action: Any = None, **kwargs: Any
+    ) -> Any:
         """Register nodes, translating LangGraph's callable `error_handler` into a handler node.
 
         LangGraph synthesises `__error_handler__<node>` and routes the failure there, so the
@@ -365,7 +367,7 @@ class StateGraph(_native.StateGraph):
         self.compile()
         return self
 
-    def compile(
+    def compile(  # type: ignore[override]  # keyword-only, same behaviour as the native method
         self,
         checkpointer: Any = None,
         *,
@@ -438,14 +440,16 @@ class AsyncStateGraph(_native.AsyncStateGraph):
         # The async builder takes the schema only; the channel views are a sync-builder feature.
         return super().__new__(cls, normalize_schema(state_schema))
 
-    def add_node(self, name: Any, action: Any = None, **kwargs: Any) -> Any:
+    def add_node(  # type: ignore[override]  # wraps a plain duration in TimeoutPolicy
+        self, name: Any, action: Any = None, **kwargs: Any
+    ) -> Any:
         """Wrap plain durations in `TimeoutPolicy`, as LangGraph accepts both."""
         timeout = kwargs.get("timeout")
         if timeout is not None and not isinstance(timeout, _native.TimeoutPolicy):
             kwargs["timeout"] = _native.TimeoutPolicy(run_timeout=timeout)
         return super().add_node(name, action, **kwargs)
 
-    def compile(
+    def compile(  # type: ignore[override]  # keyword-only, same behaviour as the native method
         self,
         checkpointer: Any = None,
         *,
@@ -904,6 +908,8 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         self._edge_order = list(edge_order or [])
         # Channels that hold chat messages; inputs are coerced like LangGraph's.
         self._messages_keys = list(messages_keys or [])
+        # Set by `StateGraph.compile`; LangGraph carries the declared context schema here.
+        self._context_schema: Any = None
         # The same graph compiled for the async runtime (LangGraph has one object with both APIs).
         self._async_graph = getattr(inner, "_async_inner", None)
 
@@ -977,16 +983,16 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         return self.get_name()
 
     @property
-    def input_schema(self) -> dict[str, Any]:
+    def input_schema(self) -> dict[str, Any]:  # type: ignore[override]  # writeable on Runnable
         channels = sorted(getattr(self._inner, "channels", {}) or {})
         return {"title": self.get_name(), "type": "object", "properties": {name: {} for name in channels}}
 
     @property
-    def output_schema(self) -> dict[str, Any]:
+    def output_schema(self) -> dict[str, Any]:  # type: ignore[override]  # writeable on Runnable
         return self.input_schema
 
     @property
-    def config_schema(self) -> dict[str, Any]:
+    def config_schema(self) -> dict[str, Any]:  # type: ignore[override]  # writeable on Runnable
         return {
             "title": f"{self.get_name()}Config",
             "type": "object",

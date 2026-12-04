@@ -12,6 +12,7 @@ Still pending (they need the run-stream handle types): `MessagesTransformer`,
 from __future__ import annotations
 
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any, Literal, NotRequired, TypedDict
 
 from .._compat import fill_unsupported
@@ -369,9 +370,9 @@ class MessagesTransformer(StreamTransformer):
             stream.set_arequest_more(self._apump_fn)
             return stream
         if self._pump_fn is not None:
-            stream = ChatModelStream(namespace=[], node=node, message_id=message_id)
-            stream.set_request_more(self._pump_fn)
-            return stream
+            sync_stream = ChatModelStream(namespace=[], node=node, message_id=message_id)
+            sync_stream.set_request_more(self._pump_fn)
+            return sync_stream
         return AsyncChatModelStream(namespace=[], node=node, message_id=message_id)
 
     def process(self, event: ProtocolEvent) -> bool:

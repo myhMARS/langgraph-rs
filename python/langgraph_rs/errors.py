@@ -8,9 +8,12 @@ everything else is defined here with LangGraph's exact constructor signatures an
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Literal, Sequence
+from typing import TYPE_CHECKING, Any, Literal, Sequence
 
 from ._compat import module_getattr, re_export
+
+if TYPE_CHECKING:  # bound at runtime by `re_export` below
+    from .langgraph_rs import GraphBubbleUp
 
 __all__ = [
     "Command",
@@ -239,6 +242,7 @@ _register_native_error_classes()
 try:  # pragma: no cover - the extension is always present at runtime
     from . import langgraph_rs as _native_module
 
-    _native_module.GraphDrained = GraphDrained
+    # The shim's subclass replaces the native class; a type checker cannot see the patch.
+    setattr(_native_module, "GraphDrained", GraphDrained)
 except Exception:  # pragma: no cover - defensive
     pass

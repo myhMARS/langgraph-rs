@@ -7,6 +7,8 @@ re-exported for import compatibility. LangGraph's own internal machinery (`Prege
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import dataclasses
 import functools
 import inspect
@@ -15,6 +17,9 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Generic, TypeVar, cast, get_args, get_origin, overload
+
+if TYPE_CHECKING:  # names bound at runtime by `re_export` below
+    from .langgraph_rs import TimeoutPolicy
 
 from ._compat import fill_unsupported, module_getattr, re_export
 from .cache.base import BaseCache

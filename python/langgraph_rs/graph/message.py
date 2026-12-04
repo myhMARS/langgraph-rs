@@ -282,7 +282,9 @@ class MessageGraph(StateGraph):
         # The Rust builder exposes `#[new]`, so a Python subclass has to forward the schema here.
         return super().__new__(cls, dict(_MESSAGES_SCHEMA))
 
-    def add_node(self, node: Any, action: Any = None, **kwargs: Any) -> Any:
+    def add_node(  # type: ignore[override]  # nodes receive the message list
+        self, node: Any, action: Any = None, **kwargs: Any
+    ) -> Any:
         if action is None:
             action = node
             node = getattr(action, "__name__", "node")

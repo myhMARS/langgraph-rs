@@ -89,14 +89,18 @@ class InMemoryStore(_NativeStore):
         """Read one item, returned as LangGraph's `Item`."""
         return _wrap_item(super().get(tuple(namespace), key, **kwargs))
 
-    def search(self, namespace_prefix: Any, **kwargs: Any) -> list[Any]:
+    def search(  # type: ignore[override]  # returns LangGraph `Item` objects
+        self, namespace_prefix: Any, **kwargs: Any
+    ) -> list[Any]:
         """Search, returning LangGraph `Item` objects."""
         return [
             _wrap_item(hit, search=True)
             for hit in super().search(tuple(namespace_prefix), **kwargs)
         ]
 
-    def put(self, namespace: Any, key: str, value: Any, index: Any = None, *, ttl: Any = None) -> None:
+    def put(  # type: ignore[override]  # accepts `ttl`, and rejects it with an error
+        self, namespace: Any, key: str, value: Any, index: Any = None, *, ttl: Any = None
+    ) -> None:
         """Store a value; LangGraph's in-memory store rejects a TTL."""
         if ttl is not None and not self.supports_ttl:
             raise NotImplementedError(

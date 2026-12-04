@@ -10,6 +10,14 @@ __all__: list[str]
 
 END: Any
 START: Any
+__version__: Any
+_bump_progress: Any
+_progress_counter: Any
+_register_error_classes: Any
+_register_shim_hook: Any
+_send: Any
+_set_messages_objects: Any
+_tool_event: Any
 add_messages: Any
 create_react_agent: Any
 current_checkpoint_ns: Any
@@ -532,4 +540,9 @@ class ToolRuntime:
     stream_writer: Any
     tool_call_id: Any
     tools: Any
+
+
+class _AsyncStreamChunks:
+    def __aiter__(self: Any) -> Any: ...
+    def __anext__(self: Any) -> Any: ...
 
