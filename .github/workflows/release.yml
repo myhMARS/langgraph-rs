@@ -166,11 +166,13 @@ jobs:
         with:
           name: sdist
           path: dist
+      - name: Build the release notes
+        run: python3 python/release_notes.py --tag "$GITHUB_REF_NAME" --out notes.md
       - name: Attach the wheels and the sdist to the release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-          generate_release_notes: true
+          body_path: notes.md
 
   publish-testpypi:
     timeout-minutes: 15

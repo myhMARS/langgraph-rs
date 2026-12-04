@@ -12,6 +12,7 @@ Scripts that build the bindings and check the repository. Run them from the repo
 | [`check_docs_coverage.py`](check_docs_coverage.py) | Every LangGraph chapter maps to a page, or a recorded reason it does not | docs gate |
 | [`check_docs_structure.py`](check_docs_structure.py) | Nav labels, translations, subtitles and footers stay consistent | docs gate |
 | [`check_docs_links.py`](check_docs_links.py) | Every relative link resolves and every anchor names a heading | docs gate |
+| [`release_notes.py`](release_notes.py) | Extracts one version's section from `CHANGELOG.md` for the release body | release |
 | [`check_workflows.py`](check_workflows.py) | Parses each workflow like GitHub does, rejecting duplicate keys and empty jobs | CI gate |
 | [`check_docs_diagrams.py`](check_docs_diagrams.py) | Renders every Mermaid block with `mermaid-cli` | docs gate (needs npx) |
 | [`check_docs_snippets.py`](check_docs_snippets.py) | Runs every Python snippet in the pages | docs gate |
