@@ -91,8 +91,9 @@ _UNSUPPORTED_RUN_KWARGS = {
 }
 
 # Keyword arguments that only matter to LangGraph's internal streaming/printing and do not change
-# the result, so they are accepted and ignored.
-_IGNORED_RUN_KWARGS = {"print_mode", "debug"}
+# the result, so they are accepted and ignored. `invoke` returns the final state either way, and
+# `version` only selects the event protocol that `invoke` does not expose.
+_IGNORED_RUN_KWARGS = {"print_mode", "debug", "stream_mode", "version", "subgraphs"}
 
 # Per-method allow-lists: the native graph accepts these (plus its own `thread_id` convenience).
 _COMMON_KWARGS = ("thread_id", "context", "control", "checkpoint_ns")
@@ -147,6 +148,17 @@ def _call_kwargs(
         unknown = ", ".join(sorted(kwargs))
         raise TypeError(f"unexpected keyword argument(s): {unknown}")
     return call
+
+
+def _json_schema_for(schema: Any) -> Any:
+    """Turn a declared type into the JSON schema the extension stores."""
+    try:
+        from pydantic import TypeAdapter
+    except Exception as error:  # pragma: no cover - pydantic ships with langchain-core
+        raise NotImplementedError(
+            "a typed `input_schema=` needs pydantic; pass a JSON schema dict instead"
+        ) from error
+    return TypeAdapter(schema).json_schema()
 
 
 def _coerce_context(schema: Any, context: Any) -> Any:
@@ -301,6 +313,16 @@ class StateGraph(_native.StateGraph):
             for key, value in defaults.items():
                 if value is not None and key not in kwargs:
                     kwargs[key] = value
+        # LangGraph coerces a boolean `cache_policy`: `True` means the default policy, `False` means
+        # no caching. The engine takes the policy object itself.
+        cache_policy = kwargs.get("cache_policy")
+        if isinstance(cache_policy, bool):
+            kwargs["cache_policy"] = _native.CachePolicy() if cache_policy else None
+        # LangGraph takes a type here; the extension stores a JSON schema. Convert so both spellings
+        # work, and keep accepting an explicit schema dict.
+        input_schema = kwargs.get("input_schema")
+        if isinstance(input_schema, type):
+            kwargs["input_schema"] = _json_schema_for(input_schema)
         timeout = kwargs.get("timeout")
         if timeout is not None:
             # LangGraph accepts seconds / `timedelta` / `TimeoutPolicy`; the engine takes the
@@ -443,7 +465,25 @@ class StateGraph(_native.StateGraph):
         return compiled
 
 
-class AsyncStateGraph(_native.AsyncStateGraph):
+class _UnavailableAsyncStateGraph:
+    """Stand-in base for a build without the PyO3 bridge.
+
+    The class exists so the package still imports: only constructing an async graph fails, and it
+    says which feature is missing instead of raising `AttributeError` from a module body.
+    """
+
+    def __new__(cls, *args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError(
+            "this build has no `python-async` feature: AsyncStateGraph and the async API are "
+            'unavailable; rebuild with --features "python python-async"'
+        )
+
+
+# `getattr` keeps the import working when the extension omits the class.
+_AsyncStateGraphBase: Any = getattr(_native, "AsyncStateGraph", None) or _UnavailableAsyncStateGraph
+
+
+class AsyncStateGraph(_AsyncStateGraphBase):  # type: ignore[misc]  # base is chosen at runtime
     """Async counterpart of :class:`StateGraph`."""
 
     def __new__(

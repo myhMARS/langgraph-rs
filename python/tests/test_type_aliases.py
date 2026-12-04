@@ -5289,6 +5289,102 @@ class SqliteSaverConstructionTest(unittest.TestCase):
         )
 
 
+class CompiledGraphAttributeTest(unittest.TestCase):
+    """`app.nodes` and `app.channels` are name maps, as LangGraph's are."""
+
+    def _app(self):
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {"value": 1})
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_edge("a", langgraph_rs.END)
+        return graph.compile()
+
+    def test_nodes_maps_start_and_every_node(self):
+        nodes = self._app().nodes
+        self.assertIsInstance(nodes, dict)
+        self.assertIn("__start__", nodes)
+        self.assertIn("a", nodes)
+
+    def test_channels_is_a_name_map(self):
+        self.assertIn("value", self._app().channels)
+
+
+class AddNodeKeywordTest(unittest.TestCase):
+    """LangGraph's `add_node` keywords: booleans coerce, `input_schema` is refused with guidance."""
+
+    def _builder(self):
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {})
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_edge("a", langgraph_rs.END)
+        return graph
+
+    def test_cache_policy_accepts_booleans(self):
+        self.assertIsNotNone(self._builder().add_node("b", lambda s: {}, cache_policy=True))
+        self.assertIsNotNone(self._builder().add_node("b", lambda s: {}, cache_policy=False))
+
+    def test_input_schema_accepts_a_type(self):
+        # LangGraph takes a type and derives the schema; the extension stores the JSON schema, so a
+        # typed schema is converted rather than rejected.
+        graph = self._builder().add_node("b", lambda s: {}, input_schema=dict)
+        self.assertIsNotNone(graph.compile())
+
+
+class ToolNodeConstructorCompatibilityTest(unittest.TestCase):
+    """`ToolNode(store=...)`: the default is accepted, an explicit store is refused with guidance."""
+
+    def test_store_none_is_accepted(self):
+        from langgraph_rs.prebuilt import ToolNode
+
+        self.assertIsNotNone(ToolNode([], store=None))
+
+    def test_explicit_store_points_at_compile(self):
+        from langgraph_rs.prebuilt import ToolNode
+
+        with self.assertRaises(NotImplementedError) as raised:
+            ToolNode([], store=object())
+        self.assertIn("compile(", str(raised.exception))
+
+
+class SaverConstructorCompatibilityTest(unittest.TestCase):
+    """LangGraph's `serde=` / `factory=` keywords: the default works, a custom one is refused."""
+
+    def test_default_serde_is_accepted(self):
+        from langgraph_rs.checkpoint.memory import InMemorySaver
+
+        self.assertIsNotNone(InMemorySaver(serde=None, factory=None))
+
+    def test_custom_serde_is_refused_with_a_reason(self):
+        from langgraph_rs.checkpoint.memory import InMemorySaver
+
+        with self.assertRaises(NotImplementedError) as raised:
+            InMemorySaver(serde=object())
+        self.assertIn("msgpack", str(raised.exception))
+
+
+class RunKeywordCompatibilityTest(unittest.TestCase):
+    """`invoke` accepts the keywords LangGraph takes even when they do not change the result."""
+
+    def test_invoke_accepts_streaming_keywords(self):
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {"value": 1})
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_edge("a", langgraph_rs.END)
+        app = graph.compile()
+        config = {"configurable": {"thread_id": "t1"}}
+        self.assertEqual(
+            app.invoke({"value": 0}, config, stream_mode="values", version="v2"), {"value": 1}
+        )
+
+    def test_invoke_still_rejects_per_run_interrupts(self):
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {"value": 1})
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_edge("a", langgraph_rs.END)
+        with self.assertRaises(NotImplementedError):
+            graph.compile().invoke({"value": 0}, interrupt_before=["a"])
+
+
 class ContextCoercionTest(unittest.TestCase):
     """A mapping passed as `context` builds the declared dataclass, as in LangGraph."""
 

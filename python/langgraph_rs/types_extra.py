@@ -11,7 +11,18 @@ is absent the function raises instead of returning a different digest.
 from __future__ import annotations
 
 import pickle
-from typing import Annotated, Any, Callable, Literal, NamedTuple, Sequence, TypeVar, TypedDict, Union
+from typing import (
+    Annotated,
+    Any,
+    Callable,
+    Literal,
+    NamedTuple,
+    NotRequired,
+    Sequence,
+    TypeVar,
+    TypedDict,
+    Union,
+)
 
 from ._compat import module_getattr, re_export
 
@@ -43,6 +54,8 @@ __all__ = [
     "TaskPayload",
     "TaskResultPayload",
     "TasksStreamPart",
+    "ToolsPayload",
+    "ToolsStreamPart",
     "ToolOutputMixin",
     "TracePolicy",
     "UpdatesStreamPart",
@@ -71,6 +84,56 @@ KeyFuncT = TypeVar("KeyFuncT")
 N = TypeVar("N")
 OutputT = TypeVar("OutputT")
 ResponseT = TypeVar("ResponseT")
+
+
+class _ToolStartedPayload(TypedDict):
+    """`tool-started` event of `stream_mode="tools"`."""
+
+    event: Literal["tool-started"]
+    tool_call_id: str
+    tool_name: str
+    input: NotRequired[dict[str, Any]]
+
+
+class _ToolOutputDeltaPayload(TypedDict):
+    """`tool-output-delta` event of `stream_mode="tools"`."""
+
+    event: Literal["tool-output-delta"]
+    tool_call_id: str
+    delta: Any
+
+
+class _ToolFinishedPayload(TypedDict):
+    """`tool-finished` event of `stream_mode="tools"`."""
+
+    event: Literal["tool-finished"]
+    tool_call_id: str
+    output: Any
+
+
+class _ToolErrorPayload(TypedDict):
+    """`tool-error` event of `stream_mode="tools"`."""
+
+    event: Literal["tool-error"]
+    tool_call_id: str
+    message: str
+
+
+ToolsPayload = Union[
+    _ToolStartedPayload,
+    _ToolOutputDeltaPayload,
+    _ToolFinishedPayload,
+    _ToolErrorPayload,
+]
+"""Payload of one tool-call event; discriminate on `event`."""
+
+
+class ToolsStreamPart(TypedDict):
+    """`stream_mode="tools"` chunk."""
+
+    type: Literal["tools"]
+    ns: tuple[str, ...]
+    data: ToolsPayload
 
 
 class ValuesStreamPart(TypedDict):
@@ -138,6 +201,7 @@ StreamPart = Union[
     CheckpointStreamPart,
     TasksStreamPart,
     DebugStreamPart,
+    ToolsStreamPart,
 ]
 
 

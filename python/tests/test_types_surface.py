@@ -34,9 +34,25 @@ from langgraph_rs.types import (
 
 
 class StreamPartTest(unittest.TestCase):
-    def test_stream_part_has_seven_members(self):
-        self.assertEqual(len(StreamPart.__args__), 7)
+    def test_stream_part_covers_every_mode(self):
+        # values, updates, messages, custom, checkpoints, tasks, debug, tools
+        self.assertEqual(len(StreamPart.__args__), 8)
+        self.assertIn("ToolsStreamPart", [part.__name__ for part in StreamPart.__args__])
         self.assertEqual(list(ValuesStreamPart.__annotations__), ["type", "ns", "data", "interrupts"])
+
+    def test_tools_payload_shapes(self):
+        from typing import get_type_hints
+
+        from langgraph_rs.types import ToolsPayload, ToolsStreamPart
+
+        self.assertEqual(list(ToolsStreamPart.__annotations__), ["type", "ns", "data"])
+        # The module uses `from __future__ import annotations`, so resolve the hints first.
+        events = [
+            get_type_hints(member)["event"].__args__[0] for member in ToolsPayload.__args__
+        ]
+        self.assertEqual(
+            events, ["tool-started", "tool-output-delta", "tool-finished", "tool-error"]
+        )
 
     def test_ns_sep_and_durability(self):
         self.assertEqual(NS_SEP, "|")

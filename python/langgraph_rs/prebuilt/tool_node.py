@@ -494,7 +494,16 @@ class ToolNode(_Runnable):
         messages_key: str = "messages",
         wrap_tool_call: Callable[..., Any] | None = None,
         awrap_tool_call: Callable[..., Any] | None = None,
+        store: Any = None,
     ) -> None:
+        # LangGraph accepts a node-level store for tools annotated with `InjectedStore`. The engine
+        # injects the store from the run context instead, so a caller-supplied one is refused rather
+        # than silently dropped: tools would read a different store than the caller thinks.
+        if store is not None:
+            raise NotImplementedError(
+                "a node-level `store=` is not supported: pass `store=` to `compile()` instead, "
+                "where the run context picks it up for `InjectedStore` tools"
+            )
         self.tools = list(tools)
         self.tools_by_name: dict[str, Any] = {}
         for tool in self.tools:

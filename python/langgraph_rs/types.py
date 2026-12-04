@@ -37,6 +37,8 @@ from .types_extra import (
     TaskPayload,
     TaskResultPayload,
     TasksStreamPart,
+    ToolsPayload,
+    ToolsStreamPart,
     ToolOutputMixin,
     TracePolicy,
     UpdatesStreamPart,
@@ -94,6 +96,8 @@ __all__ = [
     "TaskPayload",
     "TaskResultPayload",
     "TasksStreamPart",
+    "ToolsPayload",
+    "ToolsStreamPart",
     "TimeoutPolicy",
     "ToolOutputMixin",
     "TracePolicy",
@@ -244,13 +248,7 @@ try:  # pragma: no cover - pydantic is optional
 except Exception:  # pragma: no cover
     pass
 
-try:  # pragma: no cover - Python 3.12+
-    from typing import TypeAliasType  # noqa: F401
-except ImportError:  # pragma: no cover
-    try:
-        from typing_extensions import TypeAliasType  # type: ignore[assignment, no-redef]  # noqa: F401
-    except ImportError:
-        pass
-else:
-    if "TypeAliasType" not in __all__:
-        __all__.append("TypeAliasType")
+from typing import TypeAliasType  # noqa: F401
+
+if "TypeAliasType" not in __all__:
+    __all__.append("TypeAliasType")
