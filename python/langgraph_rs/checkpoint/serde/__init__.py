@@ -66,6 +66,8 @@ def _object_hook(value: dict[str, Any]) -> Any:
     if tag is None:
         return value
     data = value.get("data")
+    if data is None:
+        raise TypeError(f"malformed serialized object: tag {tag!r} without `data`")
     if tag == "bytes":
         return base64.b64decode(data)
     if tag == "datetime":

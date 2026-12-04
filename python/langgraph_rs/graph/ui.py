@@ -18,7 +18,7 @@ from ..config import CONF, get_config, get_stream_writer
 try:  # pragma: no cover - langchain-core is optional
     from langchain_core.messages import AnyMessage  # noqa: F401
 except Exception:  # pragma: no cover
-    AnyMessage = Any
+    AnyMessage = Any  # type: ignore[misc, assignment]
 
 __all__ = (
     "UIMessage",

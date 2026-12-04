@@ -64,13 +64,13 @@ except Exception:  # pragma: no cover - fall back to a plain marker base
 try:  # ``default=`` needs Python 3.13 / typing_extensions.TypeVar
     from typing_extensions import TypeVar as _ExtTypeVar
 
-    StateT = _ExtTypeVar("StateT", default=dict)
-    ContextT = _ExtTypeVar("ContextT", default=None)
+    StateT = _ExtTypeVar("StateT", default=dict)  # type: ignore[misc]
+    ContextT = _ExtTypeVar("ContextT", default=None)  # type: ignore[misc]
 except Exception:  # pragma: no cover - plain TypeVar is enough for annotations
-    StateT = TypeVar("StateT")
-    ContextT = TypeVar("ContextT")
-_StateT = StateT
-_ContextT = ContextT
+    StateT = TypeVar("StateT")  # type: ignore[misc, no-redef]
+    ContextT = TypeVar("ContextT")  # type: ignore[misc, no-redef]
+_StateT = StateT  # type: ignore[misc]
+_ContextT = ContextT  # type: ignore[misc]
 
 
 class InjectedState(_InjectedToolArg):
@@ -217,6 +217,7 @@ class ValidationNode(_Runnable):
 
     def get_name(self, suffix: str | None = None, *, name: str | None = None) -> str:
         base = name or self.name
+        assert base is not None  # set by `__init__`
         return f"{base}{suffix}" if suffix else base
 
     def invoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:

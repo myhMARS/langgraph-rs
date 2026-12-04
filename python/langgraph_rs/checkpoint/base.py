@@ -187,7 +187,7 @@ except Exception:  # pragma: no cover - langchain_core is optional
     from ..types import RunnableConfig  # type: ignore[assignment]  # noqa: F401
 
 
-class ChannelProtocol:
+class ChannelProtocol:  # type: ignore[no-redef]  # `Any` placeholder above
     """The channel protocol a custom channel implements."""
 
     ValueType: Any = None

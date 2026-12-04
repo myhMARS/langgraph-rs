@@ -46,7 +46,9 @@ except Exception:  # pragma: no cover - minimal fallbacks so imports keep workin
             self.metadata = dict(metadata or {})
             self.inheritable_metadata = dict(inheritable_metadata or {})
 
-    def handle_event(handlers: Sequence[Any], name: str, run_id: Any, *args: Any, **kwargs: Any) -> None:
+    def handle_event(  # type: ignore[misc]  # assigned from langchain-core below
+        handlers: Sequence[Any], name: str, run_id: Any, *args: Any, **kwargs: Any
+    ) -> None:
         for handler in handlers:
             callback = getattr(handler, name, None)
             if callable(callback):

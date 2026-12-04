@@ -631,6 +631,10 @@ class LifecyclePayload(TypedDict, total=False):
 
     event: str
     ns: list[str]
+    namespace: NotRequired[list[str]]
+    graph_name: NotRequired[str]
+    trigger_call_id: NotRequired[str]
+    error: NotRequired[Any]
     data: NotRequired[Any]
 
 

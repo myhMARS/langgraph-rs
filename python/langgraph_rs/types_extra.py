@@ -62,7 +62,7 @@ Durability = Literal["sync", "async", "exit"]
 try:  # LangChain's message union, when available
     from langchain_core.messages import AnyMessage as _AnyMessage
 except Exception:  # pragma: no cover - langchain_core is optional
-    _AnyMessage = Any
+    _AnyMessage = Any  # type: ignore[misc, assignment, no-redef]
 
 AnyMessage = _AnyMessage
 

@@ -186,7 +186,7 @@ class StateSnapshot(NamedTuple):
         return ((key, self[key]) for key in self._fields)
 
     @classmethod
-    def from_native(cls, raw: Any) -> "StateSnapshot":
+    def from_native(cls, raw: Any) -> "StateSnapshot | None":
         """Build a snapshot from the engine's JSON-shaped result."""
         if isinstance(raw, cls) or raw is None:
             return raw
@@ -248,7 +248,7 @@ try:  # pragma: no cover - Python 3.12+
     from typing import TypeAliasType  # noqa: F401
 except ImportError:  # pragma: no cover
     try:
-        from typing_extensions import TypeAliasType  # noqa: F401
+        from typing_extensions import TypeAliasType  # noqa: F401  # type: ignore[assignment]
     except ImportError:
         pass
 else:

@@ -40,8 +40,8 @@ class _CallbackHandlerBody(_LcBase):
         self.tags = list(tags or [])
         # LLM runs that already streamed tokens; a run without tokens still has to reach
         # the `messages` stream once, the way LangGraph reports non-streaming models.
-        self._streamed = set()
-        self._run_metadata = {}
+        self._streamed: set[str] = set()
+        self._run_metadata: dict[str, Any] = {}
 
     def _emit(self, token: Any, kwargs: Any = None, complete: bool = False) -> None:
         metadata = {}

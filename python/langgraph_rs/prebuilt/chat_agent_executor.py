@@ -18,7 +18,7 @@ from ..managed import IsLastStep, RemainingSteps
 try:  # LangChain message schema, when available
     from langchain_core.messages import AnyMessage
 except Exception:  # pragma: no cover - langchain_core is optional
-    AnyMessage = Any
+    AnyMessage = Any  # type: ignore[misc, assignment]
 
 __all__ = [
     "AgentState",
@@ -76,7 +76,7 @@ class AgentStateWithStructuredResponsePydantic(AgentStatePydantic):
 try:  # pragma: no cover - pydantic is normally available through langchain_core
     from pydantic import BaseModel as _BaseModel
 except Exception:  # pragma: no cover
-    _BaseModel = object
+    _BaseModel = object  # type: ignore[misc, assignment]
 
 #: LangGraph's structured-response type (`dict` or a pydantic model).
 StructuredResponse = dict | _BaseModel

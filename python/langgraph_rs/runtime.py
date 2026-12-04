@@ -120,8 +120,10 @@ class Runtime(Generic[ContextT]):
         return Runtime(
             context=other.context or self.context,
             store=other.store or self.store,
-            stream_writer=other.stream_writer or self.stream_writer,
-            heartbeat=other.heartbeat or self.heartbeat,
+            stream_writer=(
+                other.stream_writer if other.stream_writer is not None else self.stream_writer
+            ),
+            heartbeat=other.heartbeat if other.heartbeat is not None else self.heartbeat,
             previous=other.previous or self.previous,
             execution_info=other.execution_info or self.execution_info,
             server_info=other.server_info or self.server_info,
@@ -151,7 +153,7 @@ class Runtime(Generic[ContextT]):
         return getattr(self.control, "drain_reason", None)
 
 
-DEFAULT_RUNTIME = Runtime()
+DEFAULT_RUNTIME: Runtime = Runtime()
 
 class RunControl:
     """Lets a supervisor ask a run to stop taking new work."""

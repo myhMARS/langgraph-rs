@@ -1212,7 +1212,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             graph.add_edge(nodes[source], nodes[target], data=None, conditional=conditional)
         # Convenience kept from the native graph: the raw description LangGraph derives from the
         # same data via `draw_mermaid()` / `to_json()`.
-        graph.to_dict = lambda: description  # type: ignore[method-assign]
+        setattr(graph, "to_dict", lambda: description)
         return graph
 
     # -- run methods ------------------------------------------------------------------------
@@ -1312,6 +1312,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                 from ._root import wrap_input
 
                 input = wrap_input(input)
+            assert live_factory is not None  # guarded by `live_eligible`
             try:
                 live = live_factory(input, **live_call)
             except TypeError:

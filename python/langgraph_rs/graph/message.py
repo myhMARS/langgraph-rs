@@ -21,7 +21,7 @@ from .._compat import NATIVE, module_getattr, re_export
 try:  # LangGraph ships its own deprecation category; reuse it so `filterwarnings` matches.
     from ..warnings import LangGraphDeprecatedSinceV10 as _DeprecatedV1
 except Exception:  # pragma: no cover - warnings module always exists
-    _DeprecatedV1 = DeprecationWarning
+    _DeprecatedV1 = DeprecationWarning  # type: ignore[misc, assignment]
 
 
 def _warn_deprecated_v1(message: str) -> None:
@@ -40,10 +40,10 @@ try:  # LangChain message types, when available
         MessageLikeRepresentation,
     )
 except Exception:  # pragma: no cover - langchain_core is optional
-    AnyMessage = object
-    BaseMessage = object
-    BaseMessageChunk = object
-    MessageLikeRepresentation = object
+    AnyMessage = object  # type: ignore[misc, assignment]
+    BaseMessage = object  # type: ignore[misc, assignment]
+    BaseMessageChunk = object  # type: ignore[misc, assignment]
+    MessageLikeRepresentation = object  # type: ignore[misc, assignment]
 from ..warnings import LangGraphDeprecatedSinceV10  # noqa: F401
 
 try:  # pragma: no cover - langchain-core is optional
