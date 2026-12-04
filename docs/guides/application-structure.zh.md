@@ -111,4 +111,4 @@ print(app.invoke({"question": "why", "answer": ""}))     # {'question': 'why', '
 
 - [测试](testing.md) — 测试节点、整图、检查点、中断与失败路径
 - [向前兼容](backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
-- [部署](deployment.md) — 构建与分发这个原生扩展
+- [前端集成](frontend.md) — 用户界面订阅的流模式

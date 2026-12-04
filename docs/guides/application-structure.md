@@ -116,4 +116,4 @@ print(app.invoke({"question": "why", "answer": ""}))     # {'question': 'why', '
 
 - [Test](testing.md) — Testing nodes, graphs, checkpoints, interrupts and failures
 - [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
-- [Deployment](deployment.md) — Building and distributing the native extension
+- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to

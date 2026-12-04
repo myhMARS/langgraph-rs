@@ -118,6 +118,8 @@ plugins:
             Application structure: 应用结构
             Test: 测试
             Backward compatibility: 向前兼容
+            Frontend integration: 前端集成
+            Studio and chat UIs: Studio 与对话界面
             Deployment: 部署
             Observability: 可观测性
             Compatibility: 兼容性
@@ -177,6 +179,8 @@ nav:
   - Application structure: guides/application-structure.md
   - Test: guides/testing.md
   - Backward compatibility: guides/backward-compatibility.md
+  - Frontend integration: guides/frontend.md
+  - Studio and chat UIs: guides/studio.md
   - Deployment: guides/deployment.md
   - Observability: guides/observability.md
   - Compatibility: compatibility.md

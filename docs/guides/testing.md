@@ -130,5 +130,5 @@ except InvalidUpdateError as error:
 ## Next steps
 
 - [Backward compatibility](backward-compatibility.md) — Deploying a new graph version without breaking paused threads
-- [Deployment](deployment.md) — Building and distributing the native extension
-- [Observability](observability.md) — Stream modes, checkpoint history and per-node records in Rust
+- [Frontend integration](frontend.md) — The stream modes a user interface subscribes to
+- [Studio and chat UIs](studio.md) — Integrating with Studio and chat UIs through the HTTP layer

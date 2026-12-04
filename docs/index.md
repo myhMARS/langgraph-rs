@@ -94,6 +94,8 @@ The pages below are ordered the way the navigation is: start at the top, work do
 | [Test](guides/testing.md) | Nodes, graphs, checkpoints, interrupts and failures |
 | [Backward compatibility](guides/backward-compatibility.md) | What a graph change does to a paused thread |
 | [Run a local server](guides/local-server.md) | Exposing a graph over HTTP |
+| [Frontend integration](guides/frontend.md) | Stream modes a UI subscribes to |
+| [Studio and chat UIs](guides/studio.md) | Chat and Studio integration through HTTP |
 | [Deployment](guides/deployment.md) | Feature flags, static SQLite, wheels |
 | [Observability](guides/observability.md) | Stream modes, checkpoint history, Rust trace sinks |
 | [Compatibility](compatibility.md) | The migration path and the remaining differences |
