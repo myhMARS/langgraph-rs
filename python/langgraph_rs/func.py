@@ -29,10 +29,7 @@ from .store.base import BaseStore
 from .types import DeprecatedKwargs, StreamMode
 from .warnings import LangGraphDeprecatedSinceV05, LangGraphDeprecatedSinceV10
 
-try:  # Python 3.11+ ships `Unpack` in typing.
-    from typing import Unpack  # type: ignore[attr-defined]
-except ImportError:  # pragma: no cover - 3.10 fallback
-    from typing_extensions import Unpack  # type: ignore[no-redef]
+from typing import Unpack
 
 __all__ = [
     "Any",

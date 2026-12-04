@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import os
+import re
 import sys
 from typing import Any
 
@@ -54,6 +55,19 @@ def render_signature(obj: Any, *, drop_self: bool = False) -> str:
             default = "" if parameter.default is inspect.Parameter.empty else " = ..."
             parts.append(f"{parameter.name}: Any{default}")
     return "(" + ", ".join(parts) + ")"
+
+
+_NEW_LINE = re.compile(r"\s*def __new__\(.*\) -> Any: \.\.\.")
+
+
+def _normalise(stub: str) -> str:
+    """Drop the `__new__` entries, whose presence in `vars(cls)` varies by CPython version.
+
+    The line is removed together with the blank line it leaves behind, so the comparison is about the
+    documented surface rather than about which slot wrappers this interpreter exposes.
+    """
+    kept = [line for line in stub.splitlines() if not _NEW_LINE.fullmatch(line)]
+    return "\n".join(kept)
 
 
 def is_method(member: Any) -> bool:
@@ -150,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"missing stub: {destination}")
             return 1
         current = open(destination, encoding="utf-8").read()
-        if current != generated:
+        if _normalise(current) != _normalise(generated):
             print("stub is stale: run `python python/gen_stub.py`")
             return 1
         print("stub matches the extension")

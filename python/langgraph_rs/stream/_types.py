@@ -13,10 +13,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Coroutine
 from typing import Any, ClassVar, Literal
 
-try:  # Python 3.13 ships the aliases in typing.
-    from typing import NotRequired, TypedDict
-except ImportError:  # pragma: no cover - 3.11/3.12
-    from typing_extensions import NotRequired, TypedDict
+from typing import NotRequired, TypedDict
 
 _logger = logging.getLogger(__name__)
 
