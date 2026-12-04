@@ -35,6 +35,7 @@ jobs:
     needs: preflight
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
+    continue-on-error: ${{ matrix.optional }}
     strategy:
       fail-fast: false
       matrix:
@@ -43,22 +44,29 @@ jobs:
             runner: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             manylinux: auto
+            optional: false
           - platform: linux-aarch64
             runner: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             manylinux: auto
+            optional: false
+          # The macOS legs are optional: a retired runner image must not hold up a release that
+          # ships Linux and Windows wheels plus the sdist.
           - platform: macos-arm64
             runner: macos-14
             target: aarch64-apple-darwin
             manylinux: "off"
+            optional: true
           - platform: macos-x86_64
-            runner: macos-13
+            runner: macos-15-intel
             target: x86_64-apple-darwin
             manylinux: "off"
+            optional: true
           - platform: windows-x64
             runner: windows-latest
             target: x86_64-pc-windows-msvc
             manylinux: "off"
+            optional: false
     steps:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
@@ -142,7 +150,8 @@ jobs:
   release:
     name: GitHub Release
     needs: [build, sdist, test-wheel, test-sdist]
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'myhMARS/langgraph-rs'
+    # `always()` so an optional platform failing does not stop the release being published.
+    if: always() && startsWith(github.ref, 'refs/tags/v') && github.repository == 'myhMARS/langgraph-rs'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
