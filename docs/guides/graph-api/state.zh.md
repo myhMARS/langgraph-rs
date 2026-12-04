@@ -109,6 +109,25 @@ print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
 
 `private_schema=[...]` 把通道标记为内部：`invoke` 不返回它们，快照的 values 里也看不到。
 
+## 一次写入如何到达通道
+
+节点返回"通道到值"的映射。每个值先经过该通道的规则，合并后的状态才对下一个 super-step 可见。
+
+```mermaid
+flowchart LR
+    node["节点返回<br/>value + 1、items + [x]"] --> split{"按通道分开"}
+    split --> last["last_value<br/>替换"]
+    split --> append["append<br/>拼接"]
+    split --> add["add<br/>求和"]
+    split --> msgs["messages<br/>按 id 合并"]
+    last --> merged["合并后的状态<br/>供下一步使用"]
+    append --> merged
+    add --> merged
+    msgs --> merged
+```
+
+没人写过的通道保留声明的默认值，因此节点读状态时不会遇到缺失的键。
+
 ## 默认值
 
 schema 里每一项可以是合并策略，也可以是一个字面量默认值。写字面量时该通道仍是 last-value 语义，只是在

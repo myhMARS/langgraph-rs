@@ -6,6 +6,20 @@ The Graph API models a workflow as a graph: **state** is a set of channels, **no
 that read it and return writes, and **edges** decide what runs next. It fits workflows that need
 explicit shared state and a visible control flow.
 
+## The pieces of a graph
+
+A graph is four declarations and one call: channels with merge rules, node functions, edges between
+them, and `compile()` which validates the combination and hands back a runnable graph.
+
+```mermaid
+flowchart LR
+    channels["state schema<br/>channel to merge rule"] --> builder["StateGraph<br/>add_node / add_edge"]
+    nodes["node functions<br/>state to writes"] --> builder
+    edges["edges<br/>static and conditional"] --> builder
+    builder --> compile["compile()<br/>validate and freeze"]
+    compile --> runnable["a compiled graph<br/>invoke / stream / resume"]
+```
+
 ## Graphs and super-steps
 
 Execution moves in **super-steps**: every node scheduled in a step runs, its writes merge into the

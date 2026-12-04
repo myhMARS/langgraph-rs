@@ -6,6 +6,30 @@ A run can be observed at three levels: the chunks it emits while it runs, the hi
 checkpointer, and the per-node records the Rust side collects. Which one to use depends on whether the
 question is "what is happening now", "what happened", or "what did it cost".
 
+## Three levels of observation
+
+Each level answers a different question: what is happening now, what happened in a past thread, and
+what the run cost.
+
+```mermaid
+flowchart TB
+    subgraph live["while it runs"]
+        debug["stream_mode debug<br/>every step and task"]
+        tasks["stream_mode tasks<br/>timings per node"]
+    end
+    subgraph after["after it runs"]
+        history["get_state_history<br/>checkpoints with metadata"]
+    end
+    subgraph native["Rust side"]
+        report["RunReport<br/>duration and usage"]
+        sink["TraceSink<br/>one record per execution"]
+    end
+    live --> logs["logs and metrics"]
+    after --> logs
+    report --> sink
+    sink --> logs
+```
+
 ## While it runs: stream modes
 
 `stream_mode="debug"` reports every super-step and every task as a structured payload, which is the

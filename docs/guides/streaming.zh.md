@@ -4,6 +4,26 @@
 
 `invoke` 只返回最终状态；`stream` 在运行过程中逐块返回。它也是观察"暂停前发生了什么"的方式。
 
+## 一次运行，多条流
+
+每个模式都是同一批 super-step 的不同投影：状态、写入、token、自定义事件，或任务记录。
+
+```mermaid
+flowchart LR
+    run["一次运行"] --> values["values<br/>每步之后的状态"]
+    run --> updates["updates<br/>每个节点写入了什么"]
+    run --> messages["messages<br/>模型 token"]
+    run --> custom["custom<br/>节点写什么就是什么"]
+    run --> tasks["tasks<br/>开始与结束记录"]
+    run --> debug["debug / checkpoints<br/>引擎内部记录"]
+    values --> ui["消费方"]
+    updates --> ui
+    messages --> ui
+    custom --> ui
+```
+
+传一个模式列表时，每个块都会变成 `模式, 载荷` 对。
+
 ## 模式一览
 
 | `stream_mode` | 块内容 |

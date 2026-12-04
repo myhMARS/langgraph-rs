@@ -5,6 +5,27 @@
 Async is opt-in. The same `StateGraph` accepts `async def` nodes; the engine awaits them on the
 calling event loop, so a superstep's nodes run concurrently.
 
+## Two lanes, one engine
+
+The synchronous builder runs nodes on the caller's thread; the async builder hands each super-step to
+the runtime, so parallel nodes overlap.
+
+```mermaid
+flowchart TB
+    subgraph sync["StateGraph (sync)"]
+        s1["super-step"] --> s2["node a"] --> s3["node b"]
+    end
+    subgraph asyn["AsyncStateGraph"]
+        a1["super-step"] --> a2["node a"] --> a3["join"]
+        a1 --> b2["node b"] --> a3
+    end
+    sync --> same["same merge,<br/>same checkpoints"]
+    asyn --> same
+```
+
+The merge, the checkpoints and the streamed chunks are identical; only how the nodes are awaited
+differs.
+
 ## Async nodes
 
 ```python

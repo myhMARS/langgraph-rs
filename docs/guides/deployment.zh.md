@@ -4,6 +4,25 @@
 
 这个扩展是一个原生模块：部署意味着为目标平台构建并分发产物。没有需要部署的服务端组件。
 
+## 构建产出什么
+
+每个 feature 组合一次 cargo 调用，再加一次装配；分发的 wheel 就是这两个产物的打包。
+
+```mermaid
+flowchart LR
+    features{"用哪些 feature"} --> memory["仅 python<br/>纯内存"]
+    features --> backends["python、sqlite、<br/>redis、postgres"]
+    memory --> build["cargo build --release"]
+    backends --> build
+    build --> ext["编译好的扩展"]
+    ext --> package["build_package.py<br/>target/python"]
+    ext --> wheel["maturin build<br/>生成 wheel"]
+    package --> tests["测试与文档"]
+    wheel --> deploy["在主机上 pip install"]
+```
+
+feature 组合是部署决策：只有打开对应 feature 时，持久化后端才会被链接进来。
+
 ## 构建扩展
 
 构建是一次 cargo 加一次组装：

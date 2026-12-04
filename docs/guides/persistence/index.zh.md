@@ -27,6 +27,25 @@ app = graph.compile(
 检查点让一次运行变得可查询、可恢复、可回溯。没有检查点时图是无状态的：`interrupt()` 无处暂停，
 `get_state` 也没东西可读。
 
+## 两种记忆
+
+checkpointer 保存单个线程跨 super-step 的状态；store 保存多个线程都能读、按命名空间索引的值。
+
+```mermaid
+flowchart TB
+    subgraph threads["线程（checkpointer）"]
+        t1["线程 t1<br/>step 1..n"]
+        t2["线程 t2<br/>step 1..n"]
+    end
+    subgraph store["store（命名空间）"]
+        ns1["user:ada<br/>偏好"]
+        ns2["doc:42<br/>摘要"]
+    end
+    t1 -.->|读取| ns1
+    t2 -.->|读取| ns1
+    t1 -.->|写入| ns2
+```
+
 ## 选择 saver
 
 | Saver | 存储位置 | 说明 |

@@ -5,6 +5,30 @@
 `langgraph_rs` 不自带服务端：编译好的图就是一个可调用对象，用标准库几行代码就能通过 HTTP 暴露。这让运行时
 保持轻量，也让部署形态成为一种选择，而不是内置约束。
 
+## 一个请求，一次运行
+
+handler 读取请求体、调用图，再把结果状态写回。运行如果暂停了，返回的是中断载荷。
+
+```mermaid
+sequenceDiagram
+    participant Client as 客户端
+    participant Handler as Handler
+    participant Graph as 图
+    Client->>Handler: POST message 与 thread_id
+    Handler->>Graph: 带线程配置调用 invoke
+    alt 运行结束
+        Graph-->>Handler: 最终状态
+        Handler-->>Client: 200 与状态
+    else 节点中断
+        Graph-->>Handler: 中断载荷
+        Handler-->>Client: 200 与载荷
+        Client->>Handler: POST 恢复答案
+        Handler->>Graph: 调用 Command resume
+        Graph-->>Handler: 最终状态
+        Handler-->>Client: 200 与状态
+    end
+```
+
 ## 用 HTTP 暴露一张图
 
 一个本地端点用 `BaseHTTPRequestHandler` 就够了：读 JSON 请求体、调用 `invoke`、把状态写回。

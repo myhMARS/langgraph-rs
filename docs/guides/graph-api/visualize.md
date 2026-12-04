@@ -5,6 +5,20 @@
 `get_graph()` returns the static structure — node names, edges and branches — without running
 anything. It renders to Mermaid text, a PNG, or a DOT file.
 
+## From the builder to an image
+
+`get_graph()` returns the structure the builder recorded; the drawing helpers turn it into Mermaid,
+PNG or DOT.
+
+```mermaid
+flowchart LR
+    builder["StateGraph<br/>nodes and edges"] --> compiled["compile()"]
+    compiled --> structure["get_graph()<br/>nodes, edges, conditional edges"]
+    structure --> mermaid["draw_mermaid()"]
+    structure --> png["draw_mermaid_png()"]
+    structure --> dot["draw_ascii() / to_json()"]
+```
+
 ## Structure
 
 ```python

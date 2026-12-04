@@ -5,6 +5,23 @@
 检查点保存的是**一个线程**的状态；store 保存的是跨线程、跨运行的数据 —— 用户画像、缓存、学到的事实。
 store 是按命名空间组织的键值文档，支持过滤与分页。
 
+## 命名空间是一棵树
+
+store 的键是"命名空间元组 + key"。搜索会遍历这棵树的一个前缀，因此值可以按用户、按文档，或按应用定义的任何维度分组。
+
+```mermaid
+flowchart TB
+    root["store"] --> user["user:ada"]
+    root --> doc["doc:42"]
+    user --> pref["preferences"]
+    user --> hist["history"]
+    doc --> summary["summary"]
+    doc --> chunks["chunks"]
+    search["按前缀搜索 user:ada"] -.-> user
+```
+
+命名空间是元组，所以前缀搜索能直接取回它下面的全部内容，不需要额外的索引。
+
 ## 配置 store
 
 ```python

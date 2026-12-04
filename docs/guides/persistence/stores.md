@@ -5,6 +5,24 @@
 A checkpointer keeps the state of one thread; a **store** keeps data across threads and runs —
 profiles, caches, learned facts. Stores are namespaced key/value documents with optional filtering.
 
+## Namespaces are a tree
+
+A store key is a namespace tuple plus a key. Search walks a prefix of that tree, so values can be
+scoped to a user, a document, or anything else the application names.
+
+```mermaid
+flowchart TB
+    root["store"] --> user["user:ada"]
+    root --> doc["doc:42"]
+    user --> pref["preferences"]
+    user --> hist["history"]
+    doc --> summary["summary"]
+    doc --> chunks["chunks"]
+    search["search prefix user:ada"] -.-> user
+```
+
+A namespace is a tuple, so a prefix search returns everything under it without a separate index.
+
 ## Configure a store
 
 ```python

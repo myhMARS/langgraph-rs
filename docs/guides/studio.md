@@ -6,6 +6,20 @@ LangSmith Studio and Agent Chat UI are front ends that speak the LangGraph Serve
 ships neither the server nor a Studio plugin, so the integration point is the same HTTP layer any client
 needs ([Run a local server](local-server.md)).
 
+## The shape of the integration
+
+Studio and chat front ends speak the LangGraph Server API; this package supplies the graph, and the
+HTTP layer in between is the application's.
+
+```mermaid
+flowchart LR
+    ui["Studio or a chat UI"] -->|"LangGraph Server API"| server["an HTTP server<br/>the application writes it"]
+    server -->|invoke / stream| engine["a compiled graph"]
+    engine --> server
+    server -->|"JSON state or an SSE stream"| ui
+    remote["RemoteGraph"] -.->|same API| server
+```
+
 ## What a chat UI needs from the graph
 
 A chat interface subscribes to three things:

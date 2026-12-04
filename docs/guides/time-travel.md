@@ -5,6 +5,24 @@
 Every super-step that produced a checkpoint can be inspected, replayed, or branched from. That is
 time travel: the thread's history is an addressable chain rather than "the latest state".
 
+## The thread is a timeline
+
+Every super-step writes a checkpoint. Replaying re-runs from one of them; a fork starts a new branch
+from a modified state and leaves the original alone.
+
+```mermaid
+flowchart LR
+    s0["step 0<br/>input"] --> s1["step 1"]
+    s1 --> s2["step 2"]
+    s2 --> s3["step 3<br/>latest"]
+    s1 --> f1["fork: step 2'<br/>modified state"]
+    f1 --> f2["fork: step 3'"]
+    replay["replay from step 1"] -.-> s1
+```
+
+`get_state_history` returns the checkpoints newest first, and each row carries its `step` in
+`metadata`.
+
 ## Inspect the history
 
 `get_state_history` returns the thread newest-first. Each row is a `StateSnapshot` carrying the

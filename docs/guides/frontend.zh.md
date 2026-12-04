@@ -5,6 +5,21 @@
 用户界面需要图提供四件事：当前跑到哪一步、token 是否在实时产出、节点想上报的进度、以及最终状态。运行时把
 这四件事都做成流模式，所以前端消费的是 `stream` 或 `stream_events`，而不是另一套协议。
 
+## 浏览器订阅什么
+
+界面只读一条流，然后按块类型分派：状态用于渲染历史，token 用于对话，`custom` 用于进度，而带 `__interrupt__`
+的 `values` 块用于弹出审批。
+
+```mermaid
+flowchart LR
+    engine["运行中的图"] --> stream["一条 HTTP 流"]
+    stream --> ui{"块类型"}
+    ui -->|values| history["渲染状态"]
+    ui -->|messages| chat["追加 token"]
+    ui -->|custom| progress["显示进度"]
+    ui -->|"带 __interrupt__ 的 values"| prompt["询问用户"]
+```
+
 ## 每个流模式对应界面的什么
 
 | 界面元素 | 流模式 | 载荷 |

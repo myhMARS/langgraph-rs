@@ -115,6 +115,27 @@ print(graph.compile().invoke({"a": 1, "c": 9}))   # {'b': 2}
 `private_schema=[...]` marks channels as internal: they are never returned by `invoke` and never
 exposed in a snapshot's values.
 
+## How a write reaches a channel
+
+A node returns a mapping of channel to value. Each value goes through that channel's rule, and only
+then is the merged state visible to the next super-step.
+
+```mermaid
+flowchart LR
+    node["node returns<br/>value + 1, items + [x]"] --> split{"per channel"}
+    split --> last["last_value<br/>replace"]
+    split --> append["append<br/>concatenate"]
+    split --> add["add<br/>sum"]
+    split --> msgs["messages<br/>merge by id"]
+    last --> merged["merged state<br/>for the next step"]
+    append --> merged
+    add --> merged
+    msgs --> merged
+```
+
+A channel that nobody wrote keeps its declared default, so a node reading state never sees a missing
+key.
+
 ## Defaults
 
 A channel's entry in the schema is either a merge policy or a literal default. With a literal, the

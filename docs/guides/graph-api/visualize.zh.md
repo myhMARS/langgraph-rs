@@ -5,6 +5,19 @@
 `get_graph()` 返回静态结构 —— 节点名、边与分支 —— 不运行任何东西。据此可以渲染 Mermaid 文本、PNG 或
 DOT 文件。
 
+## 从构建器到一张图
+
+`get_graph()` 返回构建器记录下来的结构；绘制辅助方法把它变成 Mermaid、PNG 或 DOT。
+
+```mermaid
+flowchart LR
+    builder["StateGraph<br/>节点与边"] --> compiled["compile()"]
+    compiled --> structure["get_graph()<br/>节点、边、条件边"]
+    structure --> mermaid["draw_mermaid()"]
+    structure --> png["draw_mermaid_png()"]
+    structure --> dot["draw_ascii() / to_json()"]
+```
+
 ## 结构
 
 ```python

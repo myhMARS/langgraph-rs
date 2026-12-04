@@ -63,6 +63,28 @@ A route to a node that does not exist is dropped: the engine prints a warning on
 unknown node ...; ignoring it`) and the run finishes with the writes it already has, matching
 LangGraph.
 
+## The shapes an edge can take
+
+An edge connects two nodes, a conditional edge chooses one of several, and `Send` starts several
+copies of the same node with different inputs.
+
+```mermaid
+flowchart LR
+    subgraph plain["static edge"]
+        a1["a"] --> b1["b"]
+    end
+    subgraph branch["conditional edge"]
+        a2["router"] --> b2["b"]
+        a2 --> c2["c"]
+    end
+    subgraph fanout["Send fan-out"]
+        a3["dispatch"] --> b3["worker 1"]
+        a3 --> c3["worker 2"]
+        b3 --> d3["join"]
+        c3 --> d3
+    end
+```
+
 ## Fan-out and join
 
 Two edges from `START` schedule two nodes in the same super-step; edges that meet again are a join.

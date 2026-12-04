@@ -5,6 +5,23 @@
 界面经常需要图状态之外的数据：进度提示、部分文档、刚找到的引用。`stream_mode="custom"` 承载的正是这些，
 状态本身不因此改变。
 
+## 从节点到订阅方
+
+节点用 `get_stream_writer()` 写入值；消费方通过 `stream_mode="custom"` 读取，此时节点仍在运行。
+
+```mermaid
+sequenceDiagram
+    participant Node as 节点
+    participant Engine as 引擎
+    participant Consumer as 消费方
+    Node->>Engine: writer 进度已过半
+    Engine-->>Consumer: custom 块，节点仍在跑
+    Node->>Engine: 返回节点写入
+    Engine-->>Consumer: 该步之后的 values 块
+```
+
+自定义通道只承载进度：节点写进去的内容既不会进入状态，也不会进入检查点。
+
 ## 写入通道
 
 `get_stream_writer()` 返回绑定当前运行的写入器。每调用一次就是一个数据块，顺序与节点写入的顺序一致。

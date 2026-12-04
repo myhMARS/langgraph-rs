@@ -5,6 +5,20 @@
 Graph API 把工作流建模成一张图：**状态**是一组通道，**节点**是读取状态并返回写入的函数，**边**决定下一步
 跑谁。需要显式的共享状态与可见的控制流时使用它。
 
+## 一张图由哪些部分组成
+
+一张图是四份声明加一次调用：带合并规则的通道、节点函数、它们之间的边，以及负责校验组合并返回可运行图的
+`compile()`。
+
+```mermaid
+flowchart LR
+    channels["状态 schema<br/>通道到合并规则"] --> builder["StateGraph<br/>add_node / add_edge"]
+    nodes["节点函数<br/>状态到写入"] --> builder
+    edges["边<br/>静态与条件"] --> builder
+    builder --> compile["compile()<br/>校验并冻结"]
+    compile --> runnable["已编译的图<br/>invoke / stream / 恢复"]
+```
+
 ## 图与 super-step
 
 执行以 **super-step** 为单位推进：一步里被调度的节点全部执行、写入合并进状态，然后边才决定下一步。

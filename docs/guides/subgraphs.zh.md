@@ -5,6 +5,29 @@
 编译后的图本身就可以当节点用，这就是组合方式：子图有自己的通道、检查点命名空间与中断，父图只看到边界
 放行的那部分。
 
+## 把编译好的图当节点
+
+子图就是一个节点，只是它的函数体是另一张图。它运行在自己的命名空间里，因此检查点与流式块都能与父图区分开。
+
+```mermaid
+flowchart TB
+    subgraph parent["父图"]
+        start(["START"]) --> pre["准备"]
+        pre --> sub["节点：research<br/>一张编译好的图"]
+        sub --> post["汇总"]
+        post --> finish(["END"])
+    end
+    subgraph inner["research 子图"]
+        r1(["START"]) --> search["检索"]
+        search --> rank["排序"]
+        rank --> r2(["END"])
+    end
+    sub --> r1
+    r2 --> post
+```
+
+来自子图的流式块会带命名空间 `research`，调用方据此区分父级与子级事件。
+
 ## 组合两张图
 
 ```python

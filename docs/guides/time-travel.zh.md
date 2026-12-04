@@ -5,6 +5,22 @@
 每个产生了检查点的 super-step 都可以被查看、重放或分叉。这就是时间旅行：线程的历史是一条可寻址的链，
 而不只是"最新状态"。
 
+## 线程是一条时间线
+
+每个 super-step 写一个检查点。重放会从某个检查点重新执行；分叉则在修改后的状态上开出新分支，原分支不受影响。
+
+```mermaid
+flowchart LR
+    s0["step 0<br/>输入"] --> s1["step 1"]
+    s1 --> s2["step 2"]
+    s2 --> s3["step 3<br/>最新"]
+    s1 --> f1["分叉：step 2'<br/>修改后的状态"]
+    f1 --> f2["分叉：step 3'"]
+    replay["从 step 1 重放"] -.-> s1
+```
+
+`get_state_history` 按最新在前的顺序返回检查点，每行的 `metadata` 里都带 `step`。
+
 ## 查看历史
 
 `get_state_history` 按新→旧返回。每一行是一个 `StateSnapshot`，带状态值、`next` 节点、步数和检查点 id。

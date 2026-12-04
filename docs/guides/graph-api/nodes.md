@@ -5,6 +5,27 @@
 A node is a function, but it can also carry runtime policy: retries, a timeout, an error handler and
 a cache policy. All of them are declared where the node is registered.
 
+## What a node call goes through
+
+The options a node is registered with wrap the call: a cache hit short-circuits it, a retry policy
+repeats it, a timeout bounds it, and an error handler replaces a final failure.
+
+```mermaid
+flowchart LR
+    task["scheduled task"] --> cache{"cached?"}
+    cache -- hit --> done["use the cached write"]
+    cache -- miss --> attempt["run the node"]
+    attempt --> timeout{"timed out?"}
+    timeout -- yes --> retry{"retry policy<br/>allows another try?"}
+    timeout -- no --> result{"raised?"}
+    result -- no --> done
+    result -- yes --> retry
+    retry -- yes --> attempt
+    retry -- no --> handler{"error handler?"}
+    handler -- yes --> handled["handler writes"]
+    handler -- no --> abort["run aborts"]
+```
+
 ## Runtime context
 
 A second parameter receives the run context, so a node does not need globals:

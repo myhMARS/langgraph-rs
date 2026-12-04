@@ -5,6 +5,25 @@
 A node can fail, hang, or crash the process. Three mechanisms cover that: **retries** for transient
 errors, **timeouts** for hangs, and **error handlers** for failures that need a fallback.
 
+## What happens when a node fails
+
+A failure walks one path: retry while the policy allows it, then the node's handler, then the run
+aborts. An interrupt is never a failure.
+
+```mermaid
+flowchart TB
+    invoke["node call"] --> ok{"raised?"}
+    ok -- no --> done["write the result"]
+    ok -- yes --> policy{"retry policy<br/>matches?"}
+    policy -- yes attempts left --> invoke
+    policy -- no --> handler{"error handler?"}
+    handler -- yes --> handled["handler writes<br/>instead of the node"]
+    handler -- no --> abort["run aborts<br/>Error::Node"]
+    ok -.->|interrupt| pause["run pauses,<br/>never retried"]
+```
+
+A retried node must be idempotent: the side effects of the failed attempt are not rolled back.
+
 ## Retries
 
 A retry policy is opt-in per exception type:

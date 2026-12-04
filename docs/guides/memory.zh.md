@@ -8,6 +8,26 @@
   上的下一次 `invoke` 会接着上次继续。
 - **长期记忆**是活过线程的数据 —— 用户偏好、事实、缓存结果。store 保存它，按命名空间组织、可跨线程搜索。
 
+## 两层记忆
+
+checkpointer 保存单个线程的状态；store 保存所有线程都能读的值。一个线程可以同时用到两者。
+
+```mermaid
+flowchart LR
+    subgraph turn["一个线程"]
+        s1["step 1"] --> s2["step 2"] --> s3["step 3"]
+    end
+    ckpt[("checkpointer<br/>每线程的状态")]
+    store[("store<br/>带命名空间的值")]
+    s1 -.->|写入| ckpt
+    s2 -.->|写入| ckpt
+    s3 -.->|写入| ckpt
+    s2 -.->|读写| store
+    other["另一个线程"] -.->|读取| store
+```
+
+清理只会从 checkpointer 里删掉旧的 super-step，不影响 store。
+
 ## 短期：线程记得住
 
 ```python

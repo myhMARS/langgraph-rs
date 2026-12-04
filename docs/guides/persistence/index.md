@@ -27,6 +27,26 @@ app = graph.compile(
 A checkpointer turns a run into something that can be inspected, resumed and rewound. Without one a
 graph is stateless: `interrupt()` has nowhere to pause and `get_state` has nothing to read.
 
+## Two kinds of memory
+
+A checkpointer keeps the state of one thread across super-steps; a store keeps values that many
+threads read, keyed by a namespace.
+
+```mermaid
+flowchart TB
+    subgraph threads["threads (checkpointer)"]
+        t1["thread t1<br/>step 1..n"]
+        t2["thread t2<br/>step 1..n"]
+    end
+    subgraph store["store (namespaces)"]
+        ns1["user:ada<br/>preferences"]
+        ns2["doc:42<br/>summary"]
+    end
+    t1 -.->|reads| ns1
+    t2 -.->|reads| ns1
+    t1 -.->|writes| ns2
+```
+
 ## Choosing a saver
 
 | Saver | Where | Notes |

@@ -58,6 +58,27 @@ print(graph.compile().invoke({"value": 0}))      # {'value': 2}
 路由到不存在的节点时，引擎会丢弃该路由并在 stderr 打一条警告（`routed to unknown node ...;
 ignoring it`），运行带着已有写入正常结束 —— 与 LangGraph 一致。
 
+## 一条边可以有几种形状
+
+普通边连接两个节点，条件边在若干目标中选择一个，`Send` 则用不同输入启动同一个节点的多份副本。
+
+```mermaid
+flowchart LR
+    subgraph plain["静态边"]
+        a1["a"] --> b1["b"]
+    end
+    subgraph branch["条件边"]
+        a2["路由"] --> b2["b"]
+        a2 --> c2["c"]
+    end
+    subgraph fanout["Send 扇出"]
+        a3["分发"] --> b3["worker 1"]
+        a3 --> c3["worker 2"]
+        b3 --> d3["汇合"]
+        c3 --> d3
+    end
+```
+
 ## 扇出与汇合
 
 从 `START` 出发的两条边把两个节点排进同一个 super-step；再次汇合的边就是 join。有多个入边的节点只跑

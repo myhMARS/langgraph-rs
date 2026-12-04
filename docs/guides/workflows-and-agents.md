@@ -14,6 +14,35 @@ that matches the control flow.
 | Evaluator-optimiser | Loop until a quality bar | Output can be judged and retried |
 | Agent | Loop until the model stops calling tools | The next step depends on tool results |
 
+## Six shapes, one API
+
+Every shape below is built from the same three primitives: nodes, edges and a router.
+
+```mermaid
+flowchart TB
+    subgraph chain["prompt chaining"]
+        c1["draft"] --> c2["refine"] --> c3["finish"]
+    end
+    subgraph route["routing"]
+        r0["classify"] --> r1["answer A"]
+        r0 --> r2["answer B"]
+    end
+    subgraph parallel["parallelisation"]
+        p0["split"] --> p1["worker 1"]
+        p0 --> p2["worker 2"]
+        p1 --> p3["merge"]
+        p2 --> p3
+    end
+    subgraph loop["evaluator loop"]
+        l1["draft"] --> l2["score"]
+        l2 -->|"below threshold"| l1
+    end
+    subgraph agent["agent"]
+        a1["model"] -->|"tool call"| a2["tool"]
+        a2 --> a1
+    end
+```
+
 ## Prompt chaining
 
 The simplest shape: each node's output is the next node's input.

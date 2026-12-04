@@ -5,6 +5,20 @@
 节点会跑到结束 —— 无法在执行中途打断。因此"停止"是**协作式**的：引擎在下一个 superstep 边界停手，
 保留已经提交的内容，线程仍可继续。
 
+## 在边界停下，而不是在节点中间
+
+drain 让正在执行的 super-step 跑完、提交，然后在调度下一步之前停下；abort 则丢弃进行中的这一步。
+
+```mermaid
+flowchart LR
+    running["super-step 执行中"] --> request{"请求了停手吗"}
+    request -- 是 --> finish["跑完当前这一步"]
+    finish --> commit["提交检查点"]
+    commit --> stop["停下并保留 next"]
+    request -- 否 --> next["调度下一步"]
+    running -.->|abort| discard["丢弃进行中的这一步"]
+```
+
 ## 请求停手
 
 ```python

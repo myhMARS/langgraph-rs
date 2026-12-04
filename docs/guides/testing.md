@@ -5,6 +5,19 @@
 A graph is ordinary code: nodes are functions, `invoke` is deterministic, and a checkpointer runs in
 memory. That makes most of a graph testable without a server, a model or a file.
 
+## Three levels worth testing
+
+A graph is testable at three levels, and the cheaper ones catch most mistakes.
+
+```mermaid
+flowchart LR
+    unit["a node as a function<br/>no graph"] --> end_to_end["the graph end to end<br/>invoke is deterministic"]
+    end_to_end --> persisted["behaviour with a checkpointer<br/>pause, resume, history"]
+    unit --> fast["fast, no I/O"]
+    end_to_end --> medium["seconds, in memory"]
+    persisted --> slow["needs a thread id<br/>still in memory"]
+```
+
 ## Test nodes as functions
 
 A node is a pure function of the state. Call it directly; no graph is needed.

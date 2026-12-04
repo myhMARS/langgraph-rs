@@ -6,6 +6,22 @@
 它的属性是同一次运行上的类型化投影 —— `run.values`、`run.messages`、`run.subgraphs`、
 `run.interrupts`、`run.output`。
 
+## 一次运行，多个类型化投影
+
+`stream_events` 返回一个运行对象，它的各个属性是同一条事件流的不同投影：状态、消息、工具调用与生命周期。
+
+```mermaid
+flowchart LR
+    run["stream_events(input)"] --> mux["mux<br/>每类事件一个通道"]
+    mux --> values["run.values<br/>状态快照"]
+    mux --> messages["run.messages<br/>模型与工具消息"]
+    mux --> tool["run.tool_calls<br/>由 transformer 提供"]
+    mux --> life["run.lifecycle<br/>开始与结束"]
+    mux --> ints["run.interrupts<br/>把暂停当数据"]
+```
+
+消费其中一个投影不会消耗其它投影：每个投影在同一次运行上各有自己的队列。
+
 ## 运行对象
 
 ```python

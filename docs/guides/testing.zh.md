@@ -5,6 +5,19 @@
 图就是普通代码：节点是函数，`invoke` 是确定性的，checkpointer 跑在内存里。因此大部分内容不需要服务器、
 模型或文件就能测。
 
+## 三个值得测的层次
+
+图可以在三个层次上测试，越便宜的那层能抓到大多数错误。
+
+```mermaid
+flowchart LR
+    unit["节点当函数<br/>不需要图"] --> end_to_end["整图端到端<br/>invoke 是确定性的"]
+    end_to_end --> persisted["需要 checkpointer 的行为<br/>暂停、恢复、历史"]
+    unit --> fast["很快，无 I/O"]
+    end_to_end --> medium["几秒，全在内存"]
+    persisted --> slow["需要线程 id<br/>仍在内存"]
+```
+
 ## 把节点当函数测
 
 节点是状态的纯函数，直接调用即可，不需要图。

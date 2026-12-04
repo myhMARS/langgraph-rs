@@ -6,6 +6,22 @@ A checkpointer turns a run into something that can be inspected, resumed and rew
 super-step that produced a checkpoint belongs to a thread, and the thread is addressed by
 `thread_id`.
 
+## What a checkpoint holds
+
+A checkpoint is one super-step: the channel values, the tasks that are still pending, and the metadata
+that links it to its parent.
+
+```mermaid
+flowchart TB
+    cp["checkpoint<br/>step n"] --> values["channel values<br/>the state after the step"]
+    cp --> next["next<br/>tasks still to run"]
+    cp --> meta["metadata<br/>source, step, parents, run_id"]
+    cp --> writes["writes<br/>what each node emitted"]
+    cp -.->|parent_id| parent["checkpoint<br/>step n-1"]
+```
+
+`get_state` reads the latest one; `get_state_history` walks the chain through `parent_id`.
+
 ## Threads
 
 Every persisted run belongs to a `thread_id`. The same id continues the thread; a new id starts a

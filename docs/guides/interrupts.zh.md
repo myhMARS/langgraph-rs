@@ -5,6 +5,28 @@
 `interrupt()` 让运行暂停，并把一个值交给调用方；恢复时传回的值就是 `interrupt()` 的返回值 —— 节点随后
 **从头继续**，重放自己的写入。
 
+## 暂停与恢复的往返
+
+`interrupt()` 在节点内抛起；引擎写下检查点、把载荷交回调用方，等 `Command` 带来答案后从原处继续。
+
+```mermaid
+sequenceDiagram
+    participant Caller as 调用方
+    participant Engine as 引擎
+    participant Node as 节点
+    Caller->>Engine: invoke 输入
+    Engine->>Node: 执行 ask
+    Node-->>Engine: interrupt 审批
+    Engine->>Engine: 写检查点并标记暂停
+    Engine-->>Caller: 返回中断载荷
+    Caller->>Engine: invoke Command resume yes
+    Engine->>Node: 带着 yes 恢复 ask
+    Node-->>Engine: 返回节点写入
+    Engine-->>Caller: 最终状态
+```
+
+没有 checkpointer 时暂停仍会发生，但恢复会报错：没有可以继续的位置。
+
 ## 前提
 
 - 图必须**带检查点**编译。

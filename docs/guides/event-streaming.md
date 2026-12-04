@@ -6,6 +6,23 @@
 whose attributes are typed projections over the same run — `run.values`, `run.messages`,
 `run.subgraphs`, `run.interrupts`, `run.output`.
 
+## One run, typed projections
+
+`stream_events` returns a run object whose attributes are projections of the same event stream: the
+state, the messages, the tool calls, and the lifecycle.
+
+```mermaid
+flowchart LR
+    run["stream_events(input)"] --> mux["the mux<br/>one channel per event kind"]
+    mux --> values["run.values<br/>state snapshots"]
+    mux --> messages["run.messages<br/>model and tool messages"]
+    mux --> tool["run.tool_calls<br/>a transformer"]
+    mux --> life["run.lifecycle<br/>start and end"]
+    mux --> ints["run.interrupts<br/>pauses as data"]
+```
+
+Consuming one projection does not consume the others: each has its own queue over the same run.
+
 ## The run object
 
 ```python

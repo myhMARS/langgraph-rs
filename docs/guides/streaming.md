@@ -5,6 +5,27 @@
 `invoke` returns the final state; `stream` returns a sequence of chunks as the run proceeds, which is
 also the way to observe work before a pause.
 
+## One run, several streams
+
+Each mode is a different projection of the same super-steps: state, writes, tokens, custom events or
+task bookkeeping.
+
+```mermaid
+flowchart LR
+    run["one run"] --> values["values<br/>state after each step"]
+    run --> updates["updates<br/>the writes of each node"]
+    run --> messages["messages<br/>model tokens"]
+    run --> custom["custom<br/>whatever a node writes"]
+    run --> tasks["tasks<br/>start and end records"]
+    run --> debug["debug / checkpoints<br/>engine bookkeeping"]
+    values --> ui["a consumer"]
+    updates --> ui
+    messages --> ui
+    custom --> ui
+```
+
+Passing a list of modes turns every chunk into a `mode, payload` pair.
+
 ## Modes
 
 | `stream_mode` | Chunk |

@@ -6,6 +6,19 @@ Before writing a graph, four decisions determine how the rest of the code looks:
 how big a node should be, how control flows, and where persistence sits. Getting these right up front
 is what keeps a graph readable after the tenth feature.
 
+## The five decisions, in order
+
+Each decision constrains the next one, so the order matters more than the individual choices.
+
+```mermaid
+flowchart TB
+    d1["1. What has to survive<br/>between steps?"] --> d2["2. One decision<br/>per node"]
+    d2 --> d3["3. Static edges,<br/>dynamic routing"]
+    d3 --> d4["4. Persistence:<br/>per graph"]
+    d4 --> d5["5. Composition:<br/>a subgraph"]
+    d5 --> code["write the graph"]
+```
+
 ## 1. Start from the state, not the nodes
 
 Write down the channels first — the data that has to survive between steps. A node is then a function

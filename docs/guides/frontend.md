@@ -6,6 +6,21 @@ A UI needs four things from a graph: which step is running, the tokens as they a
 node wants to report, and the final state. The runtime exposes all four as stream modes, so a frontend
 is a consumer of `stream` or `stream_events`, not a separate protocol.
 
+## What a browser subscribes to
+
+A UI reads one stream and dispatches on the chunk type: state for history, tokens for the transcript,
+`custom` for progress, and a `values` chunk carrying `__interrupt__` for an approval prompt.
+
+```mermaid
+flowchart LR
+    pipeline["the running graph"] --> stream["one HTTP stream"]
+    stream --> ui{"chunk type"}
+    ui -->|values| history["render the state"]
+    ui -->|messages| chat["append the tokens"]
+    ui -->|custom| progress["show progress"]
+    ui -->|"values with __interrupt__"| prompt["ask the user"]
+```
+
 ## What each stream mode is for
 
 | UI element | Stream mode | Payload |

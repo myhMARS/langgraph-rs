@@ -5,6 +5,29 @@
 一次运行可以在三个层面观察：运行过程中发出的数据块、checkpointer 留下的历史、以及 Rust 侧收集的逐节点记录。
 用哪一层取决于问题是什么：正在发生什么、曾经发生过什么、代价是多少。
 
+## 三个观测层次
+
+每一层回答不同的问题：现在正在发生什么、过去某个线程发生了什么、这次运行的代价是多少。
+
+```mermaid
+flowchart TB
+    subgraph live["运行中"]
+        debug["stream_mode debug<br/>每个步骤与任务"]
+        tasks["stream_mode tasks<br/>每节点耗时"]
+    end
+    subgraph after["运行后"]
+        history["get_state_history<br/>带元数据的检查点"]
+    end
+    subgraph native["Rust 侧"]
+        report["RunReport<br/>耗时与用量"]
+        sink["TraceSink<br/>每次执行一条记录"]
+    end
+    live --> logs["日志与指标"]
+    after --> logs
+    report --> sink
+    sink --> logs
+```
+
 ## 运行中：流模式
 
 `stream_mode="debug"` 把每个 super-step 与每个任务作为结构化载荷报出来，是 Python API 最接近链路追踪的东西：

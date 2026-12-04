@@ -22,6 +22,21 @@ config = {"configurable": {"thread_id": "functional"}}
 print(workflow.invoke(3, config))      # 7
 ```
 
+## Entrypoint 与 task
+
+entrypoint 是调用方执行的函数；task 是它可以 await 或扇出的工作单元。两者合起来不必声明通道就能表达工作流。
+
+```mermaid
+flowchart TB
+    caller["调用方"] --> entry["entrypoint<br/>def workflow(query)"]
+    entry --> t1["task：检索"]
+    entry --> t2["task：检索<br/>第二个来源"]
+    t1 --> merge["等待两者完成"]
+    t2 --> merge
+    merge --> t3["task：汇总"]
+    t3 --> result["返回值"]
+```
+
 ## 什么时候用它
 
 | | Graph API | Functional API |

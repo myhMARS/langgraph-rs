@@ -4,6 +4,26 @@
 
 节点是一个函数，但也可以携带运行时策略：重试、超时、错误处理与缓存策略。它们都在注册节点的地方声明。
 
+## 一次节点调用会经过什么
+
+注册节点时给的选项包在调用外面：命中缓存就短路，重试策略会重复调用，超时限制它的时长，错误处理替代最终的失败。
+
+```mermaid
+flowchart LR
+    task["被调度的任务"] --> cache{"命中缓存吗"}
+    cache -- 命中 --> done["使用缓存的写入"]
+    cache -- 未命中 --> attempt["执行节点"]
+    attempt --> timeout{"超时了吗"}
+    timeout -- 是 --> retry{"重试策略<br/>还允许一次吗"}
+    timeout -- 否 --> result{"抛错了吗"}
+    result -- 没有 --> done
+    result -- 有 --> retry
+    retry -- 允许 --> attempt
+    retry -- 不允许 --> handler{"有错误处理吗"}
+    handler -- 有 --> handled["由处理函数写入"]
+    handler -- 没有 --> abort["运行中止"]
+```
+
 ## 运行时上下文
 
 第二个参数接收运行上下文，节点因此不需要全局变量：

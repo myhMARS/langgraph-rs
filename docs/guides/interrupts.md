@@ -6,6 +6,30 @@
 becomes the return value of `interrupt()` — the node then continues from the **top**, replaying its
 own writes.
 
+## The pause and resume round trip
+
+`interrupt()` raises inside the node; the engine checkpoints, returns the payload to the caller, and
+continues from the same place when a `Command` carries the answer.
+
+```mermaid
+sequenceDiagram
+    participant Caller
+    participant Engine
+    participant Node
+    Caller->>Engine: invoke input
+    Engine->>Node: run ask
+    Node-->>Engine: interrupt approval
+    Engine->>Engine: checkpoint, mark paused
+    Engine-->>Caller: return the interrupt payload
+    Caller->>Engine: invoke Command resume yes
+    Engine->>Node: resume ask with yes
+    Node-->>Engine: return the node writes
+    Engine-->>Caller: final state
+```
+
+Without a checkpointer the pause still happens, but the resume raises: there is nowhere to continue
+from.
+
 ## Requirements
 
 - The graph must be compiled **with a checkpointer**.

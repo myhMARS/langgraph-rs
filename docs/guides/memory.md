@@ -10,6 +10,27 @@ Memory is two different things, and the docs keep them apart:
 - **Long-term memory** is data that outlives a thread — user preferences, facts, cached results. A
   store keeps it, namespaced and searchable across threads.
 
+## Two memory layers
+
+The checkpointer holds one thread's state; the store holds values that every thread reads. A thread
+can use both at once.
+
+```mermaid
+flowchart LR
+    subgraph turn["one thread"]
+        s1["step 1"] --> s2["step 2"] --> s3["step 3"]
+    end
+    ckpt[("checkpointer<br/>state per thread")]
+    store[("store<br/>namespaced values")]
+    s1 -.->|write| ckpt
+    s2 -.->|write| ckpt
+    s3 -.->|write| ckpt
+    s2 -.->|read / write| store
+    other["another thread"] -.->|read| store
+```
+
+Pruning removes old super-steps from the checkpointer; the store is unaffected.
+
 ## Short-term: the thread remembers
 
 ```python

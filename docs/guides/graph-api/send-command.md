@@ -5,6 +5,27 @@
 Two ways to override routing: `Command` writes state and jumps in one return value, and `Send`
 fans out one task per item with its own input.
 
+## Two ways to move the run
+
+`Command` writes state and chooses the next node in one return value; `Send` starts several copies of
+a node, each with its own input.
+
+```mermaid
+flowchart LR
+    subgraph command["Command"]
+        a["node a"] -->|"update state, goto b"| b["node b"]
+    end
+    subgraph send["Send"]
+        d["dispatch"] -->|"Send worker, chunk 1"| w1["worker<br/>chunk 1"]
+        d -->|"Send worker, chunk 2"| w2["worker<br/>chunk 2"]
+        w1 --> join["join"]
+        w2 --> join
+    end
+```
+
+A `Command` from a node moves the run; the same object returned from a router has no channel to travel
+on, so it is ignored with a warning.
+
 ## `Command`: update and jump at once
 
 A node can return a `Command` to write state *and* choose the next node, instead of using an edge:

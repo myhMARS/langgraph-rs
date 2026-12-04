@@ -5,6 +5,26 @@
 The extension is a native module: deploying it means building the right target and shipping the
 resulting package or wheel. There is no server component to deploy.
 
+## What the build produces
+
+One cargo invocation per feature set, then one assembly step; a wheel is the distribution form of the
+same two artefacts.
+
+```mermaid
+flowchart LR
+    features{"which features?"} --> memory["python only<br/>in-memory"]
+    features --> backends["python, sqlite,<br/>redis, postgres"]
+    memory --> build["cargo build --release"]
+    backends --> build
+    build --> ext["the compiled extension"]
+    ext --> package["build_package.py<br/>target/python"]
+    ext --> wheel["maturin build<br/>a wheel"]
+    package --> tests["tests and the docs"]
+    wheel --> deploy["pip install on the host"]
+```
+
+The feature set is a deployment decision: a persistent backend is only linked when its feature is on.
+
 ## Build the extension
 
 The build is one cargo invocation plus one assembly step:

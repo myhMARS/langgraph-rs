@@ -23,6 +23,22 @@ config = {"configurable": {"thread_id": "functional"}}
 print(workflow.invoke(3, config))      # 7
 ```
 
+## Entrypoints and tasks
+
+An entrypoint is a function the caller runs; a task is a unit of work it can await or fan out. Together
+they express a workflow without declaring channels.
+
+```mermaid
+flowchart TB
+    caller["caller"] --> entry["entrypoint<br/>def workflow(query)"]
+    entry --> t1["task: fetch"]
+    entry --> t2["task: fetch<br/>the second source"]
+    t1 --> merge["await both"]
+    t2 --> merge
+    merge --> t3["task: summarise"]
+    t3 --> result["return value"]
+```
+
 ## When to use it
 
 | | Graph API | Functional API |

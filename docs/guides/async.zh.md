@@ -5,6 +5,25 @@
 异步是可选能力。同一套 `StateGraph` 接受 `async def` 节点，引擎会在调用方的事件循环上 await 它们，
 因此一个 superstep 内的节点是真正并发的。
 
+## 两条通道，同一个引擎
+
+同步构建器在调用方线程上执行节点；异步构建器把每个 super-step 交给运行时，因此并行节点才真正重叠。
+
+```mermaid
+flowchart TB
+    subgraph sync["StateGraph（同步）"]
+        s1["super-step"] --> s2["节点 a"] --> s3["节点 b"]
+    end
+    subgraph asyn["AsyncStateGraph"]
+        a1["super-step"] --> a2["节点 a"] --> a3["汇合"]
+        a1 --> b2["节点 b"] --> a3
+    end
+    sync --> same["相同的合并、<br/>相同的检查点"]
+    asyn --> same
+```
+
+合并方式、检查点与流式块完全一致，区别只在节点如何被 await。
+
 ## 异步节点
 
 ```python

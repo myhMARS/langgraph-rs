@@ -6,6 +6,21 @@ A working graph needs six decisions. This page is the checklist form of
 [Thinking in the Graph API](../thinking-in-graph-api.md): each item names the page that covers it and the
 mistake it prevents.
 
+## The checks in order
+
+The six checks follow the order a graph is built: state, schema layers, control flow, data routing,
+node options, persistence.
+
+```mermaid
+flowchart LR
+    c1["state"] --> c2["input/output<br/>schemas"]
+    c2 --> c3["control flow"]
+    c3 --> c4["routing<br/>with data"]
+    c4 --> c5["node options"]
+    c5 --> c6["persistence<br/>and visibility"]
+    c6 --> done["compile and run"]
+```
+
 ## 1. State
 
 | Question | Decision | Page |

@@ -5,6 +5,31 @@
 A compiled graph is itself a node, which is the composition mechanism: a subgraph owns its own
 channels, checkpoint namespace and interrupts, and the parent sees only what the boundary allows.
 
+## A compiled graph as a node
+
+A subgraph is a node whose body is another graph. It runs in its own namespace, so its checkpoints and
+streamed chunks stay distinguishable from the parent's.
+
+```mermaid
+flowchart TB
+    subgraph parent["parent graph"]
+        start(["START"]) --> pre["prepare"]
+        pre --> sub["node: research<br/>a compiled graph"]
+        sub --> post["summarise"]
+        post --> finish(["END"])
+    end
+    subgraph inner["research subgraph"]
+        r1(["START"]) --> search["search"]
+        search --> rank["rank"]
+        rank --> r2(["END"])
+    end
+    sub --> r1
+    r2 --> post
+```
+
+Streamed chunks from the subgraph arrive with the namespace `research`, which is how a caller can tell
+parent events from child events.
+
 ## Compose two graphs
 
 ```python

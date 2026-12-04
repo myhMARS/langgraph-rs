@@ -6,6 +6,21 @@ A graph is a value, not a framework: it is built by a function, compiled once, a
 calls it. The structure below is one that stays readable as a graph grows; it is a convention, not a
 requirement.
 
+## Where each piece lives
+
+```mermaid
+flowchart TB
+    entry["build_graph()<br/>the single entry point"] --> state["state schema<br/>channels and types"]
+    entry --> nodes["nodes/<br/>one function per step"]
+    entry --> wiring["add_node / add_edge<br/>the control flow"]
+    nodes --> tools["tools<br/>registered once"]
+    tests["tests"] --> entry
+    app["the application"] --> entry
+```
+
+Tests and the application call the same `build_graph`, which is why a test never needs to know how the
+graph is wired.
+
 ## Rust
 
 ```

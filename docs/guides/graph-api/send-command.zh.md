@@ -4,6 +4,25 @@
 
 覆盖路由的两种方式：`Command` 一次返回值里同时写状态并跳转，`Send` 为每个元素扇出一个带独立输入的任务。
 
+## 让运行前进的两种方式
+
+`Command` 在同一个返回值里写入状态并选定下一个节点；`Send` 则启动同一节点的多份副本，各自带独立输入。
+
+```mermaid
+flowchart LR
+    subgraph command["Command"]
+        a["节点 a"] -->|"写入状态，跳转到 b"| b["节点 b"]
+    end
+    subgraph send["Send"]
+        d["分发"] -->|"Send worker，块 1"| w1["worker<br/>块 1"]
+        d -->|"Send worker，块 2"| w2["worker<br/>块 2"]
+        w1 --> join["汇合"]
+        w2 --> join
+    end
+```
+
+从**节点**返回的 `Command` 会推动运行；同样的对象从**路由**返回时没有承载它的通道，因此会被忽略并给出警告。
+
 ## `Command`：一次完成"写状态 + 跳转"
 
 节点返回 `Command` 可以同时写状态并指定下一个节点，不必再挂边：

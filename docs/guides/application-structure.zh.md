@@ -5,6 +5,20 @@
 图是一个值，不是框架：由一个函数构建、编译一次，然后交给调用方。下面这套结构随着图的增长仍然可读，
 它是约定，不是要求。
 
+## 各部分放在哪
+
+```mermaid
+flowchart TB
+    entry["build_graph()<br/>唯一入口"] --> state["状态 schema<br/>通道与类型"]
+    entry --> nodes["nodes/<br/>每步一个函数"]
+    entry --> wiring["add_node / add_edge<br/>控制流"]
+    nodes --> tools["tools<br/>集中注册"]
+    tests["测试"] --> entry
+    app["应用"] --> entry
+```
+
+测试与应用调用的是同一个 `build_graph`，所以测试不需要知道图是怎么接起来的。
+
 ## Rust
 
 ```

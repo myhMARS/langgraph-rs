@@ -6,6 +6,31 @@
 lines of the standard library. That keeps the runtime small, and it means the deployment shape is a
 choice rather than a built-in.
 
+## One request, one run
+
+The handler reads the body, calls the graph, and writes the resulting state back. A paused run answers
+with the interrupt payload instead.
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant Handler
+    participant Graph
+    Client->>Handler: POST message and thread_id
+    Handler->>Graph: invoke input with thread config
+    alt run finishes
+        Graph-->>Handler: final state
+        Handler-->>Client: 200 with the state
+    else the node interrupted
+        Graph-->>Handler: interrupt payload
+        Handler-->>Client: 200 with the payload
+        Client->>Handler: POST resume answer
+        Handler->>Graph: invoke Command resume
+        Graph-->>Handler: final state
+        Handler-->>Client: 200 with the state
+    end
+```
+
 ## Expose a graph over HTTP
 
 `BaseHTTPRequestHandler` is enough for a local endpoint: read the JSON body, call `invoke`, write the

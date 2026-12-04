@@ -5,6 +5,24 @@
 A checkpoint outlives the code that wrote it. Deploying a new graph version while threads are paused or
 half-way through is normal, so the effect of a change on an in-flight run should be explicit.
 
+## A deploy meets a paused thread
+
+The new code loads the stored values and runs the stored tasks. A change is safe when both still make
+sense.
+
+```mermaid
+flowchart TB
+    deploy["deploy a new graph version"] --> load["load the checkpoint"]
+    load --> values{"values still fit<br/>the schema?"}
+    values -- no --> migrate["migrate the stored values"]
+    values -- yes --> tasks{"pending node names<br/>still registered?"}
+    tasks -- no --> error["resume fails:<br/>node not registered"]
+    tasks -- yes --> resume["resume and continue"]
+    migrate --> resume
+```
+
+Values are data, node names are contract.
+
 ## What a checkpoint holds
 
 A checkpoint stores three things: the **channel values** (the graph state), the **pending tasks** (the nodes

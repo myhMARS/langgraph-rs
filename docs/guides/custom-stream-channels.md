@@ -6,6 +6,24 @@ A UI often needs data that is not part of the graph state: a progress note, a pa
 citation as soon as it is found. `stream_mode="custom"` carries exactly that, and nothing in the state
 changes.
 
+## From a node to a subscriber
+
+A node writes a value with `get_stream_writer()`; the consumer reads it from `stream_mode="custom"`
+while the node is still running.
+
+```mermaid
+sequenceDiagram
+    participant Node
+    participant Engine
+    participant Consumer
+    Node->>Engine: writer progress half done
+    Engine-->>Consumer: custom chunk, still running
+    Node->>Engine: return the node writes
+    Engine-->>Consumer: values chunk after the step
+```
+
+The custom lane carries progress only: nothing a node writes there reaches the state or a checkpoint.
+
 ## Writing to the channel
 
 `get_stream_writer()` returns a writer bound to the current run. Every call becomes one chunk, in the

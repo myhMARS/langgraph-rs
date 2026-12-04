@@ -6,6 +6,21 @@ A node runs to completion — it cannot be interrupted mid-execution. Stopping i
 **cooperative**: the engine stops at the next superstep boundary, keeps what already committed, and
 leaves the thread resumable.
 
+## Stopping at a boundary, not mid-node
+
+A drain lets the running super-step finish, commits it, and stops before scheduling the next one. An
+abort discards the in-flight step.
+
+```mermaid
+flowchart LR
+    running["super-step running"] --> request{"drain requested?"}
+    request -- yes --> finish["finish the current step"]
+    finish --> commit["commit the checkpoint"]
+    commit --> stop["stop with next set"]
+    request -- no --> next["schedule the next step"]
+    running -.->|abort| discard["discard the in-flight step"]
+```
+
 ## Request a drain
 
 ```python

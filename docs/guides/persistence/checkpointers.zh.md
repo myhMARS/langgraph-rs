@@ -5,6 +5,21 @@
 checkpointer 让一次运行变得可查询、可恢复、可回溯。每个产生了检查点的 super-step 都属于某个线程，
 线程由 `thread_id` 寻址。
 
+## 一个检查点里有什么
+
+一个检查点对应一个 super-step：通道值、仍未执行的任务，以及把它与父检查点串起来的元数据。
+
+```mermaid
+flowchart TB
+    cp["检查点<br/>step n"] --> values["通道值<br/>这一步之后的状态"]
+    cp --> next["next<br/>仍待执行的任务"]
+    cp --> meta["metadata<br/>source、step、parents、run_id"]
+    cp --> writes["writes<br/>各节点写入了什么"]
+    cp -.->|parent_id| parent["检查点<br/>step n-1"]
+```
+
+`get_state` 读最新的一个；`get_state_history` 沿 `parent_id` 回溯整条链。
+
 ## 线程
 
 每次持久化运行都属于一个 `thread_id`：同一个 id 继续该线程，新 id 开新线程。
