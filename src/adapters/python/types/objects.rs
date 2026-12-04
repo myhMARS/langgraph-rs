@@ -110,13 +110,38 @@ fn checkpoint_tuple_to_py(
     Ok(dict.into_any().unbind())
 }
 
+/// Refuse a custom serializer instead of silently ignoring it.
+///
+/// LangGraph lets a checkpointer take `serde=`/`factory=`; a custom serializer would make the bytes
+/// this engine writes unreadable to LangGraph, so it is rejected with the reason rather than accepted
+/// and dropped. `None` — the LangGraph default — is fine.
+fn reject_custom_serde(
+    serde: Option<&Bound<'_, PyAny>>,
+    factory: Option<&Bound<'_, PyAny>>,
+) -> PyResult<()> {
+    let given = |value: Option<&Bound<'_, PyAny>>| value.is_some_and(|value| !value.is_none());
+    if given(serde) {
+        return Err(pyo3::exceptions::PyNotImplementedError::new_err(
+            "a custom `serde=` is not supported: checkpoints are written with the LangGraph-compatible              msgpack encoding, so a different serializer would make them unreadable to LangGraph",
+        ));
+    }
+    if given(factory) {
+        return Err(pyo3::exceptions::PyNotImplementedError::new_err(
+            "a custom `factory=` is not supported: the extension manages checkpoint chaining itself",
+        ));
+    }
+    Ok(())
+}
+
 #[pymethods]
 impl PyInMemorySaver {
     #[new]
-    fn new() -> Self {
-        Self {
+    #[pyo3(signature = (serde=None, factory=None))]
+    fn new(serde: Option<&Bound<'_, PyAny>>, factory: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        reject_custom_serde(serde, factory)?;
+        Ok(Self {
             inner: Arc::new(crate::InMemorySaver::new()),
-        }
+        })
     }
 
     fn __repr__(&self) -> &'static str {
@@ -258,7 +283,9 @@ pub struct PySqliteSaver {
 #[pymethods]
 impl PySqliteSaver {
     #[new]
-    fn new(path: &Bound<'_, PyAny>) -> PyResult<Self> {
+    #[pyo3(signature = (path, serde=None))]
+    fn new(path: &Bound<'_, PyAny>, serde: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        reject_custom_serde(serde, None)?;
         let path = sqlite_path_from_py(path)?;
         Ok(Self {
             inner: Arc::new(
@@ -284,7 +311,7 @@ impl PySqliteSaver {
     /// itself, which also supports `with` (the SQLite handle lives as long as the saver).
     #[staticmethod]
     fn from_conn_string(path: &Bound<'_, PyAny>) -> PyResult<Self> {
-        Self::new(path)
+        Self::new(path, None)
     }
 
     fn __enter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {

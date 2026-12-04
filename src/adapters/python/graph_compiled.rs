@@ -274,6 +274,7 @@ impl Drop for PyLiveStream {
 pub struct PyCompiledGraph {
     pub(crate) graph: Arc<CompiledGraph<JsonState>>,
     /// The same graph compiled for the async runtime, so `ainvoke`/`astream` are native.
+    #[cfg_attr(not(feature = "python-async"), allow(dead_code))]
     pub(crate) async_twin:
         Option<std::sync::Arc<crate::tokio_runtime::AsyncCompiledGraph<JsonState>>>,
     pub(crate) saver: Option<Arc<dyn Checkpointer>>,
@@ -873,6 +874,21 @@ impl PyCompiledGraph {
     fn channels(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
         let dict = pyo3::types::PyDict::new(py);
         for name in self.graph.schema().names() {
+            dict.set_item(name, py.None())?;
+        }
+        Ok(dict.into_any().unbind())
+    }
+
+    /// LangGraph's `graph.nodes`: the node map, keyed the same way (`__start__` plus the nodes).
+    ///
+    /// The values are placeholders, as `channels` is: the engine does not hand out its node
+    /// objects, so `name in app.nodes` and `list(app.nodes)` work while attribute access on a
+    /// value fails loudly instead of pretending to be a `PregelNode`.
+    #[getter]
+    fn nodes(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
+        let dict = pyo3::types::PyDict::new(py);
+        dict.set_item("__start__", py.None())?;
+        for name in self.graph.node_names() {
             dict.set_item(name, py.None())?;
         }
         Ok(dict.into_any().unbind())
