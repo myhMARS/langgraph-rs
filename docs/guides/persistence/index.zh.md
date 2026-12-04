@@ -51,7 +51,7 @@ flowchart TB
 | Saver | 存储位置 | 说明 |
 |---|---|---|
 | `InMemorySaver` | 进程内存 | 测试与演示；进程退出即消失 |
-| `SqliteSaver(path)` | 单个文件 | `SqliteSaver.from_conn_string(path)` 可作上下文管理器 |
+| `SqliteSaver(path)` | 单个文件 | `SqliteSaver.from_conn_string(path)` 可作上下文管理器，退出时关闭连接 |
 | `RedisSaver(url)` | Redis | 跨进程共享；异步图用 `AsyncRedisSaver` |
 | `PostgresSaver(url)` | Postgres | 跨进程共享；异步图用 `AsyncPostgresSaver` |
 

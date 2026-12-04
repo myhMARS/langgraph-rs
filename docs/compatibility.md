@@ -56,7 +56,7 @@ flowchart LR
 | `entrypoint.stream(stream_mode="updates")` | `{'task': …}` then `{'entrypoint': …}` | A single `None` chunk | Use `invoke` for the result; the functional stream is not per-task |
 | ~~`stream_mode="tools"` payload~~ | Fixed: `tool-finished` carries the `ToolMessage` (with the same id as the state message) | same | — |
 | `astream_events(..., version="v3", live=False)` | the same `values` as the live lane | the first `values` chunk is missing | keep `live=True` (the default) |
-| `with SqliteSaver.from_conn_string(path)` | Closes the connection on exit | the saver keeps the handle until it is garbage-collected, so the file stays locked on Windows | `del saver` before moving or deleting the database |
+| `with SqliteSaver.from_conn_string(path)` | Closes on exit; reuse raises `sqlite3.ProgrammingError` | Closes on exit too (`close()`, WAL checkpointed, handle released); reuse raises `RuntimeError` naming the closed database | Catch `RuntimeError` instead of `sqlite3.ProgrammingError` when reusing a closed saver |
 | `app.nodes` / `app.channels` | Maps of name to the node/channel object | Maps of name to `None`, keyed the same way | Use `in` / `list()` for introspection; the objects themselves are not exposed |
 | `ToolNode(store=...)` | A node-level store for `InjectedStore` tools | Accepted only as `None`; an explicit store raises `NotImplementedError` | Pass `store=` to `compile()`: the run context injects it |
 | `InMemorySaver(serde=...)` / `factory=...` | A custom serializer controls the checkpoint bytes | Accepted only as `None`; a custom one raises `NotImplementedError` | Checkpoints are written with the LangGraph-compatible msgpack encoding, so a different serializer would make them unreadable on the other side |

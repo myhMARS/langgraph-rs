@@ -27,8 +27,26 @@ CREATE INDEX IF NOT EXISTS langgraph_rs_checkpoints_thread
 ";
 
 /// Checkpointer backed by a SQLite database file.
+///
+/// The connection lives in an `Option` so [`SqliteSaver::close`] can release the file handle; every
+/// method goes through [`SqliteSaver::lock`], which refuses a closed saver instead of touching a
+/// dropped connection.
 pub struct SqliteSaver {
-    connection: Mutex<Connection>,
+    connection: Mutex<Option<Connection>>,
+}
+
+/// Guard that dereferences to the open connection.
+pub struct OpenConnection<'a>(MutexGuard<'a, Option<Connection>>);
+
+impl std::ops::Deref for OpenConnection<'_> {
+    type Target = Connection;
+
+    fn deref(&self) -> &Connection {
+        // `lock` returns only after checking that the connection is present.
+        self.0
+            .as_ref()
+            .expect("lock() checks that the connection is open")
+    }
 }
 
 impl std::fmt::Debug for SqliteSaver {
@@ -66,14 +84,36 @@ impl SqliteSaver {
             [],
         );
         Ok(Self {
-            connection: Mutex::new(connection),
+            connection: Mutex::new(Some(connection)),
         })
     }
 
-    fn lock(&self) -> MutexGuard<'_, Connection> {
-        self.connection
+    fn lock(&self) -> Result<OpenConnection<'_>> {
+        let guard = self
+            .connection
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if guard.is_none() {
+            return Err(Error::Checkpoint("sqlite: database is closed".to_string()));
+        }
+        Ok(OpenConnection(guard))
+    }
+
+    /// Close the connection, releasing the file handle.
+    ///
+    /// LangGraph's `with SqliteSaver.from_conn_string(path)` closes on exit; calling this twice is
+    /// harmless, and any use afterwards fails with "database is closed".
+    pub fn close(&self) -> Result<()> {
+        let mut guard = self
+            .connection
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(connection) = guard.take() {
+            connection.close().map_err(|(_, error)| {
+                Error::Checkpoint(format!("sqlite: close database: {error}"))
+            })?;
+        }
+        Ok(())
     }
 
     fn decode(row: &rusqlite::Row<'_>) -> rusqlite::Result<Checkpoint> {
@@ -96,7 +136,7 @@ fn encode(checkpoint: &Checkpoint) -> Result<String> {
 impl Checkpointer for SqliteSaver {
     fn put(&self, checkpoint: Checkpoint) -> Result<()> {
         let payload = encode(&checkpoint)?;
-        let connection = self.lock();
+        let connection = self.lock()?;
         let mut statement = connection
             .prepare_cached(
                 "INSERT INTO langgraph_rs_checkpoints
@@ -125,7 +165,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn get(&self, thread_id: &str, checkpoint_id: &str) -> Result<Option<Checkpoint>> {
-        self.lock()
+        self.lock()?
             .query_row(
                 "SELECT payload FROM langgraph_rs_checkpoints WHERE thread_id = ?1 AND id = ?2",
                 params![thread_id, checkpoint_id],
@@ -136,7 +176,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn latest(&self, thread_id: &str) -> Result<Option<Checkpoint>> {
-        self.lock()
+        self.lock()?
             .query_row(
                 "SELECT payload FROM langgraph_rs_checkpoints
                  WHERE thread_id = ?1
@@ -150,7 +190,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn history(&self, thread_id: &str) -> Result<Vec<Checkpoint>> {
-        let connection = self.lock();
+        let connection = self.lock()?;
         let mut statement = connection
             .prepare(
                 "SELECT payload FROM langgraph_rs_checkpoints
@@ -171,7 +211,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn latest_in(&self, thread_id: &str, namespace: &str) -> Result<Option<Checkpoint>> {
-        self.lock()
+        self.lock()?
             .query_row(
                 "SELECT payload FROM langgraph_rs_checkpoints
                  WHERE thread_id = ?1 AND namespace = ?2
@@ -185,7 +225,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn history_in(&self, thread_id: &str, namespace: &str) -> Result<Vec<Checkpoint>> {
-        let connection = self.lock();
+        let connection = self.lock()?;
         let mut statement = connection
             .prepare(
                 "SELECT payload FROM langgraph_rs_checkpoints
@@ -208,7 +248,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn prune_thread(&self, thread_id: &str, keep_last: usize) -> Result<()> {
-        let connection = self.lock();
+        let connection = self.lock()?;
         connection
             .execute(
                 "DELETE FROM langgraph_rs_checkpoints
@@ -226,7 +266,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn delete_thread(&self, thread_id: &str) -> Result<()> {
-        self.lock()
+        self.lock()?
             .execute(
                 "DELETE FROM langgraph_rs_checkpoints WHERE thread_id = ?1",
                 params![thread_id],
@@ -245,7 +285,7 @@ impl Checkpointer for SqliteSaver {
     }
 
     fn threads(&self) -> Result<Vec<String>> {
-        let connection = self.lock();
+        let connection = self.lock()?;
         let mut statement = connection
             .prepare(
                 "SELECT DISTINCT thread_id FROM langgraph_rs_checkpoints ORDER BY thread_id ASC",

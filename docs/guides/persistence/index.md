@@ -52,7 +52,7 @@ flowchart TB
 | Saver | Where | Notes |
 |---|---|---|
 | `InMemorySaver` | process memory | Tests and demos; gone when the process exits |
-| `SqliteSaver(path)` | one file | `SqliteSaver.from_conn_string(path)` works as a context manager |
+| `SqliteSaver(path)` | one file | `SqliteSaver.from_conn_string(path)` works as a context manager and closes on exit |
 | `RedisSaver(url)` | Redis | Shared between processes; `AsyncRedisSaver` for async graphs |
 | `PostgresSaver(url)` | Postgres | Shared between processes; `AsyncPostgresSaver` for async graphs |
 

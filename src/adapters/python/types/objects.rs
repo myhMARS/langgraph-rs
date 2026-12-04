@@ -307,11 +307,18 @@ impl PySqliteSaver {
 
     /// LangGraph's constructor helper: `SqliteSaver.from_conn_string(path)`.
     ///
-    /// LangGraph's version yields a context manager that owns the connection; ours returns the saver
-    /// itself, which also supports `with` (the SQLite handle lives as long as the saver).
+    /// LangGraph returns a context manager that owns the connection; this returns the saver itself,
+    /// which also supports `with` — exiting the block closes the connection, as LangGraph does.
     #[staticmethod]
     fn from_conn_string(path: &Bound<'_, PyAny>) -> PyResult<Self> {
         Self::new(path, None)
+    }
+
+    /// Release the database handle; using the saver afterwards fails with "database is closed".
+    fn close(&self) -> PyResult<()> {
+        self.inner
+            .close()
+            .map_err(|error| pyo3::exceptions::PyRuntimeError::new_err(error.to_string()))
     }
 
     fn __enter__(slf: PyRef<'_, Self>) -> PyRef<'_, Self> {
@@ -323,8 +330,10 @@ impl PySqliteSaver {
         _exc_type: Option<Py<PyAny>>,
         _exc: Option<Py<PyAny>>,
         _traceback: Option<Py<PyAny>>,
-    ) -> bool {
-        false
+    ) -> PyResult<bool> {
+        self.close()?;
+        // Never swallow an exception raised inside the block.
+        Ok(false)
     }
 
     fn __repr__(&self) -> &'static str {
