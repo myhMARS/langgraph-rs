@@ -219,7 +219,7 @@ class StateGraph(_native.StateGraph):
         private_schema: Any = None,
         managed_values: bool = False,
         context_schema: Any = None,
-    ) -> Any:
+    ) -> "StateGraph":
         # The native constructor is `tp_new`, so normalisation has to happen here (before the
         # engine sees the schema); a subclass `__init__` would run too late.
         from ._root import ROOT as _ROOT
@@ -365,7 +365,20 @@ class StateGraph(_native.StateGraph):
         self.compile()
         return self
 
-    def compile(self, *args: Any, **kwargs: Any) -> Any:
+    def compile(
+        self,
+        checkpointer: Any = None,
+        *,
+        recursion_limit: int | None = None,
+        interrupt_before: Sequence[str] | None = None,
+        interrupt_after: Sequence[str] | None = None,
+        cache: Any = None,
+        store: Any = None,
+        name: str | None = None,
+        context_schema: Any = None,
+        transformers: Sequence[Any] | None = None,
+        **kwargs: Any,
+    ) -> "CompiledStateGraph":
         # LangGraph refuses a timeout on a synchronous node: the thread cannot be cancelled, so a
         # timeout would abandon work instead of stopping it.
         sync_timeouts = getattr(self, "_sync_timeouts", None) or {}
@@ -375,12 +388,26 @@ class StateGraph(_native.StateGraph):
                 "Node timeouts are only supported for async nodes because sync Python execution "
                 f"cannot be safely cancelled in-process. Node {name!r} is sync."
             )
-        if kwargs.get("context_schema") is None:
+        if context_schema is None:
             declared = getattr(self, "_builder_context_schema", None)
             if declared is not None:
-                kwargs["context_schema"] = declared
+                context_schema = declared
         compiled = CompiledStateGraph(
-            super().compile(*args, **kwargs),
+            _call_native_compile(
+                super().compile,
+                dict(
+                    checkpointer=checkpointer,
+                    recursion_limit=recursion_limit,
+                    interrupt_before=interrupt_before,
+                    interrupt_after=interrupt_after,
+                    cache=cache,
+                    store=store,
+                    name=name,
+                    context_schema=context_schema,
+                    transformers=transformers,
+                    **kwargs,
+                ),
+            ),
             schema_class=getattr(self, "_builder_schema", None),
             output_names=getattr(self, "_builder_outputs", None),
             error_handlers=getattr(self, "_builder_handlers", None),
@@ -389,7 +416,7 @@ class StateGraph(_native.StateGraph):
             root_state=getattr(self, "_builder_root_state", False),
         )
         # `invoke(context={...})` builds the declared schema from a mapping, like LangGraph.
-        compiled._context_schema = kwargs.get("context_schema")
+        compiled._context_schema = context_schema
         return compiled
 
 
@@ -403,7 +430,7 @@ class AsyncStateGraph(_native.AsyncStateGraph):
         output_schema: Any = None,
         private_schema: Any = None,
         managed_values: bool = False,
-    ) -> Any:
+    ) -> "AsyncStateGraph":
         # The native constructor is `tp_new`, so normalisation has to happen here (before the
         # engine sees the schema); a subclass `__init__` would run too late.
         from ._schema import normalize_schema
@@ -418,8 +445,37 @@ class AsyncStateGraph(_native.AsyncStateGraph):
             kwargs["timeout"] = _native.TimeoutPolicy(run_timeout=timeout)
         return super().add_node(name, action, **kwargs)
 
-    def compile(self, *args: Any, **kwargs: Any) -> Any:
-        return CompiledStateGraph(super().compile(*args, **kwargs))
+    def compile(
+        self,
+        checkpointer: Any = None,
+        *,
+        recursion_limit: int | None = None,
+        interrupt_before: Sequence[str] | None = None,
+        interrupt_after: Sequence[str] | None = None,
+        cache: Any = None,
+        store: Any = None,
+        name: str | None = None,
+        context_schema: Any = None,
+        transformers: Sequence[Any] | None = None,
+        **kwargs: Any,
+    ) -> "CompiledStateGraph":
+        return CompiledStateGraph(
+            _call_native_compile(
+                super().compile,
+                dict(
+                    checkpointer=checkpointer,
+                    recursion_limit=recursion_limit,
+                    interrupt_before=interrupt_before,
+                    interrupt_after=interrupt_after,
+                    cache=cache,
+                    store=store,
+                    name=name,
+                    context_schema=context_schema,
+                    transformers=transformers,
+                    **kwargs,
+                ),
+            )
+        )
 
 
 class _CompiledMeta(ABCMeta):
@@ -488,6 +544,20 @@ def _current_runtime() -> Any:
 
     bridged = _StoreBridge(store) if store is not None else None
     return Runtime(context=context, store=bridged, stream_writer=writer)
+
+
+def _call_native_compile(target: Any, values: dict[str, Any]) -> Any:
+    """Forward only the keywords the native `compile` accepts, skipping the ones left unset.
+
+    The sync and async builders do not take the same keyword set (`context_schema` is a sync-builder
+    feature), so the shim filters instead of assuming one signature.
+    """
+    try:
+        accepted = set(inspect.signature(target).parameters)
+    except (TypeError, ValueError):  # pragma: no cover - a C function without a signature
+        accepted = set(values)
+    call = {key: value for key, value in values.items() if key in accepted and value is not None}
+    return target(**call)
 
 
 def _with_runtime(action: Any) -> Any:
