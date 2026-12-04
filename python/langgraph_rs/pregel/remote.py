@@ -19,10 +19,15 @@ from ..types import Command, Interrupt, StateSnapshot, StreamMode  # noqa: E402,
 try:  # pragma: no cover - langgraph_sdk is optional
     from langgraph_sdk import get_client, get_sync_client  # noqa: E402,F401
 except Exception:  # pragma: no cover
-    def get_client(*args: Any, **kwargs: Any) -> Any:
+    # The SDK exports these with its own signatures; the fallback only has to fail the same way.
+    def get_client(  # type: ignore[misc]
+        *args: Any, **kwargs: Any
+    ) -> Any:
         raise ImportError("langgraph_sdk is not installed")
 
-    def get_sync_client(*args: Any, **kwargs: Any) -> Any:
+    def get_sync_client(  # type: ignore[misc]
+        *args: Any, **kwargs: Any
+    ) -> Any:
         raise ImportError("langgraph_sdk is not installed")
 
 __all__.extend(["Command", "Interrupt", "StateSnapshot", "StreamMode", "get_client", "get_sync_client"])
