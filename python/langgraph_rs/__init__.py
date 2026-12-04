@@ -15,6 +15,15 @@ from __future__ import annotations
 
 from typing import Any
 
+try:  # the shim is built on LangChain's message, config and callback types
+    import langchain_core as _langchain_core  # noqa: F401
+except ModuleNotFoundError as _missing_dependency:  # pragma: no cover - environment problem
+    raise ImportError(
+        "langgraph_rs implements LangGraph's API on top of langchain-core types (messages, "
+        "RunnableConfig, callbacks and graph rendering), so langchain-core must be importable.\n"
+        "Install it with `pip install langchain-core`."
+    ) from _missing_dependency
+
 try:
     from . import langgraph_rs as _native
 except ImportError as _native_error:  # pragma: no cover - environment problem, not a code path

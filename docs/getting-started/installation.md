@@ -36,8 +36,19 @@ cargo build --release --features "async sqlite msgpack"
 
 ## Python
 
-The bindings are a native extension plus a pure-Python package; both are assembled by a helper
-script. **Always build in release mode** — a debug build of the engine is 4–5× slower, which
+The bindings are a native extension plus a pure-Python package. The package implements LangGraph's
+API on top of `langchain-core` types (`BaseMessage`, `RunnableConfig`, `BaseCallbackHandler` and the
+graph-rendering helpers), so `langchain-core` is a runtime dependency:
+
+```bash
+pip install "langchain-core>=0.3.11"     # or: uv add langchain-core
+```
+
+Without it, `import langgraph_rs` raises an `ImportError` that names the missing package. The engine
+itself is Rust: `langchain-core` supplies the Python-side types the compatibility surface is written
+in terms of, not the execution.
+
+Both parts are assembled by a helper script. **Always build in release mode** — a debug build of the engine is 4–5× slower, which
 makes every benchmark and timing-sensitive test meaningless.
 
 ```powershell

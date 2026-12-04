@@ -183,8 +183,9 @@ __getattr__ = module_getattr(__name__, globals(), _MISSING)
 
 try:  # LangGraph re-exports the config type here.
     from langchain_core.runnables import RunnableConfig  # noqa: F401
-except Exception:  # pragma: no cover - langchain_core is optional
-    from ..types import RunnableConfig  # type: ignore[assignment]  # noqa: F401
+except Exception:  # pragma: no cover - langchain-core is optional
+    # A `TypedDict` stand-in; importing `..types` here would close an import cycle.
+    RunnableConfig = dict[str, Any]  # type: ignore[misc,assignment]
 
 
 class ChannelProtocol:  # type: ignore[no-redef]  # `Any` placeholder above

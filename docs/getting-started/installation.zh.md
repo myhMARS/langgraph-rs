@@ -36,7 +36,18 @@ cargo build --release --features "async sqlite msgpack"
 
 ## Python
 
-绑定由"原生扩展 + 纯 Python 包"两部分组成，用一个脚本组装。**务必使用 release 构建** ——
+绑定由"原生扩展 + 纯 Python 包"两部分组成。这个包把 LangGraph 的 API 建立在 `langchain-core` 的类型之上
+（`BaseMessage`、`RunnableConfig`、`BaseCallbackHandler` 以及图渲染辅助类），因此 `langchain-core` 是运行期
+依赖：
+
+```bash
+pip install "langchain-core>=0.3.11"     # 或：uv add langchain-core
+```
+
+缺少它时，`import langgraph_rs` 会抛出点名该包的 `ImportError`。执行引擎本身在 Rust 里，`langchain-core`
+提供的是兼容层所依据的 Python 侧类型。
+
+两部分用一个脚本组装。**务必使用 release 构建** ——
 debug 版引擎慢 4–5 倍，会让所有基准和时序测试失去意义。
 
 ```powershell

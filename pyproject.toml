@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Python bindings for langgraph-rs, a Rust port of LangGraph's stateful node orchestration engine"
 readme = "README.md"
 requires-python = ">=3.9"
+# The public API mirrors LangGraph's, whose types come from langchain-core. CI verifies the
+# version pinned by `langgraph==1.2.25`; the floor follows LangGraph's own requirement.
+dependencies = ["langchain-core>=0.3.11"]
 license = { text = "MIT" }
 authors = [{ name = "myhMARS" }]
 keywords = ["langgraph", "graph", "agent", "orchestration", "workflow"]
