@@ -158,6 +158,11 @@ the interrupted tasks, the stored writes and the stored routes — siblings neve
    the rest left-to-right, mirroring LangGraph's `BinaryOperatorAggregate`. A reducer error
    aborts the merge.
 
+A named barrier keeps the writer names it has seen and opens only when every expected name
+arrived. `NamedBarrierValueAfterFinish` keeps a separate `finished` flag: the terminal superstep
+calls its finish pass, and only then does the channel become available (the final snapshot shows
+`None`). Static multi-source edges name their task trigger `join:<sources>:<target>`.
+
 **Why `LastValue` rejects concurrent writes.** Last-write-wins is order-dependent, and in a
 parallel superstep "last" is decided by thread scheduling — a silent winner would make results
 nondeterministic. Rejecting the write turns the ambiguity into a deterministic error naming the

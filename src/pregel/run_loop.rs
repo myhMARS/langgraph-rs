@@ -69,6 +69,9 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
     // Message channels are returned to Python as LangChain message objects.
     crate::runtime::context::set_messages_channels(backend.schema().messages_channel_names());
     crate::runtime::context::set_named_barriers(backend.schema().named_barrier_names());
+    crate::runtime::context::set_after_finish_barriers(
+        backend.schema().named_barrier_after_finish_names(),
+    );
 
     // LangGraph only complains when the run genuinely needs stored state: a plain run ignores
     // `configurable.thread_id` when the graph has no checkpointer, while `Command(resume=...)`
@@ -413,6 +416,7 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
                 &mut tasks,
                 &[crate::START.to_string()],
                 |node| backend.edges_of(node),
+                |node| backend.incoming_sources(node),
             );
             // Executor threads need the checkpoint a subgraph records as its parent.
             let checkpoint_id = previous_checkpoint
@@ -672,9 +676,12 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         if step::consume_named_barriers(&mut values, &armed_barriers, &written_for_barriers) {
             state = values_to_state::<S>(&values)?;
         }
-        crate::pregel::scheduling::fill_triggers(&mut next_tasks, &executed, |node| {
-            backend.edges_of(node)
-        });
+        crate::pregel::scheduling::fill_triggers(
+            &mut next_tasks,
+            &executed,
+            |node| backend.edges_of(node),
+            |node| backend.incoming_sources(node),
+        );
 
         step += 1;
         // Next tick's task ids hash the checkpoint they will be stored in.
@@ -705,6 +712,12 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
                 interrupt.static_pause = true;
                 interrupt
             });
+        if next_tasks.is_empty() && interrupt_after.is_none() {
+            // The terminal superstep is when LangGraph calls `finish()` on every channel.
+            if backend.schema().finish_after_finish_barriers(&mut values) {
+                state = values_to_state::<S>(&values)?;
+            }
+        }
         if next_tasks.is_empty() && interrupt_after.is_none() && !finish_updates.is_empty() {
             apply_finish_updates(&mut values, &mut finish_updates);
             state = values_to_state::<S>(&values)?;
@@ -750,6 +763,9 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         }
 
         if next_tasks.is_empty() {
+            if backend.schema().finish_after_finish_barriers(&mut values) {
+                state = values_to_state::<S>(&values)?;
+            }
             if !finish_updates.is_empty() {
                 apply_finish_updates(&mut values, &mut finish_updates);
                 state = values_to_state::<S>(&values)?;

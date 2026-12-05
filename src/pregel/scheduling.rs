@@ -89,11 +89,13 @@ pub(crate) fn send_task(_source: &str, send: Send) -> Result<Task> {
 /// executed node (LangGraph records the triggering task's channel writes there).
 pub(crate) fn fill_triggers<'a>(
     tasks: &mut [Task],
-    _executed: &[String],
-    _edges_of: impl Fn(&str) -> Option<&'a [String]>,
+    executed: &[String],
+    edges_of: impl Fn(&str) -> Option<&'a [String]>,
+    sources_of: impl Fn(&str) -> Vec<String>,
 ) {
     // LangGraph names the *trigger channel* that scheduled a task, not the node that ran:
-    // `branch:to:<node>` for static and conditional edges, `__pregel_push` for `Send` fan-out.
+    // `branch:to:<node>` for static and conditional edges, `join:<sources>:<node>` for a
+    // multi-source edge, `__pregel_push` for `Send` fan-out.
     for task in tasks.iter_mut() {
         if !task.triggers.is_empty() {
             continue;
@@ -101,7 +103,26 @@ pub(crate) fn fill_triggers<'a>(
         if task.push {
             task.triggers.push("__pregel_push".to_string());
         } else {
-            task.triggers.push(format!("branch:to:{}", task.node));
+            let mut sources: Vec<String> = sources_of(&task.node);
+            if sources.len() <= 1 {
+                // Fall back to the executed edge for conditional routes, where the target
+                // may not have a static incoming edge.
+                sources = executed
+                    .iter()
+                    .filter(|source| {
+                        edges_of(source)
+                            .is_some_and(|edges| edges.iter().any(|edge| edge == &task.node))
+                    })
+                    .cloned()
+                    .collect();
+            }
+            sources.dedup();
+            if sources.len() > 1 {
+                task.triggers
+                    .push(format!("join:{}:{}", sources.join("+"), task.node));
+            } else {
+                task.triggers.push(format!("branch:to:{}", task.node));
+            }
         }
     }
 }

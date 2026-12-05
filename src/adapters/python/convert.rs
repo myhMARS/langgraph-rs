@@ -453,6 +453,20 @@ pub(crate) fn value_to_py(py: Python<'_>, value: &Value) -> PyResult<Py<PyAny>> 
 /// Convert one channel value, turning message lists into LangChain message objects.
 fn channel_value_to_py(py: Python<'_>, name: &str, value: &Value) -> PyResult<Py<PyAny>> {
     if crate::runtime::context::is_named_barrier_channel(name) {
+        if crate::runtime::context::is_after_finish_barrier_channel(name) {
+            // The finish-time barrier is unavailable until the terminal superstep marks it open.
+            if value == &Value::Bool(true) {
+                crate::runtime::context::mark_named_barrier_completed(name);
+                return Ok(py.None());
+            }
+            if let Value::Object(state) = value
+                && state.get("finished") == Some(&Value::Bool(true))
+            {
+                crate::runtime::context::mark_named_barrier_completed(name);
+                return Ok(py.None());
+            }
+            return value_to_py(py, value);
+        }
         // LangGraph's barrier `get()` returns `None` once every name has written. After the
         // barrier is consumed the engine clears it; snapshots of that run still report `None`.
         if value == &Value::Bool(true) {
@@ -522,9 +536,12 @@ pub(super) fn json_state_to_py(py: Python<'_>, state: &JsonState) -> PyResult<Py
         // An incomplete named barrier is unavailable in LangGraph, so the channel is absent
         // from the state a node receives.
         if crate::runtime::context::is_named_barrier_channel(key)
-            && (matches!(value, Value::Array(_))
-                || (matches!(value, Value::Bool(false) | Value::Null)
-                    && !crate::runtime::context::named_barrier_completed(key)))
+            && (crate::runtime::context::is_after_finish_barrier_channel(key)
+                && matches!(value, Value::Object(state) if state.get("finished") != Some(&Value::Bool(true)))
+                || (!crate::runtime::context::is_after_finish_barrier_channel(key)
+                    && (matches!(value, Value::Array(_))
+                        || (matches!(value, Value::Bool(false) | Value::Null)
+                            && !crate::runtime::context::named_barrier_completed(key)))))
         {
             continue;
         }
@@ -1120,7 +1137,12 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
                     })
                     .unwrap_or_default();
                 if !names.is_empty() {
-                    out = out.with_channel(name, Channel::named_barrier(names));
+                    let channel = if channel_type == "NamedBarrierValueAfterFinish" {
+                        Channel::named_barrier_after_finish(names)
+                    } else {
+                        Channel::named_barrier(names)
+                    };
+                    out = out.with_channel(name, channel);
                     continue;
                 }
             }

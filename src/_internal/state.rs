@@ -194,6 +194,55 @@ impl StateSchema {
             .collect()
     }
 
+    /// Every channel declared as a finish-time named barrier.
+    #[must_use]
+    pub fn named_barrier_after_finish_names(&self) -> Vec<String> {
+        self.channels
+            .iter()
+            .filter(|(_, channel)| channel.is_after_finish_barrier())
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+
+    /// Mark complete finish-time barriers as open at the terminal superstep.
+    ///
+    /// LangGraph calls `NamedBarrierValueAfterFinish.finish()` for every channel once no task
+    /// is triggered; only a barrier whose `seen` set covers `names` opens.
+    pub(crate) fn finish_after_finish_barriers(
+        &self,
+        values: &mut serde_json::Map<String, serde_json::Value>,
+    ) -> bool {
+        let mut changed = false;
+        for (name, channel) in &self.channels {
+            if !channel.is_after_finish_barrier() {
+                continue;
+            }
+            let Some(names) = channel.barrier_names() else {
+                continue;
+            };
+            let mark = {
+                let Some(serde_json::Value::Object(state)) = values.get_mut(name) else {
+                    continue;
+                };
+                let complete = names.iter().all(|expected| {
+                    state
+                        .get("seen")
+                        .and_then(serde_json::Value::as_array)
+                        .is_some_and(|seen| {
+                            seen.iter()
+                                .any(|seen| seen.as_str() == Some(expected.as_str()))
+                        })
+                });
+                complete && state.get("finished") != Some(&serde_json::Value::Bool(true))
+            };
+            if mark {
+                values.insert(name.clone(), serde_json::Value::Bool(true));
+                changed = true;
+            }
+        }
+        changed
+    }
+
     /// Delta channels and their snapshot cadence.
     #[must_use]
     pub fn delta_channels(&self) -> Vec<(String, usize)> {

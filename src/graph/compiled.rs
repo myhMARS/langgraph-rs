@@ -119,6 +119,15 @@ impl<S: State> CompiledGraph<S> {
     }
 
     /// Static edge targets of every node (`trigger_to_nodes`).
+    /// Static sources that point at `node`, used to name `join:` task triggers.
+    pub fn incoming_sources(&self, node: &str) -> Vec<String> {
+        self.edges
+            .iter()
+            .filter(|(_, targets)| targets.iter().any(|target| target == node))
+            .map(|(source, _)| source.clone())
+            .collect()
+    }
+
     pub fn static_triggers(&self) -> Vec<(String, Vec<String>)> {
         let mut triggers: Vec<(String, Vec<String>)> = self
             .edges

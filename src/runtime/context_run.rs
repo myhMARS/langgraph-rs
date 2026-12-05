@@ -21,6 +21,8 @@ static LAST_MESSAGES_CHANNELS: std::sync::LazyLock<std::sync::Mutex<Vec<String>>
     std::sync::LazyLock::new(|| std::sync::Mutex::new(Vec::new()));
 static LAST_NAMED_BARRIERS: std::sync::LazyLock<std::sync::Mutex<Vec<String>>> =
     std::sync::LazyLock::new(|| std::sync::Mutex::new(Vec::new()));
+static LAST_AFTER_FINISH_BARRIERS: std::sync::LazyLock<std::sync::Mutex<Vec<String>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(Vec::new()));
 static COMPLETED_NAMED_BARRIERS: std::sync::LazyLock<
     std::sync::Mutex<std::collections::HashSet<String>>,
 > = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashSet::new()));
@@ -132,6 +134,21 @@ pub(crate) fn is_messages_channel(name: &str) -> bool {
         || LAST_MESSAGES_CHANNELS
             .lock()
             .is_ok_and(|known| known.iter().any(|item| item == name))
+}
+
+/// Record which channels are finish-time named barriers.
+pub(crate) fn set_after_finish_barriers(names: Vec<String>) {
+    if let Ok(mut known) = LAST_AFTER_FINISH_BARRIERS.lock() {
+        *known = names;
+    }
+}
+
+/// Whether `name` is a finish-time named barrier of the running graph.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) fn is_after_finish_barrier_channel(name: &str) -> bool {
+    LAST_AFTER_FINISH_BARRIERS
+        .lock()
+        .is_ok_and(|known| known.iter().any(|item| item == name))
 }
 
 /// Record which channels are named barriers.

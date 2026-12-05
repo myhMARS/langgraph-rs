@@ -26,6 +26,7 @@ stream needs an explicit callback handler).
 | `apply_updates` cloned the current channel value before every merge | Reducers now borrow the current value |
 | `invoke`/`run` built stream chunks (full values/debug/task/updates/usage payloads) even with a discarding sink | `execute_quiet` skips chunk construction; `stream*` paths keep full emission |
 | Sync subgraph resume used the first resume history value rather than the latest | Uses `current_resume_last()` |
+| `NamedBarrierValueAfterFinish` opened as soon as every writer arrived | `seen` / `finished` state, terminal-step `finish()`, checkpoint restore, and `join:<sources>:<target>` task triggers are implemented |
 | `checkpoint.serde.event_hooks` imported but never emitted events | The module now exposes LangGraph's `register_serde_event_listener` / `emit_serde_event`; the JSON serializer emits blocked/allowed events for unsupported and custom objects |
 | `InMemorySaver(factory=defaultdict)` was rejected | The default `collections.defaultdict` factory is accepted; custom factory objects still raise |
 | `InMemorySaver(serde=...)` refused every custom serializer | `CheckpointSerializer` port, `InMemorySaver::with_serializer`, and a Python `dumps_typed` / `loads_typed` adapter; `factory=` remains unsupported |
@@ -5258,11 +5259,10 @@ tests in `python/tests/test_state_models.py` and `python/tests/test_regressions.
 | 10 | `DeltaChannel` reducer | called once per write | called once per superstep as `reducer(state, list[writes])`; the Rust API gained `reducers::append_batch()` |
 | 11 | A task that returns `{}` | `PregelTask.result` was `None` | `{}` |
 
-Two differences were measured and documented rather than fixed:
-
-- `NamedBarrierValue` / `NamedBarrierValueAfterFinish`: the Python builder still rejects them, and
-  the native engine's barrier publishes the seen names (then `true`) instead of LangGraph's
-  `get()`-raises-until-complete / `None` contract.
+Both barrier variants are now implemented end to end: the Python builder accepts them, the
+engine keeps the seen set, incomplete barriers stay absent from node state, and a completed
+barrier reads as `None`. The finish-time variant additionally persists `(seen, finished)` and
+opens only at the terminal superstep.
 
 Supporting fixes: task writes are now scoped per run (no stale `__start__` entry), and the delta
 channel tests use the batch-aware reducer the new contract requires.
@@ -5300,7 +5300,7 @@ and the diff runner compares return values, stream chunks, snapshots and raised 
 | `cases_functional.py` | 12 | equivalent |
 | `cases_prebuilt.py` | 15 | equivalent |
 
-Eighty-two behavioural gaps were found and fixed:
+Eighty-three behavioural gaps were found and fixed:
 
 | # | Scenario | Before | Now (matches LangGraph) |
 |---|---|---|---|
@@ -5366,7 +5366,7 @@ Eighty-two behavioural gaps were found and fixed:
 | 60 | `get_state(config, subgraphs=True)` with a child `checkpoint_ns` | the namespace was ignored and the root snapshot was returned | the snapshot is read at that namespace and its nested task states are embedded |
 | 61 | `update_state` at a nested (2+ level) child namespace | delegation only followed the first namespace segment, so the grandchild node was "not a registered node" | the namespace is walked to the innermost subgraph, and `checkpoint_map` contains root plus every ancestor namespace |
 | 62 | `ToolNode` invalid-argument message | returned the raw Pydantic validation text (`Error: 1 validation error for add …`) | formats LangGraph's `ToolInvocationError` message (`Error invoking tool '<name>' with kwargs {…} with error: <loc>: <msg> … Please fix the error and try again.`), filtering to the model-provided arguments |
-| 63 | `NamedBarrierValue` channels | the Python builder rejected them (`NotImplementedError`) | the shim implements the channel protocol, the adapter maps it to the engine barrier, incomplete barriers are absent from node state, and a completed barrier reads as `None` in results and snapshots (`NamedBarrierValueAfterFinish` still raises) |
+| 63 | `NamedBarrierValue` channels | the Python builder rejected them (`NotImplementedError`) | the shim implements the channel protocol, the adapter maps it to the engine barrier, incomplete barriers are absent from node state, and a completed barrier reads as `None` in results and snapshots; `NamedBarrierValueAfterFinish` also persists `(seen, finished)` and opens at the terminal superstep |
 | 64 | `DeltaChannel` checkpoint counters | `counters_since_delta_snapshot` metadata was missing, so history rows differed from LangGraph | the counter is emitted with LangGraph's per-channel `[updates_since_snapshot, supersteps_since_snapshot]` values and omitted on snapshot rows; storage writes a `_DeltaSnapshot` ext-7 blob or omits the channel, and delta write rows are persisted for replay |
 | 65 | `inspect.signature(app.invoke)` / `stream` / async variants | selected methods exposed `(input, config=None, *, durability=None, **kwargs)` | every LangGraph keyword is listed with the same names, defaults and annotations (`context`, `stream_mode`, `print_mode`, `output_keys`, interrupt hooks, `durability`, `control`, `subgraphs`/`debug`, `version`) |
 | 66 | Reusing a closed `SqliteSaver` | raised `RuntimeError: checkpoint failure: sqlite: database is closed` | raises `sqlite3.ProgrammingError: Cannot operate on a closed database.`, exactly like LangGraph's saver |
@@ -5385,15 +5385,13 @@ Eighty-two behavioural gaps were found and fixed:
 
 
 | 81 | `checkpoint.serde.event_hooks` | module imported but emitted nothing | listener registration/removal and blocked/allowed events are implemented for serializer decisions |
+| 83 | `NamedBarrierValueAfterFinish` | opened immediately and reported a `branch:` trigger | opens only at the terminal superstep, persists `(seen, finished)`, and reports the `join:` trigger |
 | 82 | `InMemorySaver(factory=...)` | every factory was rejected | `CheckpointStorage` / `CheckpointStorageFactory` back the native saver, and Python custom `defaultdict`-style factories are adapted to a mapping container |
 | 80 | `InMemorySaver(serde=...)` | a custom serializer raised `NotImplementedError` | `CheckpointSerializer` encodes/decodes stored blobs; the Python adapter accepts any object with `dumps_typed` / `loads_typed`, while `factory=` still raises |
 | 79 | `DeltaChannel` Python protocol | only the channel spec was exposed; `update` / `get` / `is_available` / `checkpoint` were missing | the shim implements LangGraph's channel protocol (`update`, `get`, `is_available`, `checkpoint` returning `MISSING`, `replay_writes`, `copy`) and the engine persists/replays delta writes |
 
-Measured and documented rather than fixed:
-
-- `NamedBarrierValueAfterFinish` is accepted and deferred joins run once, but the channel opens
-  as soon as every writer wrote (not only at graph finish) and `stream_mode="tasks"` omits the
-  `join:<sources>:<target>` trigger.
+`NamedBarrierValueAfterFinish` now completes at the terminal superstep and deferred joins emit
+the `join:<sources>:<target>` task trigger (gap 83).
 - Extensions that LangGraph 1.2.25 does not accept: `StateGraph({...})` mapping literals,
   `InMemoryStore(ttl=...)`, and `get_store()` outside a run were folded into the rows above.
 
@@ -5401,7 +5399,7 @@ Evidence after the changes:
 
 | Check | Result |
 |---|---|
-| Python suite | 861 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
+| Python suite | 864 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
 | Rust tests (`async msgpack sqlite-bundled`) | OK |
 | `cargo clippy --all-targets --features "python postgres redis" -D warnings` | clean |
 | Parity suite vs LangGraph 1.2.25 | 102/102 scenarios equivalent |

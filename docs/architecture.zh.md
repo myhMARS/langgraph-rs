@@ -113,6 +113,10 @@ writes 保留，路由种子存进 `deferred_routes`，`goto`/`Send` 目标存�
 4. `Topic` 要求当前值为空/`null`/数组，然后逐条追加。
 5. `Reducer` 无值时从第一次写入开始折叠（`skip = 1`），其余按左到右合并。
 
+named barrier 记录已见写者名，所有预期名字到齐才打开。`NamedBarrierValueAfterFinish` 还维护
+独立的 `finished` 标志：终止 superstep 执行 finish pass 后才可用（最终快照显示 `None`）。静态多源
+边生成的任务触发名是 `join:<sources>:<target>`。
+
 **为什么 `LastValue` 拒绝并发写。** "最后一个写赢"在并行 superstep 里由线程调度决定，静默选一个会让
 结果不可复现；报错把歧义变成确定性的错误，并指出应该声明 reducer。这也保护了检查点契约 —— 恢复时
 重放的状态必须是唯一的。reducer 应当纯且与顺序无关。

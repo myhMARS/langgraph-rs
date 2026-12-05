@@ -115,6 +115,20 @@ print([m.type for m in out["messages"]])          # ['human', 'ai']
 
 - `topic` 累积写入但可整体读取；大多数图用的是列表形式的 `append`。
 - `named_barrier` 等到每个具名写者都写过一次才放行 —— 适合做扇入汇合。
+- `NamedBarrierValueAfterFinish` 使用同一套 seen 集合，但要等图结束才可用。请配合 deferred
+  join 目标使用：
+
+```python
+from typing import Annotated, TypedDict
+from langgraph_rs.channels.named_barrier_value import NamedBarrierValueAfterFinish
+
+class State(TypedDict):
+    joined: Annotated[None, NamedBarrierValueAfterFinish(str, {"a", "b"})]
+    value: int
+```
+
+终止检查点里 `joined=None`；在那之前该通道不会出现在节点输入中，`stream_mode="tasks"` 的触发名是
+`join:a+b:target`。
 
 ### 输入层与输出层
 

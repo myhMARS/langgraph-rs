@@ -9,7 +9,7 @@
 | 层次 | 覆盖范围 |
 |---|---|
 | [逐项对照页](comparison/index.md) | 十个同一程序的两种写法，两半都在 CI 中执行，输出必须逐字节相同 |
-| Python 测试套件（857 个） | API 面、payload 形状、错误信息 |
+| Python 测试套件（864 个） | API 面、payload 形状、错误信息 |
 | `benchmarks/parity.py`（102 个场景） | 与真实 LangGraph 1.2.25 逐元素比对 |
 
 ## 迁移只需改 import
@@ -36,7 +36,6 @@
 | 放弃流（`close()` / `break`） | 立即取消 | 在下一个 superstep 边界停手，已提交的 superstep 保留 | 已提交状态正确；取消延迟一个边界 |
 | `InMemoryCache` 的缓存值形状 | `cache.get` 返回节点的写入序列 | `get` / `set` / `aget` / `aset` / `clear` 已实现并驱动引擎，但引擎条目以 `CachedOutput` 字典形式存放在私有命名空间下 | 缓存协议可用于你自己的 key；引擎条目请视为内部实现 |
 | `add_node(trace_policy=...)` | 变换节点自身的 LangSmith 追踪负载（`process_inputs` / `process_outputs`） | 接受但忽略：本扩展没有 LangSmith 导出器 | 仅在配置 LangSmith 追踪时有意义 |
-| `NamedBarrierValueAfterFinish` | 等所有具名写者到齐，且只在图结束时打开 | 已接受；`add_edge([...], target)` 的 deferred join 只运行一次，但通道会在所有写者写完后立即打开，且 `stream_mode="tasks"` 不包含 `join:<sources>:<target>` 触发名 | join 场景请用 deferred 目标；尚未建模精确的“结束时才打开”语义 |
 
 ## langgraph_rs 的扩展
 

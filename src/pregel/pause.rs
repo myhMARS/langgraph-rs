@@ -549,9 +549,12 @@ where
             task.interrupted = true;
         }
     }
-    crate::pregel::scheduling::fill_triggers(&mut next_tasks, &processed.executed, |node| {
-        context.backend.edges_of(node)
-    });
+    crate::pregel::scheduling::fill_triggers(
+        &mut next_tasks,
+        &processed.executed,
+        |node| context.backend.edges_of(node),
+        |node| context.backend.incoming_sources(node),
+    );
     let executed: Vec<String> = tasks.iter().map(|task| task.node.clone()).collect();
     crate::pregel::scheduling::assign_v4_ids(
         &mut next_tasks,

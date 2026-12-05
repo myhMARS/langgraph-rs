@@ -38,6 +38,12 @@ pub enum Channel {
         /// Names that must write before the barrier opens.
         names: Vec<String>,
     },
+    /// Like [`Channel::NamedBarrierValue`], but only available after the graph finishes
+    /// (LangGraph `NamedBarrierValueAfterFinish`).
+    NamedBarrierValueAfterFinish {
+        /// Names that must write before the barrier is eligible to finish.
+        names: Vec<String>,
+    },
     /// Fold deltas with a reducer and snapshot the accumulated value (LangGraph `DeltaChannel`).
     Delta {
         /// Folding function applied to every delta.
@@ -64,6 +70,9 @@ impl fmt::Debug for Channel {
             Channel::EphemeralValue { guard } => write!(f, "EphemeralValue(guard={guard})"),
             Channel::UntrackedValue { guard } => write!(f, "UntrackedValue(guard={guard})"),
             Channel::NamedBarrierValue { names } => write!(f, "NamedBarrierValue({names:?})"),
+            Channel::NamedBarrierValueAfterFinish { names } => {
+                write!(f, "NamedBarrierValueAfterFinish({names:?})")
+            }
             Channel::Delta {
                 snapshot_frequency, ..
             } => write!(f, "Delta(snapshot_frequency={snapshot_frequency})"),
@@ -131,6 +140,32 @@ impl Channel {
         Channel::NamedBarrierValue {
             names: names.into_iter().map(Into::into).collect(),
         }
+    }
+
+    /// Open after every name wrote, but only once the graph finishes
+    /// (`NamedBarrierValueAfterFinish`).
+    pub fn named_barrier_after_finish<I, T>(names: I) -> Self
+    where
+        I: IntoIterator<Item = T>,
+        T: Into<String>,
+    {
+        Channel::NamedBarrierValueAfterFinish {
+            names: names.into_iter().map(Into::into).collect(),
+        }
+    }
+
+    /// Expected writer names of a named barrier.
+    pub(crate) fn barrier_names(&self) -> Option<&[String]> {
+        match self {
+            Channel::NamedBarrierValue { names }
+            | Channel::NamedBarrierValueAfterFinish { names } => Some(names),
+            _ => None,
+        }
+    }
+
+    /// Whether this channel is the finish-time barrier variant.
+    pub(crate) fn is_after_finish_barrier(&self) -> bool {
+        matches!(self, Channel::NamedBarrierValueAfterFinish { .. })
     }
 
     /// The value a channel holds before anything writes to it, when it has one.
@@ -208,7 +243,10 @@ impl Channel {
 
     /// Whether this channel is a named barrier (LangGraph `NamedBarrierValue`).
     pub(crate) fn is_named_barrier(&self) -> bool {
-        matches!(self, Channel::NamedBarrierValue { .. })
+        matches!(
+            self,
+            Channel::NamedBarrierValue { .. } | Channel::NamedBarrierValueAfterFinish { .. }
+        )
     }
 
     /// Whether the channel value belongs in a checkpoint.
@@ -251,20 +289,29 @@ impl Channel {
             | Channel::UntrackedValue { .. } => {
                 Ok(incoming.last().cloned().or_else(|| current.cloned()))
             }
-            Channel::NamedBarrierValue { names } => {
+            Channel::NamedBarrierValue { names }
+            | Channel::NamedBarrierValueAfterFinish { names } => {
+                let after_finish = self.is_after_finish_barrier();
                 let mut seen: Vec<String> = match current {
                     None | Some(Value::Null) | Some(Value::Bool(false)) => Vec::new(),
-                    Some(Value::Bool(true)) => {
-                        // Re-arm when a new round of writes arrives after the barrier opened.
-                        Vec::new()
-                    }
+                    Some(Value::Bool(true)) => Vec::new(),
                     Some(Value::Array(values)) => values
                         .iter()
                         .filter_map(|value| value.as_str().map(str::to_owned))
                         .collect(),
+                    Some(Value::Object(state)) => state
+                        .get("seen")
+                        .and_then(Value::as_array)
+                        .map(|values| {
+                            values
+                                .iter()
+                                .filter_map(|value| value.as_str().map(str::to_owned))
+                                .collect()
+                        })
+                        .unwrap_or_default(),
                     Some(other) => {
                         return Err(Error::other(format!(
-                            "channel with `NamedBarrierValue` semantics expects an array, found `{other}`"
+                            "channel with named-barrier semantics expects a barrier state, found `{other}`"
                         )));
                     }
                 };
@@ -286,7 +333,15 @@ impl Channel {
                 let complete = names
                     .iter()
                     .all(|name| seen.iter().any(|seen| seen == name));
-                if complete {
+                if after_finish {
+                    let mut state = serde_json::Map::new();
+                    state.insert(
+                        "seen".to_string(),
+                        Value::Array(seen.into_iter().map(Value::String).collect()),
+                    );
+                    state.insert("finished".to_string(), Value::Bool(false));
+                    Ok(Some(Value::Object(state)))
+                } else if complete {
                     Ok(Some(Value::Bool(true)))
                 } else {
                     Ok(Some(Value::Array(

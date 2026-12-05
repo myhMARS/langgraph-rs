@@ -20,6 +20,8 @@ pub(crate) trait PregelBackend<S: State>: super::outcome::OutcomeGraph {
     fn entry_tasks(&self, state: &S) -> Result<Vec<Task>>;
     fn node_exists(&self, node: &str) -> bool;
     fn edges_of(&self, node: &str) -> Option<&[String]>;
+    /// Sources of every static edge that targets `node` (used for `join:` triggers).
+    fn incoming_sources(&self, node: &str) -> Vec<String>;
     fn conditional_of(&self, node: &str) -> Option<&[ConditionalEdge<S>]>;
     fn destinations_of(&self, node: &str) -> Option<&[String]>;
     fn interrupts_before(&self, node: &str) -> bool;
@@ -79,6 +81,10 @@ impl<'a, S: State> PregelBackend<S> for SyncBackend<'a, S> {
 
     fn edges_of(&self, node: &str) -> Option<&[String]> {
         self.graph.edges_of(node)
+    }
+
+    fn incoming_sources(&self, node: &str) -> Vec<String> {
+        self.graph.incoming_sources(node)
     }
 
     fn conditional_of(&self, node: &str) -> Option<&[ConditionalEdge<S>]> {

@@ -122,6 +122,20 @@ A node may return `{"messages": [RemoveMessage(id="…")]}` to delete a message,
 
 - `topic` accumulates writes but can be read as a whole; `append` is the list form most graphs use.
 - `named_barrier` waits until every named writer has written once — useful for fan-in joins.
+- `NamedBarrierValueAfterFinish` uses the same seen-set, but stays unavailable until the graph
+  finishes. Use it on a deferred join target:
+
+```python
+from typing import Annotated, TypedDict
+from langgraph_rs.channels.named_barrier_value import NamedBarrierValueAfterFinish
+
+class State(TypedDict):
+    joined: Annotated[None, NamedBarrierValueAfterFinish(str, {"a", "b"})]
+    value: int
+```
+
+The terminal checkpoint reports `joined=None`; before that the channel is absent from node input
+and `stream_mode="tasks"` names the trigger `join:a+b:target`.
 
 ### Input and output layers
 

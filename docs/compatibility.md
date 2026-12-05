@@ -9,7 +9,7 @@ The parity claim is measured, not asserted:
 | Layer | What it covers |
 |---|---|
 | [Side-by-side page](comparison/index.md) | 10 programs written against both libraries; both halves are executed in CI and must print identical output |
-| Python test suite (857 tests) | API surface, payload shapes, error messages |
+| Python test suite (864 tests) | API surface, payload shapes, error messages |
 | `benchmarks/parity.py` (102 scenarios) | element-by-element diff against real LangGraph 1.2.25 |
 
 ## Migration is an import change
@@ -37,7 +37,6 @@ implemented. Most are graceful degradations, not crashes.
 | Abandoning a stream (`close()` / `break`) | Cancels at once | Stops at the next superstep boundary, keeping committed supersteps | The committed state is correct; cancellation is delayed by one boundary |
 | `InMemoryCache` cached node values | `cache.get` returns the node's write sequence | `get` / `set` / `aget` / `aset` / `clear` are implemented and drive the engine, but engine entries are stored as `CachedOutput` dicts under a private namespace | Use the cache protocol for your own keys; treat engine entries as internal |
 | `add_node(trace_policy=...)` | transforms the node's own LangSmith trace payloads (`process_inputs` / `process_outputs`) | accepted but ignored: the extension has no LangSmith exporter | Only relevant when LangSmith tracing is configured |
-| `NamedBarrierValueAfterFinish` | waits for every named writer and only opens when the graph finishes | accepted; deferred joins via `add_edge([...], target)` run once, but the channel opens as soon as every writer wrote and `stream_mode="tasks"` omits the `join:<sources>:<target>` trigger | Use a deferred target for join behaviour; exact finish-time opening is not modelled |
 
 ## Extensions in langgraph_rs
 

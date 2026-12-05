@@ -39,6 +39,10 @@ impl<'a, S: State> crate::pregel::backend::PregelBackend<S> for AsyncBackend<'a,
         self.graph.edges.get(node).map(Vec::as_slice)
     }
 
+    fn incoming_sources(&self, node: &str) -> Vec<String> {
+        self.graph.incoming_sources(node)
+    }
+
     fn conditional_of(&self, node: &str) -> Option<&[ConditionalEdge<S>]> {
         self.graph.conditional.get(node).map(Vec::as_slice)
     }

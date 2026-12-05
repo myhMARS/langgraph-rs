@@ -5,7 +5,20 @@ use pyo3::types::{PyAny, PyDict, PyList, PyTuple};
 use serde_json::Value;
 
 use super::super::*;
+use crate::_internal::state::JsonState;
 use crate::_internal::stream::StreamChunk;
+
+/// A task input is a state map; convert it like node input so unavailable channels
+/// (notably an unfinished `NamedBarrierValueAfterFinish`) stay hidden.
+fn task_input_to_py(py: Python<'_>, input: &Option<Value>) -> PyResult<Py<PyAny>> {
+    match input {
+        Some(Value::Object(map)) => {
+            crate::adapters::python::convert::json_state_to_py(py, &JsonState(map.clone()))
+        }
+        Some(value) => value_to_py(py, value),
+        None => Ok(py.None()),
+    }
+}
 
 pub(crate) fn chunk_to_py_v2(py: Python<'_>, chunk: &StreamChunk) -> PyResult<Py<PyAny>> {
     let dict = PyDict::new(py);
@@ -139,13 +152,7 @@ pub(crate) fn chunk_to_py_v2(py: Python<'_>, chunk: &StreamChunk) -> PyResult<Py
             data.set_item("id", id)?;
             data.set_item("name", node)?;
             if *started {
-                data.set_item(
-                    "input",
-                    match input {
-                        Some(input) => value_to_py(py, input)?,
-                        None => py.None(),
-                    },
-                )?;
+                data.set_item("input", task_input_to_py(py, input)?)?;
                 data.set_item("triggers", triggers)?;
             } else {
                 data.set_item(
@@ -258,13 +265,7 @@ pub(crate) fn chunk_to_py_v2_parts(
             let start_data = PyDict::new(py);
             start_data.set_item("id", id)?;
             start_data.set_item("name", node)?;
-            start_data.set_item(
-                "input",
-                match input {
-                    Some(input) => value_to_py(py, input)?,
-                    None => py.None(),
-                },
-            )?;
+            start_data.set_item("input", task_input_to_py(py, input)?)?;
             start_data.set_item("triggers", triggers)?;
             start.set_item("data", start_data)?;
             start.set_item("ns", PyTuple::new(py, Vec::<String>::new())?)?;
@@ -275,13 +276,7 @@ pub(crate) fn chunk_to_py_v2_parts(
         let start_data = PyDict::new(py);
         start_data.set_item("id", id)?;
         start_data.set_item("name", node)?;
-        start_data.set_item(
-            "input",
-            match input {
-                Some(input) => value_to_py(py, input)?,
-                None => py.None(),
-            },
-        )?;
+        start_data.set_item("input", task_input_to_py(py, input)?)?;
         start_data.set_item("triggers", Vec::<String>::new())?;
         start.set_item("data", start_data)?;
         start.set_item("ns", PyTuple::new(py, Vec::<String>::new())?)?;
@@ -577,13 +572,7 @@ pub(crate) fn chunk_to_py(py: Python<'_>, chunk: &StreamChunk) -> PyResult<Py<Py
             dict.set_item("id", id)?;
             dict.set_item("name", node)?;
             if *started {
-                dict.set_item(
-                    "input",
-                    match input {
-                        Some(input) => value_to_py(py, input)?,
-                        None => py.None(),
-                    },
-                )?;
+                dict.set_item("input", task_input_to_py(py, input)?)?;
                 // LangGraph's `PregelTask.triggers` is a tuple.
                 dict.set_item("triggers", PyTuple::new(py, triggers)?)?;
             } else {
