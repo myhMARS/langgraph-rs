@@ -49,7 +49,7 @@ flowchart LR
 | `InMemoryStore(ttl=...)` | `InMemoryStore()` 不接受 `ttl`（按 `put` 传入，内存实现不支持） | 接受默认 TTL 并应用到所有条目 | 仅本扩展支持 |
 | `InMemoryCache` 的缓存值形状 | `cache.get` 返回节点的写入序列 | `get` / `set` / `aget` / `aset` / `clear` 已实现并驱动引擎，但引擎条目以 `CachedOutput` 字典形式存放在私有命名空间下，而不是 LangGraph 的写入序列 | 缓存协议可用于你自己的 key；引擎条目请视为内部实现 |
 | `add_node(trace_policy=...)` | 变换节点自身的 LangSmith 追踪负载（`process_inputs` / `process_outputs`） | 接受但忽略：本扩展没有 LangSmith 导出器 | 仅在配置 LangSmith 追踪时有意义 |
-| `InMemorySaver(serde=...)` / `factory=...` | 自定义序列化器决定检查点字节 | 只接受 `None`；传自定义对象会抛 `NotImplementedError` | 检查点按与 LangGraph 兼容的 msgpack 编码写出，换别的序列化器会让另一侧读不懂 |
+| `InMemorySaver` / `SqliteSaver` / `PostgresSaver` / `RedisSaver` 的 `serde=`；`factory=` | 自定义序列化器决定检查点字节 | 四个原生 saver 都接受带 `dumps_typed`/`loads_typed` 的 `serde=`；`factory=` 仍抛 `NotImplementedError` | 需要 saver 级 `factory=` 时用自定义 Python checkpointer |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送，且异步构建器尚未接入节点级 `input_schema` 与托管值 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
 
 | `NamedBarrierValueAfterFinish` | 等所有具名写者到齐，且只在图结束时打开 | 已接受；`add_edge([...], target)` 的 deferred join 只运行一次，但通道会在所有写者写完后立即打开，且 `stream_mode="tasks"` 不包含 `join:<sources>:<target>` 触发名 | join 场景请用 deferred 目标；尚未建模精确的“结束时才打开”语义 |

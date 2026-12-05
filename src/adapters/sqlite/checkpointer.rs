@@ -8,9 +8,10 @@ use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
 
 use crate::_internal::error::{Error, Result};
-use crate::_internal::ports::Checkpointer;
+use crate::_internal::ports::{CheckpointSerializer, Checkpointer, SerializedCheckpoint};
 use crate::checkpoint::Checkpoint;
 use rusqlite::{Connection, OptionalExtension, params};
+use std::sync::Arc;
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS langgraph_rs_checkpoints (
@@ -20,6 +21,7 @@ CREATE TABLE IF NOT EXISTS langgraph_rs_checkpoints (
     step INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     payload TEXT NOT NULL,
+    encoding TEXT NOT NULL DEFAULT 'json',
     PRIMARY KEY (thread_id, id)
 );
 CREATE INDEX IF NOT EXISTS langgraph_rs_checkpoints_thread
@@ -32,6 +34,7 @@ CREATE INDEX IF NOT EXISTS langgraph_rs_checkpoints_thread
 /// method goes through `lock`, which refuses a closed saver instead of touching a dropped connection.
 pub struct SqliteSaver {
     connection: Mutex<Option<Connection>>,
+    serializer: Option<Arc<dyn CheckpointSerializer>>,
 }
 
 /// Guard that dereferences to the open connection.
@@ -59,17 +62,37 @@ impl SqliteSaver {
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let connection = Connection::open(path)
             .map_err(|error| Error::Checkpoint(format!("sqlite: open database: {error}")))?;
-        Self::from_connection(connection)
+        Self::from_connection(connection, None)
+    }
+
+    /// Open a database file whose checkpoints are encoded with `serializer`.
+    pub fn open_with_serializer(
+        path: impl AsRef<Path>,
+        serializer: Arc<dyn CheckpointSerializer>,
+    ) -> Result<Self> {
+        let connection = Connection::open(path)
+            .map_err(|error| Error::Checkpoint(format!("sqlite: open database: {error}")))?;
+        Self::from_connection(connection, Some(serializer))
     }
 
     /// Open an in-memory database (useful for tests and short-lived processes).
     pub fn in_memory() -> Result<Self> {
         let connection = Connection::open_in_memory()
             .map_err(|error| Error::Checkpoint(format!("sqlite: open memory database: {error}")))?;
-        Self::from_connection(connection)
+        Self::from_connection(connection, None)
     }
 
-    fn from_connection(connection: Connection) -> Result<Self> {
+    /// Open an in-memory database with a custom serializer.
+    pub fn in_memory_with_serializer(serializer: Arc<dyn CheckpointSerializer>) -> Result<Self> {
+        let connection = Connection::open_in_memory()
+            .map_err(|error| Error::Checkpoint(format!("sqlite: open memory database: {error}")))?;
+        Self::from_connection(connection, Some(serializer))
+    }
+
+    fn from_connection(
+        connection: Connection,
+        serializer: Option<Arc<dyn CheckpointSerializer>>,
+    ) -> Result<Self> {
         // WAL + NORMAL keeps checkpoint writes durable without an fsync per commit.
         let _ = connection.execute_batch(
             "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=5000;",
@@ -82,8 +105,13 @@ impl SqliteSaver {
             "ALTER TABLE langgraph_rs_checkpoints ADD COLUMN namespace TEXT NOT NULL DEFAULT ''",
             [],
         );
+        let _ = connection.execute(
+            "ALTER TABLE langgraph_rs_checkpoints ADD COLUMN encoding TEXT NOT NULL DEFAULT 'json'",
+            [],
+        );
         Ok(Self {
             connection: Mutex::new(Some(connection)),
+            serializer,
         })
     }
 
@@ -115,36 +143,111 @@ impl SqliteSaver {
         Ok(())
     }
 
-    fn decode(row: &rusqlite::Row<'_>) -> rusqlite::Result<Checkpoint> {
+    fn decode(&self, row: &rusqlite::Row<'_>) -> rusqlite::Result<Checkpoint> {
         let payload: String = row.get("payload")?;
-        serde_json::from_str(&payload).map_err(|error| {
+        let encoding: String = row
+            .get::<_, Option<String>>("encoding")?
+            .unwrap_or_else(|| "json".to_string());
+        if encoding == "json"
+            && (self.serializer.is_none() || payload.trim_start().starts_with('{'))
+        {
+            return serde_json::from_str(&payload).map_err(|error| {
+                rusqlite::Error::FromSqlConversionFailure(
+                    0,
+                    rusqlite::types::Type::Text,
+                    Box::new(error),
+                )
+            });
+        }
+        let serializer = self.serializer.as_ref().ok_or_else(|| {
             rusqlite::Error::FromSqlConversionFailure(
                 0,
                 rusqlite::types::Type::Text,
-                Box::new(error),
+                Box::new(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "checkpoint has a custom encoding but the saver has no serializer",
+                )),
             )
-        })
+        })?;
+        let data = hex_decode(&payload).ok_or_else(|| {
+            rusqlite::Error::FromSqlConversionFailure(
+                0,
+                rusqlite::types::Type::Text,
+                Box::new(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "checkpoint payload is not valid hex",
+                )),
+            )
+        })?;
+        serializer
+            .loads(&SerializedCheckpoint {
+                type_name: encoding,
+                data,
+            })
+            .map_err(|error| {
+                rusqlite::Error::FromSqlConversionFailure(
+                    0,
+                    rusqlite::types::Type::Text,
+                    Box::new(std::io::Error::other(error.to_string())),
+                )
+            })
+    }
+
+    fn encode(&self, checkpoint: &Checkpoint) -> Result<(String, String)> {
+        if let Some(serializer) = &self.serializer {
+            let serialized = serializer.dumps(checkpoint)?;
+            return Ok((serialized.type_name, hex_encode(&serialized.data)));
+        }
+        let payload = serde_json::to_string(checkpoint)
+            .map_err(|error| Error::Checkpoint(format!("sqlite: serialize checkpoint: {error}")))?;
+        Ok(("json".to_string(), payload))
     }
 }
 
-fn encode(checkpoint: &Checkpoint) -> Result<String> {
-    serde_json::to_string(checkpoint)
-        .map_err(|error| Error::Checkpoint(format!("sqlite: serialize checkpoint: {error}")))
+fn hex_encode(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut output = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        output.push(HEX[(byte >> 4) as usize] as char);
+        output.push(HEX[(byte & 0x0f) as usize] as char);
+    }
+    output
+}
+
+fn hex_decode(text: &str) -> Option<Vec<u8>> {
+    if text.len() % 2 != 0 {
+        return None;
+    }
+    let mut output = Vec::with_capacity(text.len() / 2);
+    let bytes = text.as_bytes();
+    let value = |byte: u8| -> Option<u8> {
+        match byte {
+            b'0'..=b'9' => Some(byte - b'0'),
+            b'a'..=b'f' => Some(byte - b'a' + 10),
+            b'A'..=b'F' => Some(byte - b'A' + 10),
+            _ => None,
+        }
+    };
+    for pair in bytes.chunks_exact(2) {
+        output.push((value(pair[0])? << 4) | value(pair[1])?);
+    }
+    Some(output)
 }
 
 impl Checkpointer for SqliteSaver {
     fn put(&self, checkpoint: Checkpoint) -> Result<()> {
-        let payload = encode(&checkpoint)?;
+        let (encoding, payload) = self.encode(&checkpoint)?;
         let connection = self.lock()?;
         let mut statement = connection
             .prepare_cached(
                 "INSERT INTO langgraph_rs_checkpoints
-                     (thread_id, id, namespace, step, created_at, payload)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                     (thread_id, id, namespace, step, created_at, encoding, payload)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
                  ON CONFLICT (thread_id, id) DO UPDATE SET
                      namespace = excluded.namespace,
                      step = excluded.step,
                      created_at = excluded.created_at,
+                     encoding = excluded.encoding,
                      payload = excluded.payload",
             )
             .map_err(|error| {
@@ -157,6 +260,7 @@ impl Checkpointer for SqliteSaver {
                 checkpoint.namespace,
                 checkpoint.step as i64,
                 checkpoint.created_at_millis as i64,
+                encoding,
                 payload
             ])
             .map_err(|error| Error::Checkpoint(format!("sqlite: store checkpoint: {error}")))?;
@@ -166,9 +270,9 @@ impl Checkpointer for SqliteSaver {
     fn get(&self, thread_id: &str, checkpoint_id: &str) -> Result<Option<Checkpoint>> {
         self.lock()?
             .query_row(
-                "SELECT payload FROM langgraph_rs_checkpoints WHERE thread_id = ?1 AND id = ?2",
+                "SELECT payload, encoding FROM langgraph_rs_checkpoints WHERE thread_id = ?1 AND id = ?2",
                 params![thread_id, checkpoint_id],
-                SqliteSaver::decode,
+                |row| self.decode(row),
             )
             .optional()
             .map_err(|error| Error::Checkpoint(format!("sqlite: read checkpoint: {error}")))
@@ -177,12 +281,12 @@ impl Checkpointer for SqliteSaver {
     fn latest(&self, thread_id: &str) -> Result<Option<Checkpoint>> {
         self.lock()?
             .query_row(
-                "SELECT payload FROM langgraph_rs_checkpoints
+                "SELECT payload, encoding FROM langgraph_rs_checkpoints
                  WHERE thread_id = ?1
                  ORDER BY created_at DESC, id DESC
                  LIMIT 1",
                 params![thread_id],
-                SqliteSaver::decode,
+                |row| self.decode(row),
             )
             .optional()
             .map_err(|error| Error::Checkpoint(format!("sqlite: read latest checkpoint: {error}")))
@@ -192,13 +296,13 @@ impl Checkpointer for SqliteSaver {
         let connection = self.lock()?;
         let mut statement = connection
             .prepare(
-                "SELECT payload FROM langgraph_rs_checkpoints
+                "SELECT payload, encoding FROM langgraph_rs_checkpoints
                  WHERE thread_id = ?1
                  ORDER BY created_at DESC, id DESC",
             )
             .map_err(|error| Error::Checkpoint(format!("sqlite: prepare history: {error}")))?;
         let rows = statement
-            .query_map(params![thread_id], SqliteSaver::decode)
+            .query_map(params![thread_id], |row| self.decode(row))
             .map_err(|error| Error::Checkpoint(format!("sqlite: read history: {error}")))?;
         let mut checkpoints = Vec::new();
         for row in rows {
@@ -212,12 +316,12 @@ impl Checkpointer for SqliteSaver {
     fn latest_in(&self, thread_id: &str, namespace: &str) -> Result<Option<Checkpoint>> {
         self.lock()?
             .query_row(
-                "SELECT payload FROM langgraph_rs_checkpoints
+                "SELECT payload, encoding FROM langgraph_rs_checkpoints
                  WHERE thread_id = ?1 AND namespace = ?2
                  ORDER BY created_at DESC, id DESC
                  LIMIT 1",
                 params![thread_id, namespace],
-                SqliteSaver::decode,
+                |row| self.decode(row),
             )
             .optional()
             .map_err(|error| Error::Checkpoint(format!("sqlite: read latest checkpoint: {error}")))
@@ -227,15 +331,13 @@ impl Checkpointer for SqliteSaver {
         let connection = self.lock()?;
         let mut statement = connection
             .prepare(
-                "SELECT payload FROM langgraph_rs_checkpoints
+                "SELECT payload, encoding FROM langgraph_rs_checkpoints
                  WHERE thread_id = ?1 AND namespace = ?2
                  ORDER BY created_at DESC, id DESC",
             )
             .map_err(|error| Error::Checkpoint(format!("sqlite: prepare history: {error}")))?;
         let rows = statement
-            .query_map(params![thread_id, namespace], |row| {
-                SqliteSaver::decode(row)
-            })
+            .query_map(params![thread_id, namespace], |row| self.decode(row))
             .map_err(|error| Error::Checkpoint(format!("sqlite: read history: {error}")))?;
         let mut checkpoints = Vec::new();
         for row in rows {

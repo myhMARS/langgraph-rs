@@ -159,6 +159,15 @@ reducer。
 
 `InMemorySaver` 用 `Mutex<HashMap<thread, Vec<Checkpoint>>>`，`latest` 取末尾、`history` 反向返回。
 
+`InMemorySaver::new()` 保存结构化检查点，跳过序列化。
+`InMemorySaver::with_serializer(Arc<dyn CheckpointSerializer>)` 改为保存 `(type, bytes)`：`put`
+时编码，每次读取/history 时解码。Python 侧对应 `InMemorySaver(serde=...)`，通过
+`dumps_typed` / `loads_typed` 调用；缺少任一方法的 serializer 会抛 `TypeError`。原生
+`SqliteSaver` 也接受这个端口（`open_with_serializer` / `SqliteSaver(path, serde=...)`）：把
+serializer 类型标记和十六进制字节写入 `encoding` / `payload` 列，未配置 serializer 时回退到
+旧的 JSON payload。`PostgresSaver` 使用同样的 `encoding` / `payload` 列；`RedisSaver` 对自定义编码存
+`__langgraph_rs_encoding__:<type>:<hex>`，默认路径仍存普通 JSON。
+
 ## 中断与恢复流程
 
 1. 节点调用 `interrupt(payload)`：若上下文里有待用的恢复值就直接返回它，否则返回

@@ -13,6 +13,26 @@ pub(crate) type SaverHook = std::sync::Arc<dyn Fn(&std::sync::Arc<dyn Checkpoint
 /// A list of [`SaverHook`]s.
 pub(crate) type SaverHooks = Vec<SaverHook>;
 
+/// One checkpoint encoded by a [`CheckpointSerializer`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SerializedCheckpoint {
+    /// Serializer type tag (LangGraph's `dumps_typed` type, e.g. `"msgpack"`).
+    pub type_name: String,
+    /// Serialized bytes.
+    pub data: Vec<u8>,
+}
+
+/// Pluggable checkpoint encoding for savers that store bytes.
+///
+/// The default in-memory path stores structured checkpoints and does not call this trait;
+/// callers opt in with [`InMemorySaver::with_serializer`](crate::InMemorySaver::with_serializer).
+pub trait CheckpointSerializer: Send + Sync {
+    /// Encode a checkpoint.
+    fn dumps(&self, checkpoint: &Checkpoint) -> Result<SerializedCheckpoint>;
+    /// Decode a checkpoint.
+    fn loads(&self, serialized: &SerializedCheckpoint) -> Result<Checkpoint>;
+}
+
 /// Storage backend for checkpoints.
 ///
 /// Implementations can persist to memory, a file, Redis, Postgres, ... The engine only

@@ -2695,3 +2695,58 @@ class DeltaCheckpointReplayTest(unittest.TestCase):
         last_values = saver.rows[-1][0]["channel_values"]
         self.assertIn("items", last_values)
         self.assertEqual(type(last_values["items"]).__name__, "_DeltaSnapshot")
+
+class SerializerPortTest(unittest.TestCase):
+    """Native `InMemorySaver(serde=...)` round-trips through a Python serializer."""
+
+    def test_custom_serializer_roundtrip(self) -> None:
+        import json
+
+        calls = {"dumps": 0, "loads": 0}
+
+        class Serde:
+            def dumps_typed(self, obj):
+                calls["dumps"] += 1
+                return ("json", json.dumps(obj).encode())
+
+            def loads_typed(self, typed):
+                calls["loads"] += 1
+                return json.loads(typed[1])
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {"value": state.get("value", 0) + 1})
+        graph.set_entry_point("a")
+        graph.set_finish_point("a")
+        app = graph.compile(checkpointer=langgraph_rs.InMemorySaver(serde=Serde()))
+        config = {"configurable": {"thread_id": "serde"}}
+        self.assertEqual(app.invoke({}, config), {"value": 1})
+        self.assertEqual(app.get_state(config).values, {"value": 1})
+        self.assertEqual(len(list(app.get_state_history(config))), 3)
+        self.assertEqual(app.invoke({}, config), {"value": 2})
+        self.assertGreater(calls["dumps"], 0)
+        self.assertGreater(calls["loads"], 0)
+
+class SqliteSerializerPortTest(unittest.TestCase):
+    """Native `SqliteSaver(serde=...)` round-trips through a Python serializer."""
+
+    def test_custom_serializer_roundtrip(self) -> None:
+        import json
+
+        class Serde:
+            def dumps_typed(self, obj):
+                return ("json", json.dumps(obj).encode())
+
+            def loads_typed(self, typed):
+                return json.loads(typed[1])
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {"value": state.get("value", 0) + 1})
+        graph.set_entry_point("a")
+        graph.set_finish_point("a")
+        saver = langgraph_rs.SqliteSaver(":memory:", serde=Serde())
+        app = graph.compile(checkpointer=saver)
+        config = {"configurable": {"thread_id": "sqlite-serde"}}
+        self.assertEqual(app.invoke({}, config), {"value": 1})
+        self.assertEqual(app.get_state(config).values, {"value": 1})
+        self.assertEqual(len(list(app.get_state_history(config))), 3)
+        self.assertEqual(app.invoke({}, config), {"value": 2})

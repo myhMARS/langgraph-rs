@@ -6,6 +6,7 @@ use pyo3::exceptions::PyTypeError;
 use pyo3::types::{PyAny, PyDict};
 
 use super::*;
+use crate::_internal::ports::{CheckpointSerializer, SerializedCheckpoint};
 use crate::Checkpointer;
 #[cfg(feature = "postgres")]
 use crate::PostgresSaver;
@@ -13,6 +14,72 @@ use crate::PostgresSaver;
 use crate::RedisSaver;
 use crate::adapters::python::convert::{py_to_value, value_to_py};
 use crate::store::StoreItem;
+
+/// Adapter that lets a Python object with LangGraph's `dumps_typed` / `loads_typed`
+/// protocol encode native-saver checkpoints.
+pub(super) struct PyCheckpointSerializer {
+    object: Py<PyAny>,
+}
+
+impl PyCheckpointSerializer {
+    pub(super) fn new(object: Py<PyAny>) -> Self {
+        Self { object }
+    }
+}
+
+impl CheckpointSerializer for PyCheckpointSerializer {
+    fn dumps(
+        &self,
+        checkpoint: &crate::checkpoint::Checkpoint,
+    ) -> crate::Result<SerializedCheckpoint> {
+        Python::attach(|py| {
+            let value = serde_json::to_value(checkpoint)
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let value = value_to_py(py, &value)
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let result = self
+                .object
+                .bind(py)
+                .call_method1("dumps_typed", (value,))
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let type_name = result
+                .get_item(0)
+                .and_then(|item| item.extract::<String>())
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let data = result
+                .get_item(1)
+                .and_then(|item| item.extract::<Vec<u8>>())
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            Ok(SerializedCheckpoint { type_name, data })
+        })
+    }
+
+    fn loads(
+        &self,
+        serialized: &SerializedCheckpoint,
+    ) -> crate::Result<crate::checkpoint::Checkpoint> {
+        Python::attach(|py| {
+            let bytes = pyo3::types::PyBytes::new(py, &serialized.data);
+            let typed = pyo3::types::PyTuple::new(
+                py,
+                [
+                    pyo3::types::PyString::new(py, &serialized.type_name).into_any(),
+                    bytes.into_any(),
+                ],
+            )
+            .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let result = self
+                .object
+                .bind(py)
+                .call_method1("loads_typed", (typed,))
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let value = py_to_value(&result)
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            serde_json::from_value(value)
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))
+        })
+    }
+}
 
 #[pyclass(name = "InMemorySaver", subclass)]
 pub struct PyInMemorySaver {
@@ -134,10 +201,12 @@ fn reject_custom_serde(
     factory: Option<&Bound<'_, PyAny>>,
 ) -> PyResult<()> {
     let given = |value: Option<&Bound<'_, PyAny>>| value.is_some_and(|value| !value.is_none());
-    if given(serde) {
-        return Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "a custom `serde=` is not supported: checkpoints are written with the LangGraph-compatible              msgpack encoding, so a different serializer would make them unreadable to LangGraph",
-        ));
+    if let Some(serde) = serde.filter(|value| !value.is_none()) {
+        if !serde.hasattr("dumps_typed")? || !serde.hasattr("loads_typed")? {
+            return Err(PyTypeError::new_err(
+                "serde must implement LangGraph's `dumps_typed` / `loads_typed` protocol",
+            ));
+        }
     }
     if given(factory) {
         return Err(pyo3::exceptions::PyNotImplementedError::new_err(
@@ -153,8 +222,14 @@ impl PyInMemorySaver {
     #[pyo3(signature = (serde=None, factory=None))]
     fn new(serde: Option<&Bound<'_, PyAny>>, factory: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
         reject_custom_serde(serde, factory)?;
+        let inner = match serde.filter(|value| !value.is_none()) {
+            Some(serde) => crate::InMemorySaver::with_serializer(Arc::new(
+                PyCheckpointSerializer::new(serde.clone().unbind()),
+            )),
+            None => crate::InMemorySaver::new(),
+        };
         Ok(Self {
-            inner: Arc::new(crate::InMemorySaver::new()),
+            inner: Arc::new(inner),
         })
     }
 
@@ -301,11 +376,16 @@ impl PySqliteSaver {
     fn new(path: &Bound<'_, PyAny>, serde: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
         reject_custom_serde(serde, None)?;
         let path = sqlite_path_from_py(path)?;
-        Ok(Self {
-            inner: Arc::new(
-                crate::SqliteSaver::open(path)
-                    .map_err(|error| PyTypeError::new_err(error.to_string()))?,
+        let inner = match serde.filter(|value| !value.is_none()) {
+            Some(serde) => crate::SqliteSaver::open_with_serializer(
+                path,
+                Arc::new(PyCheckpointSerializer::new(serde.clone().unbind())),
             ),
+            None => crate::SqliteSaver::open(path),
+        }
+        .map_err(|error| PyTypeError::new_err(error.to_string()))?;
+        Ok(Self {
+            inner: Arc::new(inner),
         })
     }
 
@@ -580,10 +660,17 @@ pub struct PyRedisSaver {
 #[pymethods]
 impl PyRedisSaver {
     #[new]
-    fn new(url: &Bound<'_, PyAny>) -> PyResult<Self> {
+    fn new(url: &Bound<'_, PyAny>, serde: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        reject_custom_serde(serde, None)?;
         let url = redis_url_from_py(url)?;
-        let saver =
-            RedisSaver::connect(&url).map_err(|error| PyTypeError::new_err(error.to_string()))?;
+        let saver = match serde.filter(|value| !value.is_none()) {
+            Some(serde) => RedisSaver::connect_with_serializer(
+                &url,
+                Arc::new(PyCheckpointSerializer::new(serde.clone().unbind())),
+            ),
+            None => RedisSaver::connect(&url),
+        }
+        .map_err(|error| PyTypeError::new_err(error.to_string()))?;
         Ok(Self {
             inner: Arc::new(saver),
         })
@@ -605,10 +692,17 @@ pub struct PyPostgresSaver {
 #[pymethods]
 impl PyPostgresSaver {
     #[new]
-    fn new(url: &Bound<'_, PyAny>) -> PyResult<Self> {
+    fn new(url: &Bound<'_, PyAny>, serde: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        reject_custom_serde(serde, None)?;
         let url = postgres_url_from_py(url)?;
-        let saver = PostgresSaver::connect(&url)
-            .map_err(|error| PyTypeError::new_err(error.to_string()))?;
+        let saver = match serde.filter(|value| !value.is_none()) {
+            Some(serde) => PostgresSaver::connect_with_serializer(
+                &url,
+                Arc::new(PyCheckpointSerializer::new(serde.clone().unbind())),
+            ),
+            None => PostgresSaver::connect(&url),
+        }
+        .map_err(|error| PyTypeError::new_err(error.to_string()))?;
         Ok(Self {
             inner: Arc::new(saver),
         })

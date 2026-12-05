@@ -9,10 +9,12 @@ use std::sync::{Mutex, MutexGuard};
 use redis::Commands;
 
 use crate::_internal::error::{Error, Result};
-use crate::_internal::ports::Checkpointer;
+use crate::_internal::ports::{CheckpointSerializer, Checkpointer, SerializedCheckpoint};
 use crate::checkpoint::Checkpoint;
+use std::sync::Arc;
 
 const THREADS_KEY: &str = "langgraph_rs:threads";
+const CUSTOM_PREFIX: &str = "__langgraph_rs_encoding__:";
 
 fn checkpoint_key(thread_id: &str, checkpoint_id: &str) -> String {
     format!("langgraph_rs:checkpoint:{thread_id}:{checkpoint_id}")
@@ -25,6 +27,7 @@ fn index_key(thread_id: &str) -> String {
 /// Checkpointer backed by Redis.
 pub struct RedisSaver {
     connection: Mutex<redis::Connection>,
+    serializer: Option<Arc<dyn CheckpointSerializer>>,
 }
 
 impl std::fmt::Debug for RedisSaver {
@@ -36,6 +39,18 @@ impl std::fmt::Debug for RedisSaver {
 impl RedisSaver {
     /// Connect to Redis (`redis://...` URL) and return the adapter.
     pub fn connect(url: &str) -> Result<Self> {
+        Self::connect_inner(url, None)
+    }
+
+    /// Connect and encode checkpoints with `serializer`.
+    pub fn connect_with_serializer(
+        url: &str,
+        serializer: Arc<dyn CheckpointSerializer>,
+    ) -> Result<Self> {
+        Self::connect_inner(url, Some(serializer))
+    }
+
+    fn connect_inner(url: &str, serializer: Option<Arc<dyn CheckpointSerializer>>) -> Result<Self> {
         let client = redis::Client::open(url)
             .map_err(|error| Error::Checkpoint(format!("redis: open client: {error}")))?;
         let connection = client
@@ -43,6 +58,7 @@ impl RedisSaver {
             .map_err(|error| Error::Checkpoint(format!("redis: connect: {error}")))?;
         Ok(Self {
             connection: Mutex::new(connection),
+            serializer,
         })
     }
 
@@ -52,48 +68,105 @@ impl RedisSaver {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    fn decode(payload: String) -> Result<Checkpoint> {
+    fn encode(&self, checkpoint: &Checkpoint) -> Result<String> {
+        if let Some(serializer) = &self.serializer {
+            let serialized = serializer.dumps(checkpoint)?;
+            return Ok(format!(
+                "{CUSTOM_PREFIX}{}:{}",
+                serialized.type_name,
+                hex_encode(&serialized.data)
+            ));
+        }
+        serde_json::to_string(checkpoint)
+            .map_err(|error| Error::Checkpoint(format!("redis: serialize checkpoint: {error}")))
+    }
+
+    fn decode(&self, payload: String) -> Result<Checkpoint> {
+        if let Some(rest) = payload.strip_prefix(CUSTOM_PREFIX) {
+            let (type_name, hex) = rest.split_once(':').ok_or_else(|| {
+                Error::Checkpoint("redis: malformed custom checkpoint payload".to_string())
+            })?;
+            let serializer = self.serializer.as_ref().ok_or_else(|| {
+                Error::Checkpoint(
+                    "redis: checkpoint has a custom encoding but the saver has no serializer"
+                        .to_string(),
+                )
+            })?;
+            let data = hex_decode(hex).ok_or_else(|| {
+                Error::Checkpoint("redis: checkpoint payload is not valid hex".to_string())
+            })?;
+            return serializer.loads(&SerializedCheckpoint {
+                type_name: type_name.to_string(),
+                data,
+            });
+        }
         serde_json::from_str(&payload)
             .map_err(|error| Error::Checkpoint(format!("redis: decode checkpoint: {error}")))
     }
 
-    fn load(connection: &mut redis::Connection, key: &str) -> Result<Option<Checkpoint>> {
+    fn load(&self, connection: &mut redis::Connection, key: &str) -> Result<Option<Checkpoint>> {
         let payload: Option<String> = connection
             .get(key)
             .map_err(|error| Error::Checkpoint(format!("redis: get checkpoint: {error}")))?;
-        payload.map(Self::decode).transpose()
+        payload.map(|payload| self.decode(payload)).transpose()
+    }
+
+    fn load_many(
+        &self,
+        connection: &mut redis::Connection,
+        thread_id: &str,
+        ids: Vec<String>,
+    ) -> Result<Vec<Checkpoint>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut command = redis::cmd("MGET");
+        for id in &ids {
+            command.arg(checkpoint_key(thread_id, id));
+        }
+        let payloads: Vec<Option<String>> = command
+            .query(connection)
+            .map_err(|error| Error::Checkpoint(format!("redis: read history: {error}")))?;
+        let mut checkpoints = Vec::with_capacity(payloads.len());
+        for payload in payloads.into_iter().flatten() {
+            checkpoints.push(self.decode(payload)?);
+        }
+        Ok(checkpoints)
     }
 }
 
-fn load_many(
-    connection: &mut redis::Connection,
-    thread_id: &str,
-    ids: Vec<String>,
-) -> Result<Vec<Checkpoint>> {
-    if ids.is_empty() {
-        return Ok(Vec::new());
+fn hex_encode(bytes: &[u8]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut output = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        output.push(HEX[(byte >> 4) as usize] as char);
+        output.push(HEX[(byte & 0x0f) as usize] as char);
     }
-    let mut command = redis::cmd("MGET");
-    for id in &ids {
-        command.arg(checkpoint_key(thread_id, id));
+    output
+}
+
+fn hex_decode(text: &str) -> Option<Vec<u8>> {
+    if text.len() % 2 != 0 {
+        return None;
     }
-    let payloads: Vec<Option<String>> = command
-        .query(connection)
-        .map_err(|error| Error::Checkpoint(format!("redis: read history: {error}")))?;
-    let mut checkpoints = Vec::with_capacity(payloads.len());
-    for payload in payloads.into_iter().flatten() {
-        checkpoints.push(
-            serde_json::from_str(&payload)
-                .map_err(|error| Error::Checkpoint(format!("redis: decode: {error}")))?,
-        );
+    let mut output = Vec::with_capacity(text.len() / 2);
+    let value = |byte: u8| -> Option<u8> {
+        match byte {
+            b'0'..=b'9' => Some(byte - b'0'),
+            b'a'..=b'f' => Some(byte - b'a' + 10),
+            b'A'..=b'F' => Some(byte - b'A' + 10),
+            _ => None,
+        }
+    };
+    for pair in text.as_bytes().chunks_exact(2) {
+        output.push((value(pair[0])? << 4) | value(pair[1])?);
     }
-    Ok(checkpoints)
+    Some(output)
 }
 
 impl Checkpointer for RedisSaver {
     fn put(&self, checkpoint: Checkpoint) -> Result<()> {
-        let payload = serde_json::to_string(&checkpoint)
-            .map_err(|error| Error::Checkpoint(format!("redis: serialize checkpoint: {error}")))?;
+        let payload = self.encode(&checkpoint)?;
         let mut connection = self.lock();
         let key = checkpoint_key(&checkpoint.thread_id, &checkpoint.id);
         let index = index_key(&checkpoint.thread_id);
@@ -115,7 +188,7 @@ impl Checkpointer for RedisSaver {
 
     fn get(&self, thread_id: &str, checkpoint_id: &str) -> Result<Option<Checkpoint>> {
         let mut connection = self.lock();
-        Self::load(&mut connection, &checkpoint_key(thread_id, checkpoint_id))
+        self.load(&mut connection, &checkpoint_key(thread_id, checkpoint_id))
     }
 
     fn latest(&self, thread_id: &str) -> Result<Option<Checkpoint>> {
@@ -126,7 +199,7 @@ impl Checkpointer for RedisSaver {
         let Some(id) = ids.first() else {
             return Ok(None);
         };
-        Self::load(&mut connection, &checkpoint_key(thread_id, id))
+        self.load(&mut connection, &checkpoint_key(thread_id, id))
     }
 
     fn history(&self, thread_id: &str) -> Result<Vec<Checkpoint>> {
@@ -134,7 +207,7 @@ impl Checkpointer for RedisSaver {
         let ids: Vec<String> = connection
             .zrevrange(index_key(thread_id), 0, -1)
             .map_err(|error| Error::Checkpoint(format!("redis: read history ids: {error}")))?;
-        load_many(&mut connection, thread_id, ids)
+        self.load_many(&mut connection, thread_id, ids)
     }
 
     fn latest_in(&self, thread_id: &str, namespace: &str) -> Result<Option<Checkpoint>> {
@@ -143,8 +216,7 @@ impl Checkpointer for RedisSaver {
             .zrevrange(index_key(thread_id), 0, -1)
             .map_err(|error| Error::Checkpoint(format!("redis: read latest ids: {error}")))?;
         for id in ids {
-            if let Some(checkpoint) = Self::load(&mut connection, &checkpoint_key(thread_id, &id))?
-            {
+            if let Some(checkpoint) = self.load(&mut connection, &checkpoint_key(thread_id, &id))? {
                 if checkpoint.namespace == namespace {
                     return Ok(Some(checkpoint));
                 }
@@ -158,7 +230,7 @@ impl Checkpointer for RedisSaver {
         let ids: Vec<String> = connection
             .zrevrange(index_key(thread_id), 0, -1)
             .map_err(|error| Error::Checkpoint(format!("redis: read history ids: {error}")))?;
-        let mut checkpoints = load_many(&mut connection, thread_id, ids)?;
+        let mut checkpoints = self.load_many(&mut connection, thread_id, ids)?;
         checkpoints.retain(|checkpoint| checkpoint.namespace == namespace);
         Ok(checkpoints)
     }

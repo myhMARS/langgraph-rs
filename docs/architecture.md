@@ -227,6 +227,17 @@ recovered with `into_inner`. `get_state` maps the latest checkpoint to `StateSna
 values, `next` node names, `step`, `interrupted`, `created_at_millis`); `get_state_history` maps
 the chain.
 
+`InMemorySaver::new()` keeps structured checkpoints and skips serialization.
+`InMemorySaver::with_serializer(Arc<dyn CheckpointSerializer>)` stores `(type, bytes)` instead,
+encoding on `put` and decoding on every read/history call. The Python adapter maps this to
+`InMemorySaver(serde=...)` by calling the serializer's `dumps_typed` / `loads_typed`; a serializer
+that does not implement both methods is rejected with `TypeError`. The native `SqliteSaver` takes
+the same port (`open_with_serializer` / `SqliteSaver(path, serde=...)`): it stores the serializer
+type tag plus hex-encoded bytes in the `encoding` / `payload` columns and falls back to the legacy
+JSON payload when no serializer is configured. `PostgresSaver` uses the same `encoding` / `payload`
+columns; `RedisSaver` stores a `__langgraph_rs_encoding__:<type>:<hex>` value for custom encodings
+and keeps plain JSON for the default path.
+
 ## Interrupt and resume flow
 
 1. A node calls `interrupt(payload)`. `context::interrupt` inspects the thread-local

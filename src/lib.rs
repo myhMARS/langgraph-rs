@@ -202,7 +202,7 @@ pub use _internal::node::{ConditionalEdge, NodeFn, NodeOutput, PathMap, Route, S
 pub use _internal::plugin::{BuiltinChannels, ChannelFactory, Kernel, KernelBuilder, Plugin};
 /// Async checkpoint storage port (feature `async`).
 #[cfg(feature = "async")]
-pub use _internal::ports::AsyncCheckpointer;
+pub use _internal::ports::{AsyncCheckpointer, CheckpointSerializer, SerializedCheckpoint};
 pub use _internal::ports::{Checkpointer, TraceSink};
 pub use _internal::retry::RetryPolicy;
 pub use _internal::state::{JsonState, MessagesState, State, StateSchema};

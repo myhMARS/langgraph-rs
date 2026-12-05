@@ -26,6 +26,7 @@ stream needs an explicit callback handler).
 | `apply_updates` cloned the current channel value before every merge | Reducers now borrow the current value |
 | `invoke`/`run` built stream chunks (full values/debug/task/updates/usage payloads) even with a discarding sink | `execute_quiet` skips chunk construction; `stream*` paths keep full emission |
 | Sync subgraph resume used the first resume history value rather than the latest | Uses `current_resume_last()` |
+| `InMemorySaver(serde=...)` refused every custom serializer | `CheckpointSerializer` port, `InMemorySaver::with_serializer`, and a Python `dumps_typed` / `loads_typed` adapter; `factory=` remains unsupported |
 | DeltaChannel checkpoints stored the full value every step and never replayed writes | Checkpoints now store a snapshot marker or omit the channel, record delta_writes, and rebuild values from the newest snapshot on read |
 
 ## Remaining compatibility gaps (not fixed in this pass)
@@ -5297,7 +5298,7 @@ and the diff runner compares return values, stream chunks, snapshots and raised 
 | `cases_functional.py` | 12 | equivalent |
 | `cases_prebuilt.py` | 15 | equivalent |
 
-Seventy-nine behavioural gaps were found and fixed:
+Eighty behavioural gaps were found and fixed:
 
 | # | Scenario | Before | Now (matches LangGraph) |
 |---|---|---|---|
@@ -5379,6 +5380,8 @@ Seventy-nine behavioural gaps were found and fixed:
 | 76 | Scalar `Send(target, arg)` | only a JSON object was accepted; scalars raised a routing error | any JSON value becomes a task's `raw_input`, is passed to the Python node as-is, appears in task/debug streams, and survives checkpoint/resume |
 | 77 | `InMemoryCache` protocol | only `len` / `clear` were exposed | `get` / `set` / `aget` / `aset` / `clear(namespaces)` are implemented and a Python cache object now drives the engine cache; cached values remain engine `CachedOutput` dicts |
 | 78 | `CompiledStateGraph.attach_node` / `attach_edge` / `attach_branch` | not exposed; the compiled Rust graph was immutable | the facade keeps a compact builder snapshot and recompiles it after each attach, so attached nodes, edges and branches run like LangGraph's |
+
+| 80 | `InMemorySaver(serde=...)` | a custom serializer raised `NotImplementedError` | `CheckpointSerializer` encodes/decodes stored blobs; the Python adapter accepts any object with `dumps_typed` / `loads_typed`, while `factory=` still raises |
 | 79 | `DeltaChannel` Python protocol | only the channel spec was exposed; `update` / `get` / `is_available` / `checkpoint` were missing | the shim implements LangGraph's channel protocol (`update`, `get`, `is_available`, `checkpoint` returning `MISSING`, `replay_writes`, `copy`) and the engine persists/replays delta writes |
 
 Measured and documented rather than fixed:
@@ -5393,7 +5396,7 @@ Evidence after the changes:
 
 | Check | Result |
 |---|---|
-| Python suite | 854 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
+| Python suite | 857 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
 | Rust tests (`async msgpack sqlite-bundled`) | OK |
 | `cargo clippy --all-targets --features "python postgres redis" -D warnings` | clean |
 | Parity suite vs LangGraph 1.2.25 | 102/102 scenarios equivalent |

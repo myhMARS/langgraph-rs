@@ -5361,19 +5361,26 @@ class ToolNodeConstructorCompatibilityTest(unittest.TestCase):
 
 
 class SaverConstructorCompatibilityTest(unittest.TestCase):
-    """LangGraph's `serde=` / `factory=` keywords: the default works, a custom one is refused."""
+    """LangGraph's `serde=` / `factory=` keywords."""
 
     def test_default_serde_is_accepted(self):
         from langgraph_rs.checkpoint.memory import InMemorySaver
 
         self.assertIsNotNone(InMemorySaver(serde=None, factory=None))
 
-    def test_custom_serde_is_refused_with_a_reason(self):
+    def test_invalid_serde_is_rejected(self):
+        from langgraph_rs.checkpoint.memory import InMemorySaver
+
+        with self.assertRaises(TypeError) as raised:
+            InMemorySaver(serde=object())
+        self.assertIn("dumps_typed", str(raised.exception))
+
+    def test_custom_factory_is_refused_with_a_reason(self):
         from langgraph_rs.checkpoint.memory import InMemorySaver
 
         with self.assertRaises(NotImplementedError) as raised:
-            InMemorySaver(serde=object())
-        self.assertIn("msgpack", str(raised.exception))
+            InMemorySaver(factory=object())
+        self.assertIn("factory", str(raised.exception))
 
 
 class RunKeywordCompatibilityTest(unittest.TestCase):
