@@ -413,11 +413,49 @@ graph.add_edge("noop", lg.END)
 print(graph.compile().invoke({}))           # {'items': [], 'total': 0}
 ```
 
+只有这六种注解类型带初值，且初值恒为该类型的零值：
+
+| 注解 | 播种值 |
+|---|---|
+| `Annotated[int, reducer]` | `0` |
+| `Annotated[float, reducer]` | `0.0` |
+| `Annotated[bool, reducer]` | `False` |
+| `Annotated[str, reducer]` | `""` |
+| `Annotated[list, reducer]` | `[]` |
+| `Annotated[dict, reducer]` | `{}` |
+
+其余类型根本没有初值：`Annotated[Optional[int], …]`、`Annotated[tuple, …]`、`Annotated[frozenset, …]`
+以及任何类类型 —— 在有人写入之前，通道在快照里是不存在的。dataclass 或 Pydantic 的**字段默认值也不参与**：
+`total: Annotated[int, merge_max] = 5` 依然从 `0` 开始。这条规则与 LangGraph 一致 —— 它的
+`BinaryOperatorAggregate` 由类型初始化，而不是由字段初始化。
+
 **由输入播种。** 提交的值会先经过 reducer，因此传 `{"total": 10}` 就是让这次运行从调用方选定的数字
 开始，而不是类型上的零。
 
-**由 schema 播种。** 内部通道形式 `{"__reducer__": fn, "__default__": value}` 就是上面 `Annotated`
-展开后的样子，构建器也直接接受它。它不是公开写法，优先用 `Annotated`。
+**由 schema 播种任意 JSON 值。** 内部通道形式 `{"__reducer__": fn, "__default__": value}` 就是上面
+`Annotated` 展开后的样子，构建器直接接受它，这也是 Python 侧唯一能给非零初值的写法：
+
+```python
+import langgraph_rs as lg
+
+
+def merge_max(left, right):
+    return max(left, right)
+
+
+graph = lg.StateGraph({
+    "total": {"__reducer__": merge_max, "__default__": 100},
+    "items": {"__reducer__": lambda left, right: left + right, "__default__": ["seed"]},
+})
+graph.add_node("noop", lambda state: {})
+graph.add_edge(lg.START, "noop")
+graph.add_edge("noop", lg.END)
+
+print(graph.compile().invoke({}))       # {'items': ['seed'], 'total': 100}
+```
+
+Rust 侧同一件事是 reducer 上的构建器调用：把 `reducers::append().with_default(json!(["seed"]))`
+传给 `StateSchema::with_reducer`。
 
 **映射 schema 里的可调用 reducer 没有初值**：`{"total": merge_max}` 在节点写入之前不会出现 `total`，
 读取它的节点必须自己兜底 —— 而 `{"total": 0}` 这样的字面量是带默认值的 *last-value* 通道，不是 reducer。

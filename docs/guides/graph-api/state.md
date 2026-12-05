@@ -434,12 +434,51 @@ graph.add_edge("noop", lg.END)
 print(graph.compile().invoke({}))           # {'items': [], 'total': 0}
 ```
 
+Exactly six annotated types carry a seed, and the seed is always that type's zero value:
+
+| Annotation | Seeded with |
+|---|---|
+| `Annotated[int, reducer]` | `0` |
+| `Annotated[float, reducer]` | `0.0` |
+| `Annotated[bool, reducer]` | `False` |
+| `Annotated[str, reducer]` | `""` |
+| `Annotated[list, reducer]` | `[]` |
+| `Annotated[dict, reducer]` | `{}` |
+
+Everything else starts with no value at all: `Annotated[Optional[int], …]`, `Annotated[tuple, …]`,
+`Annotated[frozenset, …]`, and any class type — the channel is absent from a snapshot until something
+writes to it. A dataclass or Pydantic **field default is not consulted either**: `total: Annotated[int,
+merge_max] = 5` still starts at `0`, which is LangGraph's rule as well — its `BinaryOperatorAggregate`
+initialises from the type, not from the field.
+
 **The input seeds it.** A submitted value folds through the reducer first, so passing `{"total": 10}`
 is how a run starts from a number the caller chose rather than the type's zero.
 
-**The schema can seed it.** The internal channel form `{"__reducer__": fn, "__default__": value}` is
-what the `Annotated` expansion above compiles to, and the builder accepts it directly. It is not the
-public spelling; prefer `Annotated`.
+**The schema can seed any JSON value.** The internal channel form `{"__reducer__": fn, "__default__":
+value}` is what the `Annotated` expansion above compiles to, and the builder accepts it directly, which
+is the only Python spelling for a non-zero start:
+
+```python
+import langgraph_rs as lg
+
+
+def merge_max(left, right):
+    return max(left, right)
+
+
+graph = lg.StateGraph({
+    "total": {"__reducer__": merge_max, "__default__": 100},
+    "items": {"__reducer__": lambda left, right: left + right, "__default__": ["seed"]},
+})
+graph.add_node("noop", lambda state: {})
+graph.add_edge(lg.START, "noop")
+graph.add_edge("noop", lg.END)
+
+print(graph.compile().invoke({}))       # {'items': ['seed'], 'total': 100}
+```
+
+In Rust the same thing is a builder call on the reducer: `reducers::append().with_default(json!(["seed"]))`
+passed to `StateSchema::with_reducer`.
 
 A **callable reducer in a mapping schema has no starting value at all**: `{"total": merge_max}` leaves
 `total` absent until a node writes it, so a node that reads it must fall back — and a literal such as
