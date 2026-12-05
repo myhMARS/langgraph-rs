@@ -12,6 +12,7 @@ use crate::Checkpointer;
 use crate::PostgresSaver;
 #[cfg(feature = "redis")]
 use crate::RedisSaver;
+use crate::adapters::memory::{CheckpointStorage, CheckpointStorageFactory, StoredCheckpoint};
 use crate::adapters::python::convert::{py_to_value, value_to_py};
 use crate::store::StoreItem;
 
@@ -84,6 +85,151 @@ impl CheckpointSerializer for PyCheckpointSerializer {
 #[pyclass(name = "InMemorySaver", subclass)]
 pub struct PyInMemorySaver {
     pub(super) inner: Arc<crate::InMemorySaver>,
+}
+
+/// Python `factory=` adapter: stores checkpoints as JSON strings in the mapping that
+/// `factory(...)` returns, so a custom `defaultdict` subclass is the actual container.
+struct PyStorageFactory {
+    factory: Py<PyAny>,
+    serializer: Option<Arc<dyn CheckpointSerializer>>,
+}
+
+impl CheckpointStorageFactory for PyStorageFactory {
+    fn create(&self) -> crate::Result<Box<dyn CheckpointStorage>> {
+        Python::attach(|py| {
+            let builtins = py
+                .import("builtins")
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let default = builtins
+                .getattr("dict")
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let storage = self
+                .factory
+                .bind(py)
+                .call1((default,))
+                .or_else(|_| self.factory.bind(py).call0())
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            Ok(Box::new(PyStorage {
+                storage: storage.unbind(),
+                serializer: self.serializer.clone(),
+            }) as Box<dyn CheckpointStorage>)
+        })
+    }
+}
+
+struct PyStorage {
+    storage: Py<PyAny>,
+    serializer: Option<Arc<dyn CheckpointSerializer>>,
+}
+
+impl PyStorage {
+    fn thread_map<'py>(
+        &self,
+        py: Python<'py>,
+        thread_id: &str,
+    ) -> crate::Result<Bound<'py, PyAny>> {
+        let storage = self.storage.bind(py);
+        match storage.get_item(thread_id) {
+            Ok(map) => Ok(map),
+            Err(error) if error.is_instance_of::<pyo3::exceptions::PyKeyError>(py) => {
+                let map = PyDict::new(py);
+                storage
+                    .set_item(thread_id, &map)
+                    .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+                let map: Bound<'_, PyAny> = map.into_any();
+                Ok(map)
+            }
+            Err(error) => Err(crate::Error::Checkpoint(error.to_string())),
+        }
+    }
+}
+
+impl CheckpointStorage for PyStorage {
+    fn put(&self, thread_id: &str, checkpoint: StoredCheckpoint) -> crate::Result<()> {
+        Python::attach(|py| {
+            let checkpoint = checkpoint.load(self.serializer.as_deref())?;
+            let payload = serde_json::to_string(checkpoint.as_ref())
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let map = self.thread_map(py, thread_id)?;
+            map.set_item(&checkpoint.id, payload)
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))
+        })
+    }
+
+    fn load(&self, thread_id: &str) -> crate::Result<Vec<StoredCheckpoint>> {
+        Python::attach(|py| {
+            let map = self.thread_map(py, thread_id)?;
+            let values = map
+                .call_method0("values")
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let mut checkpoints = Vec::new();
+            for item in values.try_iter().map_err(|error| {
+                crate::Error::Checkpoint(format!("factory storage iterate: {error}"))
+            })? {
+                let item = item.map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+                let payload: String = item
+                    .extract::<String>()
+                    .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+                let checkpoint: crate::checkpoint::Checkpoint = serde_json::from_str(&payload)
+                    .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+                checkpoints.push(StoredCheckpoint::new(
+                    Arc::new(checkpoint),
+                    self.serializer.as_deref(),
+                )?);
+            }
+            Ok(checkpoints)
+        })
+    }
+
+    fn replace(&self, thread_id: &str, checkpoints: Vec<StoredCheckpoint>) -> crate::Result<()> {
+        Python::attach(|py| {
+            let map = PyDict::new(py);
+            for checkpoint in checkpoints {
+                let checkpoint = checkpoint.load(self.serializer.as_deref())?;
+                let payload = serde_json::to_string(checkpoint.as_ref())
+                    .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+                map.set_item(&checkpoint.id, payload)
+                    .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            }
+            self.storage
+                .bind(py)
+                .set_item(thread_id, map)
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))
+        })
+    }
+
+    fn remove(&self, thread_id: &str) -> crate::Result<()> {
+        Python::attach(|py| {
+            let storage = self.storage.bind(py);
+            match storage.del_item(thread_id) {
+                Ok(()) => Ok(()),
+                Err(error) if error.is_instance_of::<pyo3::exceptions::PyKeyError>(py) => Ok(()),
+                Err(error) => Err(crate::Error::Checkpoint(error.to_string())),
+            }
+        })
+    }
+
+    fn threads(&self) -> crate::Result<Vec<String>> {
+        Python::attach(|py| {
+            let keys = self
+                .storage
+                .bind(py)
+                .call_method0("keys")
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?;
+            let mut threads = Vec::new();
+            for key in keys
+                .try_iter()
+                .map_err(|error| crate::Error::Checkpoint(error.to_string()))?
+            {
+                threads.push(
+                    key.map_err(|error| crate::Error::Checkpoint(error.to_string()))?
+                        .extract::<String>()
+                        .map_err(|error| crate::Error::Checkpoint(error.to_string()))?,
+                );
+            }
+            Ok(threads)
+        })
+    }
 }
 
 /// LangGraph's `CheckpointTuple`: the checkpoint, the config addressing it, and its pending writes.
@@ -198,20 +344,14 @@ fn checkpoint_tuple_to_py(
 /// and dropped. `None` — the LangGraph default — is fine.
 fn reject_custom_serde(
     serde: Option<&Bound<'_, PyAny>>,
-    factory: Option<&Bound<'_, PyAny>>,
+    _factory: Option<&Bound<'_, PyAny>>,
 ) -> PyResult<()> {
-    let given = |value: Option<&Bound<'_, PyAny>>| value.is_some_and(|value| !value.is_none());
     if let Some(serde) = serde.filter(|value| !value.is_none()) {
         if !serde.hasattr("dumps_typed")? || !serde.hasattr("loads_typed")? {
             return Err(PyTypeError::new_err(
                 "serde must implement LangGraph's `dumps_typed` / `loads_typed` protocol",
             ));
         }
-    }
-    if given(factory) {
-        return Err(pyo3::exceptions::PyNotImplementedError::new_err(
-            "a custom `factory=` is not supported: the extension manages checkpoint chaining itself",
-        ));
     }
     Ok(())
 }
@@ -222,11 +362,33 @@ impl PyInMemorySaver {
     #[pyo3(signature = (serde=None, factory=None))]
     fn new(serde: Option<&Bound<'_, PyAny>>, factory: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
         reject_custom_serde(serde, factory)?;
-        let inner = match serde.filter(|value| !value.is_none()) {
-            Some(serde) => crate::InMemorySaver::with_serializer(Arc::new(
-                PyCheckpointSerializer::new(serde.clone().unbind()),
-            )),
-            None => crate::InMemorySaver::new(),
+        let serializer = serde.filter(|value| !value.is_none()).map(|serde| {
+            Arc::new(PyCheckpointSerializer::new(serde.clone().unbind()))
+                as Arc<dyn CheckpointSerializer>
+        });
+        let custom_factory = factory
+            .filter(|value| !value.is_none())
+            .and_then(|factory| {
+                let default = factory
+                    .py()
+                    .import("collections")
+                    .and_then(|module| module.getattr("defaultdict"))
+                    .ok()?;
+                (!factory.is(&default)).then(|| factory.clone().unbind())
+            });
+        let inner = if let Some(factory) = custom_factory {
+            crate::InMemorySaver::with_storage_factory(
+                Arc::new(PyStorageFactory {
+                    factory,
+                    serializer: serializer.clone(),
+                }),
+                serializer,
+            )
+            .map_err(|error| PyTypeError::new_err(error.to_string()))?
+        } else if let Some(serializer) = serializer {
+            crate::InMemorySaver::with_serializer(serializer)
+        } else {
+            crate::InMemorySaver::new()
         };
         Ok(Self {
             inner: Arc::new(inner),

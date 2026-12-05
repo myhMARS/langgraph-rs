@@ -13,6 +13,8 @@ import datetime as _datetime
 import json
 from typing import Any, Protocol, runtime_checkable
 
+from .event_hooks import emit_serde_event
+
 __all__ = [
     "EncryptedSerializer",
     "JsonPlusSerializer",
@@ -52,12 +54,26 @@ def _default(value: Any) -> Any:
 
     to_json = getattr(value, "to_json", None)
     if callable(to_json):
+        emit_serde_event(
+            {
+                "kind": "msgpack_unregistered_allowed",
+                "module": type(value).__module__,
+                "name": type(value).__name__,
+            }
+        )
         payload = to_json()
         # LangChain objects round-trip through `langchain_core.load` when they carry the
         # `{"lc": 1, ...}` envelope; plain JSON payloads stay as they are.
         if isinstance(payload, dict) and payload.get("lc") == 1:
             return {_TAG: "serializable", "type": type(value).__name__, "data": payload}
         return payload
+    emit_serde_event(
+        {
+            "kind": "msgpack_blocked",
+            "module": type(value).__module__,
+            "name": type(value).__name__,
+        }
+    )
     raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
 
 

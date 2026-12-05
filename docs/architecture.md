@@ -220,6 +220,10 @@ savers also publish each delta batch as LangGraph write rows, so a LangGraph rea
 non-snapshot checkpoint written here. The raw-input checkpoint stores the submitted value directly
 instead of folding it through the reducer.
 
+`InMemorySaver` storage is pluggable: `CheckpointStorage` / `CheckpointStorageFactory` define the
+container, `InMemorySaver::with_storage_factory` builds one, and Python `InMemorySaver(factory=...)`
+adapts a custom `defaultdict`-style factory to a Python mapping holding JSON payloads.
+
 
 `InMemorySaver` keeps `Mutex<HashMap<thread_id, Vec<Checkpoint>>>` in insertion order: `latest`
 returns the last element, `history` the reversed list (newest first), and a poisoned lock is

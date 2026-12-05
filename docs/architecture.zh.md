@@ -157,6 +157,10 @@ writes 保留，路由种子存进 `deferred_routes`，`goto`/`Send` 目标存�
 所以 LangGraph 读取本引擎写的非快照检查点时也能重放。原始输入检查点直接保存提交的值，不再经过
 reducer。
 
+`InMemorySaver` 的存储可插拔：`CheckpointStorage` / `CheckpointStorageFactory` 定义容器，
+`InMemorySaver::with_storage_factory` 负责创建；Python `InMemorySaver(factory=...)` 把自定义
+`defaultdict` 风格工厂适配为保存 JSON payload 的 Python mapping。
+
 `InMemorySaver` 用 `Mutex<HashMap<thread, Vec<Checkpoint>>>`，`latest` 取末尾、`history` 反向返回。
 
 `InMemorySaver::new()` 保存结构化检查点，跳过序列化。

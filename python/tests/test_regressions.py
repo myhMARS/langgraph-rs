@@ -2750,3 +2750,84 @@ class SqliteSerializerPortTest(unittest.TestCase):
         self.assertEqual(app.get_state(config).values, {"value": 1})
         self.assertEqual(len(list(app.get_state_history(config))), 3)
         self.assertEqual(app.invoke({}, config), {"value": 2})
+
+class SerdeEventHooksTest(unittest.TestCase):
+    """`checkpoint.serde.event_hooks` reports serializer allow-list decisions."""
+
+    def test_blocked_and_allowed_events(self) -> None:
+        from langgraph_rs.checkpoint.serde import JsonPlusSerializer
+        from langgraph_rs.checkpoint.serde.event_hooks import (
+            register_serde_event_listener,
+        )
+
+        seen = []
+        unregister = register_serde_event_listener(seen.append)
+
+        class Bad:
+            pass
+
+        class Good:
+            def to_json(self):
+                return {"ok": True}
+
+        try:
+            with self.assertRaises(TypeError):
+                JsonPlusSerializer().dumps(Bad())
+            JsonPlusSerializer().dumps(Good())
+        finally:
+            unregister()
+
+        self.assertEqual(
+            [(event["kind"], event["name"]) for event in seen],
+            [("msgpack_blocked", "Bad"), ("msgpack_unregistered_allowed", "Good")],
+        )
+        JsonPlusSerializer().dumps([1])
+        self.assertEqual(len(seen), 2)
+
+    def test_listener_failure_is_isolated(self) -> None:
+        from langgraph_rs.checkpoint.serde import JsonPlusSerializer
+        from langgraph_rs.checkpoint.serde.event_hooks import (
+            register_serde_event_listener,
+        )
+
+        unregister = register_serde_event_listener(lambda event: 1 / 0)
+        try:
+            class Bad:
+                pass
+
+            with self.assertRaises(TypeError):
+                JsonPlusSerializer().dumps(Bad())
+        finally:
+            unregister()
+
+    def test_default_factory_is_accepted(self) -> None:
+        from collections import defaultdict
+
+        from langgraph_rs.checkpoint.memory import InMemorySaver
+
+        self.assertIsNotNone(InMemorySaver(factory=defaultdict))
+
+class FactoryStorageTest(unittest.TestCase):
+    """`InMemorySaver(factory=...)` uses the Python container returned by the factory."""
+
+    def test_custom_factory_roundtrip(self) -> None:
+        from collections import defaultdict
+
+        created = []
+
+        class Factory(defaultdict):
+            def __init__(self, *args):
+                super().__init__(*args)
+                created.append(self)
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", lambda state: {"value": state.get("value", 0) + 1})
+        graph.set_entry_point("a")
+        graph.set_finish_point("a")
+        app = graph.compile(checkpointer=langgraph_rs.InMemorySaver(factory=Factory))
+        config = {"configurable": {"thread_id": "factory"}}
+        self.assertEqual(app.invoke({}, config), {"value": 1})
+        self.assertEqual(app.get_state(config).values, {"value": 1})
+        self.assertEqual(len(list(app.get_state_history(config))), 3)
+        self.assertEqual(len(created), 1)
+        self.assertIn("factory", created[0])

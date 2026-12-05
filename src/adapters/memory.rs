@@ -1,6 +1,7 @@
 //! In-memory checkpoint adapter.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -19,14 +20,14 @@ enum StoredValue {
 }
 
 #[derive(Clone)]
-struct StoredCheckpoint {
+pub struct StoredCheckpoint {
     id: String,
     namespace: String,
     value: StoredValue,
 }
 
 impl StoredCheckpoint {
-    fn new(
+    pub(crate) fn new(
         checkpoint: std::sync::Arc<Checkpoint>,
         serializer: Option<&dyn CheckpointSerializer>,
     ) -> Result<Self> {
@@ -41,7 +42,7 @@ impl StoredCheckpoint {
         })
     }
 
-    fn load(
+    pub(crate) fn load(
         &self,
         serializer: Option<&dyn CheckpointSerializer>,
     ) -> Result<std::sync::Arc<Checkpoint>> {
@@ -59,11 +60,96 @@ impl StoredCheckpoint {
     }
 }
 
-/// In-memory checkpointer, useful for tests, notebooks and short-lived services.
+/// Pluggable storage used by [`InMemorySaver`].
+pub trait CheckpointStorage: Send + Sync {
+    /// Append or replace a checkpoint.
+    fn put(&self, thread_id: &str, checkpoint: StoredCheckpoint) -> Result<()>;
+    /// All checkpoints of a thread, oldest first.
+    fn load(&self, thread_id: &str) -> Result<Vec<StoredCheckpoint>>;
+    /// Replace a thread's checkpoint list (used by prune/copy).
+    fn replace(&self, thread_id: &str, checkpoints: Vec<StoredCheckpoint>) -> Result<()>;
+    /// Remove a thread.
+    fn remove(&self, thread_id: &str) -> Result<()>;
+    /// Thread ids currently stored.
+    fn threads(&self) -> Result<Vec<String>>;
+}
+
+/// Factory for a [`CheckpointStorage`].
+pub trait CheckpointStorageFactory: Send + Sync {
+    /// Build a fresh, empty storage container.
+    fn create(&self) -> Result<Box<dyn CheckpointStorage>>;
+}
+
 #[derive(Default)]
-pub struct InMemorySaver {
+struct HashMapStorage {
     inner: Mutex<HashMap<String, Vec<StoredCheckpoint>>>,
+}
+
+impl CheckpointStorage for HashMapStorage {
+    fn put(&self, thread_id: &str, checkpoint: StoredCheckpoint) -> Result<()> {
+        let mut inner = self
+            .inner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let checkpoints = inner.entry(thread_id.to_string()).or_default();
+        if let Some(existing) = checkpoints
+            .iter_mut()
+            .find(|existing| existing.id == checkpoint.id)
+        {
+            *existing = checkpoint;
+            return Ok(());
+        }
+        checkpoints.push(checkpoint);
+        Ok(())
+    }
+
+    fn load(&self, thread_id: &str) -> Result<Vec<StoredCheckpoint>> {
+        Ok(self
+            .inner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(thread_id)
+            .cloned()
+            .unwrap_or_default())
+    }
+
+    fn replace(&self, thread_id: &str, checkpoints: Vec<StoredCheckpoint>) -> Result<()> {
+        self.inner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .insert(thread_id.to_string(), checkpoints);
+        Ok(())
+    }
+
+    fn remove(&self, thread_id: &str) -> Result<()> {
+        self.inner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .remove(thread_id);
+        Ok(())
+    }
+
+    fn threads(&self) -> Result<Vec<String>> {
+        Ok(self
+            .inner
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .keys()
+            .cloned()
+            .collect())
+    }
+}
+
+/// In-memory checkpointer, useful for tests, notebooks and short-lived services.
+pub struct InMemorySaver {
+    storage: Arc<dyn CheckpointStorage>,
     serializer: Option<std::sync::Arc<dyn CheckpointSerializer>>,
+}
+
+impl Default for InMemorySaver {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl std::fmt::Debug for InMemorySaver {
@@ -78,15 +164,29 @@ impl std::fmt::Debug for InMemorySaver {
 impl InMemorySaver {
     /// Create an empty saver.
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            storage: Arc::new(HashMapStorage::default()),
+            serializer: None,
+        }
     }
 
     /// Create an empty saver that encodes every checkpoint with `serializer`.
     pub fn with_serializer(serializer: std::sync::Arc<dyn CheckpointSerializer>) -> Self {
         Self {
-            inner: Mutex::new(HashMap::new()),
+            storage: Arc::new(HashMapStorage::default()),
             serializer: Some(serializer),
         }
+    }
+
+    /// Create an empty saver whose containers come from `factory`.
+    pub fn with_storage_factory(
+        factory: Arc<dyn CheckpointStorageFactory>,
+        serializer: Option<Arc<dyn CheckpointSerializer>>,
+    ) -> Result<Self> {
+        Ok(Self {
+            storage: Arc::from(factory.create()?),
+            serializer,
+        })
     }
 
     fn serializer(&self) -> Option<&dyn CheckpointSerializer> {
@@ -105,63 +205,24 @@ impl Checkpointer for InMemorySaver {
 
     fn put_shared(&self, checkpoint: std::sync::Arc<Checkpoint>) -> Result<()> {
         let stored = StoredCheckpoint::new(checkpoint.clone(), self.serializer())?;
-        let mut inner = self
-            .inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        let checkpoints = inner.entry(checkpoint.thread_id.clone()).or_default();
-        // Writes are keyed by checkpoint id: an interrupt attaches to the checkpoint it
-        // paused on, so re-putting the same id updates it instead of duplicating history.
-        // The re-put is virtually always the newest entry, so check that first: scanning the
-        // whole thread on every save made long threads quadratic.
-        if let Some(last) = checkpoints.last_mut()
-            && last.id == stored.id
-        {
-            *last = stored;
-            return Ok(());
-        }
-        if checkpoint.interrupted || checkpoint.paused_before {
-            if let Some(existing) = checkpoints
-                .iter_mut()
-                .find(|existing| existing.id == stored.id)
-            {
-                *existing = stored;
-                return Ok(());
-            }
-        }
-        checkpoints.push(stored);
+        self.storage.put(&checkpoint.thread_id, stored)?;
         Ok(())
     }
 
     fn get(&self, thread_id: &str, checkpoint_id: &str) -> Result<Option<Checkpoint>> {
-        let selected = {
-            let inner = self
-                .inner
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            inner.get(thread_id).and_then(|checkpoints| {
-                checkpoints
-                    .iter()
-                    .find(|checkpoint| checkpoint.id == checkpoint_id)
-                    .cloned()
-            })
-        };
+        let selected = self
+            .storage
+            .load(thread_id)?
+            .into_iter()
+            .find(|checkpoint| checkpoint.id == checkpoint_id);
         selected
             .map(|checkpoint| checkpoint.load(self.serializer()).map(|arc| (*arc).clone()))
             .transpose()
     }
 
     fn history_shared(&self, thread_id: &str) -> Result<Vec<std::sync::Arc<Checkpoint>>> {
-        let selected: Vec<StoredCheckpoint> = {
-            let inner = self
-                .inner
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            inner
-                .get(thread_id)
-                .map(|checkpoints| checkpoints.iter().rev().cloned().collect())
-                .unwrap_or_default()
-        };
+        let selected: Vec<StoredCheckpoint> =
+            self.storage.load(thread_id)?.into_iter().rev().collect();
         selected
             .iter()
             .map(|checkpoint| checkpoint.load(self.serializer()))
@@ -173,23 +234,13 @@ impl Checkpointer for InMemorySaver {
         thread_id: &str,
         namespace: &str,
     ) -> Result<Vec<std::sync::Arc<Checkpoint>>> {
-        let selected: Vec<StoredCheckpoint> = {
-            let inner = self
-                .inner
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            inner
-                .get(thread_id)
-                .map(|checkpoints| {
-                    checkpoints
-                        .iter()
-                        .rev()
-                        .filter(|checkpoint| checkpoint.namespace == namespace)
-                        .cloned()
-                        .collect()
-                })
-                .unwrap_or_default()
-        };
+        let selected: Vec<StoredCheckpoint> = self
+            .storage
+            .load(thread_id)?
+            .into_iter()
+            .rev()
+            .filter(|checkpoint| checkpoint.namespace == namespace)
+            .collect();
         selected
             .iter()
             .map(|checkpoint| checkpoint.load(self.serializer()))
@@ -203,18 +254,12 @@ impl Checkpointer for InMemorySaver {
         before: Option<&str>,
         limit: Option<usize>,
     ) -> Result<Vec<std::sync::Arc<Checkpoint>>> {
-        let inner = self
-            .inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        let Some(checkpoints) = inner.get(thread_id) else {
-            return Ok(Vec::new());
-        };
-        let mut selected: Vec<StoredCheckpoint> = checkpoints
-            .iter()
+        let mut selected: Vec<StoredCheckpoint> = self
+            .storage
+            .load(thread_id)?
+            .into_iter()
             .rev()
             .filter(|checkpoint| checkpoint.namespace == namespace)
-            .cloned()
             .collect();
         if let Some(before) = before {
             match selected
@@ -235,15 +280,7 @@ impl Checkpointer for InMemorySaver {
     }
 
     fn latest_shared(&self, thread_id: &str) -> Result<Option<std::sync::Arc<Checkpoint>>> {
-        let selected = {
-            let inner = self
-                .inner
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            inner
-                .get(thread_id)
-                .and_then(|checkpoints| checkpoints.last().cloned())
-        };
+        let selected = self.storage.load(thread_id)?.into_iter().last();
         selected
             .map(|checkpoint| checkpoint.load(self.serializer()))
             .transpose()
@@ -254,30 +291,19 @@ impl Checkpointer for InMemorySaver {
         thread_id: &str,
         namespace: &str,
     ) -> Result<Option<std::sync::Arc<Checkpoint>>> {
-        let selected = {
-            let inner = self
-                .inner
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            inner.get(thread_id).and_then(|checkpoints| {
-                checkpoints
-                    .iter()
-                    .rev()
-                    .find(|checkpoint| checkpoint.namespace == namespace)
-                    .cloned()
-            })
-        };
+        let selected = self
+            .storage
+            .load(thread_id)?
+            .into_iter()
+            .rev()
+            .find(|checkpoint| checkpoint.namespace == namespace);
         selected
             .map(|checkpoint| checkpoint.load(self.serializer()))
             .transpose()
     }
 
     fn has_thread(&self, thread_id: &str) -> Result<bool> {
-        let inner = self
-            .inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        Ok(inner.contains_key(thread_id))
+        Ok(!self.storage.load(thread_id)?.is_empty())
     }
 
     fn latest(&self, thread_id: &str) -> Result<Option<Checkpoint>> {
@@ -295,11 +321,7 @@ impl Checkpointer for InMemorySaver {
     }
 
     fn threads(&self) -> Result<Vec<String>> {
-        let inner = self
-            .inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        Ok(inner.keys().cloned().collect())
+        self.storage.threads()
     }
 
     fn latest_in(&self, thread_id: &str, namespace: &str) -> Result<Option<Checkpoint>> {
@@ -331,36 +353,23 @@ impl Checkpointer for InMemorySaver {
     }
 
     fn prune_thread(&self, thread_id: &str, keep_last: usize) -> Result<()> {
-        let mut inner = self
-            .inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if let Some(checkpoints) = inner.get_mut(thread_id) {
-            let excess = checkpoints.len().saturating_sub(keep_last);
-            checkpoints.drain(..excess);
-        }
+        let mut checkpoints = self.storage.load(thread_id)?;
+        let excess = checkpoints.len().saturating_sub(keep_last);
+        checkpoints.drain(..excess);
+        self.storage.replace(thread_id, checkpoints)?;
         Ok(())
     }
 
     fn delete_thread(&self, thread_id: &str) -> Result<()> {
-        self.inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .remove(thread_id);
+        self.storage.remove(thread_id)?;
         Ok(())
     }
 
     fn copy_thread(&self, source_thread: &str, target_thread: &str) -> Result<()> {
-        let source = {
-            let inner = self
-                .inner
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            inner.get(source_thread).cloned()
-        };
-        let Some(source) = source else {
+        let source = self.storage.load(source_thread)?;
+        if source.is_empty() {
             return Ok(());
-        };
+        }
         let mut copies = Vec::with_capacity(source.len());
         for stored in source {
             let mut checkpoint = (*stored.load(self.serializer())?).clone();
@@ -370,10 +379,7 @@ impl Checkpointer for InMemorySaver {
                 self.serializer(),
             )?);
         }
-        self.inner
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .insert(target_thread.to_string(), copies);
+        self.storage.replace(target_thread, copies)?;
         Ok(())
     }
 }

@@ -5375,12 +5375,11 @@ class SaverConstructorCompatibilityTest(unittest.TestCase):
             InMemorySaver(serde=object())
         self.assertIn("dumps_typed", str(raised.exception))
 
-    def test_custom_factory_is_refused_with_a_reason(self):
+    def test_invalid_factory_is_rejected(self):
         from langgraph_rs.checkpoint.memory import InMemorySaver
 
-        with self.assertRaises(NotImplementedError) as raised:
+        with self.assertRaises(TypeError):
             InMemorySaver(factory=object())
-        self.assertIn("factory", str(raised.exception))
 
 
 class RunKeywordCompatibilityTest(unittest.TestCase):
