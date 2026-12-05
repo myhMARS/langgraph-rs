@@ -382,6 +382,7 @@ pub fn current_node() -> Option<String> {
 }
 
 /// Scalar `Send` payload of the task currently executing, when it has one.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn current_raw_input() -> Option<Value> {
     CURRENT_TASK.with(|slot| {
         slot.borrow()

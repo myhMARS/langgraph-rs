@@ -109,20 +109,17 @@ print(graph.compile().invoke({"v": 0}))          # {'v': 1}
 
 ## `Send` 的细节
 
-payload 必须是 JSON 对象 —— 它成为 worker 的完整状态，没有可以合并的对象：
+payload 可以是任意 JSON 值。对象成为 worker 的完整状态；标量则原样传给 worker：
 
 ```python
 import langgraph_rs as lg
 
 graph = lg.StateGraph({"items": "append"})
-graph.add_node("w", lambda state: {"items": [state["i"]]})
+graph.add_node("w", lambda state: {"items": [state]})
 graph.add_conditional_edges(lg.START, lambda state: [lg.Send("w", 5)])
 graph.add_edge("w", lg.END)
 
-try:
-    graph.compile().invoke({"items": []})
-except RuntimeError as error:
-    print(error)      # ... Send toward `w` needs a JSON object arg, found `5`
+print(graph.compile().invoke({"items": []}))   # {'items': [5]}
 ```
 
 每个 `Send` 都是同一个 super-step 里的独立任务，所以一百个 `Send` 是一百个并行任务，不是循环。

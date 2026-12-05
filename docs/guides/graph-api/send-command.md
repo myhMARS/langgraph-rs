@@ -117,21 +117,18 @@ router.
 
 ## `Send` in detail
 
-The payload must be a JSON object — it becomes the worker's whole state, so there is nothing to merge
-it with:
+Any JSON payload is accepted. An object becomes the worker's whole state; a scalar is passed to the
+worker as-is:
 
 ```python
 import langgraph_rs as lg
 
 graph = lg.StateGraph({"items": "append"})
-graph.add_node("w", lambda state: {"items": [state["i"]]})
+graph.add_node("w", lambda state: {"items": [state]})
 graph.add_conditional_edges(lg.START, lambda state: [lg.Send("w", 5)])
 graph.add_edge("w", lg.END)
 
-try:
-    graph.compile().invoke({"items": []})
-except RuntimeError as error:
-    print(error)      # ... Send toward `w` needs a JSON object arg, found `5`
+print(graph.compile().invoke({"items": []}))   # {'items': [5]}
 ```
 
 Each `Send` is an independent task in the same super-step, so a hundred of them are a hundred parallel
