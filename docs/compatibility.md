@@ -1,6 +1,6 @@
 # Compatibility
 
-<p class="subtitle">The migration path and the behavioural differences that remain.</p>
+<p class="subtitle">The migration path, plus the differences split into missing behaviour and extensions.</p>
 
 `langgraph_rs` targets **LangGraph 1.2.25** (the current release); earlier 1.2.x releases are covered by the same surface. Everything that is not listed on this page behaves the
 same on both sides — same results, same shapes, same call sequence.
@@ -9,7 +9,7 @@ The parity claim is measured, not asserted:
 | Layer | What it covers |
 |---|---|
 | [Side-by-side page](comparison/index.md) | 10 programs written against both libraries; both halves are executed in CI and must print identical output |
-| Python test suite (~700 tests) | API surface, payload shapes, error messages |
+| Python test suite (857 tests) | API surface, payload shapes, error messages |
 | `benchmarks/parity.py` (102 scenarios) | element-by-element diff against real LangGraph 1.2.25 |
 
 ## Migration is an import change
@@ -26,34 +26,31 @@ The parity claim is measured, not asserted:
 Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `get_state`,
 `update_state`, `get_state_history` and the async API are unchanged.
 
-## How to read the differences table
+## Missing LangGraph behaviour
 
-Every row falls into one of three states, and only the third needs a change on the caller's side.
+These are places where code written for LangGraph can observe that a behaviour is not fully
+implemented. Most are graceful degradations, not crashes.
 
-```mermaid
-flowchart LR
-    row["a row in the table"] --> same{"same on both sides?"}
-    same -- yes --> aligned["aligned<br/>nothing to do"]
-    same -- no --> differs{"needs a workaround?"}
-    differs -- no --> note["documented difference<br/>read the note"]
-    differs -- yes --> action["a one-line change<br/>listed in the row"]
-```
-
-## Behavioural differences
-
-| Situation | LangGraph 1.2.25 | langgraph_rs | What to do |
+| Situation | LangGraph 1.2.25 | langgraph_rs | Impact / workaround |
 |---|---|---|---|
 | Cancelling a run whose node is executing | Cancels at once; the in-flight node's result is dropped | The node finishes, its result is dropped, and it re-runs on resume | Use the cooperative stop below for a graceful stop |
-| Abandoning a stream (`close()` / `break`) | Cancels at once | Stops at the next superstep boundary, keeping committed supersteps | — |
-| `StateGraph({...})` (a mapping literal) | `TypeError: unhashable type: 'dict'`; pass a TypedDict class or `dict` | accepted as an untyped, permissive schema | extension-only; remove when porting LangGraph code |
-| `InMemoryStore(ttl=...)` | `InMemoryStore()` takes no `ttl` (it is per-`put` and unsupported in memory) | a default TTL is accepted and applies to every item | extension-only |
-| `InMemoryCache` cached node values | `cache.get` returns the node's write sequence | `get` / `set` / `aget` / `aset` / `clear` are implemented and drive the engine, but engine entries are stored as `CachedOutput` dicts under a private namespace rather than LangGraph's write sequence | use the cache protocol for your own keys; treat engine entries as internal |
-| `add_node(trace_policy=...)` | transforms the node's own LangSmith trace payloads (`process_inputs` / `process_outputs`) | accepted but ignored: the extension has no LangSmith exporter | only relevant when LangSmith tracing is configured |
-| `InMemorySaver` / `SqliteSaver` / `PostgresSaver` / `RedisSaver` `serde=`; `factory=` | A custom serializer controls the checkpoint bytes | all four native savers accept `serde=` with `dumps_typed`/`loads_typed`; `factory=` still raises `NotImplementedError` | Use a custom Python checkpointer if a saver-specific `factory=` is required |
-| `AsyncStateGraph.astream` | — (no such class) | Extension-only builder; its `astream` collects chunks instead of streaming per superstep, and per-node `input_schema` / managed values are not wired into the async builder | Use `StateGraph` + `async def` nodes for incremental delivery |
+| Abandoning a stream (`close()` / `break`) | Cancels at once | Stops at the next superstep boundary, keeping committed supersteps | The committed state is correct; cancellation is delayed by one boundary |
+| `InMemoryCache` cached node values | `cache.get` returns the node's write sequence | `get` / `set` / `aget` / `aset` / `clear` are implemented and drive the engine, but engine entries are stored as `CachedOutput` dicts under a private namespace | Use the cache protocol for your own keys; treat engine entries as internal |
+| `add_node(trace_policy=...)` | transforms the node's own LangSmith trace payloads (`process_inputs` / `process_outputs`) | accepted but ignored: the extension has no LangSmith exporter | Only relevant when LangSmith tracing is configured |
+| `InMemorySaver(factory=...)` and the bundled savers' `factory=` | a `defaultdict` factory controls the in-memory storage maps and their cleanup | `factory=` raises `NotImplementedError`; the native savers use Rust-owned storage | Use a custom Python checkpointer when a custom storage factory is required |
+| `NamedBarrierValueAfterFinish` | waits for every named writer and only opens when the graph finishes | accepted; deferred joins via `add_edge([...], target)` run once, but the channel opens as soon as every writer wrote and `stream_mode="tasks"` omits the `join:<sources>:<target>` trigger | Use a deferred target for join behaviour; exact finish-time opening is not modelled |
+| `checkpoint.serde.event_hooks` | `register_serde_event_listener` reports serializer allow-list events | the module imports, but no events are emitted | Use it only for LangGraph's own serializer diagnostics |
 
-| `NamedBarrierValueAfterFinish` | waits for every named writer and only opens when the graph finishes | accepted; deferred joins via `add_edge([...], target)` run once, but the channel opens as soon as every writer wrote and `stream_mode="tasks"` omits the `join:<sources>:<target>` trigger | use a deferred target for join behaviour; exact finish-time opening is not modelled |
-| `checkpoint.serde.event_hooks` | `register_serde_event_listener` reports serializer allow-list events | the module imports, but no events are emitted | use it only for LangGraph's own serializer diagnostics |
+## Extensions in langgraph_rs
+
+These are additions that LangGraph 1.2.25 does not provide. A LangGraph program does not need
+them, so remove them when porting in the other direction.
+
+| Situation | langgraph_rs | LangGraph 1.2.25 | Porting note |
+|---|---|---|---|
+| `StateGraph({...})` (a mapping literal) | accepted as an untyped, permissive schema | `TypeError: unhashable type: 'dict'`; pass a TypedDict class or `dict` | Extension-only; remove when porting LangGraph code |
+| `InMemoryStore(ttl=...)` | a default TTL is accepted and applies to every item | `InMemoryStore()` takes no `ttl` (it is per-`put` and unsupported in memory) | Extension-only |
+| `AsyncStateGraph.astream` | extension-only builder; `astream` collects chunks instead of streaming per superstep, and per-node `input_schema` / managed values are not wired into the async builder | — (no such class) | Use `StateGraph` + `async def` nodes for incremental delivery |
 
 ## Cooperative stop
 
