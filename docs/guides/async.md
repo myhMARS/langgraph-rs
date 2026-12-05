@@ -114,6 +114,6 @@ async closures receiving the state by value. `AsyncRedisSaver` / `AsyncPostgresS
 
 ## Next steps
 
-- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
 - [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
-- [State and memory](persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Parallelism](parallelism.md) — Supersteps, fan-out, joins and `Send`

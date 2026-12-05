@@ -122,6 +122,8 @@ A node may return `{"messages": [RemoveMessage(id="…")]}` to delete a message,
 
 - `topic` accumulates writes but can be read as a whole; `append` is the list form most graphs use.
 - `named_barrier` waits until every named writer has written once — useful for fan-in joins.
+- `add_edge([sources], target)` creates a `join:<sources>:<target>` barrier automatically; the target
+  runs once, even when the sources finish in different supersteps.
 - `NamedBarrierValueAfterFinish` uses the same seen-set, but stays unavailable until the graph
   finishes. Use it on a deferred join target:
 

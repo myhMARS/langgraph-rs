@@ -121,6 +121,6 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 
 ## 下一步
 
-- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序
+- [并行](parallelism.md) — superstep、扇出、汇合与 `Send`
 - [状态与记忆](persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
 - [Checkpointers](persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态

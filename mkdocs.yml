@@ -99,6 +99,7 @@ plugins:
             Streaming: 流式输出
             Event streaming: 事件流
             Subgraphs: 子图
+            Parallelism: 并行
             Workflows and agents: 工作流与智能体
             Thinking in the Graph API: 用 Graph API 思考
             Build checklist for the Graph API: Graph API 建设清单
@@ -164,8 +165,9 @@ nav:
       - Thinking in the Graph API: guides/thinking-in-graph-api.md
       - Functional API: guides/functional-api.md
       - Async: guides/async.md
-      - Subgraphs: guides/subgraphs.md
       - Workflows and agents: guides/workflows-and-agents.md
+  - Subgraphs: guides/subgraphs.md
+  - Parallelism: guides/parallelism.md
   - State and memory:
       - Persistence:
           - Overview: guides/persistence/index.md

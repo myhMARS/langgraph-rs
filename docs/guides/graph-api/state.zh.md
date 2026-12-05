@@ -115,6 +115,8 @@ print([m.type for m in out["messages"]])          # ['human', 'ai']
 
 - `topic` 累积写入但可整体读取；大多数图用的是列表形式的 `append`。
 - `named_barrier` 等到每个具名写者都写过一次才放行 —— 适合做扇入汇合。
+- `add_edge([sources], target)` 会自动创建 `join:<sources>:<target>` 屏障；即使 sources 分属不同
+  superstep，target 也只运行一次。
 - `NamedBarrierValueAfterFinish` 使用同一套 seen 集合，但要等图结束才可用。请配合 deferred
   join 目标使用：
 

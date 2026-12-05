@@ -117,4 +117,4 @@ print(saved.get_state(config).values)                  # {'n': 1}
 
 - [Functional API](functional-api.md) — 用持久化、中断与流式能力包装普通函数
 - [异步](async.md) — await 异步节点、并发执行 superstep，并安全地取消
-- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
+- [工作流与智能体](workflows-and-agents.md) — 六种编排形状，每种都是一个完整程序

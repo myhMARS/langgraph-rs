@@ -126,6 +126,7 @@ let outer = StateGraph::<State>::new().add_subgraph("sub", inner);
 
 ## Next steps
 
-- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program
+- [Parallelism](parallelism.md) — Supersteps, fan-out, joins and `Send`
 - [State and memory](persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
+- [Checkpointers](persistence/checkpointers.md) — Save, inspect and resume a thread's state
 - [Checkpointers](persistence/checkpointers.md) — Save, inspect and resume a thread's state

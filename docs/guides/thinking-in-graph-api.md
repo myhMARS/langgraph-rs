@@ -125,4 +125,4 @@ graph becomes impossible to read.
 
 - [Functional API](functional-api.md) — Wrap ordinary functions with persistence, interrupts and streaming
 - [Async](async.md) — Await async nodes, run supersteps concurrently, and cancel safely
-- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Workflows and agents](workflows-and-agents.md) — Six orchestration shapes, each a complete program

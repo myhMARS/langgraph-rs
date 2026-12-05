@@ -184,6 +184,6 @@ print(out["messages"][-1].content)                             # the sum is 5
 
 ## 下一步
 
+- [子图](subgraphs.md) — 把编译好的图当作节点，拥有自己的命名空间
+- [并行](parallelism.md) — superstep、扇出、汇合与 `Send`
 - [状态与记忆](persistence/index.md) — 线程用 checkpoint，跨线程数据用 store
-- [Checkpointers](persistence/checkpointers.md) — 保存、查看并恢复一个线程的状态
-- [Stores](persistence/stores.md) — 带命名空间与搜索的跨线程键值记忆

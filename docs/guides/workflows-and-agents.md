@@ -190,6 +190,6 @@ conversation survives across turns ([Memory](memory.md)).
 
 ## Next steps
 
+- [Subgraphs](subgraphs.md) — Use a compiled graph as a node, with its own namespace
+- [Parallelism](parallelism.md) — Supersteps, fan-out, joins and `Send`
 - [State and memory](persistence/index.md) — Checkpoints for a thread, stores for data that outlives it
-- [Checkpointers](persistence/checkpointers.md) — Save, inspect and resume a thread's state
-- [Stores](persistence/stores.md) — Cross-thread key/value memory with namespaces and search
