@@ -356,6 +356,24 @@ impl PyAsyncStateGraph {
         Ok(slf.into())
     }
 
+    /// Add a multi-source static edge (LangGraph `add_edge([...], target)`).
+    fn add_join_edge(
+        mut slf: PyRefMut<'_, Self>,
+        sources: Vec<String>,
+        target: String,
+    ) -> PyResult<Py<Self>> {
+        let mut builder = std::mem::replace(
+            &mut slf.inner,
+            AsyncStateGraph::with_schema(StateSchema::dynamic()),
+        );
+        builder = builder.add_edges_from(
+            sources.into_iter().map(|source| normalize_node(&source)),
+            normalize_node(&target),
+        );
+        slf.inner = builder;
+        Ok(slf.into())
+    }
+
     /// Embed a compiled async graph as a node (child checkpoint namespace).
     fn add_subgraph(
         mut slf: PyRefMut<'_, Self>,

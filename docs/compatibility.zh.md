@@ -9,7 +9,7 @@
 | 层次 | 覆盖范围 |
 |---|---|
 | [逐项对照页](comparison/index.md) | 十个同一程序的两种写法，两半都在 CI 中执行，输出必须逐字节相同 |
-| Python 测试套件（864 个） | API 面、payload 形状、错误信息 |
+| Python 测试套件（866 个） | API 面、payload 形状、错误信息 |
 | `benchmarks/parity.py`（102 个场景） | 与真实 LangGraph 1.2.25 逐元素比对 |
 
 ## 迁移只需改 import

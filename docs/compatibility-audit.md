@@ -5300,7 +5300,7 @@ and the diff runner compares return values, stream chunks, snapshots and raised 
 | `cases_functional.py` | 12 | equivalent |
 | `cases_prebuilt.py` | 15 | equivalent |
 
-Eighty-three behavioural gaps were found and fixed:
+Eighty-four behavioural gaps were found and fixed:
 
 | # | Scenario | Before | Now (matches LangGraph) |
 |---|---|---|---|
@@ -5385,6 +5385,7 @@ Eighty-three behavioural gaps were found and fixed:
 
 
 | 81 | `checkpoint.serde.event_hooks` | module imported but emitted nothing | listener registration/removal and blocked/allowed events are implemented for serializer decisions |
+| 84 | Non-deferred multi-source static edges | every source edge scheduled the target independently, so it could run twice across supersteps | `add_edge([sources], target)` creates a persisted `join:` barrier, writes each source name, and schedules the target only when every source has run |
 | 83 | `NamedBarrierValueAfterFinish` | opened immediately and reported a `branch:` trigger | opens only at the terminal superstep, persists `(seen, finished)`, and reports the `join:` trigger |
 | 82 | `InMemorySaver(factory=...)` | every factory was rejected | `CheckpointStorage` / `CheckpointStorageFactory` back the native saver, and Python custom `defaultdict`-style factories are adapted to a mapping container |
 | 80 | `InMemorySaver(serde=...)` | a custom serializer raised `NotImplementedError` | `CheckpointSerializer` encodes/decodes stored blobs; the Python adapter accepts any object with `dumps_typed` / `loads_typed`, while `factory=` still raises |
@@ -5399,7 +5400,7 @@ Evidence after the changes:
 
 | Check | Result |
 |---|---|
-| Python suite | 864 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
+| Python suite | 866 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
 | Rust tests (`async msgpack sqlite-bundled`) | OK |
 | `cargo clippy --all-targets --features "python postgres redis" -D warnings` | clean |
 | Parity suite vs LangGraph 1.2.25 | 102/102 scenarios equivalent |

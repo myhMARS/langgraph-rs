@@ -563,9 +563,8 @@ class StateGraph(_native.StateGraph):
     def add_edge(self, start_key: Any, end_key: Any) -> Any:
         """Record edge declaration order so `get_graph()` matches LangGraph's ordering."""
         if isinstance(start_key, (list, tuple)):
-            result = None
+            result = super().add_join_edge(list(start_key), end_key)
             for source in start_key:
-                result = super().add_edge(source, end_key)
                 self.__dict__.setdefault("_edge_order", []).append(
                     (source, end_key, False)
                 )
@@ -843,6 +842,11 @@ class AsyncStateGraph(_AsyncStateGraphBase):  # type: ignore[misc]  # base is ch
         if timeout is not None and not isinstance(timeout, _native.TimeoutPolicy):
             kwargs["timeout"] = _native.TimeoutPolicy(run_timeout=timeout)
         return super().add_node(name, action, **kwargs)
+
+    def add_edge(self, start_key: Any, end_key: Any) -> Any:
+        if isinstance(start_key, (list, tuple)):
+            return super().add_join_edge(list(start_key), end_key)
+        return super().add_edge(start_key, end_key)
 
     def compile(  # type: ignore[override]  # keyword-only, same behaviour as the native method
         self,

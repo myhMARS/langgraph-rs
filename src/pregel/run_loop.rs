@@ -602,6 +602,7 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
             replacements,
             &mut finish_updates,
         )?;
+        apply_join_writes(backend.schema(), &mut values, &executed)?;
         // Step-scoped topics that this superstep did not rewrite are emptied now.
         backend
             .schema()
@@ -645,6 +646,10 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
             |node| backend.node_exists(node),
             |node| PregelBackend::destinations_of(backend, node),
         )?;
+        let next_nodes: Vec<String> = next_nodes
+            .into_iter()
+            .filter(|node| join_barrier_ready(backend.schema(), &values, node))
+            .collect();
         let mut next_tasks = schedule_next_tasks(
             next_nodes,
             router_sends,
@@ -812,6 +817,46 @@ pub(crate) use pregel_support::*;
 ///
 /// LangGraph reports `snapshot.tasks[i].error` after a failed run; the checkpoint keeps the same id,
 /// so history does not grow by an entry.
+/// Write every executed node's name into the join barriers it feeds.
+fn apply_join_writes(
+    schema: &crate::_internal::state::StateSchema,
+    values: &mut serde_json::Map<String, serde_json::Value>,
+    executed: &[String],
+) -> Result<()> {
+    for (channel_name, sources) in schema.join_channels() {
+        let writes: Vec<serde_json::Value> = executed
+            .iter()
+            .filter(|node| sources.iter().any(|source| source == *node))
+            .map(|node| serde_json::Value::String(node.clone()))
+            .collect();
+        if writes.is_empty() {
+            continue;
+        }
+        let Some(channel) = schema.channel(&channel_name) else {
+            continue;
+        };
+        let current = values.get(&channel_name).cloned();
+        if let Some(next) = channel.apply(current.as_ref(), &writes)? {
+            values.insert(channel_name, next);
+        }
+    }
+    Ok(())
+}
+
+/// A multi-source target may only be scheduled once its join barrier is open.
+fn join_barrier_ready(
+    schema: &crate::_internal::state::StateSchema,
+    values: &serde_json::Map<String, serde_json::Value>,
+    node: &str,
+) -> bool {
+    schema.join_channels().into_iter().all(|(channel, _)| {
+        if channel.rsplit_once(':').map(|(_, target)| target) != Some(node) {
+            return true;
+        }
+        values.get(&channel) == Some(&serde_json::Value::Bool(true))
+    })
+}
+
 async fn record_task_failure<S, B>(
     backend: &B,
     previous: Option<&crate::checkpoint::SharedCheckpoint>,

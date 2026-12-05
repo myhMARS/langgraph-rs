@@ -194,6 +194,20 @@ impl StateSchema {
             .collect()
     }
 
+    /// Join barrier channels keyed by their `join:<sources>:<target>` name.
+    #[must_use]
+    pub fn join_channels(&self) -> Vec<(String, Vec<String>)> {
+        self.channels
+            .iter()
+            .filter(|(name, _)| name.starts_with("join:"))
+            .filter_map(|(name, channel)| {
+                channel
+                    .barrier_names()
+                    .map(|names| (name.clone(), names.to_vec()))
+            })
+            .collect()
+    }
+
     /// Every channel declared as a finish-time named barrier.
     #[must_use]
     pub fn named_barrier_after_finish_names(&self) -> Vec<String> {

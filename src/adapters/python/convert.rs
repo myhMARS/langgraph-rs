@@ -533,6 +533,10 @@ pub(super) fn json_state_to_py(py: Python<'_>, state: &JsonState) -> PyResult<Py
     // deep-clone every channel value on each node call and snapshot conversion.
     let dict = PyDict::new(py);
     for (key, value) in &state.0 {
+        // Join barriers are scheduling channels, not user state.
+        if key.starts_with("join:") {
+            continue;
+        }
         // An incomplete named barrier is unavailable in LangGraph, so the channel is absent
         // from the state a node receives.
         if crate::runtime::context::is_named_barrier_channel(key)

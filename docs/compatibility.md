@@ -9,7 +9,7 @@ The parity claim is measured, not asserted:
 | Layer | What it covers |
 |---|---|
 | [Side-by-side page](comparison/index.md) | 10 programs written against both libraries; both halves are executed in CI and must print identical output |
-| Python test suite (864 tests) | API surface, payload shapes, error messages |
+| Python test suite (866 tests) | API surface, payload shapes, error messages |
 | `benchmarks/parity.py` (102 scenarios) | element-by-element diff against real LangGraph 1.2.25 |
 
 ## Migration is an import change

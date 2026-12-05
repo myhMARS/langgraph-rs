@@ -144,6 +144,18 @@ impl PyStateGraph {
         Ok(slf.into())
     }
 
+    /// Add a multi-source static edge (LangGraph `add_edge([...], target)`).
+    fn add_join_edge(
+        mut slf: PyRefMut<'_, Self>,
+        sources: Vec<String>,
+        target: String,
+    ) -> PyResult<Py<Self>> {
+        let graph = std::mem::take(&mut slf.inner);
+        let sources = sources.into_iter().map(|source| normalize_node(&source));
+        slf.inner = graph.add_edges_from(sources, normalize_node(&target));
+        Ok(slf.into())
+    }
+
     /// Add a conditional edge. Either return node names directly or pass a `path_map`.
     #[pyo3(signature = (source, router, path_map=None))]
     fn add_conditional_edges(

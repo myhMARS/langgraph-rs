@@ -414,8 +414,18 @@ impl<S: State> StateGraph<S> {
         N: Into<String>,
     {
         let target = to.into();
-        for source in sources {
-            self = self.add_edge(source.into(), target.clone());
+        let sources: Vec<String> = sources.into_iter().map(Into::into).collect();
+        for source in &sources {
+            self = self.add_edge(source.clone(), target.clone());
+        }
+        if sources.len() > 1 && target != END {
+            let channel_name = format!("join:{}:{}", sources.join("+"), target);
+            // LangGraph gives every multi-source static edge its own barrier channel; the
+            // channel name is the task trigger and the sources are its writer names.
+            self.schema = self.schema.with_channel(
+                channel_name,
+                crate::channels::Channel::named_barrier(sources),
+            );
         }
         self
     }
