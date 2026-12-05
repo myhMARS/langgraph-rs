@@ -339,6 +339,7 @@ pub(crate) fn message_metadata(
 
 /// Id of the tool call currently executing inside `ToolNode` (LangGraph's
 /// `ToolRuntime.tool_call_id`).
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn current_tool_call_id() -> Option<String> {
     CURRENT_TOOL_CALL_ID.with(|slot| slot.borrow().clone())
 }
@@ -349,11 +350,13 @@ pub(crate) fn set_current_tool_call_id(id: Option<String>) {
 }
 
 /// Attempt number of the currently executing node run (1-based).
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn current_attempt() -> u64 {
     CURRENT_ATTEMPT.with(std::cell::Cell::get)
 }
 
 /// Wall-clock seconds of the node's first attempt, stable across retries.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
 pub(crate) fn current_first_attempt_time() -> Option<f64> {
     FIRST_ATTEMPT_TIME.with(std::cell::Cell::get)
 }

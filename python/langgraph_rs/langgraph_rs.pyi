@@ -20,14 +20,17 @@ _set_messages_objects: Any
 _tool_event: Any
 add_messages: Any
 create_react_agent: Any
+current_attempt: Any
 current_checkpoint_ns: Any
 current_context: Any
 current_control: Any
+current_first_attempt_time: Any
 current_namespace: Any
 current_node: Any
 current_resume: Any
 current_runtime: Any
 current_step: Any
+current_task_id: Any
 current_thread_id: Any
 current_triggers: Any
 custom: Any
