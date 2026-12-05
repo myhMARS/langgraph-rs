@@ -142,7 +142,7 @@ pub(crate) fn resolve_resume_start<S: State>(
     schema: &StateSchema,
 ) -> Result<ResumeStart<S>> {
     crate::runtime::context::load_task_results(&checkpoint.task_results);
-    let mut values = checkpoint.values.clone();
+    let mut values = checkpoint.materialized_values();
     let mut finish_writes = Vec::new();
     let mut regular_writes = Vec::new();
     for write in &checkpoint.pending_writes {

@@ -53,7 +53,7 @@ where
             // (empty on the first run); the new input lands in the post-input checkpoint.
             let mut carried = previous
                 .as_ref()
-                .map(|checkpoint| checkpoint.values.clone())
+                .map(|checkpoint| checkpoint.materialized_values())
                 .unwrap_or_default();
             // LangGraph's input checkpoint already shows the channels' defaults (`[]` for a list
             // reducer), not just the channels the caller wrote.

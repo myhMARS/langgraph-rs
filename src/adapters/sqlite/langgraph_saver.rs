@@ -142,9 +142,63 @@ impl LangGraphSqliteSaver {
         sql: &str,
         parameters: &[&dyn rusqlite::ToSql],
     ) -> Result<Option<Checkpoint>> {
-        Self::row(connection, sql, parameters)?
+        let Some(mut checkpoint) = Self::row(connection, sql, parameters)?
             .map(super::langgraph::LangGraphSqliteReader::convert_row)
-            .transpose()
+            .transpose()?
+        else {
+            return Ok(None);
+        };
+        Self::enrich_delta_writes(connection, &mut checkpoint)?;
+        Ok(Some(checkpoint))
+    }
+
+    /// Read per-channel delta write rows back into `delta_writes`.
+    fn enrich_delta_writes(connection: &Connection, checkpoint: &mut Checkpoint) -> Result<()> {
+        let mut statement = connection
+            .prepare(
+                "SELECT channel, value FROM writes
+                 WHERE thread_id = ?1 AND checkpoint_ns = ?2 AND checkpoint_id = ?3
+                 ORDER BY task_id, idx",
+            )
+            .map_err(|error| Error::Checkpoint(format!("langgraph sqlite delta: {error}")))?;
+        let rows = statement
+            .query_map(
+                params![checkpoint.thread_id, checkpoint.namespace, checkpoint.id],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, rusqlite::types::Value>(1)?,
+                    ))
+                },
+            )
+            .map_err(|error| Error::Checkpoint(format!("langgraph sqlite delta: {error}")))?;
+        let mut delta_writes = Map::new();
+        for row in rows {
+            let (channel, value) =
+                row.map_err(|error| Error::Checkpoint(format!("delta row: {error}")))?;
+            if channel == "__root__"
+                || channel == "__interrupt__"
+                || channel.starts_with("branch:to:")
+            {
+                continue;
+            }
+            let Some(bytes) = super::langgraph::blob_bytes(&value) else {
+                continue;
+            };
+            let Ok(decoded) = crate::interop::msgpack::decode(&bytes) else {
+                continue;
+            };
+            delta_writes
+                .entry(channel)
+                .or_insert_with(|| Value::Array(Vec::new()))
+                .as_array_mut()
+                .expect("delta write entry is an array")
+                .push(decoded);
+        }
+        if !delta_writes.is_empty() {
+            checkpoint.delta_writes = delta_writes;
+        }
+        Ok(())
     }
 
     fn langgraph_id(checkpoint: &Checkpoint) -> String {
@@ -474,6 +528,30 @@ impl Checkpointer for LangGraphSqliteSaver {
                     Error::Checkpoint(format!("langgraph sqlite saver: write row: {error}"))
                 })?;
         }
+        // Delta writes are individual channel rows so LangGraph's
+        // `get_delta_channel_history` can replay them from the `writes` table.
+        for (channel, values) in &checkpoint.delta_writes {
+            let Some(values) = values.as_array() else {
+                continue;
+            };
+            for (index, value) in values.iter().enumerate() {
+                statement
+                    .execute(params![
+                        checkpoint.thread_id,
+                        checkpoint.namespace,
+                        checkpoint_id,
+                        format!("delta-{channel}"),
+                        format!("~__pregel_pull, {channel}"),
+                        1000i64 + index as i64,
+                        channel,
+                        "msgpack",
+                        crate::interop::msgpack::encode(value),
+                    ])
+                    .map_err(|error| {
+                        Error::Checkpoint(format!("langgraph sqlite saver: delta write: {error}"))
+                    })?;
+            }
+        }
         for (index, task) in checkpoint
             .next
             .iter()
@@ -551,6 +629,7 @@ impl Checkpointer for LangGraphSqliteSaver {
         for row in rows {
             let mut checkpoint = super::langgraph::LangGraphSqliteReader::convert_row(row)?;
             let _ = super::langgraph::enrich_with(&connection, &mut checkpoint);
+            Self::enrich_delta_writes(&connection, &mut checkpoint)?;
             checkpoints.push(checkpoint);
         }
         Ok(checkpoints)
@@ -568,6 +647,7 @@ impl Checkpointer for LangGraphSqliteSaver {
         )?;
         if let Some(checkpoint) = &mut checkpoint {
             let _ = super::langgraph::enrich_with(&connection, checkpoint);
+            Self::enrich_delta_writes(&connection, checkpoint)?;
         }
         Ok(checkpoint)
     }
@@ -586,6 +666,7 @@ impl Checkpointer for LangGraphSqliteSaver {
         for row in rows {
             let mut checkpoint = super::langgraph::LangGraphSqliteReader::convert_row(row)?;
             let _ = super::langgraph::enrich_with(&connection, &mut checkpoint);
+            Self::enrich_delta_writes(&connection, &mut checkpoint)?;
             checkpoints.push(checkpoint);
         }
         Ok(checkpoints)

@@ -89,6 +89,78 @@ pub(crate) struct CheckpointDraft<'a> {
     pub(crate) delta_channels: Vec<(String, usize)>,
 }
 
+/// Rebuild delta-channel values for `target` from its checkpoint history (oldest to newest).
+pub(crate) fn reconstruct_delta_values(
+    schema: &crate::_internal::state::StateSchema,
+    history: &[Checkpoint],
+    target: &mut Checkpoint,
+) -> Result<()> {
+    let delta_channels = schema.delta_channels();
+    if delta_channels.is_empty() {
+        return Ok(());
+    }
+    let target_id = target.id.clone();
+    let mut reconstructed = Map::new();
+    for (name, _) in &delta_channels {
+        let mut base: Option<Value> = None;
+        let mut writes: Vec<Value> = Vec::new();
+        for checkpoint in history.iter().rev() {
+            if let Some(value) = checkpoint.values.get(name) {
+                if let Some(snapshot) = value.get(crate::checkpoint::DELTA_SNAPSHOT_KEY) {
+                    base = Some(snapshot.clone());
+                } else {
+                    base = Some(value.clone());
+                }
+                writes.clear();
+            }
+            if let Some(values) = checkpoint.delta_writes.get(name).and_then(Value::as_array) {
+                // The raw-input checkpoint stores the input value itself, not a delta write.
+                if checkpoint.metadata.get("source").and_then(Value::as_str) == Some("input") {
+                    if let Some(value) = values.last() {
+                        base = Some(value.clone());
+                        writes.clear();
+                    }
+                } else {
+                    writes.extend(values.iter().cloned());
+                }
+            }
+            if checkpoint.id == target_id {
+                break;
+            }
+        }
+        if let Some(snapshot) = target
+            .values
+            .get(name)
+            .and_then(|value| value.get(crate::checkpoint::DELTA_SNAPSHOT_KEY))
+        {
+            base = Some(snapshot.clone());
+            writes.clear();
+        }
+        if writes.is_empty() {
+            if let Some(base) = base {
+                reconstructed.insert(name.clone(), base);
+            }
+            continue;
+        }
+        let start = base
+            .or_else(|| writes.first().and_then(crate::channels::empty_like))
+            .unwrap_or(Value::Null);
+        let channel = schema.channel(name).ok_or_else(|| {
+            crate::_internal::error::Error::Checkpoint(format!(
+                "delta channel `{name}` is missing from the schema"
+            ))
+        })?;
+        reconstructed.insert(
+            name.clone(),
+            channel.apply(Some(&start), &writes)?.unwrap_or(Value::Null),
+        );
+    }
+    for (name, value) in reconstructed {
+        target.values.insert(name, value);
+    }
+    Ok(())
+}
+
 /// Build a checkpoint with the version metadata used by both runtimes.
 pub(crate) fn build_checkpoint(draft: CheckpointDraft<'_>) -> Checkpoint {
     let (channel_versions, versions_seen, updated_channels) = crate::checkpoint::versions_for(
@@ -110,6 +182,9 @@ pub(crate) fn build_checkpoint(draft: CheckpointDraft<'_>) -> Checkpoint {
         parents.insert(namespace, Value::String(checkpoint_id));
         metadata.insert("parents".to_string(), Value::Object(parents));
     }
+    let mut values = draft.values;
+    let mut delta_writes = Map::new();
+    let mut snapshots: std::collections::HashSet<String> = std::collections::HashSet::new();
     if !draft.delta_channels.is_empty() {
         // LangGraph records `counters_since_delta_snapshot` on checkpoints that did not write a
         // full snapshot: `[updates_since_snapshot, supersteps_since_snapshot]`. A checkpoint that
@@ -143,6 +218,7 @@ pub(crate) fn build_checkpoint(draft: CheckpointDraft<'_>) -> Checkpoint {
             }
             let supersteps = supersteps + 1;
             if updates >= *frequency as u64 || supersteps >= 5000 {
+                snapshots.insert(name.clone());
                 continue;
             }
             counters.insert(
@@ -157,11 +233,50 @@ pub(crate) fn build_checkpoint(draft: CheckpointDraft<'_>) -> Checkpoint {
             );
         }
     }
+    if !draft.delta_channels.is_empty() {
+        let mut shadow = Map::new();
+        for (name, _) in &draft.delta_channels {
+            if let Some(value) = values.get(name) {
+                let value = value
+                    .get(crate::checkpoint::DELTA_SNAPSHOT_KEY)
+                    .cloned()
+                    .unwrap_or_else(|| value.clone());
+                shadow.insert(name.clone(), value);
+            }
+            let mut writes = Vec::new();
+            for task in draft.task_writes.values() {
+                if let Some(write) = task.as_object().and_then(|task| task.get(name)) {
+                    writes.push(write.clone());
+                }
+            }
+            if !writes.is_empty() {
+                delta_writes.insert(name.clone(), Value::Array(writes));
+            }
+        }
+        for (name, _) in &draft.delta_channels {
+            if snapshots.contains(name) {
+                if let Some(value) = shadow.get(name) {
+                    let mut marker = Map::new();
+                    marker.insert(
+                        crate::checkpoint::DELTA_SNAPSHOT_KEY.to_string(),
+                        value.clone(),
+                    );
+                    values.insert(name.clone(), Value::Object(marker));
+                }
+            } else {
+                values.remove(name);
+            }
+        }
+        for name in &snapshots {
+            delta_writes.remove(name);
+        }
+    }
     Checkpoint {
         id: draft.id,
         thread_id: draft.thread_id.to_string(),
         step: draft.step,
-        values: draft.values,
+        values,
+        delta_writes,
         next: draft.next.to_vec(),
         deferred_routes: Vec::new(),
         resume_tasks: Vec::new(),
@@ -323,7 +438,7 @@ pub(crate) fn checkpoint_committed(
             "source": checkpoint.metadata.get("source"),
             "parents": {},
         },
-        "values": checkpoint.values,
+        "values": checkpoint.materialized_values(),
         "next": checkpoint.next.iter().map(|task| task.node.clone()).collect::<Vec<_>>(),
         "parent_config": parent_config,
         "tasks": tasks,
@@ -526,6 +641,7 @@ where
     checkpoint.next = draft.next_tasks.to_vec();
     if let Some(values) = draft.values {
         checkpoint.values = backend.schema().persisted_values(values);
+        checkpoint.snapshot_delta_values(backend.schema());
     }
     checkpoint.interrupted = draft.interrupted;
     checkpoint.paused_before = draft.paused_before;

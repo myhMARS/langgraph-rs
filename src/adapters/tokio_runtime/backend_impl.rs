@@ -151,10 +151,20 @@ impl<'a, S: State> crate::pregel::backend::PregelBackend<S> for AsyncBackend<'a,
         checkpoint_id: Option<&str>,
         namespace: &str,
     ) -> Result<Option<Checkpoint>> {
-        match checkpoint_id {
-            Some(id) => self.graph.saver_get(thread_id, id).await,
-            None => self.graph.saver_latest_in(thread_id, namespace).await,
+        let mut checkpoint = match checkpoint_id {
+            Some(id) => self.graph.saver_get(thread_id, id).await?,
+            None => self.graph.saver_latest_in(thread_id, namespace).await?,
+        };
+        if let Some(checkpoint) = &mut checkpoint {
+            let history = self.graph.saver_history_in(thread_id, namespace).await?;
+            crate::pregel::checkpointing::reconstruct_delta_values(
+                self.graph.schema(),
+                &history,
+                checkpoint,
+            )?;
+            checkpoint.materialize();
         }
+        Ok(checkpoint)
     }
 
     async fn persist_checkpoint(&self, checkpoint: std::sync::Arc<Checkpoint>) -> Result<()> {

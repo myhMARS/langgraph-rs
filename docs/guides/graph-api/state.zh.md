@@ -40,6 +40,34 @@ graph = lg.StateGraph(State)
 `append`、`add`、`messages`、`named_barrier`、`delta`、`last_value_after_finish`、`overwrite`。
 直接传 Python 函数时，它会被当作二元 reducer `(current, incoming) -> merged`。
 
+### DeltaChannel
+
+`DeltaChannel` 每个 superstep 只折叠一个写入批次，并且每 `snapshot_frequency` 次更新才写完整快照：
+
+```python
+import operator
+from typing import Annotated, TypedDict
+import langgraph_rs as lg
+from langgraph_rs.channels import DeltaChannel
+
+class State(TypedDict):
+    items: Annotated[list, DeltaChannel(operator.add, list, snapshot_frequency=2)]
+
+graph = lg.StateGraph(State)
+graph.add_node("add", lambda state: {"items": [1]})
+graph.add_edge(lg.START, "add")
+graph.add_edge("add", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+print(app.invoke({"items": []}, {"configurable": {"thread_id": "t"}}))
+```
+
+reducer 每个 superstep 收到一次 `(current, list_of_writes)`，而不是每个节点写入调用一次。
+两次快照之间，检查点省略该通道，把本步写入存进 `delta_writes`；`get_state` /
+`get_state_history` 从最近快照开始重放这些写入，`counters_since_delta_snapshot` 报告
+`[updates, supersteps]`。快照使用 LangGraph 的 `_DeltaSnapshot` msgpack ext 类型 7，SQLite/custom
+saver 会把 delta 写入发布成 write 行，所以 LangGraph 读取时也能重建相同的值。Python 通道对象还实现
+`update`、`get`、`is_available` 和 `checkpoint()`（返回 `MISSING`）。
+
 ### 写入如何合并
 
 ```python

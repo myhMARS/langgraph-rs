@@ -125,7 +125,7 @@ impl<S: State> CompiledGraph<S> {
                 checkpoint
                     .map(|checkpoint| {
                         checkpoint
-                            .map(|checkpoint| checkpoint.values)
+                            .map(|checkpoint| checkpoint.materialized_values())
                             .unwrap_or_default()
                     })
                     .unwrap_or_default()

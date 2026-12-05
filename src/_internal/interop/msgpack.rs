@@ -57,7 +57,30 @@ fn write_map_len(output: &mut Vec<u8>, len: usize) {
     }
 }
 
+fn write_ext(output: &mut Vec<u8>, type_code: u8, body: &[u8]) {
+    if body.len() <= u8::MAX as usize {
+        output.extend_from_slice(&[0xc7, body.len() as u8, type_code]);
+    } else if body.len() <= u16::MAX as usize {
+        output.push(0xc8);
+        output.extend_from_slice(&(body.len() as u16).to_be_bytes());
+        output.push(type_code);
+    } else {
+        output.push(0xc9);
+        output.extend_from_slice(&(body.len() as u32).to_be_bytes());
+        output.push(type_code);
+    }
+    output.extend_from_slice(body);
+}
+
 fn write_value(output: &mut Vec<u8>, value: &Value) {
+    if let Value::Object(object) = value
+        && let Some(snapshot) = object.get("__langgraph_rs_delta_snapshot__")
+    {
+        let mut body = Vec::new();
+        write_value(&mut body, snapshot);
+        write_ext(output, 7, &body);
+        return;
+    }
     if let Value::Object(object) = value
         && let Some(class) = object.get("__langgraph_type__").and_then(Value::as_str)
     {
@@ -351,6 +374,19 @@ impl<'a> Reader<'a> {
                 }
             }
         }
+        // LangGraph `_DeltaSnapshot`: ext type 7 contains the MessagePack-encoded value.
+        if type_code == 7 {
+            let mut ext_reader = Reader {
+                bytes: data,
+                position: 0,
+            };
+            let value = ext_reader.read_value()?;
+            if ext_reader.position == data.len() {
+                return Ok(serde_json::json!({
+                    "__langgraph_rs_delta_snapshot__": value,
+                }));
+            }
+        }
         let hex = data
             .iter()
             .map(|byte| format!("{byte:02x}"))
@@ -390,4 +426,30 @@ pub fn decode(bytes: &[u8]) -> Result<Value> {
         return Err(Error::other("msgpack: trailing bytes after value"));
     }
     Ok(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn delta_snapshot_uses_langgraph_ext_type_seven() {
+        let value = serde_json::json!({
+            "__langgraph_rs_delta_snapshot__": [[], [1, 2]],
+        });
+        let bytes = encode(&value);
+        // Matches LangGraph's `_DeltaSnapshot` blob: ext8, length 5, ext code 7, body `[[], [1, 2]]`.
+        assert_eq!(bytes, vec![0xc7, 0x05, 0x07, 0x92, 0x90, 0x92, 0x01, 0x02]);
+        assert_eq!(decode(&bytes).unwrap(), value);
+    }
+
+    #[test]
+    fn decodes_langgraph_delta_snapshot_ext() {
+        // Bytes produced by LangGraph's `JsonPlusSerializer.dumps_typed(_DeltaSnapshot(...))`.
+        let bytes = [0xc7, 0x05, 0x07, 0x92, 0x90, 0x92, 0x01, 0x02];
+        assert_eq!(
+            decode(&bytes).unwrap(),
+            serde_json::json!({"__langgraph_rs_delta_snapshot__": [[], [1, 2]]})
+        );
+    }
 }

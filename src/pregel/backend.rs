@@ -147,10 +147,20 @@ impl<'a, S: State> PregelBackend<S> for SyncBackend<'a, S> {
         let Some(checkpointer) = self.graph.checkpointer() else {
             return Ok(None);
         };
-        match checkpoint_id {
-            Some(id) => checkpointer.get(thread_id, id),
-            None => checkpointer.latest_in(thread_id, namespace),
+        let mut checkpoint = match checkpoint_id {
+            Some(id) => checkpointer.get(thread_id, id)?,
+            None => checkpointer.latest_in(thread_id, namespace)?,
+        };
+        if let Some(checkpoint) = &mut checkpoint {
+            let history = checkpointer.history_in(thread_id, namespace)?;
+            crate::pregel::checkpointing::reconstruct_delta_values(
+                self.graph.schema(),
+                &history,
+                checkpoint,
+            )?;
+            checkpoint.materialize();
         }
+        Ok(checkpoint)
     }
 
     async fn persist_checkpoint(&self, checkpoint: std::sync::Arc<Checkpoint>) -> Result<()> {

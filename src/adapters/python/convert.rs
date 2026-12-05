@@ -22,6 +22,17 @@ pub(super) fn type_name(obj: &Bound<'_, PyAny>) -> String {
 }
 
 pub(super) fn py_to_value(obj: &Bound<'_, PyAny>) -> PyResult<Value> {
+    if obj
+        .get_type()
+        .name()
+        .is_ok_and(|name| name == "_DeltaSnapshot")
+    {
+        if let Ok(inner) = obj.getattr("value") {
+            return Ok(serde_json::json!({
+                crate::checkpoint::DELTA_SNAPSHOT_KEY: py_to_value(&inner)?,
+            }));
+        }
+    }
     if let Ok(remove) = obj.extract::<PyRef<'_, super::types::PyRemoveMessage>>() {
         return Ok(crate::RemoveMessage::new(remove.id.clone()).to_value());
     }
@@ -393,6 +404,14 @@ pub(super) fn error_class(py: Python<'_>, name: &str) -> Option<Py<PyAny>> {
 pub(crate) fn value_to_py(py: Python<'_>, value: &Value) -> PyResult<Py<PyAny>> {
     use pyo3::conversion::IntoPyObjectExt;
 
+    if let Some(snapshot) = value.get(crate::checkpoint::DELTA_SNAPSHOT_KEY) {
+        if let Ok(module) = py.import("langgraph.checkpoint.serde.types") {
+            if let Ok(class) = module.getattr("_DeltaSnapshot") {
+                let inner = value_to_py(py, snapshot)?;
+                return class.call1((inner,)).map(|value| value.unbind());
+            }
+        }
+    }
     if let Some(stashed) = stashed_from_value(py, value) {
         return Ok(stashed);
     }

@@ -42,6 +42,9 @@ pub struct Checkpoint {
     pub step: usize,
     /// Channel values at this point in time.
     pub values: Map<String, Value>,
+    /// Delta-channel writes recorded by this checkpoint (LangGraph's delta write history).
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub delta_writes: Map<String, Value>,
     /// Work that is still scheduled.
     #[serde(default)]
     pub next: Vec<Task>,
@@ -111,6 +114,76 @@ pub struct Checkpoint {
     pub deferred: Vec<Task>,
 }
 
+/// Private metadata key carrying the materialized value of a delta channel.
+pub(crate) const DELTA_SHADOW_KEY: &str = "__langgraph_rs_delta_values__";
+/// Marker stored in `channel_values` for a delta-channel snapshot.
+pub(crate) const DELTA_SNAPSHOT_KEY: &str = "__langgraph_rs_delta_snapshot__";
+
+impl Checkpoint {
+    /// Values as readers should see them.
+    ///
+    /// Delta channels omit their value between snapshots (LangGraph stores delta blobs); the
+    /// materialized value is kept in private metadata so in-process reads and the bundled savers
+    /// can keep returning the reconstructed channel value without walking history.
+    pub fn materialized_values(&self) -> Map<String, Value> {
+        let mut values = self.values.clone();
+        if let Some(shadow) = self
+            .metadata
+            .get(DELTA_SHADOW_KEY)
+            .and_then(Value::as_object)
+        {
+            for (channel, value) in shadow {
+                values.insert(channel.clone(), value.clone());
+            }
+        }
+        for (channel, value) in &self.values {
+            if let Some(snapshot) = value.get(DELTA_SNAPSHOT_KEY) {
+                values.insert(channel.clone(), snapshot.clone());
+            }
+        }
+        values
+    }
+
+    /// Replace `values` with their materialized form (in place).
+    pub fn materialize(&mut self) {
+        self.values = self.materialized_values();
+    }
+
+    /// Force every delta channel to a snapshot representation, for checkpoints mutated in place.
+    pub fn snapshot_delta_values(&mut self, schema: &crate::_internal::state::StateSchema) {
+        let delta_channels = schema.delta_channels();
+        if delta_channels.is_empty() {
+            return;
+        }
+        let full = self.materialized_values();
+        let mut shadow = Map::new();
+        for (name, _) in &delta_channels {
+            let Some(value) = full.get(name) else {
+                continue;
+            };
+            shadow.insert(name.clone(), value.clone());
+            let mut marker = Map::new();
+            marker.insert(DELTA_SNAPSHOT_KEY.to_string(), value.clone());
+            self.values.insert(name.clone(), Value::Object(marker));
+        }
+        let counters_empty = if let Some(counters) = self
+            .metadata
+            .get_mut("counters_since_delta_snapshot")
+            .and_then(Value::as_object_mut)
+        {
+            for (name, _) in &delta_channels {
+                counters.remove(name);
+            }
+            counters.is_empty()
+        } else {
+            false
+        };
+        if counters_empty {
+            self.metadata.remove("counters_since_delta_snapshot");
+        }
+    }
+}
+
 impl Checkpoint {
     /// Create a checkpoint.
     pub fn new(
@@ -124,6 +197,7 @@ impl Checkpoint {
             thread_id: thread_id.into(),
             step,
             values,
+            delta_writes: Map::new(),
             next: Vec::new(),
             deferred_routes: Vec::new(),
             resume_tasks: Vec::new(),

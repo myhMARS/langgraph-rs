@@ -586,7 +586,7 @@ fn node_from_task_path(path: &str) -> String {
 }
 
 /// Bytes of a `writes.value` cell, which may be stored as a blob or text.
-fn blob_bytes(value: &rusqlite::types::Value) -> Option<Vec<u8>> {
+pub(crate) fn blob_bytes(value: &rusqlite::types::Value) -> Option<Vec<u8>> {
     match value {
         rusqlite::types::Value::Blob(bytes) => Some(bytes.clone()),
         rusqlite::types::Value::Text(text) => Some(text.clone().into_bytes()),

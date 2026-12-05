@@ -72,7 +72,7 @@ impl<S: State> StateSnapshot<S> {
         if checkpoint.pending_writes.is_empty() {
             return Self::from_checkpoint(checkpoint);
         }
-        let mut values = checkpoint.values.clone();
+        let mut values = checkpoint.materialized_values();
         let mut regular = Vec::new();
         let mut task_results: std::collections::HashMap<String, Map<String, Value>> =
             std::collections::HashMap::new();
@@ -108,49 +108,6 @@ impl<S: State> StateSnapshot<S> {
         Ok(snapshot)
     }
 
-    /// Borrowed variant of [`StateSnapshot::from_checkpoint_live`].
-    pub(crate) fn from_checkpoint_live_borrowed(
-        checkpoint: &Checkpoint,
-        schema: &crate::_internal::state::StateSchema,
-    ) -> Result<Self> {
-        if checkpoint.pending_writes.is_empty() {
-            return Self::from_checkpoint_borrowed(checkpoint);
-        }
-        let mut values = checkpoint.values.clone();
-        let mut regular = Vec::new();
-        let mut task_results: std::collections::HashMap<String, Map<String, Value>> =
-            std::collections::HashMap::new();
-        for write in &checkpoint.pending_writes {
-            if schema.is_finish_value(&write.channel) {
-                continue;
-            }
-            task_results
-                .entry(write.task_id.clone())
-                .or_default()
-                .insert(write.channel.clone(), write.value.clone());
-            if write.replace {
-                values.insert(write.channel.clone(), write.value.clone());
-            } else {
-                regular.push(crate::_internal::state::ChannelUpdate {
-                    channel: write.channel.clone(),
-                    value: write.value.clone(),
-                    node: write.node.clone(),
-                });
-            }
-        }
-        crate::_internal::state::apply_updates(schema, &mut values, regular)?;
-        let values = crate::_internal::state::values_to_state_owned::<S>(values)?;
-        let mut snapshot = Self::from_parts(checkpoint, values)?;
-        for task in &mut snapshot.tasks {
-            if task.result.is_none() {
-                if let Some(writes) = task_results.remove(&task.id) {
-                    task.result = Some(Value::Object(writes));
-                }
-            }
-        }
-        Ok(snapshot)
-    }
-
     /// Build a snapshot from a checkpoint that must stay usable afterwards.
     ///
     /// Only the values map is copied; the remaining fields are borrowed, so this is much
@@ -159,14 +116,14 @@ impl<S: State> StateSnapshot<S> {
     where
         S: serde::de::DeserializeOwned + Default + serde::Serialize + 'static,
     {
-        let values = crate::_internal::state::values_to_state::<S>(&checkpoint.values)?;
+        let values =
+            crate::_internal::state::values_to_state::<S>(&checkpoint.materialized_values())?;
         Self::from_parts(checkpoint, values)
     }
 
-    pub(crate) fn from_checkpoint(mut checkpoint: Checkpoint) -> Result<Self> {
-        let values = crate::_internal::state::values_to_state_owned::<S>(std::mem::take(
-            &mut checkpoint.values,
-        ))?;
+    pub(crate) fn from_checkpoint(checkpoint: Checkpoint) -> Result<Self> {
+        let values =
+            crate::_internal::state::values_to_state_owned::<S>(checkpoint.materialized_values())?;
         Self::from_parts(&checkpoint, values)
     }
 
@@ -265,7 +222,11 @@ impl<S: State> StateSnapshot<S> {
                 .cloned()
                 .collect(),
             parent_checkpoint_id: checkpoint.parent_id.clone(),
-            metadata: checkpoint.metadata.clone(),
+            metadata: {
+                let mut metadata = checkpoint.metadata.clone();
+                metadata.remove(crate::checkpoint::DELTA_SHADOW_KEY);
+                metadata
+            },
             checkpoint_ns: checkpoint.namespace.clone(),
             config,
             parent_config,

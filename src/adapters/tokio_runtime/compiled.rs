@@ -417,7 +417,7 @@ impl<S: State> AsyncCompiledGraph<S> {
                     }
                 };
                 checkpoint
-                    .map(|checkpoint| checkpoint.values)
+                    .map(|checkpoint| checkpoint.materialized_values())
                     .unwrap_or_default()
             }
             None => Map::new(),

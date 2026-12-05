@@ -14,6 +14,26 @@ use crate::graph::metadata_matches;
 use crate::pregel::scheduling::{collect_next_nodes, dedupe, send_task};
 
 impl<S: State> AsyncCompiledGraph<S> {
+    fn reconstruct_delta_checkpoint_sync(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        checkpoint: &mut Checkpoint,
+    ) -> Result<()> {
+        let history = self.saver_history_in_sync(thread_id, namespace)?;
+        crate::pregel::checkpointing::reconstruct_delta_values(&self.schema, &history, checkpoint)
+    }
+
+    async fn reconstruct_delta_checkpoint_async(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        checkpoint: &mut Checkpoint,
+    ) -> Result<()> {
+        let history = self.saver_history_in(thread_id, namespace).await?;
+        crate::pregel::checkpointing::reconstruct_delta_values(&self.schema, &history, checkpoint)
+    }
+
     pub fn get_state(&self, thread_id: &str) -> Result<Option<StateSnapshot<S>>> {
         self.get_state_in(thread_id, "")
     }
@@ -26,8 +46,9 @@ impl<S: State> AsyncCompiledGraph<S> {
     ) -> Result<Option<StateSnapshot<S>>> {
         match futures::executor::block_on(self.saver_latest_in_shared(thread_id, namespace))? {
             Some(checkpoint) => {
-                let mut snapshot =
-                    StateSnapshot::from_checkpoint_live_borrowed(&checkpoint, &self.schema)?;
+                let mut checkpoint = (*checkpoint).clone();
+                self.reconstruct_delta_checkpoint_sync(thread_id, namespace, &mut checkpoint)?;
+                let mut snapshot = StateSnapshot::from_checkpoint_live(checkpoint, &self.schema)?;
                 snapshot.step = snapshot.step.saturating_sub(1);
                 Ok(Some(snapshot))
             }
@@ -51,11 +72,12 @@ impl<S: State> AsyncCompiledGraph<S> {
         _namespace: &str,
         checkpoint_id: &str,
     ) -> Result<Option<StateSnapshot<S>>> {
-        let Some(checkpoint) =
+        let Some(mut checkpoint) =
             futures::executor::block_on(self.saver_get(thread_id, checkpoint_id))?
         else {
             return Ok(None);
         };
+        self.reconstruct_delta_checkpoint_sync(thread_id, _namespace, &mut checkpoint)?;
         let mut snapshot = StateSnapshot::from_checkpoint(checkpoint)?;
         snapshot.step = snapshot.step.saturating_sub(1);
         Ok(Some(snapshot))
@@ -157,6 +179,11 @@ impl<S: State> AsyncCompiledGraph<S> {
         before: Option<&str>,
         limit: Option<usize>,
     ) -> Result<Vec<StateSnapshot<S>>> {
+        let full_history =
+            futures::executor::block_on(self.saver_history_in_shared(thread_id, namespace))?
+                .into_iter()
+                .map(|checkpoint| (*checkpoint).clone())
+                .collect::<Vec<_>>();
         let mut checkpoints =
             futures::executor::block_on(self.saver_history_in_shared(thread_id, namespace))?;
         if let Some(before) = before {
@@ -176,6 +203,13 @@ impl<S: State> AsyncCompiledGraph<S> {
         checkpoints
             .into_iter()
             .map(|checkpoint| {
+                let mut checkpoint = (*checkpoint).clone();
+                crate::pregel::checkpointing::reconstruct_delta_values(
+                    &self.schema,
+                    &full_history,
+                    &mut checkpoint,
+                )?;
+                let checkpoint = std::sync::Arc::new(checkpoint);
                 let mut snapshot = StateSnapshot::from_checkpoint_borrowed(&checkpoint)?;
                 snapshot.step = snapshot.step.saturating_sub(1);
                 Ok(snapshot)
@@ -194,6 +228,10 @@ impl<S: State> AsyncCompiledGraph<S> {
     ) -> Result<Vec<std::sync::Arc<Checkpoint>>> {
         let mut handles =
             futures::executor::block_on(self.saver_history_in_shared(thread_id, namespace))?;
+        let full_history = handles
+            .iter()
+            .map(|checkpoint| (**checkpoint).clone())
+            .collect::<Vec<_>>();
         if let Some(before) = before {
             match handles.iter().position(|handle| handle.id == before) {
                 Some(index) => {
@@ -205,7 +243,17 @@ impl<S: State> AsyncCompiledGraph<S> {
         if let Some(limit) = limit {
             handles.truncate(limit);
         }
-        Ok(handles)
+        let mut rebuilt = Vec::with_capacity(handles.len());
+        for handle in handles {
+            let mut checkpoint = (*handle).clone();
+            crate::pregel::checkpointing::reconstruct_delta_values(
+                &self.schema,
+                &full_history,
+                &mut checkpoint,
+            )?;
+            rebuilt.push(std::sync::Arc::new(checkpoint));
+        }
+        Ok(rebuilt)
     }
 
     /// Build one snapshot from a history handle (step reported one lower, like `get_state`).
@@ -321,13 +369,15 @@ impl<S: State> AsyncCompiledGraph<S> {
         I: IntoIterator<Item = (K, Value)>,
         K: Into<String>,
     {
-        let checkpoint = self
+        let mut checkpoint = self
             .saver_latest_in(thread_id, namespace)
             .await?
             .ok_or_else(|| {
                 Error::Checkpoint(format!("no checkpoint found for thread `{thread_id}`"))
             })?;
-        let mut values = checkpoint.values.clone();
+        self.reconstruct_delta_checkpoint_async(thread_id, namespace, &mut checkpoint)
+            .await?;
+        let mut values = checkpoint.materialized_values();
         // Match the sync runtime and `get_state`: pending sibling writes are part of the
         // visible state, so they must survive an update.
         crate::pregel::apply_pending_writes(&self.schema, &mut values, &checkpoint.pending_writes)?;
@@ -410,6 +460,7 @@ impl<S: State> AsyncCompiledGraph<S> {
             thread_id: thread_id.to_string(),
             step,
             values,
+            delta_writes: Map::new(),
             next,
             deferred_routes: Vec::new(),
             resume_tasks: Vec::new(),

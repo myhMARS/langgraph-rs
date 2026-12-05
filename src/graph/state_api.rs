@@ -62,8 +62,9 @@ impl<S: State> CompiledGraph<S> {
             .ok_or(Error::MissingCheckpointer("get_state"))?;
         match checkpointer.latest_in_shared(thread_id, namespace)? {
             Some(checkpoint) => {
-                let mut snapshot =
-                    StateSnapshot::from_checkpoint_live_borrowed(&checkpoint, &self.schema)?;
+                let mut checkpoint = (*checkpoint).clone();
+                self.reconstruct_delta_checkpoint(thread_id, namespace, &mut checkpoint)?;
+                let mut snapshot = StateSnapshot::from_checkpoint_live(checkpoint, &self.schema)?;
                 snapshot.step = snapshot.step.saturating_sub(1);
                 Ok(Some(snapshot))
             }
@@ -90,9 +91,10 @@ impl<S: State> CompiledGraph<S> {
         let checkpointer = self
             .checkpointer()
             .ok_or(Error::MissingCheckpointer("get_state_at"))?;
-        let Some(checkpoint) = checkpointer.get(thread_id, checkpoint_id)? else {
+        let Some(mut checkpoint) = checkpointer.get(thread_id, checkpoint_id)? else {
             return Ok(None);
         };
+        self.reconstruct_delta_checkpoint(thread_id, namespace, &mut checkpoint)?;
         let mut snapshot = StateSnapshot::from_checkpoint(checkpoint)?;
         snapshot.step = snapshot.step.saturating_sub(1);
         // `PregelTask.result` lives in the row written after this one; addressed reads need that
@@ -107,6 +109,20 @@ impl<S: State> CompiledGraph<S> {
             }
         }
         Ok(Some(snapshot))
+    }
+
+    /// Rebuild delta channels of one checkpoint from its thread history.
+    pub(crate) fn reconstruct_delta_checkpoint(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        checkpoint: &mut Checkpoint,
+    ) -> Result<()> {
+        let Some(checkpointer) = self.checkpointer() else {
+            return Ok(());
+        };
+        let history = checkpointer.history_in(thread_id, namespace)?;
+        crate::pregel::checkpointing::reconstruct_delta_values(&self.schema, &history, checkpoint)
     }
 
     /// The checkpoint written immediately after `checkpoint_id` (its "child" in history order).
@@ -157,7 +173,8 @@ impl<S: State> CompiledGraph<S> {
         }
         let mut states = Vec::new();
         for namespace in namespaces {
-            if let Some(checkpoint) = checkpointer.latest_in(thread_id, &namespace)? {
+            if let Some(mut checkpoint) = checkpointer.latest_in(thread_id, &namespace)? {
+                self.reconstruct_delta_checkpoint(thread_id, &namespace, &mut checkpoint)?;
                 // Child snapshots are live in LangGraph: pending sibling writes are applied.
                 let mut snapshot = StateSnapshot::from_checkpoint_live(checkpoint, &self.schema)?;
                 snapshot.step = snapshot.step.saturating_sub(1);
@@ -267,13 +284,25 @@ impl<S: State> CompiledGraph<S> {
         let checkpointer = self
             .checkpointer()
             .ok_or(Error::MissingCheckpointer("get_state_history"))?;
+        let full_history: Vec<Checkpoint> = checkpointer
+            .history_in_shared(thread_id, namespace)?
+            .into_iter()
+            .map(|checkpoint| (*checkpoint).clone())
+            .collect();
         let checkpoints =
             checkpointer.history_page_in_shared(thread_id, namespace, before, limit)?;
         // A row's tasks ran in the step recorded by the row written *after* it, so each snapshot
         // borrows its child's per-task writes for `PregelTask.result`.
         let mut snapshots: Vec<StateSnapshot<S>> = Vec::with_capacity(checkpoints.len());
         for (index, checkpoint) in checkpoints.iter().enumerate() {
-            let mut snapshot = StateSnapshot::from_checkpoint_borrowed(checkpoint)?;
+            let mut checkpoint = (**checkpoint).clone();
+            crate::pregel::checkpointing::reconstruct_delta_values(
+                &self.schema,
+                &full_history,
+                &mut checkpoint,
+            )?;
+            let checkpoint = std::sync::Arc::new(checkpoint);
+            let mut snapshot = StateSnapshot::from_checkpoint_borrowed(&checkpoint)?;
             snapshot.step = snapshot.step.saturating_sub(1);
             if let Some(previous) = index.checked_sub(1) {
                 let child = &checkpoints[previous];
@@ -303,7 +332,24 @@ impl<S: State> CompiledGraph<S> {
         let checkpointer = self
             .checkpointer()
             .ok_or(Error::MissingCheckpointer("get_state_history"))?;
-        checkpointer.history_page_in_shared(thread_id, namespace, before, limit)
+        let full_history: Vec<Checkpoint> = checkpointer
+            .history_in_shared(thread_id, namespace)?
+            .into_iter()
+            .map(|checkpoint| (*checkpoint).clone())
+            .collect();
+        let checkpoints =
+            checkpointer.history_page_in_shared(thread_id, namespace, before, limit)?;
+        let mut handles = Vec::with_capacity(checkpoints.len());
+        for checkpoint in checkpoints {
+            let mut checkpoint = (*checkpoint).clone();
+            crate::pregel::checkpointing::reconstruct_delta_values(
+                &self.schema,
+                &full_history,
+                &mut checkpoint,
+            )?;
+            handles.push(std::sync::Arc::new(checkpoint));
+        }
+        Ok(handles)
     }
 
     /// Build one snapshot from a history handle (step is reported one lower, like `get_state`).
@@ -582,8 +628,11 @@ impl<S: State> CompiledGraph<S> {
             return self.update_state_fresh(thread_id, namespace, updates, as_node);
         };
         let checkpoint = checkpoint.as_ref();
+        let mut checkpoint = (*checkpoint).clone();
+        self.reconstruct_delta_checkpoint(thread_id, namespace, &mut checkpoint)?;
+        let checkpoint = &checkpoint;
 
-        let mut values = checkpoint.values.clone();
+        let mut values = checkpoint.materialized_values();
         // `get_state` shows sibling writes from the paused superstep (they live in
         // `pending_writes`), so the update checkpoint must start from the same view.
         crate::pregel::apply_pending_writes(&self.schema, &mut values, &checkpoint.pending_writes)?;
@@ -683,11 +732,12 @@ impl<S: State> CompiledGraph<S> {
         let id = new_checkpoint_id(thread_id, step);
         let mut next = next;
         crate::pregel::scheduling::assign_v4_ids(&mut next, Some(&id), namespace, step);
-        let updated = Checkpoint {
+        let mut updated = Checkpoint {
             id,
             thread_id: thread_id.to_string(),
             step,
             values,
+            delta_writes: Map::new(),
             next,
             deferred_routes: Vec::new(),
             resume_tasks: Vec::new(),
@@ -717,6 +767,7 @@ impl<S: State> CompiledGraph<S> {
         let mut snapshot = StateSnapshot::from_parts(&updated, state)?;
         // Readers report `checkpoint.step - 1`; keep this snapshot consistent with them.
         snapshot.step = snapshot.step.saturating_sub(1);
+        updated.snapshot_delta_values(&self.schema);
         checkpointer.put(updated)?;
         Ok(snapshot)
     }
@@ -814,11 +865,12 @@ impl<S: State> CompiledGraph<S> {
             versions_for(None, &values, step, &[], &std::collections::HashMap::new());
         let id = new_checkpoint_id(thread_id, step);
         crate::pregel::scheduling::assign_v4_ids(&mut next, Some(&id), namespace, step);
-        let updated = Checkpoint {
+        let mut updated = Checkpoint {
             id,
             thread_id: thread_id.to_string(),
             step,
             values,
+            delta_writes: Map::new(),
             next,
             deferred_routes: Vec::new(),
             resume_tasks: Vec::new(),
@@ -841,6 +893,7 @@ impl<S: State> CompiledGraph<S> {
         };
         let mut snapshot = StateSnapshot::from_parts(&updated, state)?;
         snapshot.step = snapshot.step.saturating_sub(1);
+        updated.snapshot_delta_values(&self.schema);
         checkpointer.put(updated)?;
         Ok(snapshot)
     }
@@ -877,8 +930,11 @@ impl<S: State> CompiledGraph<S> {
                 Error::Checkpoint(format!("no checkpoint found for thread `{thread_id}`"))
             })?;
         let checkpoint = checkpoint.as_ref();
+        let mut checkpoint = (*checkpoint).clone();
+        self.reconstruct_delta_checkpoint(thread_id, namespace, &mut checkpoint)?;
+        let checkpoint = &checkpoint;
 
-        let mut values = checkpoint.values.clone();
+        let mut values = checkpoint.materialized_values();
         crate::pregel::apply_pending_writes(&self.schema, &mut values, &checkpoint.pending_writes)?;
         let mut attributed: Vec<(String, String, Value)> = Vec::new();
         for group in &groups {
@@ -966,11 +1022,12 @@ impl<S: State> CompiledGraph<S> {
         );
         let id = new_checkpoint_id(thread_id, step);
         crate::pregel::scheduling::assign_v4_ids(&mut next, Some(&id), namespace, step);
-        let updated = Checkpoint {
+        let mut updated = Checkpoint {
             id,
             thread_id: thread_id.to_string(),
             step,
             values,
+            delta_writes: Map::new(),
             next,
             deferred_routes: Vec::new(),
             resume_tasks: Vec::new(),
@@ -994,6 +1051,7 @@ impl<S: State> CompiledGraph<S> {
         let mut snapshot = StateSnapshot::from_parts(&updated, state)?;
         snapshot.step = snapshot.step.saturating_sub(1);
         self.annotate_namespace_config(thread_id, namespace, &mut snapshot);
+        updated.snapshot_delta_values(&self.schema);
         checkpointer.put(updated)?;
         Ok(snapshot)
     }

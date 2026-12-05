@@ -244,6 +244,7 @@ fn checkpoint_from_py(
                     .collect()
             })
             .unwrap_or_default(),
+        delta_writes: to_map("delta_writes")?,
         next: queue("next")?,
         deferred_routes: queue("deferred_routes")?,
         resume_tasks: queue("resume_tasks")?,
@@ -454,6 +455,24 @@ fn checkpoint_from_langgraph_tuple(
     let mut checkpoint = Checkpoint::new(checkpoint_id, thread.to_string(), step, values);
     checkpoint.parent_id = parent_id;
     checkpoint.metadata = metadata.as_object().cloned().unwrap_or_default();
+    // LangGraph checkpoints keep delta writes in the saver's pending-write rows, not in
+    // `channel_values`; mirror them into the same sidecar our own writer uses.
+    for write in &pending_writes {
+        let Some(object) = write.as_object() else {
+            continue;
+        };
+        let Some(channel) = object.get("channel").and_then(Value::as_str) else {
+            continue;
+        };
+        let value = object.get("value").cloned().unwrap_or(Value::Null);
+        checkpoint
+            .delta_writes
+            .entry(channel.to_string())
+            .or_insert_with(|| Value::Array(Vec::new()))
+            .as_array_mut()
+            .expect("delta write entry is an array")
+            .push(value);
+    }
     checkpoint.channel_versions = payload
         .get("channel_versions")
         .and_then(Value::as_object)
@@ -655,6 +674,26 @@ impl Checkpointer for PySaver {
                 .map_err(|error| saver_error(py, "put", error))?;
             for write in &checkpoint.pending_writes {
                 self.put_write(py, &checkpoint, write)?;
+            }
+            // Delta writes live in the saver's write rows so LangGraph can replay them from
+            // `channel_values` omissions.
+            for (channel, values) in &checkpoint.delta_writes {
+                let Some(values) = values.as_array() else {
+                    continue;
+                };
+                for value in values {
+                    self.put_write(
+                        py,
+                        &checkpoint,
+                        &PendingWrite {
+                            task_id: format!("delta-{channel}"),
+                            node: channel.clone(),
+                            channel: channel.clone(),
+                            value: value.clone(),
+                            replace: false,
+                        },
+                    )?;
+                }
             }
             // LangGraph derives pending tasks from these writes, so a pause it can resume needs
             // the `__interrupt__` entries keyed by its own task ids.

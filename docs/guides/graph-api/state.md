@@ -42,6 +42,36 @@ Available policies: `last_value`, `any_value`, `ephemeral_value`, `untracked_val
 `last_value_after_finish`, `overwrite`. A plain Python callable is used as a binary reducer
 `(current, incoming) -> merged`.
 
+### DeltaChannel
+
+`DeltaChannel` folds one batch per superstep and only writes a full snapshot every
+`snapshot_frequency` updates:
+
+```python
+import operator
+from typing import Annotated, TypedDict
+import langgraph_rs as lg
+from langgraph_rs.channels import DeltaChannel
+
+class State(TypedDict):
+    items: Annotated[list, DeltaChannel(operator.add, list, snapshot_frequency=2)]
+
+graph = lg.StateGraph(State)
+graph.add_node("add", lambda state: {"items": [1]})
+graph.add_edge(lg.START, "add")
+graph.add_edge("add", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+print(app.invoke({"items": []}, {"configurable": {"thread_id": "t"}}))
+```
+
+The reducer receives `(current, list_of_writes)` once per superstep, not once per node write.
+Between snapshots the checkpoint omits the channel and stores the step's writes in
+`delta_writes`; `get_state` / `get_state_history` replay them from the newest snapshot, and
+`counters_since_delta_snapshot` reports `[updates, supersteps]`. Snapshots use LangGraph's
+`_DeltaSnapshot` msgpack ext type 7, and SQLite/custom savers publish delta writes as write rows,
+so a LangGraph reader can reconstruct the same value. The Python channel object also implements
+`update`, `get`, `is_available`, and `checkpoint()` (returning `MISSING`).
+
 ### How a write is merged
 
 ```python

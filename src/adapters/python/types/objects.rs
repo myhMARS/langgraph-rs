@@ -53,7 +53,10 @@ fn checkpoint_tuple_to_py(
     )?;
     body.set_item(
         "channel_values",
-        value_to_py(py, &serde_json::Value::Object(checkpoint.values.clone()))?,
+        value_to_py(
+            py,
+            &serde_json::Value::Object(checkpoint.materialized_values()),
+        )?,
     )?;
     body.set_item(
         "channel_versions",

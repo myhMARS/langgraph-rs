@@ -373,7 +373,7 @@ impl Channel {
 ///
 /// Used when a reducer channel has no declared default: LangGraph folds from the annotation's empty
 /// value, and the submitted value's shape is the closest equivalent available here.
-fn empty_like(value: &Value) -> Option<Value> {
+pub(crate) fn empty_like(value: &Value) -> Option<Value> {
     match value {
         Value::Array(_) => Some(Value::Array(Vec::new())),
         // A stash marker (`{"__langgraph_rs_object__": id}`, used for values with no JSON form)

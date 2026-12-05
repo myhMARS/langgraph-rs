@@ -26,6 +26,7 @@ stream needs an explicit callback handler).
 | `apply_updates` cloned the current channel value before every merge | Reducers now borrow the current value |
 | `invoke`/`run` built stream chunks (full values/debug/task/updates/usage payloads) even with a discarding sink | `execute_quiet` skips chunk construction; `stream*` paths keep full emission |
 | Sync subgraph resume used the first resume history value rather than the latest | Uses `current_resume_last()` |
+| DeltaChannel checkpoints stored the full value every step and never replayed writes | Checkpoints now store a snapshot marker or omit the channel, record delta_writes, and rebuild values from the newest snapshot on read |
 
 ## Remaining compatibility gaps (not fixed in this pass)
 
@@ -76,7 +77,6 @@ stream needs an explicit callback handler).
 - `get_state_history` has no metadata filter and a missing `before` id returns full history.
 - Thread prune/copy are partial; `InMemorySaver::put` does not dedupe by id.
 - `add_messages` lacks `REMOVE_ALL_MESSAGES` and differs on remove-then-add ordering.
-- `DeltaChannel` stores but never uses `snapshot_frequency`.
 - Reserved node-output keys (`send`/`__goto__`/`__usage__`) shadow real channels.
 - Missing APIs: `bulk_update_state`, `with_config`, JSON-schema getters, `output_keys`,
   `debug`, tags/metadata, `astream_events`, xray view.
@@ -5257,9 +5257,6 @@ tests in `python/tests/test_state_models.py` and `python/tests/test_regressions.
 
 Two differences were measured and documented rather than fixed:
 
-- `DeltaChannel` stores full values in checkpoints and does not write LangGraph's
-  `counters_since_delta_snapshot` metadata. The visible values and `get_delta_channel_history`
-  reconstruction match; only the internal blob cadence differs.
 - `NamedBarrierValue` / `NamedBarrierValueAfterFinish`: the Python builder still rejects them, and
   the native engine's barrier publishes the seen names (then `true`) instead of LangGraph's
   `get()`-raises-until-complete / `None` contract.
@@ -5367,7 +5364,7 @@ Seventy-nine behavioural gaps were found and fixed:
 | 61 | `update_state` at a nested (2+ level) child namespace | delegation only followed the first namespace segment, so the grandchild node was "not a registered node" | the namespace is walked to the innermost subgraph, and `checkpoint_map` contains root plus every ancestor namespace |
 | 62 | `ToolNode` invalid-argument message | returned the raw Pydantic validation text (`Error: 1 validation error for add …`) | formats LangGraph's `ToolInvocationError` message (`Error invoking tool '<name>' with kwargs {…} with error: <loc>: <msg> … Please fix the error and try again.`), filtering to the model-provided arguments |
 | 63 | `NamedBarrierValue` channels | the Python builder rejected them (`NotImplementedError`) | the shim implements the channel protocol, the adapter maps it to the engine barrier, incomplete barriers are absent from node state, and a completed barrier reads as `None` in results and snapshots (`NamedBarrierValueAfterFinish` still raises) |
-| 64 | `DeltaChannel` checkpoint counters | `counters_since_delta_snapshot` metadata was missing, so history rows differed from LangGraph | the counter is emitted with LangGraph's per-channel `[updates_since_snapshot, supersteps_since_snapshot]` values and omitted on snapshot rows; internal storage still keeps the full value instead of a sentinel blob |
+| 64 | `DeltaChannel` checkpoint counters | `counters_since_delta_snapshot` metadata was missing, so history rows differed from LangGraph | the counter is emitted with LangGraph's per-channel `[updates_since_snapshot, supersteps_since_snapshot]` values and omitted on snapshot rows; storage writes a `_DeltaSnapshot` ext-7 blob or omits the channel, and delta write rows are persisted for replay |
 | 65 | `inspect.signature(app.invoke)` / `stream` / async variants | selected methods exposed `(input, config=None, *, durability=None, **kwargs)` | every LangGraph keyword is listed with the same names, defaults and annotations (`context`, `stream_mode`, `print_mode`, `output_keys`, interrupt hooks, `durability`, `control`, `subgraphs`/`debug`, `version`) |
 | 66 | Reusing a closed `SqliteSaver` | raised `RuntimeError: checkpoint failure: sqlite: database is closed` | raises `sqlite3.ProgrammingError: Cannot operate on a closed database.`, exactly like LangGraph's saver |
 | 67 | `StateGraph` builder introspection (`nodes`, `edges`, `branches`, `channels`, `schemas`, `waiting_edges`, `compiled`) | the builder was a thin native shim and exposed none of these structures | `nodes` holds `StateNodeSpec` records with LangGraph's field list, plain edges and conditional branches are tracked, channels/schemas are built from the declared state, and `compiled` flips after `compile()` |
@@ -5382,7 +5379,7 @@ Seventy-nine behavioural gaps were found and fixed:
 | 76 | Scalar `Send(target, arg)` | only a JSON object was accepted; scalars raised a routing error | any JSON value becomes a task's `raw_input`, is passed to the Python node as-is, appears in task/debug streams, and survives checkpoint/resume |
 | 77 | `InMemoryCache` protocol | only `len` / `clear` were exposed | `get` / `set` / `aget` / `aset` / `clear(namespaces)` are implemented and a Python cache object now drives the engine cache; cached values remain engine `CachedOutput` dicts |
 | 78 | `CompiledStateGraph.attach_node` / `attach_edge` / `attach_branch` | not exposed; the compiled Rust graph was immutable | the facade keeps a compact builder snapshot and recompiles it after each attach, so attached nodes, edges and branches run like LangGraph's |
-| 79 | `DeltaChannel` Python protocol | only the channel spec was exposed; `update` / `get` / `is_available` / `checkpoint` were missing | the shim implements LangGraph's channel protocol (`update`, `get`, `is_available`, `checkpoint` returning `MISSING`, `replay_writes`, `copy`) while the engine keeps its current checkpoint representation |
+| 79 | `DeltaChannel` Python protocol | only the channel spec was exposed; `update` / `get` / `is_available` / `checkpoint` were missing | the shim implements LangGraph's channel protocol (`update`, `get`, `is_available`, `checkpoint` returning `MISSING`, `replay_writes`, `copy`) and the engine persists/replays delta writes |
 
 Measured and documented rather than fixed:
 
@@ -5396,7 +5393,7 @@ Evidence after the changes:
 
 | Check | Result |
 |---|---|
-| Python suite | 853 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
+| Python suite | 854 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
 | Rust tests (`async msgpack sqlite-bundled`) | OK |
 | `cargo clippy --all-targets --features "python postgres redis" -D warnings` | clean |
 | Parity suite vs LangGraph 1.2.25 | 102/102 scenarios equivalent |

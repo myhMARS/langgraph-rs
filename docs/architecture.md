@@ -209,6 +209,17 @@ above LangGraph's `metadata.step`), `values` (all channels as one JSON object), 
 `parent_id` (previous checkpoint, forming the history chain) and `created_at_millis`. A pause
 also carries `deferred_routes` (routing seeds of completed siblings), `resume_tasks` (their `goto`/`Send` targets), `completed_tasks` (what `get_state().tasks` reports) and `goto_sources` (siblings whose static edges must not be re-derived on replay).
 
+`DeltaChannel` values are the exception to `values` being a complete map. A checkpoint that is not
+due for a snapshot omits the channel and records the step's batch in `delta_writes`; a snapshot
+checkpoint stores `{"__langgraph_rs_delta_snapshot__": value}` internally and serializes it as
+LangGraph's `_DeltaSnapshot` MessagePack ext type 7. `counters_since_delta_snapshot`
+records `[updates, supersteps]` until the next snapshot. Readers rebuild the channel from the newest
+snapshot plus the `delta_writes` of every later checkpoint, so `get_state`, `get_state_history`,
+resume and the streamed `values` chunk all see the materialized value. SQLite and custom Python
+savers also publish each delta batch as LangGraph write rows, so a LangGraph reader can replay a
+non-snapshot checkpoint written here. The raw-input checkpoint stores the submitted value directly
+instead of folding it through the reducer.
+
 
 `InMemorySaver` keeps `Mutex<HashMap<thread_id, Vec<Checkpoint>>>` in insertion order: `latest`
 returns the last element, `history` the reversed list (newest first), and a poisoned lock is

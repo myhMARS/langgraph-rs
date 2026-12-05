@@ -2614,3 +2614,84 @@ class DeltaChannelProtocolTest(unittest.TestCase):
         self.assertEqual(channel.get(), [[1, 2]])
         channel.update([[3]])
         self.assertEqual(channel.get(), [[1, 2], [3]])
+
+class DeltaCheckpointReplayTest(unittest.TestCase):
+    """Custom savers carry raw delta blobs; reads replay ancestor writes."""
+
+    def test_custom_saver_replays_delta_history(self) -> None:
+        import operator
+
+        from langgraph_rs.channels import DeltaChannel
+
+        class Saver:
+            def __init__(self):
+                self.rows = []
+
+            def put(self, config, checkpoint, metadata, new_versions):
+                self.rows.append((checkpoint, dict(metadata)))
+                return {
+                    "configurable": {
+                        "thread_id": config["configurable"]["thread_id"],
+                        "checkpoint_ns": "",
+                        "checkpoint_id": checkpoint["id"],
+                    }
+                }
+
+            def put_writes(self, *args, **kwargs):
+                return None
+
+            def get_tuple(self, config):
+                for checkpoint, metadata in reversed(self.rows):
+                    return (
+                        {
+                            "configurable": {
+                                "thread_id": config["configurable"]["thread_id"],
+                                "checkpoint_ns": "",
+                                "checkpoint_id": checkpoint["id"],
+                            }
+                        },
+                        checkpoint,
+                        metadata,
+                        None,
+                    )
+                return None
+
+            def list(self, config, **kwargs):
+                for checkpoint, metadata in reversed(self.rows):
+                    yield (
+                        {
+                            "configurable": {
+                                "thread_id": config["configurable"]["thread_id"],
+                                "checkpoint_ns": "",
+                                "checkpoint_id": checkpoint["id"],
+                            }
+                        },
+                        checkpoint,
+                        metadata,
+                        None,
+                    )
+
+        from typing import Annotated, TypedDict
+
+        class Schema(TypedDict):
+            items: Annotated[list, DeltaChannel(operator.add, list, snapshot_frequency=2)]
+
+        graph = langgraph_rs.StateGraph(Schema)
+        graph.add_node("n", lambda s: {"items": [1]})
+        graph.set_entry_point("n")
+        graph.set_finish_point("n")
+        saver = Saver()
+        app = graph.compile(checkpointer=saver)
+        config = {"configurable": {"thread_id": "delta"}}
+        self.assertEqual(app.invoke({"items": []}, config)["items"], [[], [1]])
+        self.assertEqual(app.get_state(config).values["items"], [[], [1]])
+        self.assertEqual(
+            [snapshot.values["items"] for snapshot in app.get_state_history(config)],
+            [[[], [1]], [[]], []],
+        )
+        # Non-snapshot rows omit the channel; the snapshot row uses a marker.
+        first_values = saver.rows[0][0]["channel_values"]
+        self.assertNotIn("items", first_values)
+        last_values = saver.rows[-1][0]["channel_values"]
+        self.assertIn("items", last_values)
+        self.assertEqual(type(last_values["items"]).__name__, "_DeltaSnapshot")

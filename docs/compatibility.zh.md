@@ -51,7 +51,7 @@ flowchart LR
 | `add_node(trace_policy=...)` | 变换节点自身的 LangSmith 追踪负载（`process_inputs` / `process_outputs`） | 接受但忽略：本扩展没有 LangSmith 导出器 | 仅在配置 LangSmith 追踪时有意义 |
 | `InMemorySaver(serde=...)` / `factory=...` | 自定义序列化器决定检查点字节 | 只接受 `None`；传自定义对象会抛 `NotImplementedError` | 检查点按与 LangGraph 兼容的 msgpack 编码写出，换别的序列化器会让另一侧读不懂 |
 | `AsyncStateGraph.astream` | —（没有这个类） | 本扩展自有的构建器；`astream` 收集块而非逐 superstep 推送，且异步构建器尚未接入节点级 `input_schema` 与托管值 | 需要逐块送达时用 `StateGraph` + `async def` 节点 |
-| `DeltaChannel` 内部检查点存储 | 存增量块，并通过重放祖先写入重建历史 | 归约值与 `counters_since_delta_snapshot` 元数据一致，但每个检查点仍直接存完整值，历史也不通过重放祖先写入重建 | 比对状态值与计数器；内部存储方式不同 |
+
 | `NamedBarrierValueAfterFinish` | 等所有具名写者到齐，且只在图结束时打开 | 已接受；`add_edge([...], target)` 的 deferred join 只运行一次，但通道会在所有写者写完后立即打开，且 `stream_mode="tasks"` 不包含 `join:<sources>:<target>` 触发名 | join 场景请用 deferred 目标；尚未建模精确的“结束时才打开”语义 |
 | `checkpoint.serde.event_hooks` | `register_serde_event_listener` 会收到序列化白名单事件 | 模块可以导入，但不发事件 | 只用于 LangGraph 自己的序列化诊断 |
 

@@ -96,6 +96,7 @@ pub fn checkpoint_to_langgraph(checkpoint: &Checkpoint) -> Value {
             "created_at_millis": checkpoint.created_at_millis,
             "parent_id": checkpoint.parent_id,
             "task_results": checkpoint.task_results,
+            "delta_writes": checkpoint.delta_writes,
         }),
     );
     json!({
@@ -530,6 +531,11 @@ pub fn checkpoint_from_langgraph(value: &Value) -> Result<Checkpoint> {
         thread_id,
         step,
         values,
+        delta_writes: extra
+            .and_then(|extra| extra.get("delta_writes"))
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default(),
         next,
         deferred_routes: Vec::new(),
         resume_tasks: Vec::new(),

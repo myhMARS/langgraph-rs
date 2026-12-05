@@ -149,6 +149,14 @@ writes 保留，路由种子存进 `deferred_routes`，`goto`/`Send` 目标存�
 `interrupted`、`paused_before`、`parent_id`（构成历史链）、`created_at_millis`。暂停时还带
 `deferred_routes`、`resume_tasks`、`completed_tasks`、`goto_sources`。
 
+`DeltaChannel` 是 `values` 完整映射的例外。不到快照步时，检查点省略该通道，把本步的写入批次记录在
+`delta_writes`；快照步存 `{"__langgraph_rs_delta_snapshot__": value}`，序列化时编码成 LangGraph 的
+`_DeltaSnapshot` MessagePack ext 类型 7。`counters_since_delta_snapshot` 记录 `[updates, supersteps]`，直到下一次快照。读取时从最近快照开始，
+重放之后每个检查点的 `delta_writes`，因此 `get_state`、`get_state_history`、resume 和流式 `values`
+都看到物化后的值。SQLite 和 custom Python saver 还会把每个 delta 批次写成 LangGraph 的 write 行，
+所以 LangGraph 读取本引擎写的非快照检查点时也能重放。原始输入检查点直接保存提交的值，不再经过
+reducer。
+
 `InMemorySaver` 用 `Mutex<HashMap<thread, Vec<Checkpoint>>>`，`latest` 取末尾、`history` 反向返回。
 
 ## 中断与恢复流程
