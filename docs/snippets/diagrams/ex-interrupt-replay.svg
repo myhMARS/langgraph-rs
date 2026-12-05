@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The node body runs once before the interrupt and again after the resume, so a side effect before interrupt() happens twice</title>
+  <defs>
+    <marker id="dg-head-rose-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">first pass</text>
+  <text class="dg-label" x="480" y="24" text-anchor="start">after resume</text>
+  <rect class="dg-lane" x="20" y="36" width="420" height="240" rx="12"/>
+  <text class="dg-label" x="36" y="58">the node runs from the top</text>
+  <rect class="dg-card" x="36" y="70" width="200" height="56" rx="10"/>
+  <text class="dg-title" x="50" y="92" text-anchor="start">side effect</text>
+  <text class="dg-sub" x="50" y="109" text-anchor="start">an audit row, a counter</text>
+  <rect class="dg-card dg-card-rose" x="36" y="142" width="220" height="60" rx="10"/>
+  <rect class="dg-rule-rose" x="48" y="142" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="50" y="164" text-anchor="start">interrupt(payload)</text>
+  <text class="dg-sub" x="50" y="181" text-anchor="start">raises the pause</text>
+  <rect class="dg-card dg-card-violet" x="36" y="218" width="220" height="52" rx="10"/>
+  <rect class="dg-rule-violet" x="48" y="218" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="242" text-anchor="start">pause and checkpoint</text>
+  <path class="dg-link dg-link-rose" d="M136 126 L136 142" marker-end="url(#dg-head-rose-s)"/>
+  <path class="dg-link dg-link-violet" d="M146 202 L146 218" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-lane" x="480" y="36" width="460" height="240" rx="12"/>
+  <text class="dg-label" x="496" y="58">the same node, one more time</text>
+  <rect class="dg-card" x="496" y="70" width="200" height="56" rx="10"/>
+  <text class="dg-title" x="510" y="92" text-anchor="start">side effect</text>
+  <text class="dg-sub" x="510" y="109" text-anchor="start">runs a second time</text>
+  <rect class="dg-card dg-card-rose" x="496" y="142" width="260" height="60" rx="10"/>
+  <rect class="dg-rule-rose" x="508" y="142" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="510" y="164" text-anchor="start">interrupt(payload)</text>
+  <text class="dg-sub" x="510" y="181" text-anchor="start">returns the resume value</text>
+  <rect class="dg-card" x="496" y="218" width="230" height="52" rx="10"/>
+  <text class="dg-title" x="510" y="242" text-anchor="start">the node returns its writes</text>
+  <path class="dg-link dg-link-rose" d="M596 126 L596 142" marker-end="url(#dg-head-rose-s)"/>
+  <path class="dg-link dg-link-brand" d="M626 202 L626 218" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M256 244 L448 244 Q460 244 460 232 L460 110 Q460 98 472 98 L496 98" marker-end="url(#dg-head-amber-d)"/>
+  <text class="dg-sub" x="449" y="238" text-anchor="middle">resume</text>
+  <text class="dg-sub" x="20" y="332" text-anchor="start">The replay is what makes a paused run resumable without a second scheduler, and it is why writes before interrupt() must be idempotent.</text>
+  <text class="dg-sub" x="20" y="354" text-anchor="start">A node that must not repeat work keeps the guard above interrupt() or moves the effect after the resume value arrives.</text>
+</svg>

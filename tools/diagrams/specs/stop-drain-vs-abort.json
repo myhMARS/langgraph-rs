@@ -1,0 +1,22 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "Drain and abort differ in what they keep: a drain keeps the super-step that just ran and reports Error::Drained; an abort discards the in-flight super-step and leaves the previous checkpoint",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "two ways to stop" },
+
+    { "type": "lane", "x": 20, "y": 36, "w": 440, "h": 190, "label": "request_drain(reason)" },
+    { "type": "card", "x": 36, "y": 74, "w": 200, "h": 74, "title": "finish the super-step", "sub": "merge and commit its writes", "tone": "teal" },
+    { "type": "arrow", "points": [[236, 111], [272, 111]] },
+    { "type": "card", "x": 272, "y": 74, "w": 172, "h": 74, "title": "Error::Drained", "sub": "GraphDrained in Python", "tone": "rose" },
+    { "type": "card", "x": 36, "y": 160, "w": 408, "h": 52, "title": "next points at the step that never started", "sub": "a later run continues from there", "tone": "violet", "accent": false },
+
+    { "type": "lane", "x": 500, "y": 36, "w": 440, "h": 190, "label": "abort()" },
+    { "type": "card", "x": 516, "y": 74, "w": 200, "h": 74, "title": "discard the super-step", "sub": "its writes are dropped", "tone": "rose" },
+    { "type": "arrow", "points": [[716, 111], [752, 111]] },
+    { "type": "card", "x": 752, "y": 74, "w": 172, "h": 74, "title": "RuntimeError", "sub": "the run was aborted", "tone": "rose" },
+    { "type": "card", "x": 516, "y": 160, "w": 408, "h": 52, "title": "the thread keeps the previous checkpoint", "sub": "resuming re-runs the discarded step", "tone": "violet", "accent": false },
+
+    { "type": "card", "x": 20, "y": 244, "w": 920, "h": 62, "title": "both stop at the boundary, never inside a node", "sub": "the difference is whether the step that was running is kept", "tone": "amber" }
+  ]
+}

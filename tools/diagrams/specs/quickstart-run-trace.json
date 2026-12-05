@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 300,
+  "title": "The quickstart run: one invocation, three super-steps, each running increment once and routing on the value it wrote",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "one invocation, three super-steps" },
+
+    { "type": "card", "x": 20, "y": 88, "w": 150, "h": 84, "title": "input", "mono": true, "tone": "brand",
+      "sub": "{value: 0}" },
+    { "type": "arrow", "points": [[170, 130], [206, 130]], "tone": "brand" },
+
+    { "type": "badge", "x": 226, "y": 72, "text": "1" },
+    { "type": "card", "x": 208, "y": 88, "w": 216, "h": 84, "title": "increment", "mono": true, "tone": "teal",
+      "lines": [["value", "0 → 1"], ["router", "value < 3"]] },
+    { "type": "arrow", "points": [[424, 130], [454, 130]], "tone": "teal" },
+
+    { "type": "badge", "x": 474, "y": 72, "text": "2" },
+    { "type": "card", "x": 456, "y": 88, "w": 216, "h": 84, "title": "increment", "mono": true, "tone": "teal",
+      "lines": [["value", "1 → 2"], ["router", "value < 3"]] },
+    { "type": "arrow", "points": [[672, 130], [702, 130]], "tone": "teal" },
+
+    { "type": "badge", "x": 722, "y": 72, "text": "3" },
+    { "type": "card", "x": 704, "y": 88, "w": 216, "h": 84, "title": "increment", "mono": true, "tone": "teal",
+      "lines": [["value", "2 → 3"], ["router", "value == 3 → END"]] },
+
+    { "type": "lane", "x": 20, "y": 210, "w": 920, "h": 72, "label": "the third pass routes to END, no task is scheduled, and the run returns" },
+    { "type": "label", "x": 36, "y": 258, "text": "invoke returns the merged channels: {value: 3}", "kind": "sub" }
+  ]
+}

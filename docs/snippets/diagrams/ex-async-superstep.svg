@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Async nodes are awaited by the Tokio runtime; the Python binding reaches it through one bridge per run, and the super-step merges both writes once</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card" x="20" y="60" width="200" height="72" rx="10"/>
+  <text class="dg-title" x="34" y="82" text-anchor="start">asyncio</text>
+  <text class="dg-sub" x="34" y="99" text-anchor="start">the caller's event loop</text>
+  <rect class="dg-card dg-card-amber" x="250" y="60" width="200" height="72" rx="10"/>
+  <rect class="dg-rule-amber" x="262" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="82" text-anchor="start">future_into_py</text>
+  <text class="dg-sub" x="264" y="99" text-anchor="start">one wake-up per call</text>
+  <path class="dg-link dg-link-brand" d="M220 96 L250 96" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M450 96 L480 110" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-lane" x="480" y="36" width="460" height="220" rx="12"/>
+  <text class="dg-label" x="496" y="58">Tokio: one super-step</text>
+  <rect class="dg-card dg-card-teal" x="496" y="76" width="200" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="508" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="510" y="98" text-anchor="start">retrieve</text>
+  <text class="dg-sub" x="510" y="115" text-anchor="start">await sleep(0)</text>
+  <rect class="dg-card dg-card-teal" x="716" y="76" width="208" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="728" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="730" y="98" text-anchor="start">generate</text>
+  <text class="dg-sub" x="730" y="115" text-anchor="start">await sleep(0)</text>
+  <text class="dg-sub" x="496" y="176" text-anchor="start">both nodes are awaited concurrently</text>
+  <text class="dg-sub" x="496" y="200" text-anchor="start">each node returns writes, not a new state</text>
+  <text class="dg-sub" x="496" y="224" text-anchor="start">a node receives the state by value and a context</text>
+  <rect class="dg-lane" x="20" y="290" width="920" height="70" rx="12"/>
+  <text class="dg-label" x="36" y="312">the super-step merges both writes once</text>
+  <text class="dg-sub" x="40" y="340" text-anchor="start">The graph shape is the sync shape; the executor and the node signature are what change.</text>
+</svg>

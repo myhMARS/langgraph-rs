@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "A store is a tree of namespaces; a key is a namespace tuple plus a name, and search walks a prefix",
+  "elements": [
+    { "type": "card", "x": 20, "y": 116, "w": 170, "h": 90, "title": "store", "sub": "namespace + key", "tone": "teal" },
+
+    { "type": "card", "x": 240, "y": 40, "w": 250, "h": 104, "title": "('users','ada')", "mono": true, "tone": "brand",
+      "lines": [["preferences", "language, tone"], ["history", "recent facts"]] },
+    { "type": "card", "x": 240, "y": 176, "w": 250, "h": 104, "title": "('docs','42')", "mono": true, "tone": "brand",
+      "lines": [["summary", "short text"], ["chunks", "asset ids"]] },
+
+    { "type": "card", "x": 560, "y": 88, "w": 210, "h": 110, "title": "search(('users',))", "mono": true, "tone": "amber",
+      "sub": "walks the prefix subtree\nfilter, limit, offset" },
+
+    { "type": "arrow", "points": [[190, 148], [215, 148], [215, 92], [240, 92]], "tone": "teal" },
+    { "type": "arrow", "points": [[190, 176], [215, 176], [215, 228], [240, 228]], "tone": "teal" },
+    { "type": "arrow", "points": [[560, 160], [520, 160], [520, 92], [490, 92]], "tone": "amber", "dashed": true, "label": "prefix" },
+
+    { "type": "label", "x": 800, "y": 116, "text": "list_namespaces()", "kind": "mono" },
+    { "type": "label", "x": 800, "y": 138, "text": "enumerates the", "kind": "sub" },
+    { "type": "label", "x": 800, "y": 158, "text": "namespaces themselves", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 306, "text": "Keys are unique inside a namespace; a wider prefix returns more of the tree, never a different key.", "kind": "sub" }
+  ]
+}

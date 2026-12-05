@@ -118,12 +118,12 @@ jobs:
         run: python3 python/check_docs_links.py
       - name: Check the workflow files
         run: python3 python/check_workflows.py
-      # Rendering needs `mermaid-cli`, which downloads a headless Chromium on first use. The step is
-      # not blocking yet: a runner without that download would fail for reasons unrelated to the
-      # pages. Locally the same check runs before committing.
-      - name: Render the documentation diagrams
-        continue-on-error: true
+      - name: Check the documentation diagrams
         run: python3 python/check_docs_diagrams.py
+      - name: Check the documentation footers follow the sidebar
+        run: python3 tools/docs/sync_footers.py --check
+      - name: Check the landing page map follows the sidebar
+        run: python3 tools/docs/render_doc_map.py --check
       - name: Check the LangGraph chapter coverage
         run: python3 python/check_docs_coverage.py
       - name: Check the type stub is current

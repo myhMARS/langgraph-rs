@@ -1,0 +1,30 @@
+{
+  "width": 960,
+  "height": 300,
+  "title": "One invocation seeds the channels from the input, then repeats a super-step until no task remains",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one invocation" },
+
+    { "type": "card", "x": 20, "y": 104, "w": 104, "h": 76, "title": "input", "sub": "the call arguments", "tone": "neutral", "accent": false },
+    { "type": "arrow", "points": [[124, 142], [146, 142]] },
+
+    { "type": "card", "x": 148, "y": 104, "w": 120, "h": 76, "title": "seed", "sub": "folds the input through the reducers", "tone": "brand" },
+    { "type": "arrow", "points": [[268, 142], [292, 142]], "tone": "brand" },
+
+    { "type": "lane", "x": 294, "y": 46, "w": 340, "h": 214, "label": "one super-step, repeated" },
+    { "type": "card", "x": 312, "y": 74, "w": 172, "h": 66, "title": "run scheduled nodes", "sub": "each task calls its node", "tone": "teal" },
+    { "type": "arrow", "points": [[398, 140], [398, 166]], "tone": "teal" },
+    { "type": "card", "x": 312, "y": 168, "w": 172, "h": 66, "title": "merge writes", "sub": "through the channel reducers", "tone": "brand" },
+
+    { "type": "arrow", "points": [[484, 201], [548, 201], [548, 152], [616, 152]], "tone": "brand" },
+    { "type": "label", "x": 516, "y": 226, "text": "step N+1 starts here", "anchor": "middle", "kind": "sub" },
+
+    { "type": "card", "x": 618, "y": 112, "w": 142, "h": 80, "title": "route", "sub": "the edges of the nodes that ran", "tone": "amber" },
+
+    { "type": "arrow", "points": [[760, 130], [792, 130], [792, 80], [808, 80]], "tone": "teal" },
+    { "type": "card", "x": 810, "y": 46, "w": 130, "h": 68, "title": "final state", "sub": "no task left", "tone": "neutral", "accent": false },
+
+    { "type": "arrow", "points": [[760, 174], [792, 174], [792, 216], [808, 216]], "tone": "amber" },
+    { "type": "card", "x": 810, "y": 182, "w": 130, "h": 68, "title": "step N+1", "sub": "the loop runs again", "tone": "amber" }
+  ]
+}

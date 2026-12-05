@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>A compiled graph is read once into a structure description, and three renderers turn it into Mermaid text, a DOT document or PNG bytes</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">read the graph, never run it</text>
+  <rect class="dg-card dg-card-brand" x="20" y="140" width="170" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="140" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="162" text-anchor="start">compiled graph</text>
+  <text class="dg-sub" x="34" y="179" text-anchor="start">nodes, edges, routing</text>
+  <text class="dg-sub" x="34" y="193" text-anchor="start">declarations, hooks</text>
+  <rect class="dg-card dg-card-teal" x="250" y="56" width="190" height="66" rx="10"/>
+  <rect class="dg-rule-teal" x="262" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="80" text-anchor="start">to_mermaid()</text>
+  <rect class="dg-card dg-card-teal" x="250" y="152" width="190" height="66" rx="10"/>
+  <rect class="dg-rule-teal" x="262" y="152" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="176" text-anchor="start">draw_dot()</text>
+  <rect class="dg-card dg-card-teal" x="250" y="248" width="190" height="66" rx="10"/>
+  <rect class="dg-rule-teal" x="262" y="248" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="272" text-anchor="start">draw_png()</text>
+  <path class="dg-link dg-link-brand" d="M190 185 L208 185 Q220 185 220 173 L220 101 Q220 89 232 89 L250 89" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M190 185 L250 185" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M190 185 L208 185 Q220 185 220 197 L220 269 Q220 281 232 281 L250 281" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card" x="500" y="56" width="180" height="66" rx="10"/>
+  <text class="dg-title" x="514" y="80" text-anchor="start">Mermaid text</text>
+  <rect class="dg-card" x="500" y="152" width="180" height="66" rx="10"/>
+  <text class="dg-title" x="514" y="176" text-anchor="start">DOT document</text>
+  <rect class="dg-card" x="500" y="248" width="180" height="66" rx="10"/>
+  <text class="dg-title" x="514" y="272" text-anchor="start">PNG bytes</text>
+  <path class="dg-link dg-link-teal" d="M440 89 L500 89" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M440 185 L500 185" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M440 281 L500 281" marker-end="url(#dg-head-teal-s)"/>
+  <text class="dg-sub" x="710" y="84" text-anchor="start">paste into a review, a page</text>
+  <text class="dg-sub" x="710" y="104" text-anchor="start">or a Mermaid viewer</text>
+  <text class="dg-sub" x="710" y="180" text-anchor="start">render anywhere Graphviz</text>
+  <text class="dg-sub" x="710" y="200" text-anchor="start">runs, or diff the text</text>
+  <text class="dg-sub" x="710" y="276" text-anchor="start">an image for a document;</text>
+  <text class="dg-sub" x="710" y="296" text-anchor="start">needs dot on PATH</text>
+  <text class="dg-sub" x="20" y="340" text-anchor="start">text and DOT need no external program; only the PNG step shells out to Graphviz</text>
+</svg>

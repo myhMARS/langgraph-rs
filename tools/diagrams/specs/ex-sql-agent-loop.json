@@ -1,0 +1,24 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "The query agent loop: the model writes a tool call, run_query reads the in-process tables, and a failed tool becomes a tool message the model can read",
+  "elements": [
+    { "type": "card", "x": 40, "y": 64, "w": 200, "h": 80, "title": "model", "sub": "writes the query", "tone": "teal" },
+    { "type": "card", "x": 310, "y": 70, "w": 190, "h": 68, "title": "tool_calls", "sub": "a conditional edge", "tone": "amber" },
+    { "type": "card", "x": 560, "y": 56, "w": 240, "h": 88, "title": "run_query", "sub": "table and where clause", "tone": "teal" },
+    { "type": "card", "x": 860, "y": 76, "w": 80, "h": 52, "title": "END", "mono": true, "dashed": true, "accent": false },
+
+    { "type": "arrow", "points": [[240, 104], [310, 104]], "tone": "brand" },
+    { "type": "arrow", "points": [[500, 96], [560, 100]], "tone": "amber", "label": "tool call" },
+    { "type": "arrow", "points": [[405, 70], [405, 36], [900, 36], [900, 76]], "tone": "amber", "label": "no tool call" },
+
+    { "type": "arrow", "points": [[680, 144], [680, 190], [140, 190], [140, 144]], "tone": "violet", "label": "tool message" },
+
+    { "type": "card", "x": 560, "y": 230, "w": 260, "h": 90, "title": "handle_tool_errors", "mono": true, "sub": "a failed tool becomes a tool message", "tone": "rose" },
+    { "type": "arrow", "points": [[800, 100], [850, 100], [850, 230], [820, 230]], "tone": "rose", "dashed": true, "label": "raises" },
+
+    { "type": "label", "x": 40, "y": 268, "text": "The tool owns the backend: it is the only function that knows about tables.", "kind": "sub" },
+    { "type": "label", "x": 40, "y": 292, "text": "A tool that raises without the error policy ends the run, because the exception reaches the caller.", "kind": "sub" },
+    { "type": "label", "x": 40, "y": 340, "text": "Without a tool call on the last message the edge ends the run, so the loop is bounded by the model and by the recursion limit.", "kind": "sub" }
+  ]
+}

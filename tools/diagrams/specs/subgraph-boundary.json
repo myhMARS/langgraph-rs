@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 374,
+  "title": "A compiled child graph runs as a node of the parent, under its own checkpoint namespace",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 36, "w": 920, "h": 140, "label": "parent graph — namespace \"\"" },
+    { "type": "card", "x": 40, "y": 76, "w": 170, "h": 84, "title": "prepare", "sub": "parent state", "tone": "teal" },
+    { "type": "card", "x": 250, "y": 76, "w": 190, "h": 84, "title": "research", "sub": "a compiled child graph", "tone": "brand" },
+    { "type": "card", "x": 520, "y": 76, "w": 170, "h": 84, "title": "summarise", "sub": "sees mapped output", "tone": "teal" },
+    { "type": "card", "x": 730, "y": 76, "w": 190, "h": 84, "title": "END", "sub": "the run finishes", "tone": "neutral" },
+
+    { "type": "arrow", "points": [[210, 118], [250, 118]], "tone": "teal" },
+    { "type": "arrow", "points": [[440, 118], [520, 118]], "tone": "violet", "label": "changed channels" },
+    { "type": "arrow", "points": [[690, 118], [730, 118]], "tone": "teal" },
+
+    { "type": "lane", "x": 120, "y": 216, "w": 720, "h": 130, "label": "child graph — namespace research:<task id>" },
+    { "type": "card", "x": 140, "y": 252, "w": 170, "h": 80, "title": "search", "sub": "child state", "tone": "teal" },
+    { "type": "card", "x": 350, "y": 252, "w": 170, "h": 80, "title": "rank", "sub": "own channels", "tone": "teal" },
+    { "type": "card", "x": 560, "y": 252, "w": 170, "h": 80, "title": "END", "sub": "child returns", "tone": "neutral" },
+    { "type": "arrow", "points": [[310, 292], [350, 292]], "tone": "teal" },
+    { "type": "arrow", "points": [[520, 292], [560, 292]], "tone": "teal" },
+
+    { "type": "arrow", "points": [[345, 160], [345, 252]], "tone": "violet", "dashed": true, "label": "input" },
+    { "type": "arrow", "points": [[730, 292], [770, 292], [770, 186], [620, 186], [620, 160]], "tone": "violet", "dashed": true, "label": "output" }
+  ]
+}

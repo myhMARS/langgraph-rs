@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Short-term memory lives in the thread's checkpointer, long-term memory lives in the store that every thread reads</title>
+  <defs>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="36" width="430" height="240" rx="12"/>
+  <text class="dg-label" x="36" y="58">short-term — one thread</text>
+  <rect class="dg-card dg-card-teal" x="40" y="76" width="180" height="70" rx="10"/>
+  <rect class="dg-rule-teal" x="52" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="98" text-anchor="start">invoke 1</text>
+  <text class="dg-sub" x="54" y="115" text-anchor="start">step writes merge</text>
+  <rect class="dg-card dg-card-teal dg-card-dashed" x="40" y="166" width="180" height="70" rx="10"/>
+  <rect class="dg-rule-teal" x="52" y="166" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="188" text-anchor="start">invoke 2</text>
+  <text class="dg-sub" x="54" y="205" text-anchor="start">continues the thread</text>
+  <rect class="dg-card dg-card-violet" x="250" y="76" width="180" height="160" rx="10"/>
+  <rect class="dg-rule-violet" x="262" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="264" y="98" text-anchor="start">checkpointer</text>
+  <text class="dg-sub" x="264" y="115" text-anchor="start">restores the state</text>
+  <text class="dg-sub" x="264" y="129" text-anchor="start">before the next invoke</text>
+  <path class="dg-link dg-link-violet" d="M220 111 L250 111" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M220 201 L227.5 201 Q235 201 235 193.5 L235 167.5 Q235 160 242.5 160 L250 160" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-lane" x="500" y="36" width="440" height="240" rx="12"/>
+  <text class="dg-label" x="516" y="58">long-term — the store</text>
+  <rect class="dg-card dg-card-brand" x="520" y="76" width="190" height="160" rx="10"/>
+  <rect class="dg-rule-brand" x="532" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="534" y="100" text-anchor="start">('users','ada')</text>
+  <text class="dg-mono" x="534" y="120" text-anchor="start">preferences</text>
+  <text class="dg-sub" x="609.25" y="120">language</text>
+  <text class="dg-mono" x="534" y="138" text-anchor="start">facts</text>
+  <text class="dg-sub" x="574.75" y="138">role</text>
+  <rect class="dg-card dg-card-teal" x="730" y="76" width="190" height="70" rx="10"/>
+  <rect class="dg-rule-teal" x="742" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="744" y="98" text-anchor="start">thread t2</text>
+  <text class="dg-sub" x="744" y="115" text-anchor="start">reads the same facts</text>
+  <rect class="dg-card dg-card-teal" x="730" y="166" width="190" height="70" rx="10"/>
+  <rect class="dg-rule-teal" x="742" y="166" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="744" y="188" text-anchor="start">thread t3</text>
+  <text class="dg-sub" x="744" y="205" text-anchor="start">writes an update</text>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M730 111 L710 111" marker-end="url(#dg-head-amber-d)"/>
+  <text class="dg-sub" x="720" y="105" text-anchor="middle">read</text>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M730 201 L710 201" marker-end="url(#dg-head-amber-d)"/>
+  <text class="dg-sub" x="720" y="195" text-anchor="middle">write</text>
+  <text class="dg-sub" x="20" y="306" text-anchor="start">A node reads both in the same super-step: state for the conversation, store for the facts that outlive it.</text>
+  <text class="dg-sub" x="20" y="330" text-anchor="start">prune_thread() trims the chain; delete() removes one store key.</text>
+</svg>

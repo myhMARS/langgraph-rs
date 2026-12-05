@@ -1,0 +1,25 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "Streaming is push-based: stream() collects chunks after the run, stream_with() calls a sink for every chunk",
+  "elements": [
+    { "type": "card", "x": 20, "y": 118, "w": 180, "h": 100, "title": "compiled graph", "sub": "one run", "tone": "brand" },
+
+    { "type": "card", "x": 280, "y": 40, "w": 220, "h": 90, "title": "stream()", "mono": true, "tone": "neutral", "sub": "collects every chunk" },
+    { "type": "card", "x": 580, "y": 40, "w": 200, "h": 90, "title": "Vec<StreamChunk>", "mono": true, "tone": "neutral", "sub": "after the run ends" },
+
+    { "type": "card", "x": 280, "y": 200, "w": 220, "h": 90, "title": "stream_with(sink)", "mono": true, "tone": "teal", "sub": "FnMut(StreamChunk)" },
+    { "type": "card", "x": 580, "y": 200, "w": 200, "h": 90, "title": "consumer", "sub": "called per chunk", "tone": "teal" },
+
+    { "type": "arrow", "points": [[200, 150], [240, 150], [240, 85], [280, 85]] },
+    { "type": "arrow", "points": [[200, 186], [240, 186], [240, 245], [280, 245]], "tone": "teal" },
+    { "type": "arrow", "points": [[500, 85], [580, 85]] },
+    { "type": "arrow", "points": [[500, 245], [580, 245]], "tone": "teal" },
+
+    { "type": "label", "x": 800, "y": 120, "text": "no Stream type", "kind": "sub" },
+    { "type": "label", "x": 800, "y": 142, "text": "no next().await", "kind": "sub" },
+    { "type": "label", "x": 800, "y": 164, "text": "push or collect", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 306, "text": "A sink that returns early still runs to the end of the super-step: chunks are delivered at step boundaries.", "kind": "sub" }
+  ]
+}

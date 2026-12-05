@@ -1,0 +1,25 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "Checkpointers keep one chain per thread; stores keep namespaced values that every thread reads",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 36, "w": 430, "h": 250, "label": "checkpointer — one chain per thread" },
+
+    { "type": "card", "x": 40, "y": 80, "w": 190, "h": 90, "title": "thread t1", "sub": "state per super-step", "tone": "violet" },
+    { "type": "card", "x": 40, "y": 186, "w": 190, "h": 90, "title": "thread t2", "sub": "a separate chain", "tone": "violet" },
+
+    { "type": "lane", "x": 530, "y": 36, "w": 410, "h": 250, "label": "store — shared by every thread" },
+
+    { "type": "card", "x": 550, "y": 80, "w": 180, "h": 90, "title": "('users','ada')", "sub": "preferences, facts", "tone": "teal", "mono": true },
+    { "type": "card", "x": 550, "y": 186, "w": 180, "h": 90, "title": "('docs','42')", "sub": "summary, chunks", "tone": "teal", "mono": true },
+    { "type": "card", "x": 750, "y": 80, "w": 170, "h": 90, "title": "search()", "sub": "prefix, filter, limit", "tone": "amber", "mono": true },
+
+    { "type": "arrow", "points": [[230, 125], [550, 125]], "tone": "teal", "dashed": true, "label": "read / write" },
+    { "type": "arrow", "points": [[230, 231], [550, 231]], "tone": "teal", "dashed": true },
+
+    { "type": "label", "x": 750, "y": 200, "text": "no thread owns a key", "kind": "sub" },
+    { "type": "label", "x": 750, "y": 222, "text": "any thread may read it", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 312, "text": "prune_thread() trims a chain; delete() removes one store key. The two layers are independently configured.", "kind": "sub" }
+  ]
+}

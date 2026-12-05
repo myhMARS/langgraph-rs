@@ -1,0 +1,32 @@
+{
+  "width": 960,
+  "height": 268,
+  "title": "Each recurring question maps onto one page: compatibility, cooperative stop, checkpointers, installation or the comparison",
+  "elements": [
+    { "type": "card", "x": 20, "y": 104, "w": 128, "h": 76, "title": "a question", "sub": "one page answers it", "tone": "brand" },
+
+    { "type": "arrow", "points": [[148, 142], [186, 142], [186, 82], [222, 82]], "tone": "brand" },
+    { "type": "arrow", "points": [[148, 142], [202, 142], [202, 142], [222, 142]], "tone": "brand" },
+    { "type": "arrow", "points": [[148, 142], [186, 142], [186, 202], [222, 202]], "tone": "brand" },
+
+    { "type": "card", "x": 224, "y": 52, "w": 250, "h": 60, "title": "Does it replace langgraph?", "tone": "neutral", "accent": false },
+    { "type": "card", "x": 224, "y": 112, "w": 250, "h": 60, "title": "How is a long run stopped?", "tone": "neutral", "accent": false },
+    { "type": "card", "x": 224, "y": 172, "w": 250, "h": 60, "title": "Where does the state live?", "tone": "neutral", "accent": false },
+
+    { "type": "arrow", "points": [[474, 82], [512, 82], [512, 82], [548, 82]], "tone": "teal" },
+    { "type": "arrow", "points": [[474, 142], [512, 142], [512, 142], [548, 142]], "tone": "amber" },
+    { "type": "arrow", "points": [[474, 202], [512, 202], [512, 202], [548, 202]], "tone": "violet" },
+
+    { "type": "card", "x": 550, "y": 52, "w": 176, "h": 60, "title": "Compatibility", "sub": "the differences", "tone": "teal" },
+    { "type": "card", "x": 550, "y": 112, "w": 176, "h": 60, "title": "Cooperative stop", "sub": "drain at a boundary", "tone": "amber" },
+    { "type": "card", "x": 550, "y": 172, "w": 176, "h": 60, "title": "Checkpointers", "sub": "one thread", "tone": "violet" },
+
+    { "type": "card", "x": 762, "y": 52, "w": 178, "h": 60, "title": "Installation", "sub": "versions and features", "tone": "neutral", "accent": false },
+    { "type": "card", "x": 762, "y": 112, "w": 178, "h": 60, "title": "LangGraph comparison", "sub": "the same programs", "tone": "neutral", "accent": false },
+    { "type": "card", "x": 762, "y": 172, "w": 178, "h": 60, "title": "Stores", "sub": "across threads", "tone": "neutral", "accent": false },
+
+    { "type": "arrow", "points": [[726, 82], [762, 82]], "tone": "neutral", "dashed": true },
+    { "type": "arrow", "points": [[726, 142], [762, 142]], "tone": "neutral", "dashed": true },
+    { "type": "arrow", "points": [[726, 202], [762, 202]], "tone": "neutral", "dashed": true }
+  ]
+}

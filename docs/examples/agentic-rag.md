@@ -2,23 +2,27 @@
 
 <p class="subtitle">The agent loop where the model decides whether to retrieve.</p>
 
-A retrieval agent lets the model decide **whether** to search, instead of always searching first. The
-graph is the agent loop from [Workflows and agents](../guides/workflows-and-agents.md) with a retriever
-as its only tool.
+A retrieval agent puts the search behind a tool and lets the model decide when to call it. The graph is
+the standard agent loop — model, conditional edge, tool, back to model — and the stopping condition is
+the absence of a tool call on the last message. A fixed `model → search → model` chain cannot express
+that decision, which is why the edge is conditional.
 
-The retriever below is a plain function over a small corpus, so the whole program runs without a model
-or a vector store. Replacing `search` with a real retriever changes one function, not the graph.
+## The problem
 
-## The graph
+Answer a question from a small corpus, and search only when the model asks for a search. The program
+uses a stand-in model and a lookup function, so the whole loop runs without a network, a vector store
+or an API key; swapping either one later does not change the graph.
 
-```mermaid
-flowchart LR
-    start(["START"]) --> model["model"]
-    model --> need{"asked for a search?"}
-    need -- yes --> search["search<br/>retriever tool"]
-    search --> model
-    need -- no --> finish(["END"])
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/ex-rag-loop.svg"
+<figcaption><strong>Figure 1.</strong> The model either calls the search tool or answers; the conditional edge reads the last message, <code>ToolNode</code> appends a tool message, and the second model call answers from it.</figcaption>
+</figure>
+
+The loop has one head. Every path that continues returns to `model`, and the only exit is the branch
+that finds no tool call. That single head is what makes the recursion limit a meaningful backstop: a
+model that keeps asking for searches runs out of super-steps instead of running forever.
+
+## The program
 
 ```python
 import langgraph_rs as lg
@@ -32,14 +36,13 @@ CORPUS = {
 
 
 def model(state):
-    """Stand-in for a chat model: search once, then answer from the tool result."""
     answered = any(message.type == "tool" for message in state["messages"])
     if not answered:
-        return {"messages": [AIMessage(content="", tool_calls=[{
-            "name": "search", "args": {"query": "superstep"}, "id": "c1",
-        }])]}
-    documents = [message.content for message in state["messages"] if message.type == "tool"]
-    return {"messages": [AIMessage(content=f"based on 1 document: {documents[0]}")]}
+        return {"messages": [AIMessage(content="", tool_calls=[
+            {"name": "search", "args": {"query": "superstep"}, "id": "c1"},
+        ])]}
+    found = [message.content for message in state["messages"] if message.type == "tool"]
+    return {"messages": [AIMessage(content=f"based on 1 document: {found[0]}")]}
 
 
 def search(query: str) -> str:
@@ -57,38 +60,88 @@ graph.add_conditional_edges(
 graph.add_edge("search", "model")
 
 out = graph.compile().invoke({"messages": [("user", "what is a superstep?")]})
-print([message.type for message in out["messages"]])       # ['human', 'ai', 'tool', 'ai']
+print([message.type for message in out["messages"]])
 print(out["messages"][-1].content)
-# based on 1 document: A superstep runs every scheduled node, merges the writes, then evaluates the edges.
 ```
+
+```text
+['human', 'ai', 'tool', 'ai']
+based on 1 document: A superstep runs every scheduled node, merges the writes, then evaluates the edges.
+```
+
+The channel is `add_messages`, so every node appends to the transcript instead of replacing it. The
+initial `("user", …)` tuple is accepted as a message shorthand. The router reads the last message and
+returns `search` only when that message carries `tool_calls`; otherwise it returns `END`.
+
+## The loop, step by step
+
+| Super-step | Node | Decides | Writes |
+|---|---|---|---|
+| 1 | `model` | The question needs a lookup | An `AIMessage` with one `tool_call` and empty content |
+| 1 | router on `model` | The message has a tool call | Routes to `search` |
+| 2 | `search` | The tool returns the corpus entry | A `ToolMessage` with `status="success"` |
+| 3 | `model` | A tool message exists, so answer | An `AIMessage` with the final text |
+| 3 | router on `model` | No tool call | `END` |
+
+`ToolNode` reads `tool_calls` from the last message, calls each tool by name with the arguments from the
+call, and appends one `ToolMessage` per call. A failure inside a tool is reported as a `ToolMessage`
+with `status="error"` when the node is built with `handle_tool_errors`; without it the exception reaches
+the caller.
+
+## The same graph in Rust
+
+The native `ToolNode` holds `ToolDefinition` values, and a tool that needs the graph state uses
+`with_state` — the counterpart of `InjectedState` on the Python side.
+
+```rust
+// examples/tools/native_demo.rs — a ToolNode and two tools against the native API.
+use langgraph_rs::prebuilt::{ToolDefinition, ToolNode};
+use langgraph_rs::{JsonState, RunConfig, START, StateGraph, StateSchema, reducers};
+
+let tools = ToolNode::new([
+    ToolDefinition::new("add", |args: Value| {
+        let a = args.get("a").and_then(Value::as_i64).unwrap_or_default();
+        let b = args.get("b").and_then(Value::as_i64).unwrap_or_default();
+        Ok(json!((a + b).to_string()))
+    }),
+    // State-aware tool: the native counterpart of `InjectedState`.
+    ToolDefinition::with_state("lookup", |args: Value, state: &JsonState| {
+        let query = args
+            .get("query")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let user = state
+            .get("user")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        Ok(json!(format!("{query}|{user}")))
+    }),
+]);
+
+StateGraph::<JsonState>::with_schema(schema())
+    .add_node("tools", move |state: &JsonState| tools.execute(state))
+    .add_edge(START, "tools")
+    .set_finish_point("tools")
+    .compile()
+    .expect("graph compiles")
+```
+
+The Rust example runs one `ToolNode` as the only node; the agent loop above adds the two pieces the
+example omits: a model node before it and a conditional edge after it.
 
 ## Why the shape is this shape
 
-- **The model decides.** A conditional edge after `model` keeps the search optional; a fixed
-  `model → search → model` chain would search for every question.
-- **The tool result is a message.** `ToolNode` appends a `ToolMessage`, so the next model call reads the
-  retrieved text from the transcript like any other message.
-- **One loop head.** Everything returns to `model`, which is what makes the recursion limit a real
-  backstop.
+- **The model decides.** A conditional edge after `model` keeps the retrieval optional. A fixed chain
+  would search for every question, including the ones the model can answer from the prompt.
+- **The tool result is a message.** `ToolNode` appends a `ToolMessage`, so the second model call reads
+  the retrieved text from the transcript exactly like any other turn, with no separate channel to merge.
+- **One loop head.** Every continuing path returns to `model`, so the recursion limit counts laps of the
+  same loop and the stopping condition is one edge condition rather than a distributed one.
 
-## Swapping in a real retriever
+## Giving the answer citations
 
-`search` is the only part that knows about the corpus. A vector store version keeps the signature
-(`query: str -> str`) and the graph is unchanged:
-
-```python
-def search(query: str) -> str:
-    hits = index.search(query, k=3)          # your retriever
-    return "\n\n".join(hit.page_content for hit in hits)
-```
-
-If the retriever can fail transiently, give the node a retry policy
-([Fault tolerance](../guides/fault-tolerance.md)).
-
-## Adding citations to the answer
-
-Store the retrieved documents in the state as well as in the messages, then have the answering node
-include them:
+A retriever usually has to be quoted. Storing the retrieved documents in a channel next to the
+transcript makes that possible without changing the loop.
 
 ```python
 import langgraph_rs as lg
@@ -104,8 +157,27 @@ graph.add_edge("search", "answer")
 graph.add_edge("answer", lg.END)
 
 print(graph.compile().invoke({"question": "why", "documents": [], "answer": ""})["answer"])
-# why -> 2 docs
 ```
+
+```text
+why -> 2 docs
+```
+
+With a real retriever the `search` node writes the documents it retrieved into `documents` and a
+formatted tool message into the transcript; the answering node then cites from `documents` while the
+model reads the transcript. If the retriever fails transiently, the node is the right place for a retry
+policy — see [Fault tolerance](../guides/fault-tolerance.md).
+
+## Common pitfalls
+
+| Mistake | What happens | Fix |
+|---|---|---|
+| A fixed `model → search → model` chain | Every question is searched, including the ones already answerable | Route on `tool_calls` |
+| A `messages` channel without `add_messages` | Each node replaces the transcript and the tool result disappears | Declare the channel with the `messages` reducer |
+| Reading `state["messages"][-1]` before the model ran | The router sees the user message, which has no `tool_calls` | Route after the model node, not before it |
+| A model stub with no stopping condition | The loop runs until the recursion limit | Answer once a tool message is present |
+| A tool that raises without an error policy | The exception reaches the caller of `invoke` | Catch inside the tool, or build `ToolNode(..., handle_tool_errors=True)` |
+| Returning a non-string tool result | The message content is whatever the tool returned, and the model sees its string form | Return text, or serialise the value in the tool |
 
 ## Next steps
 

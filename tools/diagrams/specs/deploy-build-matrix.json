@@ -1,0 +1,27 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "The build matrix: one Cargo feature set feeds maturin, which produces a wheel per platform plus a source distribution, and a tag publishes both after the suite passes",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "build → artefact → publish" },
+
+    { "type": "card", "x": 20, "y": 56, "w": 190, "h": 116, "title": "Cargo features", "sub": "python, python-async,\nsqlite-bundled, redis,\npostgres, abi3", "tone": "brand" },
+    { "type": "arrow", "points": [[210, 114], [246, 114]], "tone": "brand" },
+
+    { "type": "card", "x": 246, "y": 76, "w": 190, "h": 76, "title": "maturin build", "sub": "one invocation,\n--release", "tone": "teal", "mono": true },
+
+    { "type": "arrow", "points": [[436, 100], [472, 76]], "tone": "teal" },
+    { "type": "card", "x": 472, "y": 36, "w": 180, "h": 76, "title": "wheel", "sub": "cp312-abi3,\none per platform", "tone": "violet" },
+    { "type": "arrow", "points": [[652, 74], [690, 74]], "tone": "violet" },
+    { "type": "card", "x": 690, "y": 28, "w": 230, "h": 92, "title": "five platforms", "sub": "linux x86_64 and aarch64,\nmacos arm64 and x86_64 (optional),\nwindows x64", "tone": "neutral" },
+
+    { "type": "arrow", "points": [[436, 134], [472, 158]], "tone": "teal" },
+    { "type": "card", "x": 472, "y": 140, "w": 180, "h": 64, "title": "sdist", "sub": "built from the same tree", "tone": "violet" },
+
+    { "type": "arrow", "points": [[652, 172], [690, 190]], "tone": "amber" },
+    { "type": "card", "x": 690, "y": 148, "w": 230, "h": 96, "title": "publish", "sub": "a v* tag and PUBLISH_ENABLED:\nTestPyPI, then PyPI,\nplus a GitHub Release", "tone": "amber" },
+
+    { "type": "card", "x": 20, "y": 240, "w": 440, "h": 72, "title": "target/python", "sub": "build_package.py assembles the package the tests and the docs import", "tone": "teal", "mono": true, "accent": false },
+    { "type": "card", "x": 480, "y": 240, "w": 440, "h": 72, "title": "the same tree is tested before a tag", "sub": "cargo test --all-targets, then unittest discover -s python/tests", "tone": "neutral", "accent": false }
+  ]
+}

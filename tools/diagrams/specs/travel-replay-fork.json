@@ -1,0 +1,23 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "Replay re-runs from a checkpoint with the stored state; a fork patches the state first and starts a new branch",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 36, "w": 430, "h": 230, "label": "replay — invoke(None, config)" },
+
+    { "type": "card", "x": 40, "y": 76, "w": 190, "h": 76, "title": "checkpoint at step 1", "sub": "stored state", "tone": "violet" },
+    { "type": "card", "x": 40, "y": 176, "w": 190, "h": 76, "title": "step 2 re-runs", "sub": "same writes, new branch", "tone": "amber" },
+    { "type": "arrow", "points": [[135, 152], [135, 176]], "tone": "amber" },
+
+    { "type": "lane", "x": 500, "y": 36, "w": 440, "h": 230, "label": "fork — invoke(input, config)" },
+
+    { "type": "card", "x": 520, "y": 76, "w": 180, "h": 76, "title": "checkpoint at step 1", "sub": "stored state", "tone": "violet" },
+    { "type": "card", "x": 520, "y": 176, "w": 180, "h": 76, "title": "patch the state", "sub": "the invoke input", "tone": "brand" },
+    { "type": "card", "x": 730, "y": 176, "w": 190, "h": 76, "title": "step 2 re-runs", "sub": "on the patched state", "tone": "amber" },
+
+    { "type": "arrow", "points": [[610, 152], [610, 176]], "tone": "brand" },
+    { "type": "arrow", "points": [[700, 214], [730, 214]], "tone": "amber" },
+
+    { "type": "label", "x": 20, "y": 300, "text": "Both paths keep every existing checkpoint; the thread gains a branch instead of losing history.", "kind": "sub" }
+  ]
+}

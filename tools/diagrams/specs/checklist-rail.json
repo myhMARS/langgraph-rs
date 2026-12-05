@@ -1,0 +1,42 @@
+{
+  "width": 960,
+  "height": 224,
+  "title": "Six decisions in build order: state, schemas, control flow, routing, node options, persistence, then compile and run",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 34, "w": 920, "h": 160, "label": "six decisions, in the order they are made" },
+
+    { "type": "badge", "x": 70, "y": 86, "text": "1" },
+    { "type": "badge", "x": 200, "y": 86, "text": "2" },
+    { "type": "badge", "x": 330, "y": 86, "text": "3" },
+    { "type": "badge", "x": 460, "y": 86, "text": "4" },
+    { "type": "badge", "x": 590, "y": 86, "text": "5" },
+    { "type": "badge", "x": 720, "y": 86, "text": "6" },
+
+    { "type": "arrow", "points": [[86, 86], [184, 86]], "tone": "brand" },
+    { "type": "arrow", "points": [[216, 86], [314, 86]], "tone": "brand" },
+    { "type": "arrow", "points": [[346, 86], [444, 86]], "tone": "brand" },
+    { "type": "arrow", "points": [[476, 86], [574, 86]], "tone": "brand" },
+    { "type": "arrow", "points": [[606, 86], [704, 86]], "tone": "brand" },
+
+    { "type": "label", "x": 70, "y": 124, "text": "State", "anchor": "middle", "kind": "title" },
+    { "type": "label", "x": 70, "y": 142, "text": "channels + reducers", "anchor": "middle", "kind": "sub" },
+
+    { "type": "label", "x": 200, "y": 124, "text": "Schemas", "anchor": "middle", "kind": "title" },
+    { "type": "label", "x": 200, "y": 142, "text": "input / output", "anchor": "middle", "kind": "sub" },
+
+    { "type": "label", "x": 330, "y": 124, "text": "Control flow", "anchor": "middle", "kind": "title" },
+    { "type": "label", "x": 330, "y": 142, "text": "edges + loops", "anchor": "middle", "kind": "sub" },
+
+    { "type": "label", "x": 460, "y": 124, "text": "Routing", "anchor": "middle", "kind": "title" },
+    { "type": "label", "x": 460, "y": 142, "text": "Command, Send", "anchor": "middle", "kind": "sub" },
+
+    { "type": "label", "x": 590, "y": 124, "text": "Node options", "anchor": "middle", "kind": "title" },
+    { "type": "label", "x": 590, "y": 142, "text": "retry, timeout", "anchor": "middle", "kind": "sub" },
+
+    { "type": "label", "x": 720, "y": 124, "text": "Persistence", "anchor": "middle", "kind": "title" },
+    { "type": "label", "x": 720, "y": 142, "text": "saver + store", "anchor": "middle", "kind": "sub" },
+
+    { "type": "arrow", "points": [[736, 86], [806, 86]], "tone": "teal" },
+    { "type": "card", "x": 808, "y": 64, "w": 114, "h": 44, "title": "compile + run", "tone": "teal", "accent": false, "align": "center" }
+  ]
+}

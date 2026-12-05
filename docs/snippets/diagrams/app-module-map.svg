@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Module map of an application: callers reach one build_graph function, which returns a compiled graph built from the state module, the node modules and the tool module</title>
+  <defs>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">the shape of an application</text>
+  <rect class="dg-card dg-card-violet" x="20" y="96" width="180" height="120" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="118" text-anchor="start">callers</text>
+  <text class="dg-sub" x="34" y="135" text-anchor="start">the process start,</text>
+  <text class="dg-sub" x="34" y="149" text-anchor="start">the test suite,</text>
+  <text class="dg-sub" x="34" y="163" text-anchor="start">an HTTP handler</text>
+  <path class="dg-link dg-link-violet" d="M200 156 L240 156" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-brand" x="240" y="90" width="210" height="132" rx="10"/>
+  <rect class="dg-rule-brand" x="252" y="90" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="254" y="112" text-anchor="start">build_graph()</text>
+  <text class="dg-sub" x="254" y="129" text-anchor="start">state, nodes and edges</text>
+  <text class="dg-sub" x="254" y="143" text-anchor="start">in one function</text>
+  <path class="dg-link dg-link-brand" d="M450 120 L500 76" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="500" y="36" width="190" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="512" y="36" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="514" y="58" text-anchor="start">state.rs</text>
+  <text class="dg-sub" x="514" y="75" text-anchor="start">the state struct</text>
+  <text class="dg-sub" x="514" y="89" text-anchor="start">and its StateSchema</text>
+  <path class="dg-link dg-link-brand" d="M450 168 L500 176" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="500" y="132" width="190" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="512" y="132" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="514" y="154" text-anchor="start">nodes/</text>
+  <text class="dg-sub" x="514" y="171" text-anchor="start">one function per step,</text>
+  <text class="dg-sub" x="514" y="185" text-anchor="start">testable on its own</text>
+  <path class="dg-link dg-link-brand" d="M450 204 L460 204 Q470 204 470 214 L470 262 Q470 274 482 274 L500 274" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="500" y="236" width="190" height="76" rx="10"/>
+  <rect class="dg-rule-teal" x="512" y="236" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="514" y="258" text-anchor="start">tools.rs</text>
+  <text class="dg-sub" x="514" y="275" text-anchor="start">tool functions,</text>
+  <text class="dg-sub" x="514" y="289" text-anchor="start">registered once</text>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M345 260 L345 222" marker-end="url(#dg-head-amber-d)"/>
+  <rect class="dg-card dg-card-amber" x="240" y="260" width="210" height="80" rx="10"/>
+  <rect class="dg-rule-amber" x="252" y="260" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="254" y="282" text-anchor="start">the test suite</text>
+  <text class="dg-sub" x="254" y="299" text-anchor="start">calls build_graph and passes</text>
+  <text class="dg-sub" x="254" y="313" text-anchor="start">an in-memory saver</text>
+  <rect class="dg-card dg-card-violet" x="740" y="236" width="200" height="76" rx="10"/>
+  <text class="dg-title" x="754" y="258" text-anchor="start">compiled once</text>
+  <text class="dg-sub" x="754" y="275" text-anchor="start">the compiled value is reused,</text>
+  <text class="dg-sub" x="754" y="289" text-anchor="start">not rebuilt per call</text>
+  <text class="dg-label" x="20" y="372" text-anchor="start">main.rs owns the process, graph.rs owns the wiring, nodes stay plain functions</text>
+</svg>

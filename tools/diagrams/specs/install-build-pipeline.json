@@ -1,0 +1,41 @@
+{
+  "width": 960,
+  "height": 344,
+  "title": "The build pipeline: Rust sources compiled by cargo, the shim and the compiled extension assembled by build_package.py into an importable package",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "source" },
+    { "type": "label", "x": 224, "y": 24, "text": "compile" },
+    { "type": "label", "x": 462, "y": 24, "text": "assemble" },
+    { "type": "label", "x": 706, "y": 24, "text": "import" },
+
+    { "type": "card", "x": 20, "y": 64, "w": 170, "h": 76, "title": "src/", "mono": true, "tone": "brand",
+      "sub": "Rust: engine, channels,\nadapters" },
+    { "type": "arrow", "points": [[190, 102], [222, 102]], "tone": "brand" },
+
+    { "type": "card", "x": 224, "y": 64, "w": 204, "h": 76, "title": "cargo build --release", "mono": true, "tone": "brand",
+      "sub": "--features python python-async ..." },
+    { "type": "arrow", "points": [[428, 102], [460, 102]], "tone": "brand" },
+
+    { "type": "card", "x": 462, "y": 64, "w": 214, "h": 76, "title": "target/release/langgraph_rs.dll", "mono": true,
+      "sub": "the cdylib (an rlib next to it)" },
+
+    { "type": "card", "x": 224, "y": 196, "w": 204, "h": 76, "title": "python/langgraph_rs/", "mono": true, "tone": "teal",
+      "sub": "pure-Python API, no engine" },
+    { "type": "arrow", "points": [[428, 234], [460, 234]], "tone": "teal" },
+
+    { "type": "card", "x": 462, "y": 196, "w": 214, "h": 76, "title": "build_package.py", "mono": true, "tone": "teal",
+      "sub": "--release: copies the shim\nand the extension" },
+    { "type": "arrow", "points": [[569, 140], [569, 196]], "tone": "neutral" },
+
+    { "type": "arrow", "points": [[676, 234], [704, 234]], "tone": "teal" },
+    { "type": "card", "x": 706, "y": 196, "w": 214, "h": 76, "title": "target/python/langgraph_rs/", "mono": true, "tone": "brand",
+      "sub": "importable package;\ntarget/python on PYTHONPATH" },
+
+    { "type": "arrow", "points": [[813, 196], [813, 140]], "tone": "teal" },
+    { "type": "card", "x": 706, "y": 64, "w": 214, "h": 76, "title": "import langgraph_rs", "mono": true, "tone": "teal",
+      "sub": "flat and LangGraph layouts" },
+
+    { "type": "label", "x": 20, "y": 302, "text": "The shim is not optional: the package resolves the import,", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 322, "text": "and __init__.py loads the compiled module from inside itself.", "kind": "sub" }
+  ]
+}

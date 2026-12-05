@@ -1,0 +1,35 @@
+{
+  "width": 960,
+  "height": 470,
+  "title": "The three edge shapes: a static sequence, a conditional branch that picks one successor, and a fan-out whose writes a join collects",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "three shapes, one rule: edges are read after the writes merged" },
+
+    { "type": "lane", "x": 20, "y": 40, "w": 920, "h": 116, "label": "sequence" },
+    { "type": "card", "x": 120, "y": 66, "w": 130, "h": 62, "title": "a", "sub": "returns writes", "tone": "teal", "mono": true },
+    { "type": "arrow", "points": [[250, 97], [310, 97]], "tone": "teal" },
+    { "type": "card", "x": 310, "y": 66, "w": 130, "h": 62, "title": "b", "sub": "runs next step", "tone": "teal", "mono": true },
+    { "type": "label", "x": 520, "y": 92, "text": "one edge, one successor, one super-step each", "kind": "sub" },
+
+    { "type": "lane", "x": 20, "y": 172, "w": 920, "h": 116, "label": "branch" },
+    { "type": "card", "x": 120, "y": 198, "w": 150, "h": 62, "title": "router", "sub": "reads the state", "tone": "amber" },
+    { "type": "card", "x": 330, "y": 186, "w": 130, "h": 44, "title": "b", "tone": "teal", "mono": true },
+    { "type": "card", "x": 330, "y": 244, "w": 130, "h": 44, "title": "c", "tone": "teal", "mono": true },
+    { "type": "arrow", "points": [[270, 214], [300, 214], [300, 208], [330, 208]], "tone": "amber", "label": "yes" },
+    { "type": "arrow", "points": [[270, 240], [300, 240], [300, 266], [330, 266]], "tone": "amber", "label": "no" },
+    { "type": "label", "x": 520, "y": 222, "text": "exactly one of the named targets runs", "kind": "sub" },
+    { "type": "label", "x": 520, "y": 244, "text": "the router is called again on every visit", "kind": "sub" },
+
+    { "type": "lane", "x": 20, "y": 304, "w": 920, "h": 136, "label": "fan-out and join" },
+    { "type": "card", "x": 120, "y": 344, "w": 150, "h": 62, "title": "dispatch", "sub": "two targets", "tone": "teal" },
+    { "type": "card", "x": 330, "y": 326, "w": 130, "h": 44, "title": "x", "tone": "teal", "mono": true },
+    { "type": "card", "x": 330, "y": 382, "w": 130, "h": 44, "title": "y", "tone": "teal", "mono": true },
+    { "type": "card", "x": 540, "y": 344, "w": 150, "h": 62, "title": "join", "sub": "waits, then runs once", "tone": "violet" },
+    { "type": "arrow", "points": [[270, 360], [300, 360], [300, 348], [330, 348]], "tone": "teal" },
+    { "type": "arrow", "points": [[270, 390], [300, 390], [300, 404], [330, 404]], "tone": "teal" },
+    { "type": "arrow", "points": [[460, 348], [500, 348], [500, 366], [540, 366]], "tone": "teal" },
+    { "type": "arrow", "points": [[460, 404], [500, 404], [500, 386], [540, 386]], "tone": "teal" },
+    { "type": "label", "x": 720, "y": 366, "text": "same super-step for x and y,", "kind": "sub" },
+    { "type": "label", "x": 720, "y": 388, "text": "the next one for the join", "kind": "sub" }
+  ]
+}

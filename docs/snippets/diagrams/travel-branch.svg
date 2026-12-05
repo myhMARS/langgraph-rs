@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>A thread is a timeline; replay re-runs a checkpoint, a fork writes a new state and grows a branch</title>
+  <defs>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">one thread, two branches</text>
+  <rect class="dg-card dg-card-violet" x="40" y="60" width="180" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="52" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="82" text-anchor="start">step -1</text>
+  <text class="dg-sub" x="54" y="99" text-anchor="start">input seeded</text>
+  <rect class="dg-card dg-card-violet" x="240" y="60" width="180" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="252" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="254" y="82" text-anchor="start">step 0</text>
+  <text class="dg-sub" x="254" y="99" text-anchor="start">first node ran</text>
+  <rect class="dg-card dg-card-violet" x="440" y="60" width="180" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="452" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="454" y="82" text-anchor="start">step 1</text>
+  <text class="dg-sub" x="454" y="99" text-anchor="start">original path</text>
+  <rect class="dg-card dg-card-brand" x="640" y="60" width="180" height="84" rx="10"/>
+  <rect class="dg-rule-brand" x="652" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="654" y="82" text-anchor="start">step 2</text>
+  <text class="dg-sub" x="654" y="99" text-anchor="start">latest</text>
+  <path class="dg-link dg-link-violet" d="M220 102 L240 102" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M420 102 L440 102" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M620 102 L640 102" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-amber dg-card-dashed" x="440" y="210" width="180" height="84" rx="10"/>
+  <rect class="dg-rule-amber" x="452" y="210" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="454" y="232" text-anchor="start">step 1′</text>
+  <text class="dg-sub" x="454" y="249" text-anchor="start">patched state</text>
+  <rect class="dg-card dg-card-amber" x="640" y="210" width="180" height="84" rx="10"/>
+  <rect class="dg-rule-amber" x="652" y="210" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="654" y="232" text-anchor="start">step 2′</text>
+  <text class="dg-sub" x="654" y="249" text-anchor="start">new branch</text>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M330 144 L330 240 Q330 252 342 252 L440 252" marker-end="url(#dg-head-amber-d)"/>
+  <text class="dg-sub" x="331" y="246" text-anchor="middle">fork from here</text>
+  <path class="dg-link dg-link-amber" d="M620 252 L640 252" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="40" y="196" text-anchor="start">replay: same state, re-run downstream</text>
+  <text class="dg-sub" x="40" y="218" text-anchor="start">fork: patched state, new branch</text>
+  <text class="dg-sub" x="40" y="240" text-anchor="start">both keep the original checkpoints</text>
+  <text class="dg-sub" x="20" y="322" text-anchor="start">get_state_history() returns the newest branch first; every branch keeps its own parent_id chain.</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 268" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Each recurring question maps onto one page: compatibility, cooperative stop, checkpointers, installation or the comparison</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-neutral-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-brand" x="20" y="104" width="128" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="104" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="126" text-anchor="start">a question</text>
+  <text class="dg-sub" x="34" y="143" text-anchor="start">one page answers</text>
+  <text class="dg-sub" x="34" y="157" text-anchor="start">it</text>
+  <path class="dg-link dg-link-brand" d="M148 142 L174 142 Q186 142 186 130 L186 94 Q186 82 198 82 L222 82" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M148 142 L201.5 142 Q202 142 202 142 L202 142 Q202 142 202.5 142 L222 142" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M148 142 L174 142 Q186 142 186 154 L186 190 Q186 202 198 202 L222 202" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card" x="224" y="52" width="250" height="60" rx="10"/>
+  <text class="dg-title" x="238" y="76" text-anchor="start">Does it replace langgraph?</text>
+  <rect class="dg-card" x="224" y="112" width="250" height="60" rx="10"/>
+  <text class="dg-title" x="238" y="136" text-anchor="start">How is a long run stopped?</text>
+  <rect class="dg-card" x="224" y="172" width="250" height="60" rx="10"/>
+  <text class="dg-title" x="238" y="196" text-anchor="start">Where does the state live?</text>
+  <path class="dg-link dg-link-teal" d="M474 82 L511.5 82 Q512 82 512 82 L512 82 Q512 82 512.5 82 L548 82" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-amber" d="M474 142 L511.5 142 Q512 142 512 142 L512 142 Q512 142 512.5 142 L548 142" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-violet" d="M474 202 L511.5 202 Q512 202 512 202 L512 202 Q512 202 512.5 202 L548 202" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-teal" x="550" y="52" width="176" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="562" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="564" y="74" text-anchor="start">Compatibility</text>
+  <text class="dg-sub" x="564" y="91" text-anchor="start">the differences</text>
+  <rect class="dg-card dg-card-amber" x="550" y="112" width="176" height="60" rx="10"/>
+  <rect class="dg-rule-amber" x="562" y="112" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="564" y="134" text-anchor="start">Cooperative stop</text>
+  <text class="dg-sub" x="564" y="151" text-anchor="start">drain at a boundary</text>
+  <rect class="dg-card dg-card-violet" x="550" y="172" width="176" height="60" rx="10"/>
+  <rect class="dg-rule-violet" x="562" y="172" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="564" y="194" text-anchor="start">Checkpointers</text>
+  <text class="dg-sub" x="564" y="211" text-anchor="start">one thread</text>
+  <rect class="dg-card" x="762" y="52" width="178" height="60" rx="10"/>
+  <text class="dg-title" x="776" y="74" text-anchor="start">Installation</text>
+  <text class="dg-sub" x="776" y="91" text-anchor="start">versions and features</text>
+  <rect class="dg-card" x="762" y="112" width="178" height="60" rx="10"/>
+  <text class="dg-title" x="776" y="134" text-anchor="start">LangGraph</text>
+  <text class="dg-title" x="776" y="149" text-anchor="start">comparison</text>
+  <text class="dg-sub" x="776" y="166" text-anchor="start">the same programs</text>
+  <rect class="dg-card" x="762" y="172" width="178" height="60" rx="10"/>
+  <text class="dg-title" x="776" y="194" text-anchor="start">Stores</text>
+  <text class="dg-sub" x="776" y="211" text-anchor="start">across threads</text>
+  <path class="dg-link dg-link-dashed" d="M726 82 L762 82" marker-end="url(#dg-head-neutral-d)"/>
+  <path class="dg-link dg-link-dashed" d="M726 142 L762 142" marker-end="url(#dg-head-neutral-d)"/>
+  <path class="dg-link dg-link-dashed" d="M726 202 L762 202" marker-end="url(#dg-head-neutral-d)"/>
+</svg>

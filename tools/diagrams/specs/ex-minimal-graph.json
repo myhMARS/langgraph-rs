@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "One channel, one node, two edges: START feeds inc, inc writes value + 1, END ends the run",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "the whole graph" },
+
+    { "type": "card", "x": 20, "y": 52, "w": 120, "h": 64, "title": "START", "mono": true, "dashed": true, "tone": "neutral", "accent": false },
+    { "type": "card", "x": 196, "y": 44, "w": 220, "h": 80, "title": "inc", "sub": "reads value, writes value + 1", "tone": "teal" },
+    { "type": "card", "x": 472, "y": 52, "w": 120, "h": 64, "title": "END", "mono": true, "dashed": true, "tone": "neutral", "accent": false },
+
+    { "type": "arrow", "points": [[140, 84], [196, 84]], "tone": "brand" },
+    { "type": "arrow", "points": [[416, 84], [472, 84]], "tone": "brand" },
+
+    { "type": "card", "x": 660, "y": 32, "w": 280, "h": 104, "title": "schema", "sub": "one channel: value\nlast_value keeps the newest write", "tone": "brand", "mono": true },
+
+    { "type": "lane", "x": 20, "y": 168, "w": 920, "h": 128, "label": "one super-step, start to finish" },
+    { "type": "badge", "x": 48, "y": 232, "text": "1" },
+    { "type": "label", "x": 70, "y": 237, "text": "seed the channels from the input: value = 0", "kind": "sub" },
+    { "type": "badge", "x": 48, "y": 262, "text": "2" },
+    { "type": "label", "x": 70, "y": 267, "text": "run inc: it reads 0 and returns one write, value = 1", "kind": "sub" },
+    { "type": "badge", "x": 560, "y": 232, "text": "3" },
+    { "type": "label", "x": 582, "y": 237, "text": "merge the write through the channel", "kind": "sub" },
+    { "type": "badge", "x": 560, "y": 262, "text": "4" },
+    { "type": "label", "x": 582, "y": 267, "text": "no task left, so invoke returns {'value': 1}", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 322, "text": "The node returns a mapping of writes rather than a new state, so the channel decides what the merge means.", "kind": "sub" }
+  ]
+}

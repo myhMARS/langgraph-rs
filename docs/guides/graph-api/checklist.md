@@ -11,15 +11,10 @@ mistake it prevents.
 The six checks follow the order a graph is built: state, schema layers, control flow, data routing,
 node options, persistence.
 
-```mermaid
-flowchart LR
-    c1["state"] --> c2["input/output<br/>schemas"]
-    c2 --> c3["control flow"]
-    c3 --> c4["routing<br/>with data"]
-    c4 --> c5["node options"]
-    c5 --> c6["persistence<br/>and visibility"]
-    c6 --> done["compile and run"]
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/checklist-rail.svg"
+<figcaption><strong>Figure 1.</strong> The six decisions in build order; each one has a page that covers it and a mistake it prevents.</figcaption>
+</figure>
 
 ## 1. State
 

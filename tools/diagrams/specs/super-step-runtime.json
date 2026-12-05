@@ -1,0 +1,35 @@
+{
+  "width": 960,
+  "height": 360,
+  "title": "One super-step: every scheduled node runs, its writes merge through the channel reducers, then the edges decide the next step",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one super-step" },
+
+    { "type": "card", "x": 20, "y": 44, "w": 176, "h": 78, "title": "Scheduler", "sub": "take the tasks queued for this step", "tone": "brand" },
+    { "type": "arrow", "points": [[196, 78], [234, 78]] },
+
+    { "type": "lane", "x": 236, "y": 36, "w": 456, "h": 204, "label": "every task of the step runs before anything merges" },
+    { "type": "card", "x": 252, "y": 66, "w": 128, "h": 60, "title": "call_llm", "sub": "node(state)", "tone": "teal", "mono": true },
+    { "type": "card", "x": 398, "y": 66, "w": 128, "h": 60, "title": "save", "sub": "node(state)", "tone": "teal", "mono": true },
+    { "type": "card", "x": 544, "y": 66, "w": 128, "h": 60, "title": "audit", "sub": "node(state)", "tone": "teal", "mono": true },
+    { "type": "label", "x": 252, "y": 158, "text": "one step, so they run at the same time", "kind": "sub" },
+    { "type": "label", "x": 252, "y": 180, "text": "no task sees another task's writes", "kind": "sub" },
+    { "type": "label", "x": 252, "y": 202, "text": "an interrupt pauses the step here, after the merge", "kind": "sub" },
+
+    { "type": "arrow", "points": [[316, 126], [316, 266], [470, 266]] },
+    { "type": "arrow", "points": [[462, 126], [462, 266]] },
+    { "type": "arrow", "points": [[608, 126], [608, 266], [614, 266]] },
+
+    { "type": "card", "x": 470, "y": 236, "w": 144, "h": 62, "title": "merge writes", "sub": "through the reducers", "tone": "brand" },
+    { "type": "arrow", "points": [[614, 266], [656, 266]], "tone": "brand" },
+
+    { "type": "card", "x": 658, "y": 236, "w": 132, "h": 62, "title": "checkpoint", "sub": "with a saver", "tone": "violet" },
+    { "type": "arrow", "points": [[790, 266], [826, 266]], "tone": "amber" },
+
+    { "type": "card", "x": 828, "y": 236, "w": 112, "h": 62, "title": "edges", "sub": "route or end", "tone": "amber" },
+
+    { "type": "card", "x": 742, "y": 44, "w": 198, "h": 120, "title": "three outcomes", "tone": "amber",
+      "sub": "no task left → the run ends\na node scheduled → step N+1\ninterrupt() → pause until resume" },
+    { "type": "arrow", "points": [[884, 236], [884, 164]], "tone": "amber" }
+  ]
+}

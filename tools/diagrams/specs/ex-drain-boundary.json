@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 380,
+  "title": "A drain request stops the run at the next super-step boundary, keeps the committed step, and a later invoke continues from the snapshot",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 40, "w": 600, "h": 130, "label": "one run" },
+    { "type": "card", "x": 36, "y": 68, "w": 170, "h": 64, "title": "first", "sub": "requests the drain", "tone": "teal" },
+    { "type": "card", "x": 230, "y": 68, "w": 160, "h": 64, "title": "boundary", "sub": "checked between steps", "tone": "amber" },
+    { "type": "card", "x": 416, "y": 68, "w": 180, "h": 64, "title": "second", "sub": "not scheduled", "dashed": true },
+
+    { "type": "arrow", "points": [[206, 100], [230, 100]], "tone": "brand" },
+    { "type": "arrow", "points": [[390, 100], [416, 100]], "tone": "amber", "dashed": true },
+
+    { "type": "card", "x": 660, "y": 56, "w": 260, "h": 80, "title": "GraphDrained", "mono": true, "sub": "reason: quota exhausted", "tone": "rose" },
+    { "type": "arrow", "points": [[620, 100], [660, 96]], "tone": "rose", "label": "raises" },
+
+    { "type": "card", "x": 36, "y": 220, "w": 260, "h": 80, "title": "get_state(thread)", "mono": true, "sub": "values from first, next = second", "tone": "brand" },
+    { "type": "card", "x": 340, "y": 220, "w": 260, "h": 80, "title": "invoke(None, thread)", "mono": true, "sub": "runs the rest of the plan", "tone": "teal" },
+
+    { "type": "arrow", "points": [[120, 132], [120, 220]], "tone": "violet", "dashed": true, "label": "committed" },
+    { "type": "arrow", "points": [[296, 260], [340, 260]], "tone": "brand" },
+
+    { "type": "label", "x": 20, "y": 340, "text": "The check sits between super-steps, so a node that runs for a long time finishes; the stop is a boundary, not a signal into the node.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 362, "text": "Because every committed step is on the thread, the resume does not repeat the work that already finished.", "kind": "sub" }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "width": 960,
+  "height": 254,
+  "title": "A change passes through format and lint, the Rust tests, the Python tests, the type checks and the documentation gates before it is ready to merge; a failed gate sends it back to be fixed",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "every gate runs locally and in CI" },
+
+    { "type": "card", "x": 20, "y": 46, "w": 132, "h": 68, "title": "a change", "sub": "one focused pull request", "tone": "neutral", "accent": false },
+    { "type": "arrow", "points": [[152, 80], [178, 80]] },
+
+    { "type": "card", "x": 180, "y": 46, "w": 140, "h": 68, "title": "format + lint", "sub": "cargo fmt, clippy", "tone": "brand" },
+    { "type": "arrow", "points": [[320, 80], [346, 80]], "tone": "brand" },
+
+    { "type": "card", "x": 348, "y": 46, "w": 132, "h": 68, "title": "Rust tests", "sub": "cargo test", "tone": "teal" },
+    { "type": "arrow", "points": [[480, 80], [506, 80]], "tone": "teal" },
+
+    { "type": "card", "x": 508, "y": 46, "w": 136, "h": 68, "title": "Python tests", "sub": "unittest", "tone": "violet" },
+    { "type": "arrow", "points": [[644, 80], [670, 80]], "tone": "violet" },
+
+    { "type": "card", "x": 672, "y": 46, "w": 132, "h": 68, "title": "type checks", "sub": "mypy, gen_stub", "tone": "amber" },
+    { "type": "arrow", "points": [[804, 80], [826, 80]], "tone": "amber" },
+
+    { "type": "card", "x": 828, "y": 46, "w": 112, "h": 68, "title": "docs gates", "sub": "mkdocs, tone", "tone": "brand" },
+
+    { "type": "card", "x": 828, "y": 160, "w": 112, "h": 54, "title": "ready to merge", "tone": "teal", "accent": false },
+    { "type": "arrow", "points": [[884, 114], [884, 160]], "tone": "teal" },
+
+    { "type": "lane", "x": 20, "y": 146, "w": 760, "h": 82, "label": "any failure" },
+    { "type": "card", "x": 38, "y": 168, "w": 132, "h": 44, "title": "fix and re-run", "tone": "rose", "accent": false },
+    { "type": "arrow", "points": [[96, 114], [96, 168]], "tone": "rose", "dashed": true },
+    { "type": "arrow", "points": [[252, 114], [252, 168]], "tone": "rose", "dashed": true },
+    { "type": "arrow", "points": [[576, 114], [576, 168]], "tone": "rose", "dashed": true },
+    { "type": "arrow", "points": [[738, 114], [738, 168]], "tone": "rose", "dashed": true },
+    { "type": "label", "x": 180, "y": 196, "text": "a failed gate stops the merge: fix the cause, never skip the gate", "kind": "sub" }
+  ]
+}

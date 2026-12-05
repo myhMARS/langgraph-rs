@@ -1,0 +1,36 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "The failure path of one node attempt: retry while the policy allows it, then the handler, then the run aborts; an interrupt is never a failure",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one node attempt" },
+    { "type": "label", "x": 700, "y": 22, "text": "outcome" },
+
+    { "type": "card", "x": 20, "y": 64, "w": 160, "h": 68, "title": "node attempt", "sub": "returns Err or Ok", "tone": "rose" },
+    { "type": "arrow", "points": [[180, 98], [218, 98]], "label": "Err", "label_at": 0.5 },
+
+    { "type": "card", "x": 220, "y": 56, "w": 180, "h": 86, "title": "retry budget left", "sub": "the policy matches the error\nand attempts < max_attempts", "tone": "amber" },
+    { "type": "arrow", "points": [[310, 56], [310, 36], [100, 36], [100, 64]], "tone": "amber", "label": "back off, re-run", "label_at": 0.55 },
+
+    { "type": "arrow", "points": [[400, 98], [438, 98]], "label": "no", "label_at": 0.5 },
+    { "type": "card", "x": 440, "y": 56, "w": 180, "h": 86, "title": "handler configured", "sub": "error_handler or an error edge", "tone": "amber" },
+
+    { "type": "arrow", "points": [[620, 98], [658, 98]], "label": "yes", "label_at": 0.5 },
+    { "type": "card", "x": 660, "y": 56, "w": 180, "h": 86, "title": "handler node", "sub": "next superstep; reads last_error()", "tone": "teal" },
+
+    { "type": "arrow", "points": [[530, 142], [530, 214]] },
+    { "type": "card", "x": 440, "y": 210, "w": 180, "h": 82, "title": "run aborts", "sub": "Error::Node; the failing task\nstays on the last checkpoint", "tone": "rose" },
+
+    { "type": "arrow", "points": [[750, 142], [750, 214]], "tone": "teal" },
+    { "type": "card", "x": 660, "y": 214, "w": 180, "h": 72, "title": "its writes land", "sub": "the run continues from the handler", "tone": "teal" },
+
+    { "type": "arrow", "points": [[100, 132], [100, 214]], "dashed": true },
+    { "type": "card", "x": 20, "y": 214, "w": 160, "h": 72, "title": "interrupt()", "sub": "pauses the run;\nnever retried", "tone": "violet", "dashed": true },
+
+    { "type": "label", "x": 20, "y": 330, "text": "legend" },
+    { "type": "pill", "x": 20, "y": 344, "text": "retried", "tone": "amber" },
+    { "type": "pill", "x": 118, "y": 344, "text": "handled", "tone": "teal" },
+    { "type": "pill", "x": 216, "y": 344, "text": "fatal", "tone": "rose" },
+    { "type": "pill", "x": 296, "y": 344, "text": "not a failure", "tone": "violet" }
+  ]
+}

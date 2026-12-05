@@ -1,0 +1,22 @@
+{
+  "width": 960,
+  "height": 380,
+  "title": "A node reads and writes a store keyed by namespace and key; the store is attached to the compiled graph, so a second thread reads the same value",
+  "elements": [
+    { "type": "card", "x": 20, "y": 72, "w": 190, "h": 80, "title": "remember", "sub": "runtime.store.put(...)", "tone": "teal" },
+    { "type": "card", "x": 250, "y": 40, "w": 340, "h": 150, "title": "InMemoryStore", "mono": true, "tone": "brand",
+      "lines": [["users/1", "name"], ["users/2", "name"], ["teams/core", "lead"]] },
+    { "type": "card", "x": 630, "y": 72, "w": 190, "h": 80, "title": "recall", "sub": "runtime.store.get(...)", "tone": "teal" },
+
+    { "type": "arrow", "points": [[210, 112], [250, 112]], "tone": "violet" },
+    { "type": "arrow", "points": [[590, 112], [630, 112]], "tone": "violet" },
+
+    { "type": "lane", "x": 20, "y": 230, "w": 920, "h": 100, "label": "the store outlives the thread" },
+    { "type": "label", "x": 40, "y": 272, "text": "thread A writes a key", "kind": "sub" },
+    { "type": "label", "x": 300, "y": 272, "text": "thread B reads it", "kind": "sub" },
+    { "type": "label", "x": 540, "y": 272, "text": "the store belongs to the compiled graph, not to a run", "kind": "sub" },
+    { "type": "label", "x": 40, "y": 302, "text": "Namespaces are tuples, so a prefix search walks one part of the tree without touching the rest.", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 356, "text": "Checkpointer state is scoped to a thread; store entries are shared by every thread that runs the graph.", "kind": "sub" }
+  ]
+}

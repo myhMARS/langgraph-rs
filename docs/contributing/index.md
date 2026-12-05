@@ -17,24 +17,16 @@ $env:PYTHONPATH = "$PWD\target\python"
 
 Requirements: Rust 1.85+ (edition 2024), Python 3.12+ for the bindings, a C toolchain.
 
-## The four gates
+## How a change moves through the gates
 
 Every gate runs locally and in CI; a change is ready when all of them pass.
 
-```mermaid
-flowchart LR
-    change["a change"] --> fmt["cargo fmt<br/>cargo clippy"]
-    fmt --> rust["cargo test<br/>the engine"]
-    rust --> python["python -m unittest<br/>the bindings"]
-    python --> types["check_types<br/>gen_stub --check"]
-    types --> docs["docs gates<br/>mkdocs --strict"]
-    docs --> merge["ready to merge"]
-    fmt -.->|fail| fix["fix and re-run"]
-    python -.->|fail| fix
-    docs -.->|fail| fix
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/contrib-gates.svg"
+<figcaption><strong>Figure 1.</strong> A change passes the gates in this order; a failed gate stops the merge and sends the change back to be fixed.</figcaption>
+</figure>
 
-## The four gates
+## What each gate runs
 
 Every change must pass all four; CI runs the same commands.
 
@@ -44,7 +36,11 @@ Every change must pass all four; CI runs the same commands.
 | Python tests | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | ~710 tests |
 | Lints | `cargo fmt --all --check` and `cargo clippy --all-targets --all-features -- -D warnings` | warnings are errors in CI |
 | Types | `python python/check_types.py`, `python python/gen_stub.py --check` | the stub shipped next to the extension matches its signatures |
-| Docs | `python python/check_docs_coverage.py`, `python python/check_docs_structure.py`, `python python/check_docs_links.py`, `python python/check_docs_diagrams.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py` + `mkdocs build --strict`; `python python/check_versions.py` keeps the crate and package versions equal; `python python/check_wheel_surface.py` audits the assembled package and the installed wheel | every snippet runs; every LangGraph chapter maps to a page; nav labels, translations and subtitles stay consistent |
+| Docs | `python python/check_docs_coverage.py`, `python python/check_docs_structure.py`, `python python/check_docs_links.py`, `python python/check_docs_diagrams.py`, `python python/check_docs_snippets.py`, `python python/check_docs_parity.py`, `python python/check_docs_tone.py`, `python python/check_docs_tone_zh.py`, `python tools/docs/sync_footers.py --check`, `python tools/docs/render_doc_map.py --check` + `mkdocs build --strict`; `python python/check_versions.py` keeps the crate and package versions equal; `python python/check_wheel_surface.py` audits the assembled package and the installed wheel | every snippet runs; every figure is generated from its spec; every LangGraph chapter maps to a page; nav labels, translations, footers and subtitles stay consistent |
+
+`python tools/docs/verify.py` runs the documentation gates in one command, and
+`python tools/docs/page_audit.py` prints the shape of every page (length, figures, tables, missing
+sections) for a review of a batch of edits.
 
 Database-backed tests (`sqlite`, `redis`, `postgres`) are opt-in through environment variables:
 `REDIS_URL`, `POSTGRES_URL`, or a `langgraph_sqlite` path fixture.
@@ -139,23 +135,36 @@ Contributions are accepted under the [MIT license](../license.md).
 
 ## Diagrams
 
-Pages carry Mermaid diagrams: they are text, so they translate with the page and review in a diff. The
-fence is a plain `mermaid` block; `mkdocs.yml` maps it through `pymdownx.superfences`.
+Every figure on the site is an inline SVG generated from a JSON spec, because the site loads no
+Mermaid runtime: a ```` ```mermaid ```` block would publish as raw code. The pipeline is small and
+documented in [`tools/diagrams/README.md`](https://github.com/myhMARS/langgraph-rs/blob/master/tools/diagrams/README.md).
 
-Three rules come from the parser, and each one costs a render if broken:
+```powershell
+python tools/diagrams/build_svg.py          # spec -> docs/snippets/diagrams/*.svg
+python tools/diagrams/build_svg.py --check  # fail if an SVG is stale
+python python/check_docs_diagrams.py        # specs, references, figures and captions
+```
 
-- `graph`, `end`, `call`, `class`, `style`, `default` are reserved: never use them as a node id.
-- A comma inside an edge label splits the label; write `yes attempts left`, not `yes, attempts left`.
-- A `subgraph` title cannot contain parentheses.
+A page includes a diagram with the snippets extension, and the caption is ordinary prose, so it
+translates with the page:
 
-`python python/check_docs_diagrams.py` renders every block with `mermaid-cli`, so a broken diagram fails
-before it reaches the site. The browser loads Mermaid 11 from the theme, which supports the same
-diagram types (`flowchart`, `sequenceDiagram`, `xychart-beta`).
+```markdown
+<figure class="dg">
+--8<-- "snippets/diagrams/super-step-runtime.svg"
+<figcaption><strong>Figure 2.</strong> What the picture shows, in one sentence.</figcaption>
+</figure>
+```
+
+What the check enforces: every spec renders to a current SVG, every referenced SVG exists, every
+diagram sits inside `<figure class="dg">` with a `<figcaption>`, no generated SVG is left unused, and
+no page keeps a Mermaid block. The design language — cards, the five accent tones, connectors, type
+sizes — lives in `docs/stylesheets/extra.css` as `--dg-*` custom properties, so one asset serves
+light and dark modes.
 
 ## Documentation voice
 
 The site follows the register of LangGraph's own documentation, and `python/check_docs_tone.py`
-enforces the mechanical part of it:
+plus `python/check_docs_tone_zh.py` enforce the mechanical part of it:
 
 - Declarative sentences and imperative instructions. No second-person address, no first-person
   narration, no contractions.
@@ -163,6 +172,9 @@ enforces the mechanical part of it:
 - No rhetorical questions in body text; the FAQ is the one page whose headings are questions.
 - Headings name the subject ("Define and update state"), not the reader's action.
 - Claims about behaviour carry a snippet that CI executes, or a measurement recorded next to them.
+
+The checkers scan prose only — headings, table rows, code fences and admonition markers are exempt —
+so a table cell may carry an informal phrase while a paragraph may not.
 
 ## Next steps
 

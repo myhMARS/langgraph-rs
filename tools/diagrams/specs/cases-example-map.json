@@ -1,0 +1,41 @@
+{
+  "width": 960,
+  "height": 520,
+  "title": "The example directories grouped by the guide that explains them",
+  "elements": [
+    { "type": "label", "x": 20, "y": 26, "text": "examples/  (three implementations each)" },
+    { "type": "label", "x": 520, "y": 26, "text": "the guide behind it" },
+
+    { "type": "card", "x": 20, "y": 44, "w": 380, "h": 88, "tone": "teal",
+      "title": "quickstart · state_reducers · routing",
+      "sub": "a graph, its channels, and its branches" },
+    { "type": "arrow", "points": [[400, 88], [518, 88]], "tone": "brand" },
+    { "type": "card", "x": 520, "y": 44, "w": 420, "h": 88, "tone": "brand", "mono": true,
+      "title": "guides/graph-api",
+      "sub": "index, state, control-flow, nodes, send-command" },
+
+    { "type": "card", "x": 20, "y": 164, "w": 380, "h": 88, "tone": "teal",
+      "title": "interrupt · checkpointing · store",
+      "sub": "pausing a run, and keeping what it knows" },
+    { "type": "arrow", "points": [[400, 208], [518, 208]], "tone": "brand" },
+    { "type": "card", "x": 520, "y": 164, "w": 420, "h": 88, "tone": "brand", "mono": true,
+      "title": "guides/persistence + interrupts",
+      "sub": "checkpointers, stores, and the time-travel APIs" },
+
+    { "type": "card", "x": 20, "y": 284, "w": 380, "h": 88, "tone": "teal",
+      "title": "streaming · streaming-liveness · subgraph",
+      "sub": "watching a run, and nesting a graph" },
+    { "type": "arrow", "points": [[400, 328], [518, 328]], "tone": "brand" },
+    { "type": "card", "x": 520, "y": 284, "w": 420, "h": 88, "tone": "brand", "mono": true,
+      "title": "guides/streaming + subgraphs",
+      "sub": "stream modes, custom channels, and composition" },
+
+    { "type": "card", "x": 20, "y": 404, "w": 380, "h": 88, "tone": "teal",
+      "title": "async · tools · app_structure · observability",
+      "sub": "concurrency, tools, layout, and reports" },
+    { "type": "arrow", "points": [[400, 448], [518, 448]], "tone": "brand" },
+    { "type": "card", "x": 520, "y": 404, "w": 420, "h": 88, "tone": "brand", "mono": true,
+      "title": "guides/async + workflows-and-agents",
+      "sub": "the async surface, the six shapes, and the shipping guides" }
+  ]
+}

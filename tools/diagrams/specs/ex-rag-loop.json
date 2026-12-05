@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "The retrieval agent loop: the model decides whether to search, search appends a tool message, and the model answers once a tool message exists",
+  "elements": [
+    { "type": "card", "x": 40, "y": 64, "w": 210, "h": 80, "title": "model", "sub": "decides: search or answer", "tone": "teal" },
+    { "type": "card", "x": 320, "y": 70, "w": 200, "h": 68, "title": "tool_calls", "sub": "a conditional edge", "tone": "amber" },
+    { "type": "card", "x": 580, "y": 64, "w": 220, "h": 80, "title": "search", "sub": "ToolNode([search])", "tone": "teal" },
+    { "type": "card", "x": 860, "y": 76, "w": 80, "h": 52, "title": "END", "mono": true, "dashed": true, "accent": false },
+
+    { "type": "arrow", "points": [[250, 104], [320, 104]], "tone": "brand" },
+    { "type": "arrow", "points": [[520, 96], [580, 96]], "tone": "amber", "label": "called a tool" },
+    { "type": "arrow", "points": [[420, 70], [420, 36], [900, 36], [900, 76]], "tone": "amber", "label": "no tool call" },
+
+    { "type": "arrow", "points": [[690, 144], [690, 190], [145, 190], [145, 144]], "tone": "violet", "label": "a tool message" },
+
+    { "type": "card", "x": 40, "y": 240, "w": 340, "h": 110, "title": "messages", "tone": "brand",
+      "lines": [["0", "human question"], ["1", "ai + tool_calls"], ["2", "tool result"], ["3", "ai answer"]] },
+
+    { "type": "arrow", "points": [[210, 240], [210, 144]], "tone": "brand", "dashed": true, "label": "the transcript grows" },
+
+    { "type": "label", "x": 420, "y": 280, "text": "The tool result is a message, so the next model call reads it like any other turn.", "kind": "sub" },
+    { "type": "label", "x": 420, "y": 304, "text": "Every path returns to model, which makes the recursion limit a real backstop.", "kind": "sub" },
+    { "type": "label", "x": 420, "y": 328, "text": "The conditional edge is the stopping condition: no tool call means the run ends.", "kind": "sub" }
+  ]
+}

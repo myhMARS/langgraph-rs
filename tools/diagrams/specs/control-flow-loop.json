@@ -1,0 +1,31 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "A run moves from START through a node to a router, which either sends the run round the same edge again or ends it at END",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one run" },
+
+    { "type": "card", "x": 20, "y": 118, "w": 86, "h": 52, "title": "START", "mono": true, "dashed": true, "align": "center", "accent": false },
+    { "type": "arrow", "points": [[106, 144], [172, 144]] },
+
+    { "type": "card", "x": 174, "y": 104, "w": 196, "h": 80, "title": "draft", "sub": "reads the state, returns writes", "tone": "teal" },
+    { "type": "arrow", "points": [[370, 144], [436, 144]] },
+
+    { "type": "card", "x": 438, "y": 94, "w": 204, "h": 106, "title": "router", "sub": "“is the draft good enough?”", "tone": "amber" },
+    { "type": "label", "x": 454, "y": 182, "text": "state[\"grade\"] == \"ok\"", "kind": "mono" },
+
+    { "type": "arrow", "points": [[642, 124], [700, 124], [700, 74], [736, 74]], "tone": "teal" },
+    { "type": "label", "x": 668, "y": 58, "text": "yes", "anchor": "middle", "kind": "sub" },
+
+    { "type": "card", "x": 738, "y": 48, "w": 86, "h": 52, "title": "END", "mono": true, "dashed": true, "align": "center", "accent": false },
+
+    { "type": "arrow", "points": [[642, 170], [700, 170], [700, 236], [236, 236], [236, 184]], "tone": "amber", "label": "no · loop", "label_at": 0.28 },
+    { "type": "label", "x": 380, "y": 262, "text": "the same edge runs again — one more super-step, one more checkpoint", "anchor": "middle", "kind": "sub" },
+
+    { "type": "lane", "x": 742, "y": 140, "w": 198, "h": 136, "label": "the loop guard" },
+    { "type": "label", "x": 758, "y": 186, "text": "every run has a step budget", "kind": "sub" },
+    { "type": "label", "x": 758, "y": 206, "text": "default: 10007 super-steps", "kind": "sub" },
+    { "type": "label", "x": 758, "y": 226, "text": "GraphRecursionError when spent", "kind": "sub" },
+    { "type": "label", "x": 758, "y": 250, "text": "set it per graph or per run", "kind": "sub" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "width": 960,
+  "height": 320,
+  "title": "A browser UI reads one stream from the application's HTTP layer, which forwards chunks from the compiled graph and keeps the thread id so a later request resumes the same run",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "UI ⇄ server ⇄ graph" },
+
+    { "type": "card", "x": 20, "y": 84, "w": 170, "h": 96, "title": "browser UI", "sub": "a transcript,\na step list, a prompt", "tone": "neutral" },
+    { "type": "arrow", "points": [[190, 132], [226, 132]], "tone": "teal" },
+
+    { "type": "card", "x": 226, "y": 74, "w": 220, "h": 116, "title": "the HTTP layer", "sub": "one stream per run;\nSSE or chunked JSON,\nthe wire shape is the application's", "tone": "teal" },
+    { "type": "arrow", "points": [[446, 132], [482, 132]], "tone": "brand" },
+
+    { "type": "card", "x": 482, "y": 74, "w": 190, "h": 116, "title": "compiled graph", "sub": "stream_live(), stream(),\nresume(thread, value)", "tone": "brand", "mono": true },
+
+    { "type": "arrow", "points": [[577, 190], [577, 242], [105, 242], [105, 180]], "tone": "teal", "dashed": true, "label": "chunks back to the UI", "label_at": 0.5 },
+
+    { "type": "card", "x": 700, "y": 36, "w": 220, "h": 84, "title": "modes a UI subscribes to", "sub": "values, messages, custom, tasks", "tone": "amber" },
+    { "type": "card", "x": 700, "y": 140, "w": 220, "h": 84, "title": "the thread id", "sub": "the same value resumes\nthe paused run", "tone": "violet" }
+  ]
+}

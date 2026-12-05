@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>dispatch emits one Send per number, four worker tasks run in one super-step, append merges their writes, reduce totals them and the child graph scales the total</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-pill-neutral" x="20" y="170" width="55" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="47.5" y="184.5" text-anchor="middle">START</text>
+  <rect class="dg-card dg-card-teal" x="100" y="140" width="170" height="72" rx="10"/>
+  <rect class="dg-rule-teal" x="112" y="140" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="114" y="162" text-anchor="start">dispatch</text>
+  <text class="dg-sub" x="114" y="179" text-anchor="start">one Send per number</text>
+  <path class="dg-link dg-link-brand" d="M75 181 L100 176" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-lane" x="300" y="20" width="240" height="290" rx="12"/>
+  <text class="dg-label" x="316" y="42">one super-step</text>
+  <rect class="dg-card dg-card-teal" x="320" y="52" width="200" height="56" rx="10"/>
+  <rect class="dg-rule-teal" x="332" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="334" y="76" text-anchor="start">worker 3</text>
+  <rect class="dg-card dg-card-teal" x="320" y="116" width="200" height="56" rx="10"/>
+  <rect class="dg-rule-teal" x="332" y="116" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="334" y="140" text-anchor="start">worker 8</text>
+  <rect class="dg-card dg-card-teal" x="320" y="180" width="200" height="56" rx="10"/>
+  <rect class="dg-rule-teal" x="332" y="180" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="334" y="204" text-anchor="start">worker 1</text>
+  <rect class="dg-card dg-card-teal" x="320" y="244" width="200" height="56" rx="10"/>
+  <rect class="dg-rule-teal" x="332" y="244" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="334" y="268" text-anchor="start">worker 6</text>
+  <path class="dg-link dg-link-brand" d="M270 176 L283 176 Q295 176 295 164 L295 92 Q295 80 307 80 L320 80" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M270 176 L283 176 Q295 176 295 164 L295 156 Q295 144 307 144 L320 144" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M270 176 L283 176 Q295 176 295 188 L295 196 Q295 208 307 208 L320 208" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M270 176 L283 176 Q295 176 295 188 L295 260 Q295 272 307 272 L320 272" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="570" y="140" width="180" height="72" rx="10"/>
+  <rect class="dg-rule-teal" x="582" y="140" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="584" y="162" text-anchor="start">reduce</text>
+  <text class="dg-sub" x="584" y="179" text-anchor="start">sorts and sums the list</text>
+  <path class="dg-link dg-link-brand" d="M520 80 L533 80 Q545 80 545 92 L545 158 Q545 170 557 170 L570 170" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M520 144 L533 144 Q545 144 545 156 L545 164 Q545 176 557 176 L570 176" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M520 208 L533 208 Q545 208 545 196 L545 194 Q545 182 557 182 L570 182" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M520 272 L533 272 Q545 272 545 260 L545 200 Q545 188 557 188 L570 188" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="790" y="132" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-brand" x="802" y="132" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="804" y="154" text-anchor="start">scaled</text>
+  <text class="dg-sub" x="804" y="171" text-anchor="start">child graph</text>
+  <text class="dg-sub" x="804" y="185" text-anchor="start">factor = 2</text>
+  <path class="dg-link dg-link-brand" d="M750 176 L790 176" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-pill-neutral" x="800" y="250" width="43" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="821.5" y="264.5" text-anchor="middle">END</text>
+  <path class="dg-link dg-link-brand" d="M865 220 L865 250 Q865 261 854 261 L843 261" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="20" y="336" text-anchor="start">Each Send becomes its own task with its own input, so the width of the fan-out is decided at run time.</text>
+  <text class="dg-sub" x="20" y="358" text-anchor="start">The writes merge through append; the child graph runs in its own namespace and its write returns through the mapping.</text>
+</svg>

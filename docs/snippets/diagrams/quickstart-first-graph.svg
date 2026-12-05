@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The quickstart graph: START enters one increment node, a router sends the run back to that node while value is below three, and END finishes it</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">entry sentinel</text>
+  <text class="dg-label" x="196" y="24" text-anchor="start">node</text>
+  <text class="dg-label" x="430" y="24" text-anchor="start">routing</text>
+  <text class="dg-label" x="700" y="24" text-anchor="start">exit sentinel</text>
+  <rect class="dg-card dg-card-dashed" x="20" y="56" width="140" height="72" rx="10"/>
+  <text class="dg-mono" x="34" y="78" text-anchor="start">START</text>
+  <text class="dg-sub" x="34" y="95" text-anchor="start">the run starts here</text>
+  <path class="dg-link dg-link-brand" d="M160 92 L194 92" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="196" y="56" width="210" height="72" rx="10"/>
+  <rect class="dg-rule-teal" x="208" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="210" y="78" text-anchor="start">increment</text>
+  <text class="dg-sub" x="210" y="95" text-anchor="start">value = value + 1</text>
+  <path class="dg-link dg-link-teal" d="M406 92 L442 92" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-amber" x="444" y="56" width="190" height="72" rx="10"/>
+  <rect class="dg-rule-amber" x="456" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="458" y="78" text-anchor="start">router</text>
+  <text class="dg-sub" x="458" y="95" text-anchor="start">value &lt; 3 or END</text>
+  <path class="dg-link dg-link-amber" d="M634 92 L700 92" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="667" y="86" text-anchor="middle">value == 3</text>
+  <rect class="dg-card dg-card-dashed" x="702" y="56" width="140" height="72" rx="10"/>
+  <text class="dg-mono" x="716" y="78" text-anchor="start">END</text>
+  <text class="dg-sub" x="716" y="95" text-anchor="start">the run is done</text>
+  <path class="dg-link dg-link-amber" d="M539 128 L539 184 Q539 196 527 196 L313 196 Q301 196 301 184 L301 128" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="330" y="216" text-anchor="start">value &lt; 3 → increment runs again</text>
+  <text class="dg-sub" x="20" y="252" text-anchor="start">Each pass from increment through the router is one super-step.</text>
+  <text class="dg-sub" x="20" y="274" text-anchor="start">The router runs after the merge, so it reads the value the node wrote.</text>
+</svg>

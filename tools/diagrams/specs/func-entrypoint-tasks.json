@@ -1,0 +1,34 @@
+{
+  "width": 960,
+  "height": 320,
+  "title": "One entrypoint whose body calls three tasks: a dependent chain and an independent chain, with the checkpoint and the optional store that record the results",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "the caller" },
+    { "type": "label", "x": 180, "y": 24, "text": "one node" },
+    { "type": "label", "x": 396, "y": 24, "text": "the tasks" },
+    { "type": "label", "x": 700, "y": 24, "text": "what survives" },
+
+    { "type": "card", "x": 20, "y": 120, "w": 130, "h": 64, "title": "caller", "sub": "invoke(input)" },
+    { "type": "arrow", "points": [[150, 152], [178, 152]] },
+
+    { "type": "card", "x": 180, "y": 110, "w": 170, "h": 84, "title": "entrypoint", "mono": true, "tone": "brand",
+      "sub": "the function body\nruns as one node" },
+    { "type": "arrow", "points": [[350, 152], [380, 152]], "tone": "brand" },
+
+    { "type": "lane", "x": 382, "y": 50, "w": 298, "h": 200, "label": "task calls" },
+    { "type": "card", "x": 396, "y": 82, "w": 124, "h": 52, "title": "prepare", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 548, "y": 82, "w": 116, "h": 52, "title": "draft", "mono": true, "tone": "teal" },
+    { "type": "arrow", "points": [[520, 108], [546, 108]], "tone": "teal", "label": "result" },
+    { "type": "card", "x": 396, "y": 158, "w": 124, "h": 52, "title": "lookup", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 548, "y": 158, "w": 116, "h": 52, "title": "score", "mono": true, "tone": "teal" },
+    { "type": "arrow", "points": [[520, 184], [546, 184]], "tone": "teal" },
+    { "type": "label", "x": 396, "y": 228, "text": "two independent chains, still inline", "kind": "sub" },
+
+    { "type": "arrow", "points": [[680, 152], [698, 152]], "tone": "violet" },
+    { "type": "card", "x": 700, "y": 60, "w": 240, "h": 110, "title": "checkpoint", "tone": "violet",
+      "sub": "the return value is the state;\nfinished results ride along" },
+    { "type": "arrow", "points": [[820, 170], [820, 194]], "tone": "violet", "dashed": true },
+    { "type": "card", "x": 700, "y": 196, "w": 240, "h": 84, "title": "store", "tone": "violet", "dashed": true,
+      "sub": "optional: a task memo that\noutlives the run" }
+  ]
+}

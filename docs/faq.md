@@ -6,16 +6,10 @@
 
 The questions below map onto one page each.
 
-```mermaid
-flowchart LR
-    q["a question"] --> dropin{"swapping LangGraph?"}
-    dropin -- yes --> compat["Compatibility"]
-    dropin -- no --> stop{"stopping a long run?"}
-    stop -- yes --> drain["Cooperative stop"]
-    stop -- no --> state{"where does state live?"}
-    state -- "in a thread" --> persistence["Checkpointers"]
-    state -- "across threads" --> store["Stores"]
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/faq-map.svg"
+<figcaption><strong>Figure 1.</strong> The recurring questions and the page that answers each one.</figcaption>
+</figure>
 
 ## Is this a drop-in replacement for `langgraph`?
 

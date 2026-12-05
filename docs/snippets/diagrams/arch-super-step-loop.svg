@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>One iteration of the run loop: budget, gate, task execution, merge, scheduling, checkpoint, then either the next super-step or the final state</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">one iteration of the loop</text>
+  <text class="dg-label" x="684" y="24" text-anchor="start">the work of the step</text>
+  <rect class="dg-card dg-card-brand" x="20" y="64" width="180" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="86" text-anchor="start">start</text>
+  <text class="dg-sub" x="34" y="103" text-anchor="start">channel values and</text>
+  <text class="dg-sub" x="34" y="117" text-anchor="start">entry tasks</text>
+  <path class="dg-link dg-link-brand" d="M200 102 L236 102" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-amber" x="238" y="64" width="170" height="76" rx="10"/>
+  <rect class="dg-rule-amber" x="250" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="252" y="86" text-anchor="start">budget</text>
+  <text class="dg-sub" x="252" y="103" text-anchor="start">superstep count</text>
+  <text class="dg-sub" x="252" y="117" text-anchor="start">vs recursion limit</text>
+  <path class="dg-link dg-link-amber" d="M408 102 L444 102" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-amber" x="446" y="64" width="200" height="76" rx="10"/>
+  <rect class="dg-rule-amber" x="458" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="460" y="86" text-anchor="start">interrupt_before</text>
+  <text class="dg-sub" x="460" y="103" text-anchor="start">a matching hook</text>
+  <text class="dg-sub" x="460" y="117" text-anchor="start">pauses the run</text>
+  <path class="dg-link dg-link-amber" d="M646 102 L682 102" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-teal" x="684" y="64" width="236" height="76" rx="10"/>
+  <rect class="dg-rule-teal" x="696" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="698" y="86" text-anchor="start">run tasks</text>
+  <text class="dg-sub" x="698" y="103" text-anchor="start">one inline, or the pool;</text>
+  <text class="dg-sub" x="698" y="117" text-anchor="start">results in task order</text>
+  <path class="dg-link dg-link-teal" d="M802 140 L802 196" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-brand" x="684" y="196" width="236" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="696" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="698" y="218" text-anchor="start">merge</text>
+  <text class="dg-sub" x="698" y="235" text-anchor="start">apply_updates per channel</text>
+  <path class="dg-link dg-link-brand" d="M684 234 L644 234" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-amber" x="444" y="196" width="200" height="76" rx="10"/>
+  <rect class="dg-rule-amber" x="456" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="458" y="218" text-anchor="start">schedule</text>
+  <text class="dg-sub" x="458" y="235" text-anchor="start">static and conditional</text>
+  <text class="dg-sub" x="458" y="249" text-anchor="start">edges, deduped by node</text>
+  <path class="dg-link dg-link-amber" d="M444 234 L408 234" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-violet" x="238" y="196" width="170" height="76" rx="10"/>
+  <rect class="dg-rule-violet" x="250" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="252" y="218" text-anchor="start">checkpoint</text>
+  <text class="dg-sub" x="252" y="235" text-anchor="start">one per superstep,</text>
+  <text class="dg-sub" x="252" y="249" text-anchor="start">with a saver</text>
+  <path class="dg-link dg-link-violet" d="M238 234 L200 234" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-brand" x="20" y="196" width="180" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="218" text-anchor="start">no task left</text>
+  <text class="dg-sub" x="34" y="235" text-anchor="start">return the final state,</text>
+  <text class="dg-sub" x="34" y="249" text-anchor="start">or take the loop</text>
+  <path class="dg-link dg-link-brand" d="M110 272 L110 288 Q110 300 122 300 L207 300 Q219 300 219 288 L219 180 Q219 168 231 168 L311 168 Q323 168 323 156 L323 140" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="122" y="322" text-anchor="start">next super-step</text>
+  <path class="dg-link dg-link-rose" d="M802 272 L802 300" marker-end="url(#dg-head-rose-s)"/>
+  <rect class="dg-card dg-card-rose" x="684" y="300" width="236" height="72" rx="10"/>
+  <rect class="dg-rule-rose" x="696" y="300" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="698" y="322" text-anchor="start">interrupt</text>
+  <text class="dg-sub" x="698" y="339" text-anchor="start">save the pause and</text>
+  <text class="dg-sub" x="698" y="353" text-anchor="start">return Error::Interrupt</text>
+</svg>

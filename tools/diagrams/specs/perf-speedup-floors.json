@@ -1,0 +1,27 @@
+{
+  "width": 960,
+  "height": 380,
+  "title": "The floor of the observed speedup for each phase, sync binding on top and async binding below: state is the widest gap and update_state the narrowest",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "sync binding" },
+    { "type": "lane", "x": 20, "y": 36, "w": 920, "h": 110, "label": "lowest observed speedup per phase" },
+    { "type": "card", "x": 36, "y": 68, "w": 130, "h": 64, "title": "invoke", "mono": true, "sub": "14.8x floor", "tone": "brand" },
+    { "type": "card", "x": 182, "y": 68, "w": 130, "h": 64, "title": "resume", "mono": true, "sub": "21.5x floor", "tone": "brand" },
+    { "type": "card", "x": 328, "y": 68, "w": 130, "h": 64, "title": "state", "mono": true, "sub": "40.8x floor", "tone": "brand" },
+    { "type": "card", "x": 474, "y": 68, "w": 130, "h": 64, "title": "update_state", "mono": true, "sub": "8.6x floor", "tone": "amber" },
+    { "type": "card", "x": 620, "y": 68, "w": 130, "h": 64, "title": "stream", "mono": true, "sub": "16.9x floor", "tone": "brand" },
+    { "type": "card", "x": 766, "y": 68, "w": 130, "h": 64, "title": "batch", "mono": true, "sub": "26.0x floor", "tone": "brand" },
+
+    { "type": "label", "x": 20, "y": 180, "text": "async binding" },
+    { "type": "lane", "x": 20, "y": 192, "w": 920, "h": 110, "label": "lowest observed speedup per phase" },
+    { "type": "card", "x": 36, "y": 224, "w": 130, "h": 64, "title": "invoke", "mono": true, "sub": "4.4x floor", "tone": "violet" },
+    { "type": "card", "x": 182, "y": 224, "w": 130, "h": 64, "title": "resume", "mono": true, "sub": "2.5x floor", "tone": "rose" },
+    { "type": "card", "x": 328, "y": 224, "w": 130, "h": 64, "title": "state", "mono": true, "sub": "18.0x floor", "tone": "violet" },
+    { "type": "card", "x": 474, "y": 224, "w": 130, "h": 64, "title": "update_state", "mono": true, "sub": "5.8x floor", "tone": "violet" },
+    { "type": "card", "x": 620, "y": 224, "w": 130, "h": 64, "title": "stream", "mono": true, "sub": "4.1x floor", "tone": "violet" },
+    { "type": "card", "x": 766, "y": 224, "w": 130, "h": 64, "title": "batch", "mono": true, "sub": "6.1x floor", "tone": "violet" },
+
+    { "type": "label", "x": 20, "y": 340, "text": "Each cell is the floor of the range in the phase table, not an average; the sync binding is at or above 5x in all six phases.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 362, "text": "The async resume floor is the one phase below 5x, and its cost decomposes into one asyncio to Tokio wake-up plus the resume work itself.", "kind": "sub" }
+  ]
+}

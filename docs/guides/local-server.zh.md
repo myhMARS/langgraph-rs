@@ -1,84 +1,115 @@
-# 本地运行一个服务
+# 运行本地服务器
 
-<p class="subtitle">不自带服务端时，如何通过 HTTP 暴露一张已编译的图。</p>
+<p class="subtitle">在没有内置服务器的情况下用 HTTP 暴露编译后的图。</p>
 
-`langgraph_rs` 不自带服务端：编译好的图就是一个可调用对象，用标准库几行代码就能通过 HTTP 暴露。这让运行时
-保持轻量，也让部署形态成为一种选择，而不是内置约束。
+`langgraph_rs` 不提供服务器。编译后的图就是一个可调用对象，用 HTTP 暴露它，只需一个读取请求体、构造配置、
+调用图的处理函数。运行时因此保持精简，部署形态成为选择而不是内置。
 
-## 一个请求，一次运行
+## 一次请求，一次运行
 
-handler 读取请求体、调用图，再把结果状态写回。运行如果暂停了，返回的是中断载荷。
+一次请求给出输入与线程标识。处理函数把线程标识变成运行配置，用它调用图，并把结果状态以 JSON 写回。
 
-```mermaid
-sequenceDiagram
-    participant Client as 客户端
-    participant Handler as Handler
-    participant Graph as 图
-    Client->>Handler: POST message 与 thread_id
-    Handler->>Graph: 带线程配置调用 invoke
-    alt 运行结束
-        Graph-->>Handler: 最终状态
-        Handler-->>Client: 200 与状态
-    else 节点中断
-        Graph-->>Handler: 中断载荷
-        Handler-->>Client: 200 与载荷
-        Client->>Handler: POST 恢复答案
-        Handler->>Graph: 调用 Command resume
-        Graph-->>Handler: 最终状态
-        Handler-->>Client: 200 与状态
-    end
+<figure class="dg">
+--8<-- "snippets/diagrams/server-request-flow.svg"
+<figcaption><strong>图 1。</strong>每次运行一次 HTTP 请求：请求体携带输入与 thread id，处理函数构造配置，图读写该线程的检查点，响应携带状态或中断载荷。</figcaption>
+</figure>
+
+从左往右读这张图：客户端持有 thread id 并在每次请求时发送，因为它是把两次请求绑到同一次运行的唯一依据。
+处理函数自身不做图相关的工作 —— 它只把 JSON 翻译成配置，再翻译回来。检查点是唯一记得任何东西的组件，而恢复
+是同一线程上的第二次请求，而不是第二个端点。
+
+## 处理函数
+
+应用逻辑就是一个函数，这让它不依赖套接字也能测试。
+
+```python
+import langgraph_rs as lg
+
+graph = lg.StateGraph({"prompt": "last_value", "answer": "last_value"})
+graph.add_node("answer", lambda state: {"answer": state["prompt"] + "!"})
+graph.add_edge(lg.START, "answer")
+graph.add_edge("answer", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+
+
+def handle(payload):
+    config = {"configurable": {"thread_id": payload.get("thread_id", "local")}}
+    if "resume" in payload:
+        result = app.invoke(lg.Command(resume=payload["resume"]), config)
+    else:
+        result = app.invoke({"prompt": payload["prompt"], "answer": ""}, config)
+    return {key: value for key, value in result.items() if key != "__interrupt__"}
+
+
+print(handle({"prompt": "why", "thread_id": "http-1"}))     # {'answer': 'why!', 'prompt': 'why'}
 ```
 
-## 用 HTTP 暴露一张图
-
-一个本地端点用 `BaseHTTPRequestHandler` 就够了：读 JSON 请求体、调用 `invoke`、把状态写回。
+`BaseHTTPRequestHandler` 足以把这个函数放到端口后面。下面的类可以直接运行：服务器绑定到临时端口，因此块可以
+执行完毕并退出。
 
 ```python
 import json
-from http.server import BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import langgraph_rs as lg
 
-graph = lg.StateGraph({"n": "last_value"})
-graph.add_node("increment", lambda state: {"n": state["n"] + 1})
-graph.add_edge(lg.START, "increment")
-graph.add_edge("increment", lg.END)
-app = graph.compile()
+graph = lg.StateGraph({"prompt": "last_value", "answer": "last_value"})
+graph.add_node("answer", lambda state: {"answer": state["prompt"] + "!"})
+graph.add_edge(lg.START, "answer")
+graph.add_edge("answer", lg.END)
+app = graph.compile(checkpointer=lg.InMemorySaver())
+
+
+def handle(payload):
+    config = {"configurable": {"thread_id": payload.get("thread_id", "local")}}
+    if "resume" in payload:
+        result = app.invoke(lg.Command(resume=payload["resume"]), config)
+    else:
+        result = app.invoke({"prompt": payload["prompt"], "answer": ""}, config)
+    return {key: value for key, value in result.items() if key != "__interrupt__"}
 
 
 class GraphHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
         payload = json.loads(self.rfile.read(length) or b"{}")
-        body = json.dumps(app.invoke(payload)).encode()
-        self.send_response(200)
+        try:
+            body = json.dumps(handle(payload)).encode()
+            status = 200
+        except ValueError as error:
+            body = json.dumps({"error": str(error)}).encode()
+            status = 400
+        self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
-        self.wfile.flush()
+
+
+server = HTTPServer(("127.0.0.1", 0), GraphHandler)
+print("listening on", server.server_address[1])
+server.server_close()
 ```
 
-启动服务再加两行：
+在真实进程里，最后三行换成 `HTTPServer(("127.0.0.1", 8000), GraphHandler).serve_forever()`。同一个模块里的
+`ThreadingHTTPServer` 可以并发处理请求；每次请求仍然执行自己的图调用。
 
-```python { .docs-fragment }
-from http.server import HTTPServer
+## 请求与响应的形状
 
-HTTPServer(("127.0.0.1", 8000), GraphHandler).serve_forever()
-```
+| 字段 | 方向 | 含义 |
+|---|---|---|
+| `prompt` | 请求 | 节点读取的通道 |
+| `thread_id` | 请求 | 本次运行读写的线程；配了 checkpointer 时必需 |
+| `resume` | 请求 | 暂停的 `interrupt()` 的答案；出现该字段即走恢复路径 |
+| `answer` | 响应 | 运行结束后的状态，按通道给出 |
+| `error` | 响应 | 4xx 响应的消息，由处理函数生成 |
 
-## 本地服务要注意的几点
+中断载荷需要做一个决定。`json.dumps` 无法序列化 `Interrupt` 对象，因此处理函数把自己需要的字段投影进响应
+—— `value`、`node` 与 `id`。渲染审批提示的界面需要 `value`；稍后要恢复的客户端需要它已经持有的 thread id。
 
-- **只编译一次。** 在导入时构建图，不要每个请求都编译：每次编译都会重新打开 checkpointer，白费工作。
-- **传 thread id。** 配了 checkpointer 时，每个请求都要带 `{"configurable": {"thread_id": ...}}`，否则
-  从零开始；没有 checkpointer 时，`interrupt()` 无处恢复。
-- **一个请求一个线程。** 标准库的 `ThreadingHTTPServer` 可以处理并发请求；引擎本身每次调用跑一张图。
-- **在边界校验。** 引擎用异常报告坏输入（`InvalidUpdateError`、`ValueError`），在 handler 里把它们翻译成
-  4xx，而不是让异常逃逸出去。
+## 跨请求暂停
 
-## 跨请求的暂停
-
-调用 `interrupt()` 的图返回的是载荷而不是最终状态；客户端通过提交 `Command(resume=...)` 继续。
+调用 `interrupt()` 的图返回中断而不是最终状态，恢复则是同一线程上的第二次请求。
 
 ```python
 import langgraph_rs as lg
@@ -87,20 +118,49 @@ graph = lg.StateGraph({"answer": "last_value"})
 graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
 graph.add_edge(lg.START, "ask")
 graph.add_edge("ask", lg.END)
-
 app = graph.compile(checkpointer=lg.InMemorySaver())
-config = {"configurable": {"thread_id": "http-1"}}
 
-paused = app.invoke({"answer": None}, config)
-print(paused["__interrupt__"][0].value)      # approve?
-print(app.invoke(lg.Command(resume="yes"), config))     # {'answer': 'yes'}
+
+def handle(payload):
+    config = {"configurable": {"thread_id": payload["thread_id"]}}
+    if "resume" in payload:
+        return app.invoke(lg.Command(resume=payload["resume"]), config)
+    return app.invoke({"answer": None}, config)
+
+
+paused = handle({"thread_id": "http-2"})
+print(paused["__interrupt__"][0].value)          # approve?
+print(handle({"thread_id": "http-2", "resume": "yes"}))     # {'answer': 'yes'}
 ```
 
-同一个 handler 同时服务这两次调用：恢复请求在请求体里带 `{"resume": "yes"}`，由 handler 转成
-`Command(resume=...)`。
+第二次调用没有携带新输入：检查点保存着状态，`Command(resume=...)` 提供暂停节点等待的值。没有 checkpointer 时，
+第二次请求会开始一次新运行并再次暂停。
+
+## 无响应时查什么
+
+| 现象 | 可能原因 | 检查位置 |
+|---|---|---|
+| 连接被拒绝 | 没有绑定到端口 | `HTTPServer(...)` 那一行与打印出的端口 |
+| 请求挂住 | 图卡在节点上，而不是 HTTP 上 | 节点的超时策略，或从另一个线程发起 drain |
+| 400 且提到 checkpointer | 配置里没有 `thread_id` | 请求体与 `handle` |
+| 200 但响应体为空 | 处理函数没有写 `Content-Length` | 响应头 |
+| 第二次请求从头开始 | `thread_id` 不同，或没有 saver | 配置与 `app.checkpointer` |
+| 连接直接断开、日志里有回溯 | 节点抛错而处理函数没有捕获 | 在 `app.invoke` 外包裹并返回 5xx |
+| 一次只能处理一个请求 | `HTTPServer` 是单线程的 | 改用 `ThreadingHTTPServer`，或每个 worker 一个进程 |
+
+## 常见陷阱
+
+| 陷阱 | 后果 | 处理方式 |
+|---|---|---|
+| 每个请求都编译一次图 | 每次调用都重新校验接线 | 在启动时构建并编译 |
+| 完全信任请求体 | 缺少通道会在运行时变成 `InvalidUpdateError` | 调用图之前校验字段 |
+| 直接返回中断对象 | `json.dumps` 抛 `TypeError` | 投影 `value`、`node` 与 `id` |
+| 没有 checkpointer 就对外服务 | 暂停无法恢复 | 编译时配 saver |
+| 所有客户端共用一个 thread id | 两个用户互相恢复对方的运行 | 每个会话一个 thread id |
+| 把所有异常都当成 500 | 客户端错误看起来像服务端故障 | 校验错误映射到 4xx |
 
 ## 下一步
 
-- [部署](deployment.md) — 构建与分发这个原生扩展
-- [可观测性](observability.md) — 流模式、检查点历史，以及 Rust 侧的逐节点记录
-- [向前兼容](backward-compatibility.md) — 在不打断暂停线程的前提下上线新的图版本
+- [部署](deployment.md) — 构建并分发原生扩展
+- [可观测性](observability.md) — 流模式、检查点历史与 Rust 侧的逐节点记录
+- [向前兼容](backward-compatibility.md) — 部署新版本的图而不打断暂停中的线程

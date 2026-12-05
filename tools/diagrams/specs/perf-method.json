@@ -1,0 +1,18 @@
+{
+  "width": 960,
+  "height": 430,
+  "title": "Three measurements answer three questions: engine internals, the same workflow across three engines, and behaviour equivalence with per-scenario timing",
+  "elements": [
+    { "type": "card", "x": 20, "y": 50, "w": 280, "h": 90, "title": "perf_probe.rs", "mono": true, "sub": "engine internals, one process", "tone": "brand" },
+    { "type": "card", "x": 330, "y": 50, "w": 290, "h": 90, "title": "bench.py", "mono": true, "sub": "three engines, interleaved suites", "tone": "brand" },
+    { "type": "card", "x": 650, "y": 50, "w": 290, "h": 90, "title": "parity.py", "mono": true, "sub": "102 scenarios, equivalence and timing", "tone": "brand" },
+
+    { "type": "lane", "x": 20, "y": 190, "w": 920, "h": 100, "label": "what one round produces" },
+    { "type": "label", "x": 40, "y": 236, "text": "a median per phase", "kind": "sub" },
+    { "type": "label", "x": 260, "y": 236, "text": "a ratio inside one run", "kind": "sub" },
+    { "type": "label", "x": 500, "y": 236, "text": "an equivalence verdict per scenario", "kind": "sub" },
+    { "type": "label", "x": 40, "y": 266, "text": "Absolute numbers move by about 15% between runs, so only same-session deltas are claimed.", "kind": "sub" },
+
+    { "type": "card", "x": 330, "y": 330, "w": 300, "h": 72, "title": "keep or revert", "sub": "semantics first, then the number", "tone": "amber" }
+  ]
+}

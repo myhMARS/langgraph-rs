@@ -1,13 +1,20 @@
-"""Render every Mermaid diagram in the docs, so a broken one cannot reach the site.
+"""Validate the documentation's diagrams.
 
-MkDocs does not validate Mermaid syntax: it emits the block and the browser renders it, so a typo
-shows up as an error box on the published page. This walks `docs/**/*.md`, extracts each
-` ```mermaid ` block, and renders it with `mermaid-cli` in a temporary directory.
+The site draws its diagrams with `tools/diagrams/build_svg.py`: a JSON spec becomes an
+inline SVG that the pages include with `pymdownx.snippets`. Nothing in that chain is
+checked by MkDocs, so a typo in a spec name, a spec that was edited without rebuilding,
+or a deleted snippet would publish as a blank space or a raw `--8<--` line.
 
-    python python/check_docs_diagrams.py            # render every diagram
-    python python/check_docs_diagrams.py --list     # print where each one lives
+This checks the whole chain:
 
-`mermaid-cli` is invoked through `npx`; the first run downloads it.
+1. every spec builds and renders to the SVG on disk (`build --check`);
+2. every `--8<-- "snippets/diagrams/*.svg"` reference points at a file that exists;
+3. every included diagram sits inside a `<figure class="dg">` with a `<figcaption>`;
+4. a diagram that no page includes is reported (it is either dead or forgotten);
+5. no page still carries a Mermaid block, because the site loads no Mermaid runtime.
+
+    python python/check_docs_diagrams.py
+    python python/check_docs_diagrams.py --list    # print every reference
 """
 
 from __future__ import annotations
@@ -17,71 +24,158 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DOCS = os.path.join(ROOT, "docs")
+DIAGRAMS = os.path.join(DOCS, "snippets", "diagrams")
+BUILDER = os.path.join(ROOT, "tools", "diagrams", "build_svg.py")
 
-# `npx` is a shell script on POSIX and `npx.cmd` on Windows.
-NPX = "npx.cmd" if os.name == "nt" else "npx"
+INCLUDE = re.compile(r'--8<--\s+"(?P<path>snippets/diagrams/[^"]+\.svg)"')
+FIGURE = re.compile(r"<figure class=\"dg\">(?P<body>.*?)</figure>", re.S)
+MERMAID = re.compile(r"^```mermaid\s*$", re.M)
 
-FENCE = re.compile(r"^```mermaid\s*$\n(?P<body>.*?)^```\s*$", re.M | re.S)
+VIEWBOX = re.compile(r'viewBox="0 0 (?P<w>\d+) (?P<h>\d+)"')
+RECT = re.compile(r'<rect[^>]*x="(?P<x>[-\d.]+)"[^>]*y="(?P<y>[-\d.]+)"[^>]*width="(?P<w>[-\d.]+)"[^>]*height="(?P<h>[-\d.]+)"')
+CIRCLE = re.compile(r'<circle[^>]*cx="(?P<x>[-\d.]+)"[^>]*cy="(?P<y>[-\d.]+)"[^>]*r="(?P<r>[-\d.]+)"')
+TEXT = re.compile(r'<text[^>]*x="(?P<x>[-\d.]+)"[^>]*y="(?P<y>[-\d.]+)"')
+CLASS_ATTR = re.compile(r'class="(?P<names>[^"]+)"')
+CSS_SELECTOR = re.compile(r"\.([A-Za-z][A-Za-z0-9_-]*)")
+STYLESHEET = os.path.join(DOCS, "stylesheets", "extra.css")
 
 
-def diagrams() -> list[tuple[str, int, str]]:
-    found: list[tuple[str, int, str]] = []
+def pages() -> list[str]:
+    found = []
     for directory, _, files in os.walk(DOCS):
         for name in sorted(files):
-            if not name.endswith(".md"):
-                continue
-            path = os.path.join(directory, name)
-            text = open(path, encoding="utf-8").read()
-            for match in FENCE.finditer(text):
-                line = text[: match.start()].count("\n") + 1
-                found.append((os.path.relpath(path, ROOT), line, match.group("body")))
+            if name.endswith(".md"):
+                found.append(os.path.join(directory, name))
     return found
 
 
-def render(body: str, workdir: str, index: int) -> tuple[bool, str]:
-    source = os.path.join(workdir, f"diagram-{index}.mmd")
-    output = os.path.join(workdir, f"diagram-{index}.svg")
-    with open(source, "w", encoding="utf-8") as handle:
-        handle.write(body)
+def check_builder() -> list[str]:
+    """Specs and rendered SVGs agree."""
     result = subprocess.run(
-        [NPX, "-y", "@mermaid-js/mermaid-cli", "-i", source, "-o", output, "-q"],
+        [sys.executable, BUILDER, "--check"],
         capture_output=True,
         text=True,
         cwd=ROOT,
     )
-    if result.returncode != 0 or not os.path.exists(output):
-        detail = (result.stderr or result.stdout or "").strip().splitlines()
-        return False, detail[-1] if detail else "render failed"
-    return True, ""
+    if result.returncode == 0:
+        return []
+    return [line.strip() for line in (result.stderr or result.stdout).splitlines() if line.strip()]
+
+
+def known_classes() -> set[str]:
+    """Class names the diagram stylesheet defines."""
+    if not os.path.exists(STYLESHEET):
+        return set()
+    return set(CSS_SELECTOR.findall(open(STYLESHEET, encoding="utf-8").read()))
+
+
+def check_classes(path: str, defined: set[str]) -> list[str]:
+    """A class with no rule in the stylesheet renders with SVG defaults — black."""
+    problems: list[str] = []
+    name = os.path.basename(path)
+    text = open(path, encoding="utf-8").read()
+    for attribute in CLASS_ATTR.finditer(text):
+        for token in attribute.group("names").split():
+            if token.startswith("dg-") and token not in defined:
+                problems.append(f"{name}: class {token} has no rule in extra.css")
+    return problems
+
+
+def check_bounds(path: str) -> list[str]:
+    """Every shape and label inside the canvas, with a small bleed for strokes."""
+    problems: list[str] = []
+    text = open(path, encoding="utf-8").read()
+    match = VIEWBOX.search(text)
+    if not match:
+        return [f"{os.path.basename(path)}: no viewBox"]
+    width, height = int(match.group("w")), int(match.group("h"))
+    bleed = 6  # arrow heads and card shadows sit a few pixels outside their geometry
+    name = os.path.basename(path)
+    for rect in RECT.finditer(text):
+        right = float(rect.group("x")) + float(rect.group("w"))
+        bottom = float(rect.group("y")) + float(rect.group("h"))
+        if float(rect.group("x")) < -bleed or float(rect.group("y")) < -bleed:
+            problems.append(f"{name}: a rect starts outside the canvas at {rect.group('x')},{rect.group('y')}")
+        if right > width + bleed or bottom > height + bleed:
+            problems.append(f"{name}: a rect ends outside the canvas at {round(right)},{round(bottom)}")
+    for circle in CIRCLE.finditer(text):
+        radius = float(circle.group("r"))
+        if float(circle.group("x")) - radius < -bleed or float(circle.group("y")) - radius < -bleed:
+            problems.append(f"{name}: a circle starts outside the canvas")
+        if float(circle.group("x")) + radius > width + bleed or float(circle.group("y")) + radius > height + bleed:
+            problems.append(f"{name}: a circle ends outside the canvas")
+    for label in TEXT.finditer(text):
+        if float(label.group("y")) > height + bleed:
+            problems.append(f"{name}: a label sits below the canvas at y={label.group('y')}")
+        if float(label.group("x")) > width + bleed:
+            problems.append(f"{name}: a label sits right of the canvas at x={label.group('x')}")
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--list", action="store_true", help="print each diagram's location")
+    parser.add_argument("--list", action="store_true", help="print every diagram reference")
     args = parser.parse_args(argv)
 
-    found = diagrams()
-    if not found:
-        print("no diagrams yet")
-        return 0
+    problems = check_builder()
+    used: dict[str, int] = {}
+    figures = 0
 
-    failures = 0
-    with tempfile.TemporaryDirectory() as workdir:
-        for index, (path, line, body) in enumerate(found):
+    for path in pages():
+        relative = os.path.relpath(path, ROOT).replace("\\", "/")
+        text = open(path, encoding="utf-8").read()
+        if MERMAID.search(text):
+            problems.append(f"{relative}: still carries a ```mermaid block")
+        references = list(INCLUDE.finditer(text))
+        for match in references:
+            target = os.path.join(DOCS, match.group("path"))
+            name = os.path.basename(match.group("path"))
+            used[name] = used.get(name, 0) + 1
+            if not os.path.exists(target):
+                problems.append(f"{relative}: includes a missing diagram {match.group('path')}")
             if args.list:
-                print(f"  {path}:{line}")
-            ok, detail = render(body, workdir, index)
-            if not ok:
-                failures += 1
-                print(f"FAIL {path}:{line}: {detail}")
+                print(f"  {relative} -> {name}")
 
-    print(f"{len(found) - failures}/{len(found)} diagrams rendered")
-    return 1 if failures else 0
+        # Every included diagram should be inside a captioned figure.
+        for figure in FIGURE.finditer(text):
+            figures += 1
+            body = figure.group("body")
+            if "--8<--" not in body:
+                problems.append(f"{relative}: a <figure class=\"dg\"> includes no diagram")
+            if "<figcaption>" not in body:
+                problems.append(f"{relative}: a diagram figure has no <figcaption>")
+        for match in references:
+            start = match.start()
+            opening = text.rfind("<figure", 0, start)
+            closing = text.rfind("</figure>", 0, start)
+            if opening < 0 or opening < closing:
+                problems.append(
+                    f"{relative}: diagram {os.path.basename(match.group('path'))} "
+                    "is not wrapped in <figure class=\"dg\">"
+                )
+
+    if os.path.isdir(DIAGRAMS):
+        defined = known_classes()
+        for name in sorted(os.listdir(DIAGRAMS)):
+            if name.endswith(".svg"):
+                path = os.path.join(DIAGRAMS, name)
+                problems.extend(check_bounds(path))
+                problems.extend(check_classes(path, defined))
+                if name not in used:
+                    problems.append(f"docs/snippets/diagrams/{name} is not included by any page")
+
+    print(f"diagrams: {figures} figures, {len(used)} used")
+    for problem in problems:
+        print(f"  - {problem}")
+    if problems:
+        print(f"problems: {len(problems)}")
+        return 1
+    print("structure ok")
+    return 0
 
 
 if __name__ == "__main__":

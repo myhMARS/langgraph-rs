@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 420,
+  "title": "One three-node run seen through four stream modes: updates per node, the full values after each super-step, custom events and task scheduling",
+  "elements": [
+    { "type": "card", "x": 20, "y": 44, "w": 190, "h": 64, "title": "plan", "sub": "writes plan", "tone": "teal" },
+    { "type": "card", "x": 240, "y": 44, "w": 190, "h": 64, "title": "work", "sub": "writes result", "tone": "teal" },
+    { "type": "card", "x": 460, "y": 44, "w": 190, "h": 64, "title": "report", "sub": "writes summary", "tone": "teal" },
+    { "type": "arrow", "points": [[210, 76], [240, 76]], "tone": "brand" },
+    { "type": "arrow", "points": [[430, 76], [460, 76]], "tone": "brand" },
+
+    { "type": "card", "x": 20, "y": 140, "w": 190, "h": 64, "title": "updates chunk", "sub": "only that node's writes" },
+    { "type": "card", "x": 240, "y": 140, "w": 190, "h": 64, "title": "updates chunk", "sub": "only that node's writes" },
+    { "type": "card", "x": 460, "y": 140, "w": 190, "h": 64, "title": "updates chunk", "sub": "only that node's writes" },
+    { "type": "arrow", "points": [[115, 108], [115, 140]], "tone": "neutral", "dashed": true },
+    { "type": "arrow", "points": [[335, 108], [335, 140]], "tone": "neutral", "dashed": true },
+    { "type": "arrow", "points": [[555, 108], [555, 140]], "tone": "neutral", "dashed": true },
+
+    { "type": "lane", "x": 20, "y": 236, "w": 920, "h": 100, "label": "values: the whole state after every super-step" },
+    { "type": "pill", "x": 40, "y": 280, "text": "after the input" },
+    { "type": "pill", "x": 210, "y": 280, "text": "after plan" },
+    { "type": "pill", "x": 360, "y": 280, "text": "after work" },
+    { "type": "pill", "x": 520, "y": 280, "text": "after report" },
+    { "type": "label", "x": 700, "y": 296, "text": "one chunk per super-step", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 370, "text": "custom: what the state cannot express", "kind": "label" },
+    { "type": "label", "x": 20, "y": 392, "text": "A node calls custom(value) for progress events, or message(value) for model tokens; both are forwarded to the caller.", "kind": "sub" }
+  ]
+}

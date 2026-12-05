@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 380,
+  "title": "One thread writes a checkpoint per super-step; history is newest-first, and an older checkpoint id forks a new branch",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "thread h" },
+
+    { "type": "lane", "x": 20, "y": 36, "w": 920, "h": 120, "label": "every super-step persists one checkpoint" },
+    { "type": "card", "x": 36, "y": 64, "w": 150, "h": 64, "title": "invoke 1", "sub": "value 0 to 1", "tone": "teal" },
+    { "type": "card", "x": 206, "y": 64, "w": 170, "h": 64, "title": "checkpoint 0", "sub": "values after step 0", "tone": "violet" },
+    { "type": "card", "x": 396, "y": 64, "w": 150, "h": 64, "title": "invoke 2", "sub": "value 1 to 2", "tone": "teal" },
+    { "type": "card", "x": 566, "y": 64, "w": 170, "h": 64, "title": "checkpoint 1", "sub": "the latest row", "tone": "violet" },
+    { "type": "card", "x": 756, "y": 64, "w": 164, "h": 64, "title": "history", "sub": "newest row first" },
+
+    { "type": "arrow", "points": [[186, 96], [206, 96]], "tone": "violet" },
+    { "type": "arrow", "points": [[376, 96], [396, 96]], "tone": "violet" },
+    { "type": "arrow", "points": [[546, 96], [566, 96]], "tone": "violet" },
+    { "type": "arrow", "points": [[736, 96], [756, 96]], "tone": "violet" },
+
+    { "type": "card", "x": 396, "y": 220, "w": 260, "h": 80, "title": "fork from checkpoint 0", "sub": "invoke(input, checkpoint_id)", "tone": "amber" },
+    { "type": "arrow", "points": [[291, 128], [291, 260], [396, 260]], "tone": "violet", "dashed": true, "label": "checkpoint_id" },
+
+    { "type": "card", "x": 700, "y": 220, "w": 240, "h": 80, "title": "a new branch", "sub": "the original rows stay", "tone": "neutral" },
+    { "type": "arrow", "points": [[656, 260], [700, 260]], "tone": "amber" },
+
+    { "type": "label", "x": 20, "y": 340, "text": "The newest row comes first, so history[0] is the latest checkpoint and a replay starts from any older row.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 362, "text": "A fork does not rewrite the thread: it appends a branch that shares the rows before the chosen checkpoint.", "kind": "sub" }
+  ]
+}

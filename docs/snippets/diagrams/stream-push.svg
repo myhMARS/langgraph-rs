@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Streaming is push-based: stream() collects chunks after the run, stream_with() calls a sink for every chunk</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-brand" x="20" y="118" width="180" height="100" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="118" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="140" text-anchor="start">compiled graph</text>
+  <text class="dg-sub" x="34" y="157" text-anchor="start">one run</text>
+  <rect class="dg-card" x="280" y="40" width="220" height="90" rx="10"/>
+  <text class="dg-mono" x="294" y="62" text-anchor="start">stream()</text>
+  <text class="dg-sub" x="294" y="79" text-anchor="start">collects every chunk</text>
+  <rect class="dg-card" x="580" y="40" width="200" height="90" rx="10"/>
+  <text class="dg-mono" x="594" y="62" text-anchor="start">Vec&lt;StreamChunk&gt;</text>
+  <text class="dg-sub" x="594" y="79" text-anchor="start">after the run ends</text>
+  <rect class="dg-card dg-card-teal" x="280" y="200" width="220" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="292" y="200" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="294" y="222" text-anchor="start">stream_with(sink)</text>
+  <text class="dg-sub" x="294" y="239" text-anchor="start">FnMut(StreamChunk)</text>
+  <rect class="dg-card dg-card-teal" x="580" y="200" width="200" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="592" y="200" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="594" y="222" text-anchor="start">consumer</text>
+  <text class="dg-sub" x="594" y="239" text-anchor="start">called per chunk</text>
+  <path class="dg-link" d="M200 150 L228 150 Q240 150 240 138 L240 97 Q240 85 252 85 L280 85" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link dg-link-teal" d="M200 186 L228 186 Q240 186 240 198 L240 233 Q240 245 252 245 L280 245" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link" d="M500 85 L580 85" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link dg-link-teal" d="M500 245 L580 245" marker-end="url(#dg-head-teal-s)"/>
+  <text class="dg-sub" x="800" y="120" text-anchor="start">no Stream type</text>
+  <text class="dg-sub" x="800" y="142" text-anchor="start">no next().await</text>
+  <text class="dg-sub" x="800" y="164" text-anchor="start">push or collect</text>
+  <text class="dg-sub" x="20" y="306" text-anchor="start">A sink that returns early still runs to the end of the super-step: chunks are delivered at step boundaries.</text>
+</svg>

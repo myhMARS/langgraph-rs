@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The failure path of one node attempt: retry while the policy allows it, then the handler, then the run aborts; an interrupt is never a failure</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-neutral-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">one node attempt</text>
+  <text class="dg-label" x="700" y="22" text-anchor="start">outcome</text>
+  <rect class="dg-card dg-card-rose" x="20" y="64" width="160" height="68" rx="10"/>
+  <rect class="dg-rule-rose" x="32" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="86" text-anchor="start">node attempt</text>
+  <text class="dg-sub" x="34" y="103" text-anchor="start">returns Err or Ok</text>
+  <path class="dg-link" d="M180 98 L218 98" marker-end="url(#dg-head-neutral-s)"/>
+  <text class="dg-sub" x="199" y="92" text-anchor="middle">Err</text>
+  <rect class="dg-card dg-card-amber" x="220" y="56" width="180" height="86" rx="10"/>
+  <rect class="dg-rule-amber" x="232" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="234" y="78" text-anchor="start">retry budget left</text>
+  <text class="dg-sub" x="234" y="95" text-anchor="start">the policy matches the</text>
+  <text class="dg-sub" x="234" y="109" text-anchor="start">error</text>
+  <text class="dg-sub" x="234" y="123" text-anchor="start">and attempts &lt; max_attempts</text>
+  <path class="dg-link dg-link-amber" d="M310 56 L310 46 Q310 36 300 36 L112 36 Q100 36 100 48 L100 64" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="188.1" y="30" text-anchor="middle">back off, re-run</text>
+  <path class="dg-link" d="M400 98 L438 98" marker-end="url(#dg-head-neutral-s)"/>
+  <text class="dg-sub" x="419" y="92" text-anchor="middle">no</text>
+  <rect class="dg-card dg-card-amber" x="440" y="56" width="180" height="86" rx="10"/>
+  <rect class="dg-rule-amber" x="452" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="454" y="78" text-anchor="start">handler configured</text>
+  <text class="dg-sub" x="454" y="95" text-anchor="start">error_handler or an error</text>
+  <text class="dg-sub" x="454" y="109" text-anchor="start">edge</text>
+  <path class="dg-link" d="M620 98 L658 98" marker-end="url(#dg-head-neutral-s)"/>
+  <text class="dg-sub" x="639" y="92" text-anchor="middle">yes</text>
+  <rect class="dg-card dg-card-teal" x="660" y="56" width="180" height="86" rx="10"/>
+  <rect class="dg-rule-teal" x="672" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="674" y="78" text-anchor="start">handler node</text>
+  <text class="dg-sub" x="674" y="95" text-anchor="start">next superstep; reads</text>
+  <text class="dg-sub" x="674" y="109" text-anchor="start">last_error()</text>
+  <path class="dg-link" d="M530 142 L530 214" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-rose" x="440" y="210" width="180" height="82" rx="10"/>
+  <rect class="dg-rule-rose" x="452" y="210" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="454" y="232" text-anchor="start">run aborts</text>
+  <text class="dg-sub" x="454" y="249" text-anchor="start">Error::Node; the failing</text>
+  <text class="dg-sub" x="454" y="263" text-anchor="start">task</text>
+  <text class="dg-sub" x="454" y="277" text-anchor="start">stays on the last</text>
+  <text class="dg-sub" x="454" y="291" text-anchor="start">checkpoint</text>
+  <path class="dg-link dg-link-teal" d="M750 142 L750 214" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-teal" x="660" y="214" width="180" height="72" rx="10"/>
+  <rect class="dg-rule-teal" x="672" y="214" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="674" y="236" text-anchor="start">its writes land</text>
+  <text class="dg-sub" x="674" y="253" text-anchor="start">the run continues from the</text>
+  <text class="dg-sub" x="674" y="267" text-anchor="start">handler</text>
+  <path class="dg-link dg-link-dashed" d="M100 132 L100 214" marker-end="url(#dg-head-neutral-d)"/>
+  <rect class="dg-card dg-card-violet dg-card-dashed" x="20" y="214" width="160" height="72" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="214" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="236" text-anchor="start">interrupt()</text>
+  <text class="dg-sub" x="34" y="253" text-anchor="start">pauses the run;</text>
+  <text class="dg-sub" x="34" y="267" text-anchor="start">never retried</text>
+  <text class="dg-label" x="20" y="330" text-anchor="start">legend</text>
+  <rect class="dg-pill-amber" x="20" y="344" width="63" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-amber" x="51.5" y="358.5" text-anchor="middle">retried</text>
+  <rect class="dg-pill-teal" x="118" y="344" width="63" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-teal" x="149.5" y="358.5" text-anchor="middle">handled</text>
+  <rect class="dg-pill-rose" x="216" y="344" width="52" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-rose" x="242" y="358.5" text-anchor="middle">fatal</text>
+  <rect class="dg-pill-violet" x="296" y="344" width="92" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="342" y="358.5" text-anchor="middle">not a failure</text>
+</svg>

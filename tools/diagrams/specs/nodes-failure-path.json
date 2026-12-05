@@ -1,0 +1,35 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "The failure path of one node attempt: the call raises, the retry policy decides, then an error edge hands control to a handler or the run aborts",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one scheduled task, one attempt at a time" },
+
+    { "type": "card", "x": 20, "y": 60, "w": 130, "h": 60, "title": "task", "sub": "scheduled for this step", "tone": "neutral" },
+    { "type": "arrow", "points": [[150, 90], [180, 90]] },
+
+    { "type": "card", "x": 180, "y": 60, "w": 140, "h": 60, "title": "run the node", "sub": "state in, writes out", "tone": "teal" },
+    { "type": "arrow", "points": [[320, 90], [350, 90]], "tone": "teal" },
+
+    { "type": "card", "x": 350, "y": 60, "w": 130, "h": 60, "title": "raised?", "sub": "error or timeout", "tone": "amber" },
+    { "type": "arrow", "points": [[480, 90], [520, 90]], "tone": "teal", "label": "no" },
+
+    { "type": "card", "x": 520, "y": 60, "w": 170, "h": 60, "title": "writes merged", "sub": "the step continues", "tone": "teal" },
+
+    { "type": "arrow", "points": [[415, 120], [415, 200], [520, 200]], "tone": "rose", "label": "error" },
+    { "type": "card", "x": 520, "y": 170, "w": 170, "h": 60, "title": "retry allowed?", "sub": "attempts left and\nthe predicate matches", "tone": "amber" },
+
+    { "type": "arrow", "points": [[520, 215], [250, 215], [250, 120]], "tone": "amber", "label": "yes" },
+
+    { "type": "card", "x": 740, "y": 170, "w": 180, "h": 60, "title": "error edge?", "sub": "a handler is declared", "tone": "amber" },
+    { "type": "arrow", "points": [[690, 200], [740, 200]], "tone": "amber", "label": "no" },
+
+    { "type": "card", "x": 740, "y": 290, "w": 180, "h": 60, "title": "handler node", "sub": "runs next super-step,\nreads the failure", "tone": "teal" },
+    { "type": "arrow", "points": [[830, 230], [830, 290]], "tone": "amber", "label": "yes" },
+
+    { "type": "card", "x": 520, "y": 290, "w": 170, "h": 60, "title": "run aborts", "sub": "the failure reaches\nthe caller", "tone": "rose" },
+    { "type": "arrow", "points": [[740, 215], [715, 215], [715, 320], [690, 320]], "tone": "rose", "label": "no" },
+
+    { "type": "label", "x": 20, "y": 376, "text": "the handler is outside the retry loop, so it sees the final failure rather than an intermediate attempt", "kind": "sub" }
+  ]
+}

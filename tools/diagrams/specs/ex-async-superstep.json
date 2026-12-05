@@ -1,0 +1,21 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "Async nodes are awaited by the Tokio runtime; the Python binding reaches it through one bridge per run, and the super-step merges both writes once",
+  "elements": [
+    { "type": "card", "x": 20, "y": 60, "w": 200, "h": 72, "title": "asyncio", "sub": "the caller's event loop" },
+    { "type": "card", "x": 250, "y": 60, "w": 200, "h": 72, "title": "future_into_py", "mono": true, "sub": "one wake-up per call", "tone": "amber" },
+    { "type": "arrow", "points": [[220, 96], [250, 96]], "tone": "brand" },
+    { "type": "arrow", "points": [[450, 96], [480, 110]], "tone": "brand" },
+
+    { "type": "lane", "x": 480, "y": 36, "w": 460, "h": 220, "label": "Tokio: one super-step" },
+    { "type": "card", "x": 496, "y": 76, "w": 200, "h": 60, "title": "retrieve", "sub": "await sleep(0)", "tone": "teal" },
+    { "type": "card", "x": 716, "y": 76, "w": 208, "h": 60, "title": "generate", "sub": "await sleep(0)", "tone": "teal" },
+    { "type": "label", "x": 496, "y": 176, "text": "both nodes are awaited concurrently", "kind": "sub" },
+    { "type": "label", "x": 496, "y": 200, "text": "each node returns writes, not a new state", "kind": "sub" },
+    { "type": "label", "x": 496, "y": 224, "text": "a node receives the state by value and a context", "kind": "sub" },
+
+    { "type": "lane", "x": 20, "y": 290, "w": 920, "h": 70, "label": "the super-step merges both writes once" },
+    { "type": "label", "x": 40, "y": 340, "text": "The graph shape is the sync shape; the executor and the node signature are what change.", "kind": "sub" }
+  ]
+}

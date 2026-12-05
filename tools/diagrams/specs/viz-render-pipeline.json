@@ -1,0 +1,35 @@
+{
+  "width": 960,
+  "height": 360,
+  "title": "A compiled graph is read once into a structure description, and three renderers turn it into Mermaid text, a DOT document or PNG bytes",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "read the graph, never run it" },
+
+    { "type": "card", "x": 20, "y": 140, "w": 170, "h": 90, "title": "compiled graph", "sub": "nodes, edges, routing\ndeclarations, hooks", "tone": "brand" },
+
+    { "type": "card", "x": 250, "y": 56, "w": 190, "h": 66, "title": "to_mermaid()", "tone": "teal", "mono": true },
+    { "type": "card", "x": 250, "y": 152, "w": 190, "h": 66, "title": "draw_dot()", "tone": "teal", "mono": true },
+    { "type": "card", "x": 250, "y": 248, "w": 190, "h": 66, "title": "draw_png()", "tone": "teal", "mono": true },
+
+    { "type": "arrow", "points": [[190, 185], [220, 185], [220, 89], [250, 89]], "tone": "brand" },
+    { "type": "arrow", "points": [[190, 185], [250, 185]], "tone": "brand" },
+    { "type": "arrow", "points": [[190, 185], [220, 185], [220, 281], [250, 281]], "tone": "brand" },
+
+    { "type": "card", "x": 500, "y": 56, "w": 180, "h": 66, "title": "Mermaid text", "tone": "neutral" },
+    { "type": "card", "x": 500, "y": 152, "w": 180, "h": 66, "title": "DOT document", "tone": "neutral" },
+    { "type": "card", "x": 500, "y": 248, "w": 180, "h": 66, "title": "PNG bytes", "tone": "neutral" },
+
+    { "type": "arrow", "points": [[440, 89], [500, 89]], "tone": "teal" },
+    { "type": "arrow", "points": [[440, 185], [500, 185]], "tone": "teal" },
+    { "type": "arrow", "points": [[440, 281], [500, 281]], "tone": "teal" },
+
+    { "type": "label", "x": 710, "y": 84, "text": "paste into a review, a page", "kind": "sub" },
+    { "type": "label", "x": 710, "y": 104, "text": "or a Mermaid viewer", "kind": "sub" },
+    { "type": "label", "x": 710, "y": 180, "text": "render anywhere Graphviz", "kind": "sub" },
+    { "type": "label", "x": 710, "y": 200, "text": "runs, or diff the text", "kind": "sub" },
+    { "type": "label", "x": 710, "y": 276, "text": "an image for a document;", "kind": "sub" },
+    { "type": "label", "x": 710, "y": 296, "text": "needs dot on PATH", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 340, "text": "text and DOT need no external program; only the PNG step shells out to Graphviz", "kind": "sub" }
+  ]
+}

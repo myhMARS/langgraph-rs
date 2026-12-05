@@ -11,19 +11,10 @@
 
 下面每一对只在 import 行不同，图的搭法完全一致。
 
-```mermaid
-flowchart LR
-    subgraph lg["LangGraph"]
-        l1["from langgraph.graph import StateGraph, START, END"]
-        l2["graph.compile().invoke(...)"]
-    end
-    subgraph rs["langgraph-rs"]
-        r1["from langgraph_rs.graph import StateGraph, START, END"]
-        r2["graph.compile().invoke(...)"]
-    end
-    l1 -.->|"改写 import"| r1
-    l2 -.->|保持不变| r2
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/compare-two-imports.svg"
+<figcaption><strong>图 1。</strong>改变的只有 import 行，其后是完全相同的代码。</figcaption>
+</figure>
 
 ## 1. 最小图
 

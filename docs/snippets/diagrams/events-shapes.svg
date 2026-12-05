@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Event streaming in the Python shim is a run object with typed projections; the Rust crate has chunks and modes only</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="36" width="440" height="250" rx="12"/>
+  <text class="dg-label" x="36" y="58">python shim</text>
+  <rect class="dg-card dg-card-brand" x="40" y="76" width="200" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="52" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="54" y="98" text-anchor="start">stream_events</text>
+  <text class="dg-sub" x="54" y="115" text-anchor="start">version=&quot;v3&quot;</text>
+  <text class="dg-sub" x="54" y="129" text-anchor="start">returns a run object</text>
+  <rect class="dg-card" x="270" y="76" width="170" height="160" rx="10"/>
+  <text class="dg-title" x="284" y="98" text-anchor="start">projections</text>
+  <text class="dg-sub" x="284" y="115" text-anchor="start">run.values</text>
+  <text class="dg-sub" x="284" y="129" text-anchor="start">run.messages</text>
+  <text class="dg-sub" x="284" y="143" text-anchor="start">run.interrupts</text>
+  <text class="dg-sub" x="284" y="157" text-anchor="start">run.output</text>
+  <path class="dg-link dg-link-brand" d="M240 121 L270 121" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card" x="40" y="196" width="200" height="70" rx="10"/>
+  <text class="dg-mono" x="54" y="218" text-anchor="start">astream_events</text>
+  <text class="dg-sub" x="54" y="235" text-anchor="start">version=&quot;v2&quot;</text>
+  <text class="dg-sub" x="54" y="249" text-anchor="start">on_chain_* dicts</text>
+  <rect class="dg-lane" x="500" y="36" width="440" height="250" rx="12"/>
+  <text class="dg-label" x="516" y="58">rust crate</text>
+  <rect class="dg-card dg-card-teal" x="520" y="76" width="200" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="532" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="534" y="98" text-anchor="start">stream_modes_with</text>
+  <text class="dg-sub" x="534" y="115" text-anchor="start">sink + requested modes</text>
+  <rect class="dg-card dg-card-teal" x="750" y="76" width="170" height="160" rx="10"/>
+  <rect class="dg-rule-teal" x="762" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="764" y="98" text-anchor="start">StreamChunk</text>
+  <text class="dg-sub" x="764" y="115" text-anchor="start">8 modes</text>
+  <text class="dg-sub" x="764" y="129" text-anchor="start">match and filter</text>
+  <text class="dg-sub" x="764" y="143" text-anchor="start">accumulate by hand</text>
+  <path class="dg-link dg-link-teal" d="M720 121 L750 121" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-rose" x="520" y="196" width="400" height="70" rx="10"/>
+  <rect class="dg-rule-rose" x="532" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="218" text-anchor="start">no event bus</text>
+  <text class="dg-sub" x="534" y="235" text-anchor="start">no stream_events, no Stream type, no async iterator</text>
+  <text class="dg-sub" x="20" y="312" text-anchor="start">The closest Rust equivalent of a projection is a filtered, accumulated sink over the chunks of one run.</text>
+</svg>

@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 344,
+  "title": "One thread is a chain of checkpoints, one per super-step, each holding values, next tasks and metadata",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one thread" },
+
+    { "type": "lane", "x": 20, "y": 36, "w": 920, "h": 146, "label": "checkpointer: a checkpoint after every super-step" },
+
+    { "type": "card", "x": 36, "y": 74, "w": 190, "h": 92, "title": "step -1", "sub": "input seeded\nnext = [entry]", "tone": "violet" },
+    { "type": "card", "x": 254, "y": 74, "w": 190, "h": 92, "title": "step 0", "sub": "first node ran\nnext = [second]", "tone": "violet" },
+    { "type": "card", "x": 472, "y": 74, "w": 190, "h": 92, "title": "step 1", "sub": "nothing scheduled\nnext = []", "tone": "violet" },
+    { "type": "card", "x": 690, "y": 74, "w": 190, "h": 92, "title": "step 2", "sub": "paused on interrupt\nnext = [review]", "tone": "violet", "dashed": true },
+
+    { "type": "arrow", "points": [[226, 120], [254, 120]], "tone": "violet", "label": "parent_id" },
+    { "type": "arrow", "points": [[444, 120], [472, 120]], "tone": "violet" },
+    { "type": "arrow", "points": [[662, 120], [690, 120]], "tone": "violet" },
+
+    { "type": "card", "x": 36, "y": 214, "w": 240, "h": 70, "title": "values", "sub": "channel values after the merge" },
+    { "type": "card", "x": 300, "y": 214, "w": 240, "h": 70, "title": "next", "sub": "tasks the next step will run" },
+    { "type": "card", "x": 564, "y": 214, "w": 240, "h": 70, "title": "metadata", "sub": "step, source, parent, time" },
+
+    { "type": "arrow", "points": [[567, 166], [567, 190], [156, 190], [156, 214]], "tone": "violet", "dashed": true },
+    { "type": "arrow", "points": [[567, 166], [567, 190], [420, 190], [420, 214]], "tone": "violet", "dashed": true },
+    { "type": "arrow", "points": [[567, 166], [567, 214]], "tone": "violet", "dashed": true },
+
+    { "type": "label", "x": 20, "y": 312, "text": "get_state() reads the newest checkpoint; get_state_history() walks the whole chain, newest first.", "kind": "sub" }
+  ]
+}

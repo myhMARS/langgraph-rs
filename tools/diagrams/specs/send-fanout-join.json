@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "A dispatcher emits one Send per item, each worker task receives only its own input, and a reducer channel joins the writes",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one super-step: every Send is a task" },
+
+    { "type": "card", "x": 20, "y": 150, "w": 170, "h": 90, "title": "dispatcher", "sub": "reads a list of 3\nand emits 3 Sends", "tone": "amber" },
+
+    { "type": "lane", "x": 265, "y": 34, "w": 230, "h": 316, "label": "same super-step" },
+    { "type": "card", "x": 285, "y": 62, "w": 190, "h": 62, "title": "worker", "sub": "state: {i: 0}", "tone": "teal", "mono": true },
+    { "type": "card", "x": 285, "y": 160, "w": 190, "h": 62, "title": "worker", "sub": "state: {i: 1}", "tone": "teal", "mono": true },
+    { "type": "card", "x": 285, "y": 258, "w": 190, "h": 62, "title": "worker", "sub": "state: {i: 2}", "tone": "teal", "mono": true },
+
+    { "type": "arrow", "points": [[190, 176], [235, 176], [235, 93], [285, 93]], "tone": "amber", "label": "Send 0" },
+    { "type": "arrow", "points": [[190, 195], [235, 195], [235, 191], [285, 191]], "tone": "amber", "label": "Send 1" },
+    { "type": "arrow", "points": [[190, 214], [235, 214], [235, 289], [285, 289]], "tone": "amber", "label": "Send 2" },
+
+    { "type": "card", "x": 560, "y": 150, "w": 200, "h": 90, "title": "items channel", "sub": "append: three writes\nmerge in task order", "tone": "brand" },
+    { "type": "arrow", "points": [[475, 93], [520, 93], [520, 175], [560, 175]], "tone": "teal" },
+    { "type": "arrow", "points": [[475, 191], [560, 191]], "tone": "teal" },
+    { "type": "arrow", "points": [[475, 289], [520, 289], [520, 215], [560, 215]], "tone": "teal" },
+
+    { "type": "card", "x": 800, "y": 150, "w": 140, "h": 90, "title": "reduce", "sub": "reads the merged\nlist once", "tone": "teal" },
+    { "type": "arrow", "points": [[760, 195], [800, 195]], "tone": "brand" },
+
+    { "type": "label", "x": 20, "y": 376, "text": "each task gets its own input, so the fan-out width can come from the state", "kind": "sub" }
+  ]
+}

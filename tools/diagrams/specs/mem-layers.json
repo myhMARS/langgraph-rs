@@ -1,0 +1,28 @@
+{
+  "width": 960,
+  "height": 350,
+  "title": "Short-term memory lives in the thread's checkpointer, long-term memory lives in the store that every thread reads",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 36, "w": 430, "h": 240, "label": "short-term — one thread" },
+
+    { "type": "card", "x": 40, "y": 76, "w": 180, "h": 70, "title": "invoke 1", "sub": "step writes merge", "tone": "teal" },
+    { "type": "card", "x": 40, "y": 166, "w": 180, "h": 70, "title": "invoke 2", "sub": "continues the thread", "tone": "teal", "dashed": true },
+    { "type": "card", "x": 250, "y": 76, "w": 180, "h": 160, "title": "checkpointer", "sub": "restores the state\nbefore the next invoke", "tone": "violet" },
+
+    { "type": "arrow", "points": [[220, 111], [250, 111]], "tone": "violet" },
+    { "type": "arrow", "points": [[220, 201], [235, 201], [235, 160], [250, 160]], "tone": "violet" },
+
+    { "type": "lane", "x": 500, "y": 36, "w": 440, "h": 240, "label": "long-term — the store" },
+
+    { "type": "card", "x": 520, "y": 76, "w": 190, "h": 160, "title": "('users','ada')", "mono": true, "tone": "brand",
+      "lines": [["preferences", "language"], ["facts", "role"]] },
+    { "type": "card", "x": 730, "y": 76, "w": 190, "h": 70, "title": "thread t2", "sub": "reads the same facts", "tone": "teal" },
+    { "type": "card", "x": 730, "y": 166, "w": 190, "h": 70, "title": "thread t3", "sub": "writes an update", "tone": "teal" },
+
+    { "type": "arrow", "points": [[730, 111], [710, 111]], "tone": "amber", "dashed": true, "label": "read" },
+    { "type": "arrow", "points": [[730, 201], [710, 201]], "tone": "amber", "dashed": true, "label": "write" },
+
+    { "type": "label", "x": 20, "y": 306, "text": "A node reads both in the same super-step: state for the conversation, store for the facts that outlive it.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 330, "text": "prune_thread() trims the chain; delete() removes one store key.", "kind": "sub" }
+  ]
+}

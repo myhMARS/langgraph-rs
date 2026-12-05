@@ -1,0 +1,32 @@
+{
+  "width": 960,
+  "height": 300,
+  "title": "The quickstart graph: START enters one increment node, a router sends the run back to that node while value is below three, and END finishes it",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "entry sentinel" },
+    { "type": "label", "x": 196, "y": 24, "text": "node" },
+    { "type": "label", "x": 430, "y": 24, "text": "routing" },
+    { "type": "label", "x": 700, "y": 24, "text": "exit sentinel" },
+
+    { "type": "card", "x": 20, "y": 56, "w": 140, "h": 72, "title": "START", "mono": true, "dashed": true,
+      "sub": "the run starts here" },
+    { "type": "arrow", "points": [[160, 92], [194, 92]], "tone": "brand" },
+
+    { "type": "card", "x": 196, "y": 56, "w": 210, "h": 72, "title": "increment", "mono": true, "tone": "teal",
+      "sub": "value = value + 1" },
+    { "type": "arrow", "points": [[406, 92], [442, 92]], "tone": "teal" },
+
+    { "type": "card", "x": 444, "y": 56, "w": 190, "h": 72, "title": "router", "mono": true, "tone": "amber",
+      "sub": "value < 3 or END" },
+    { "type": "arrow", "points": [[634, 92], [700, 92]], "tone": "amber", "label": "value == 3" },
+
+    { "type": "card", "x": 702, "y": 56, "w": 140, "h": 72, "title": "END", "mono": true, "dashed": true,
+      "sub": "the run is done" },
+
+    { "type": "arrow", "points": [[539, 128], [539, 196], [301, 196], [301, 128]], "tone": "amber" },
+    { "type": "label", "x": 330, "y": 216, "text": "value < 3 → increment runs again", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 252, "text": "Each pass from increment through the router is one super-step.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 274, "text": "The router runs after the merge, so it reads the value the node wrote.", "kind": "sub" }
+  ]
+}

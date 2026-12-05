@@ -1,0 +1,22 @@
+{
+  "width": 960,
+  "height": 360,
+  "title": "The four checkpoint savers and the cargo features that add them",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "savers" },
+
+    { "type": "card", "x": 20, "y": 52, "w": 210, "h": 104, "title": "InMemorySaver", "sub": "process memory\ntests and demos", "tone": "violet", "mono": true },
+    { "type": "card", "x": 250, "y": 52, "w": 210, "h": 104, "title": "SqliteSaver", "sub": "one file\nfeature: sqlite", "tone": "violet", "mono": true },
+    { "type": "card", "x": 480, "y": 52, "w": 210, "h": 104, "title": "RedisSaver", "sub": "shared between processes\nfeature: redis", "tone": "violet", "mono": true },
+    { "type": "card", "x": 710, "y": 52, "w": 210, "h": 104, "title": "PostgresSaver", "sub": "shared, one table\nfeature: postgres", "tone": "violet", "mono": true },
+
+    { "type": "lane", "x": 20, "y": 196, "w": 920, "h": 92, "label": "cargo features that add each saver" },
+    { "type": "pill", "x": 40, "y": 236, "text": "sqlite / sqlite-bundled", "tone": "violet" },
+    { "type": "pill", "x": 262, "y": 236, "text": "redis", "tone": "violet" },
+    { "type": "pill", "x": 356, "y": 236, "text": "postgres", "tone": "violet" },
+    { "type": "pill", "x": 474, "y": 236, "text": "async: *AsyncSaver twins", "tone": "brand" },
+    { "type": "pill", "x": 700, "y": 236, "text": "msgpack: LangGraph bytes", "tone": "amber" },
+
+    { "type": "label", "x": 20, "y": 328, "text": "The trait is the port: Checkpointer put/get/history/prune. InMemorySaver needs no feature; every other saver is gated.", "kind": "sub" }
+  ]
+}

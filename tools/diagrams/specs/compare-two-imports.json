@@ -1,0 +1,25 @@
+{
+  "width": 960,
+  "height": 250,
+  "title": "The same program against both libraries differs only in the import line",
+  "elements": [
+    { "type": "label", "x": 280, "y": 44, "text": "LangGraph", "anchor": "middle", "kind": "label" },
+    { "type": "label", "x": 680, "y": 44, "text": "langgraph-rs", "anchor": "middle", "kind": "label" },
+
+    { "type": "card", "x": 130, "y": 60, "w": 300, "h": 60, "mono": true, "tone": "neutral", "accent": false,
+      "title": "from langgraph.graph import StateGraph" },
+    { "type": "card", "x": 130, "y": 150, "w": 300, "h": 60, "mono": true, "tone": "neutral", "accent": false,
+      "title": "graph.compile().invoke(...)" },
+
+    { "type": "card", "x": 530, "y": 60, "w": 300, "h": 60, "mono": true, "tone": "brand",
+      "title": "from langgraph_rs.graph import StateGraph" },
+    { "type": "card", "x": 530, "y": 150, "w": 300, "h": 60, "mono": true, "tone": "teal",
+      "title": "graph.compile().invoke(...)" },
+
+    { "type": "arrow", "points": [[430, 90], [500, 90], [500, 90], [530, 90]], "tone": "brand", "dashed": true },
+    { "type": "label", "x": 480, "y": 78, "text": "rewrite", "anchor": "middle", "kind": "sub" },
+
+    { "type": "arrow", "points": [[430, 180], [500, 180], [500, 180], [530, 180]], "tone": "teal", "dashed": true },
+    { "type": "label", "x": 480, "y": 168, "text": "unchanged", "anchor": "middle", "kind": "sub" }
+  ]
+}

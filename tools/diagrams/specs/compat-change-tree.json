@@ -1,0 +1,25 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "A deploy meets a paused thread: the checkpoint is loaded, the new schema decides how the stored values read, and a pending node that no longer exists fails the resume",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "new code, old checkpoint" },
+
+    { "type": "card", "x": 20, "y": 96, "w": 170, "h": 96, "title": "new graph version", "sub": "deployed while a\nthread is paused", "tone": "brand" },
+    { "type": "arrow", "points": [[190, 144], [226, 144]], "tone": "violet" },
+
+    { "type": "card", "x": 226, "y": 88, "w": 190, "h": 112, "title": "load the checkpoint", "sub": "channel values,\npending tasks,\nmetadata", "tone": "violet" },
+    { "type": "arrow", "points": [[416, 144], [452, 144]] },
+
+    { "type": "card", "x": 452, "y": 88, "w": 200, "h": 112, "title": "pending node registered", "sub": "every name in next\nstill exists in the graph", "tone": "amber" },
+
+    { "type": "arrow", "points": [[652, 120], [700, 76]], "label": "yes", "label_at": 0.5 },
+    { "type": "card", "x": 700, "y": 36, "w": 220, "h": 88, "title": "resume and continue", "sub": "a new channel takes its default;\na stale key is ignored", "tone": "teal" },
+
+    { "type": "arrow", "points": [[652, 168], [700, 200]], "label": "no", "label_at": 0.5 },
+    { "type": "card", "x": 700, "y": 158, "w": 220, "h": 96, "title": "resume fails", "sub": "node `review` is not\nregistered in this graph", "tone": "rose" },
+
+    { "type": "card", "x": 452, "y": 236, "w": 200, "h": 76, "title": "values are data", "sub": "additive schema changes\nread as defaults", "tone": "teal", "accent": false },
+    { "type": "card", "x": 700, "y": 268, "w": 220, "h": 64, "title": "node names are contract", "sub": "update_state, then resume", "tone": "amber", "accent": false }
+  ]
+}

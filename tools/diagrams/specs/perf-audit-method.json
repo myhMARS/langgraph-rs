@@ -1,0 +1,21 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "The audit loop: a static review and a benchmark run name a candidate change, and the change is kept only if the timing improves without changing behaviour",
+  "elements": [
+    { "type": "card", "x": 20, "y": 50, "w": 260, "h": 90, "title": "static review", "sub": "read the hot path, name the cost", "tone": "brand" },
+    { "type": "card", "x": 330, "y": 50, "w": 290, "h": 90, "title": "benchmark suite", "sub": "before and after, same machine", "tone": "brand" },
+    { "type": "card", "x": 670, "y": 50, "w": 270, "h": 90, "title": "candidate change", "sub": "one optimisation at a time", "tone": "amber" },
+
+    { "type": "arrow", "points": [[280, 95], [330, 95]], "tone": "brand" },
+    { "type": "arrow", "points": [[620, 95], [670, 95]], "tone": "amber" },
+
+    { "type": "lane", "x": 20, "y": 190, "w": 920, "h": 120, "label": "the decision" },
+    { "type": "card", "x": 36, "y": 226, "w": 220, "h": 64, "title": "kept", "sub": "faster and equivalent", "tone": "teal" },
+    { "type": "card", "x": 300, "y": 226, "w": 240, "h": 64, "title": "reverted", "sub": "changed a semantic", "tone": "rose" },
+    { "type": "label", "x": 580, "y": 258, "text": "the percentage change is the evidence", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 350, "text": "Peak allocated memory is recorded next to the timing, because a faster path that allocates more is not a win.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 372, "text": "The scenarios are the ones the suite already covers: a linear chain, a loop, a fan-out, checkpoints, compilation and scale.", "kind": "sub" }
+  ]
+}

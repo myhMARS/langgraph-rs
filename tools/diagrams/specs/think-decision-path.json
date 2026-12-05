@@ -1,0 +1,32 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "The five decisions in the order they constrain each other, ending in the code that writes the graph",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "decide, in this order" },
+
+    { "type": "card", "x": 20, "y": 44, "w": 270, "h": 96, "title": "1 · the state", "tone": "brand",
+      "sub": "what survives between steps;\nevery node reads a slice of it" },
+    { "type": "arrow", "points": [[290, 92], [343, 92]], "tone": "brand" },
+
+    { "type": "card", "x": 345, "y": 44, "w": 270, "h": 96, "title": "2 · the node", "tone": "teal",
+      "sub": "one decision per node;\na retry repeats the whole body" },
+    { "type": "arrow", "points": [[615, 92], [668, 92]], "tone": "teal" },
+
+    { "type": "card", "x": 670, "y": 44, "w": 270, "h": 96, "title": "3 · the control flow", "tone": "amber",
+      "sub": "static edges, dynamic routers;\nevery loop exits on the state" },
+
+    { "type": "arrow", "points": [[805, 140], [805, 186], [155, 186], [155, 220]], "tone": "amber" },
+
+    { "type": "card", "x": 20, "y": 222, "w": 270, "h": 96, "title": "4 · persistence", "tone": "violet",
+      "sub": "one decision at compile();\na saver, or none at all" },
+    { "type": "arrow", "points": [[290, 270], [343, 270]], "tone": "violet" },
+
+    { "type": "card", "x": 345, "y": 222, "w": 270, "h": 96, "title": "5 · the composition", "tone": "brand",
+      "sub": "reuse, or a second schema;\nthen a subgraph" },
+    { "type": "arrow", "points": [[615, 270], [668, 270]], "tone": "brand" },
+
+    { "type": "card", "x": 670, "y": 222, "w": 270, "h": 96, "title": "6 · the code", "dashed": true,
+      "sub": "the cheapest part, once the\nfive answers are settled" }
+  ]
+}

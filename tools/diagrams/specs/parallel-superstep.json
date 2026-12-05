@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 360,
+  "title": "One super-step runs every ready task and merges the writes once, in task order",
+  "elements": [
+    { "type": "card", "x": 20, "y": 80, "w": 180, "h": 80, "title": "dispatch", "sub": "returns three Send values", "tone": "amber" },
+
+    { "type": "lane", "x": 250, "y": 36, "w": 470, "h": 270, "label": "one super-step — every task runs, then the writes merge" },
+    { "type": "card", "x": 270, "y": 66, "w": 190, "h": 64, "title": "worker", "sub": "Send arg: item 1", "tone": "teal" },
+    { "type": "card", "x": 270, "y": 146, "w": 190, "h": 64, "title": "worker", "sub": "Send arg: item 2", "tone": "teal" },
+    { "type": "card", "x": 270, "y": 226, "w": 190, "h": 64, "title": "worker", "sub": "Send arg: item 3", "tone": "teal" },
+    { "type": "label", "x": 490, "y": 100, "text": "start order follows", "kind": "sub" },
+    { "type": "label", "x": 490, "y": 122, "text": "completion", "kind": "sub" },
+    { "type": "label", "x": 490, "y": 180, "text": "merge order follows", "kind": "sub" },
+    { "type": "label", "x": 490, "y": 202, "text": "the task list", "kind": "sub" },
+
+    { "type": "arrow", "points": [[200, 120], [225, 120], [225, 98], [270, 98]], "tone": "amber" },
+    { "type": "arrow", "points": [[200, 120], [225, 120], [225, 178], [270, 178]], "tone": "amber" },
+    { "type": "arrow", "points": [[200, 120], [225, 120], [225, 258], [270, 258]], "tone": "amber" },
+
+    { "type": "card", "x": 760, "y": 110, "w": 180, "h": 110, "title": "join + reducer", "sub": "one merge per channel\nin task order", "tone": "brand" },
+    { "type": "arrow", "points": [[460, 98], [720, 98], [720, 165], [760, 165]], "tone": "brand", "label": "writes merged once" },
+
+    { "type": "label", "x": 20, "y": 336, "text": "A join waits for every source, so the target runs once even when the sources land in different super-steps.", "kind": "sub" }
+  ]
+}

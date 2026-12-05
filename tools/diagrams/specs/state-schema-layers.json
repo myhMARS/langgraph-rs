@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "The input layer filters what a caller submits, the internal state keeps declared and private channels, and the output layer decides what the run returns",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "three views of the same channels" },
+
+    { "type": "card", "x": 20, "y": 76, "w": 200, "h": 84, "title": "caller submits", "sub": "{a: 1, c: 9}\n(a TypedDict or a mapping)", "tone": "amber" },
+    { "type": "arrow", "points": [[220, 118], [252, 118]], "tone": "amber" },
+
+    { "type": "card", "x": 252, "y": 76, "w": 200, "h": 84, "title": "input layer", "sub": "input_schema = [a]\nc is dropped at the door", "tone": "brand" },
+    { "type": "arrow", "points": [[452, 118], [484, 118]], "tone": "brand" },
+
+    { "type": "card", "x": 484, "y": 60, "w": 200, "h": 116, "title": "internal state", "sub": "declared: a, b\nprivate: plan", "tone": "brand" },
+    { "type": "arrow", "points": [[684, 118], [716, 118]], "tone": "brand" },
+
+    { "type": "card", "x": 716, "y": 76, "w": 200, "h": 84, "title": "output layer", "sub": "output_schema = [b]\nreturns b only", "tone": "brand" },
+
+    { "type": "arrow", "points": [[584, 176], [584, 216]], "tone": "brand", "dashed": true },
+    { "type": "card", "x": 484, "y": 216, "w": 200, "h": 64, "title": "private channels", "sub": "never returned, never persisted", "tone": "rose", "dashed": true },
+
+    { "type": "card", "x": 716, "y": 216, "w": 200, "h": 64, "title": "caller receives", "sub": "{b: 2}", "tone": "teal" },
+
+    { "type": "label", "x": 20, "y": 306, "text": "the input filter runs once before the first super-step, the output filter once after the last one", "kind": "sub" }
+  ]
+}

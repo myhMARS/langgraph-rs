@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>A node reads and writes a store keyed by namespace and key; the store is attached to the compiled graph, so a second thread reads the same value</title>
+  <defs>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-teal" x="20" y="72" width="190" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="72" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="94" text-anchor="start">remember</text>
+  <text class="dg-sub" x="34" y="111" text-anchor="start">runtime.store.put(...)</text>
+  <rect class="dg-card dg-card-brand" x="250" y="40" width="340" height="150" rx="10"/>
+  <rect class="dg-rule-brand" x="262" y="40" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="64" text-anchor="start">InMemoryStore</text>
+  <text class="dg-mono" x="264" y="84" text-anchor="start">users/1</text>
+  <text class="dg-sub" x="314.3" y="84">name</text>
+  <text class="dg-mono" x="264" y="102" text-anchor="start">users/2</text>
+  <text class="dg-sub" x="314.3" y="102">name</text>
+  <text class="dg-mono" x="264" y="120" text-anchor="start">teams/core</text>
+  <text class="dg-sub" x="331.55" y="120">lead</text>
+  <rect class="dg-card dg-card-teal" x="630" y="72" width="190" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="642" y="72" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="644" y="94" text-anchor="start">recall</text>
+  <text class="dg-sub" x="644" y="111" text-anchor="start">runtime.store.get(...)</text>
+  <path class="dg-link dg-link-violet" d="M210 112 L250 112" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M590 112 L630 112" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-lane" x="20" y="230" width="920" height="100" rx="12"/>
+  <text class="dg-label" x="36" y="252">the store outlives the thread</text>
+  <text class="dg-sub" x="40" y="272" text-anchor="start">thread A writes a key</text>
+  <text class="dg-sub" x="300" y="272" text-anchor="start">thread B reads it</text>
+  <text class="dg-sub" x="540" y="272" text-anchor="start">the store belongs to the compiled graph, not to a run</text>
+  <text class="dg-sub" x="40" y="302" text-anchor="start">Namespaces are tuples, so a prefix search walks one part of the tree without touching the rest.</text>
+  <text class="dg-sub" x="20" y="356" text-anchor="start">Checkpointer state is scoped to a thread; store entries are shared by every thread that runs the graph.</text>
+</svg>

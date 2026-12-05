@@ -1,0 +1,37 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "dispatch emits one Send per number, four worker tasks run in one super-step, append merges their writes, reduce totals them and the child graph scales the total",
+  "elements": [
+    { "type": "pill", "x": 20, "y": 170, "text": "START" },
+
+    { "type": "card", "x": 100, "y": 140, "w": 170, "h": 72, "title": "dispatch", "sub": "one Send per number", "tone": "teal" },
+    { "type": "arrow", "points": [[75, 181], [100, 176]], "tone": "brand" },
+
+    { "type": "lane", "x": 300, "y": 20, "w": 240, "h": 290, "label": "one super-step" },
+    { "type": "card", "x": 320, "y": 52, "w": 200, "h": 56, "title": "worker 3", "tone": "teal" },
+    { "type": "card", "x": 320, "y": 116, "w": 200, "h": 56, "title": "worker 8", "tone": "teal" },
+    { "type": "card", "x": 320, "y": 180, "w": 200, "h": 56, "title": "worker 1", "tone": "teal" },
+    { "type": "card", "x": 320, "y": 244, "w": 200, "h": 56, "title": "worker 6", "tone": "teal" },
+
+    { "type": "arrow", "points": [[270, 176], [295, 176], [295, 80], [320, 80]], "tone": "brand" },
+    { "type": "arrow", "points": [[270, 176], [295, 176], [295, 144], [320, 144]], "tone": "brand" },
+    { "type": "arrow", "points": [[270, 176], [295, 176], [295, 208], [320, 208]], "tone": "brand" },
+    { "type": "arrow", "points": [[270, 176], [295, 176], [295, 272], [320, 272]], "tone": "brand" },
+
+    { "type": "card", "x": 570, "y": 140, "w": 180, "h": 72, "title": "reduce", "sub": "sorts and sums the list", "tone": "teal" },
+    { "type": "arrow", "points": [[520, 80], [545, 80], [545, 170], [570, 170]], "tone": "brand" },
+    { "type": "arrow", "points": [[520, 144], [545, 144], [545, 176], [570, 176]], "tone": "brand" },
+    { "type": "arrow", "points": [[520, 208], [545, 208], [545, 182], [570, 182]], "tone": "brand" },
+    { "type": "arrow", "points": [[520, 272], [545, 272], [545, 188], [570, 188]], "tone": "brand" },
+
+    { "type": "card", "x": 790, "y": 132, "w": 150, "h": 88, "title": "scaled", "sub": "child graph\nfactor = 2", "tone": "brand" },
+    { "type": "arrow", "points": [[750, 176], [790, 176]], "tone": "brand" },
+
+    { "type": "pill", "x": 800, "y": 250, "text": "END" },
+    { "type": "arrow", "points": [[865, 220], [865, 261], [843, 261]], "tone": "brand" },
+
+    { "type": "label", "x": 20, "y": 336, "text": "Each Send becomes its own task with its own input, so the width of the fan-out is decided at run time.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 358, "text": "The writes merge through append; the child graph runs in its own namespace and its write returns through the mapping.", "kind": "sub" }
+  ]
+}

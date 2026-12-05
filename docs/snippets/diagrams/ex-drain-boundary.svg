@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>A drain request stops the run at the next super-step boundary, keeps the committed step, and a later invoke continues from the snapshot</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="40" width="600" height="130" rx="12"/>
+  <text class="dg-label" x="36" y="62">one run</text>
+  <rect class="dg-card dg-card-teal" x="36" y="68" width="170" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="90" text-anchor="start">first</text>
+  <text class="dg-sub" x="50" y="107" text-anchor="start">requests the drain</text>
+  <rect class="dg-card dg-card-amber" x="230" y="68" width="160" height="64" rx="10"/>
+  <rect class="dg-rule-amber" x="242" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="244" y="90" text-anchor="start">boundary</text>
+  <text class="dg-sub" x="244" y="107" text-anchor="start">checked between steps</text>
+  <rect class="dg-card dg-card-dashed" x="416" y="68" width="180" height="64" rx="10"/>
+  <text class="dg-title" x="430" y="90" text-anchor="start">second</text>
+  <text class="dg-sub" x="430" y="107" text-anchor="start">not scheduled</text>
+  <path class="dg-link dg-link-brand" d="M206 100 L230 100" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M390 100 L416 100" marker-end="url(#dg-head-amber-d)"/>
+  <rect class="dg-card dg-card-rose" x="660" y="56" width="260" height="80" rx="10"/>
+  <rect class="dg-rule-rose" x="672" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="674" y="78" text-anchor="start">GraphDrained</text>
+  <text class="dg-sub" x="674" y="95" text-anchor="start">reason: quota exhausted</text>
+  <path class="dg-link dg-link-rose" d="M620 100 L660 96" marker-end="url(#dg-head-rose-s)"/>
+  <text class="dg-sub" x="640" y="92" text-anchor="middle">raises</text>
+  <rect class="dg-card dg-card-brand" x="36" y="220" width="260" height="80" rx="10"/>
+  <rect class="dg-rule-brand" x="48" y="220" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="50" y="242" text-anchor="start">get_state(thread)</text>
+  <text class="dg-sub" x="50" y="259" text-anchor="start">values from first, next = second</text>
+  <rect class="dg-card dg-card-teal" x="340" y="220" width="260" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="352" y="220" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="354" y="242" text-anchor="start">invoke(None, thread)</text>
+  <text class="dg-sub" x="354" y="259" text-anchor="start">runs the rest of the plan</text>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M120 132 L120 220" marker-end="url(#dg-head-violet-d)"/>
+  <text class="dg-sub" x="120" y="170" text-anchor="middle">committed</text>
+  <path class="dg-link dg-link-brand" d="M296 260 L340 260" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="20" y="340" text-anchor="start">The check sits between super-steps, so a node that runs for a long time finishes; the stop is a boundary, not a signal into the node.</text>
+  <text class="dg-sub" x="20" y="362" text-anchor="start">Because every committed step is on the thread, the resume does not repeat the work that already finished.</text>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "width": 960,
+  "height": 380,
+  "title": "The differences split in two: behaviour that is missing or delayed, and behaviour that exists only in langgraph_rs",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 40, "w": 440, "h": 240, "label": "missing or delayed" },
+    { "type": "card", "x": 36, "y": 76, "w": 408, "h": 40, "title": "cancellation waits for a boundary", "tone": "rose", "accent": false },
+    { "type": "card", "x": 36, "y": 128, "w": 408, "h": 40, "title": "an abandoned stream stops at a boundary", "tone": "rose", "accent": false },
+    { "type": "card", "x": 36, "y": 180, "w": 408, "h": 40, "title": "cache entries are CachedOutput dicts", "tone": "rose", "accent": false },
+    { "type": "card", "x": 36, "y": 232, "w": 408, "h": 40, "title": "trace_policy is accepted, ignored", "tone": "rose", "accent": false },
+
+    { "type": "lane", "x": 500, "y": 40, "w": 440, "h": 190, "label": "added here" },
+    { "type": "card", "x": 516, "y": 76, "w": 408, "h": 40, "title": "StateGraph from a mapping literal", "tone": "teal", "accent": false },
+    { "type": "card", "x": 516, "y": 128, "w": 408, "h": 40, "title": "InMemoryStore(ttl=...)", "tone": "teal", "accent": false },
+    { "type": "card", "x": 516, "y": 180, "w": 408, "h": 40, "title": "AsyncStateGraph collects astream", "tone": "teal", "accent": false },
+
+    { "type": "label", "x": 20, "y": 320, "text": "Everything outside these two lists behaves the same on both sides: same results, same payload shapes, same call order.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 342, "text": "The first list is read when porting a LangGraph program; the second is read when porting back.", "kind": "sub" }
+  ]
+}

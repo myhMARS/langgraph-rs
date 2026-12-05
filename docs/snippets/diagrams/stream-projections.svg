@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>One run produces several projections: values, updates, messages, custom and tasks are modes over the same super-steps</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-brand" x="20" y="150" width="170" height="100" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="172" text-anchor="start">one run</text>
+  <text class="dg-sub" x="34" y="189" text-anchor="start">super-step after step</text>
+  <rect class="dg-card dg-card-brand" x="240" y="36" width="230" height="58" rx="10"/>
+  <rect class="dg-rule-brand" x="252" y="36" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="254" y="58" text-anchor="start">values</text>
+  <text class="dg-sub" x="254" y="75" text-anchor="start">state after each step</text>
+  <rect class="dg-card dg-card-teal" x="240" y="110" width="230" height="58" rx="10"/>
+  <rect class="dg-rule-teal" x="252" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="254" y="132" text-anchor="start">updates</text>
+  <text class="dg-sub" x="254" y="149" text-anchor="start">one dict per writing node</text>
+  <rect class="dg-card dg-card-amber" x="240" y="184" width="230" height="58" rx="10"/>
+  <rect class="dg-rule-amber" x="252" y="184" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="254" y="206" text-anchor="start">messages</text>
+  <text class="dg-sub" x="254" y="223" text-anchor="start">tokens plus metadata</text>
+  <rect class="dg-card dg-card-violet" x="240" y="258" width="230" height="58" rx="10"/>
+  <rect class="dg-rule-violet" x="252" y="258" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="254" y="280" text-anchor="start">custom</text>
+  <text class="dg-sub" x="254" y="297" text-anchor="start">what a node emitted</text>
+  <rect class="dg-card" x="240" y="332" width="230" height="58" rx="10"/>
+  <text class="dg-title" x="254" y="354" text-anchor="start">tasks</text>
+  <text class="dg-sub" x="254" y="371" text-anchor="start">start and finish records</text>
+  <path class="dg-link" d="M190 190 L203 190 Q215 190 215 178 L215 77 Q215 65 227 65 L240 65" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M190 196 L203 196 Q215 196 215 184 L215 151 Q215 139 227 139 L240 139" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M190 204 L240 213" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M190 210 L203 210 Q215 210 215 222 L215 275 Q215 287 227 287 L240 287" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M190 216 L203 216 Q215 216 215 228 L215 349 Q215 361 227 361 L240 361" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-brand" x="540" y="150" width="200" height="100" rx="10"/>
+  <rect class="dg-rule-brand" x="552" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="554" y="172" text-anchor="start">each chunk</text>
+  <text class="dg-sub" x="554" y="189" text-anchor="start">carries its mode when</text>
+  <text class="dg-sub" x="554" y="203" text-anchor="start">several are requested</text>
+  <path class="dg-link" d="M470 65 L493 65 Q505 65 505 77 L505 168 Q505 180 517 180 L540 180" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M470 139 L493 139 Q505 139 505 151 L505 178 Q505 190 517 190 L540 190" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M470 213 L540 200" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M470 287 L493 287 Q505 287 505 275 L505 232 Q505 220 517 220 L540 220" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M470 361 L493 361 Q505 361 505 349 L505 242 Q505 230 517 230 L540 230" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card" x="790" y="150" width="150" height="100" rx="10"/>
+  <text class="dg-title" x="804" y="172" text-anchor="start">consumer</text>
+  <text class="dg-sub" x="804" y="189" text-anchor="start">UI, log, test</text>
+  <path class="dg-link dg-link-brand" d="M740 200 L790 200" marker-end="url(#dg-head-brand-s)"/>
+</svg>

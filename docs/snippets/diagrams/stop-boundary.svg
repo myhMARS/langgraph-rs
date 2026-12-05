@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>A stop request is observed at a super-step boundary: the running step finishes, its writes merge, the checkpoint is written, and the run returns the partial result with next pointing at the unstarted work</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-neutral-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">the stop is seen here, never inside a node</text>
+  <rect class="dg-card dg-card-teal" x="20" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="86" text-anchor="start">step runs</text>
+  <text class="dg-sub" x="34" y="103" text-anchor="start">every scheduled node</text>
+  <text class="dg-sub" x="34" y="117" text-anchor="start">finishes</text>
+  <path class="dg-link" d="M170 108 L202 108" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-amber" x="202" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-amber" x="214" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="216" y="86" text-anchor="start">stop requested</text>
+  <text class="dg-sub" x="216" y="103" text-anchor="start">drain or abort is</text>
+  <text class="dg-sub" x="216" y="117" text-anchor="start">checked</text>
+  <path class="dg-link" d="M352 108 L384 108" marker-end="url(#dg-head-neutral-s)"/>
+  <text class="dg-sub" x="368" y="102" text-anchor="middle">yes</text>
+  <rect class="dg-card dg-card-brand" x="384" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-brand" x="396" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="398" y="86" text-anchor="start">writes merge</text>
+  <text class="dg-sub" x="398" y="103" text-anchor="start">the step is complete</text>
+  <path class="dg-link" d="M534 108 L566 108" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-violet" x="566" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-violet" x="578" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="580" y="86" text-anchor="start">checkpoint</text>
+  <text class="dg-sub" x="580" y="103" text-anchor="start">with a saver</text>
+  <path class="dg-link" d="M716 108 L748 108" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="748" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="760" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="762" y="86" text-anchor="start">partial result</text>
+  <text class="dg-sub" x="762" y="103" text-anchor="start">next lists the</text>
+  <text class="dg-sub" x="762" y="117" text-anchor="start">unstarted work</text>
+  <path class="dg-link dg-link-dashed" d="M277 152 L277 208 Q277 220 265 220 L107 220 Q95 220 95 208 L95 152" marker-end="url(#dg-head-neutral-d)"/>
+  <text class="dg-sub" x="147.84" y="214" text-anchor="middle">no: schedule the next step</text>
+  <text class="dg-label" x="20" y="268" text-anchor="start">the thread stays resumable: a later run reads the checkpoint and starts from next</text>
+</svg>

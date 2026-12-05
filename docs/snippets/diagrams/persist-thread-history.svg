@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>One thread is a chain of checkpoints, one per super-step, each holding values, next tasks and metadata</title>
+  <defs>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">one thread</text>
+  <rect class="dg-lane" x="20" y="36" width="920" height="146" rx="12"/>
+  <text class="dg-label" x="36" y="58">checkpointer: a checkpoint after every super-step</text>
+  <rect class="dg-card dg-card-violet" x="36" y="74" width="190" height="92" rx="10"/>
+  <rect class="dg-rule-violet" x="48" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="96" text-anchor="start">step -1</text>
+  <text class="dg-sub" x="50" y="113" text-anchor="start">input seeded</text>
+  <text class="dg-sub" x="50" y="127" text-anchor="start">next = [entry]</text>
+  <rect class="dg-card dg-card-violet" x="254" y="74" width="190" height="92" rx="10"/>
+  <rect class="dg-rule-violet" x="266" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="268" y="96" text-anchor="start">step 0</text>
+  <text class="dg-sub" x="268" y="113" text-anchor="start">first node ran</text>
+  <text class="dg-sub" x="268" y="127" text-anchor="start">next = [second]</text>
+  <rect class="dg-card dg-card-violet" x="472" y="74" width="190" height="92" rx="10"/>
+  <rect class="dg-rule-violet" x="484" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="486" y="96" text-anchor="start">step 1</text>
+  <text class="dg-sub" x="486" y="113" text-anchor="start">nothing scheduled</text>
+  <text class="dg-sub" x="486" y="127" text-anchor="start">next = []</text>
+  <rect class="dg-card dg-card-violet dg-card-dashed" x="690" y="74" width="190" height="92" rx="10"/>
+  <rect class="dg-rule-violet" x="702" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="704" y="96" text-anchor="start">step 2</text>
+  <text class="dg-sub" x="704" y="113" text-anchor="start">paused on interrupt</text>
+  <text class="dg-sub" x="704" y="127" text-anchor="start">next = [review]</text>
+  <path class="dg-link dg-link-violet" d="M226 120 L254 120" marker-end="url(#dg-head-violet-s)"/>
+  <text class="dg-sub" x="240" y="114" text-anchor="middle">parent_id</text>
+  <path class="dg-link dg-link-violet" d="M444 120 L472 120" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M662 120 L690 120" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card" x="36" y="214" width="240" height="70" rx="10"/>
+  <text class="dg-title" x="50" y="236" text-anchor="start">values</text>
+  <text class="dg-sub" x="50" y="253" text-anchor="start">channel values after the merge</text>
+  <rect class="dg-card" x="300" y="214" width="240" height="70" rx="10"/>
+  <text class="dg-title" x="314" y="236" text-anchor="start">next</text>
+  <text class="dg-sub" x="314" y="253" text-anchor="start">tasks the next step will run</text>
+  <rect class="dg-card" x="564" y="214" width="240" height="70" rx="10"/>
+  <text class="dg-title" x="578" y="236" text-anchor="start">metadata</text>
+  <text class="dg-sub" x="578" y="253" text-anchor="start">step, source, parent, time</text>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M567 166 L567 178 Q567 190 555 190 L168 190 Q156 190 156 202 L156 214" marker-end="url(#dg-head-violet-d)"/>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M567 166 L567 178 Q567 190 555 190 L432 190 Q420 190 420 202 L420 214" marker-end="url(#dg-head-violet-d)"/>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M567 166 L567 214" marker-end="url(#dg-head-violet-d)"/>
+  <text class="dg-sub" x="20" y="312" text-anchor="start">get_state() reads the newest checkpoint; get_state_history() walks the whole chain, newest first.</text>
+</svg>

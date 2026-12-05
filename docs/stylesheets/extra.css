@@ -1,3 +1,14 @@
+/* ---------------------------------------------------------------------------
+   langgraph-rs documentation stylesheet
+
+   Two jobs:
+   1. Small typography fixes for Material (subtitle, dense tables).
+   2. The diagram design system used by every inline SVG on the site — the
+      `.dg-*` classes plus the `--dg-*` tokens they read. SVG diagrams are
+      inlined by MkDocs (snippets), so they inherit these custom properties and
+      follow the light/dark palette without a second asset.
+   --------------------------------------------------------------------------- */
+
 /* A page subtitle, like the one line of description LangGraph's docs print under each title. */
 .md-typeset p.subtitle {
   margin: -0.6rem 0 1.6rem;
@@ -14,4 +25,375 @@
 /* The Graph API and persistence families are deep; keep their section spacing tight. */
 .md-typeset h2 {
   margin-top: 2.2em;
+}
+
+/* Lead paragraph: the one-sentence "what this page is for" under the subtitle. */
+.md-typeset p.lead {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--md-default-fg-color--light);
+}
+
+/* ---------------------------------------------------------------------------
+   Diagram tokens
+   Light values are soft tints with saturated strokes; dark values are deep
+   tints with luminous strokes. Everything else in the diagram system derives
+   from these six families.
+   --------------------------------------------------------------------------- */
+
+:root,
+[data-md-color-scheme="default"] {
+  --dg-ink: #0f172a;
+  --dg-ink-soft: #475569;
+  --dg-ink-muted: #64748b;
+  --dg-line: #94a3b8;
+  --dg-line-strong: #64748b;
+
+  --dg-neutral-fill: #f8fafc;
+  --dg-neutral-stroke: #cbd5e1;
+
+  --dg-brand-fill: #eef2ff;
+  --dg-brand-stroke: #6366f1;
+  --dg-brand-text: #3730a3;
+
+  --dg-teal-fill: #ecfdf5;
+  --dg-teal-stroke: #0d9488;
+  --dg-teal-text: #0f766e;
+
+  --dg-amber-fill: #fffbeb;
+  --dg-amber-stroke: #d97706;
+  --dg-amber-text: #b45309;
+
+  --dg-rose-fill: #fff1f2;
+  --dg-rose-stroke: #e11d48;
+  --dg-rose-text: #be123c;
+
+  --dg-violet-fill: #f5f3ff;
+  --dg-violet-stroke: #7c3aed;
+  --dg-violet-text: #6d28d9;
+
+  --dg-grid: rgba(15, 23, 42, 0.05);
+  --dg-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px -8px rgba(15, 23, 42, 0.18);
+}
+
+[data-md-color-scheme="slate"] {
+  --dg-ink: #e6edf7;
+  --dg-ink-soft: #b7c3d6;
+  --dg-ink-muted: #93a1b8;
+  --dg-line: #4b5c76;
+  --dg-line-strong: #71839f;
+
+  --dg-neutral-fill: #151d2b;
+  --dg-neutral-stroke: #33415a;
+
+  --dg-brand-fill: #1a2140;
+  --dg-brand-stroke: #8b93ff;
+  --dg-brand-text: #c4c9ff;
+
+  --dg-teal-fill: #0d2624;
+  --dg-teal-stroke: #2dd4bf;
+  --dg-teal-text: #7ce6da;
+
+  --dg-amber-fill: #2a2110;
+  --dg-amber-stroke: #fbbf24;
+  --dg-amber-text: #fbd88a;
+
+  --dg-rose-fill: #2b1419;
+  --dg-rose-stroke: #fb7185;
+  --dg-rose-text: #fda4af;
+
+  --dg-violet-fill: #211a38;
+  --dg-violet-stroke: #a78bfa;
+  --dg-violet-text: #c9bcff;
+
+  --dg-grid: rgba(148, 163, 184, 0.08);
+  --dg-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 20px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* ---------------------------------------------------------------------------
+   Diagram frame
+   A diagram is authored inline as <figure class="dg">; the caption lives in the
+   page (localisable) and never inside the SVG.
+   --------------------------------------------------------------------------- */
+
+/* Material sizes every `figure` with `width: fit-content`, which would shrink
+   an SVG to its intrinsic width. A diagram should span the text column. */
+.md-typeset figure.dg {
+  width: 100%;
+  margin: 1.8em 0 2.1em;
+  text-align: left;
+}
+
+.md-typeset figure.dg > svg {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.md-typeset figure.dg figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset figure.dg figcaption strong {
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+
+/* Slightly inset on wide screens so a diagram does not run to the gutters. */
+@media screen and (min-width: 76.25em) {
+  .md-typeset figure.dg.wide > svg {
+    width: calc(100% + 1.6rem);
+    margin-left: -0.8rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Diagram primitives
+   Author with these classes only; do not set fill/stroke inline, or the dark
+   palette stops working.
+   --------------------------------------------------------------------------- */
+
+.dg svg text {
+  font-family: var(--md-text-font-family, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif);
+  fill: var(--dg-ink);
+}
+
+.dg text.dg-title {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.dg text.dg-sub {
+  font-size: 12px;
+  font-weight: 400;
+  fill: var(--dg-ink-soft);
+}
+
+.dg text.dg-mono {
+  font-family: var(--md-code-font-family, "JetBrains Mono", "SFMono-Regular", Consolas, monospace);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dg text.dg-label {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  fill: var(--dg-ink-muted);
+}
+
+.dg text.dg-chip {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* Node body: a rounded card with a hairline stroke and a soft shadow. The
+   shadow is a CSS drop-shadow so no shared <defs> filter has to be injected
+   into every page. */
+.dg .dg-card,
+.dg .dg-pill-neutral,
+.dg .dg-pill-brand,
+.dg .dg-pill-teal,
+.dg .dg-pill-amber,
+.dg .dg-pill-rose {
+  filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.12));
+}
+
+[data-md-color-scheme="slate"] .dg .dg-card,
+[data-md-color-scheme="slate"] .dg .dg-pill-neutral,
+[data-md-color-scheme="slate"] .dg .dg-pill-brand,
+[data-md-color-scheme="slate"] .dg .dg-pill-teal,
+[data-md-color-scheme="slate"] .dg .dg-pill-amber,
+[data-md-color-scheme="slate"] .dg .dg-pill-rose {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.dg .dg-card {
+  fill: var(--dg-neutral-fill);
+  stroke: var(--dg-neutral-stroke);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.dg .dg-card-brand {
+  fill: var(--dg-brand-fill);
+  stroke: var(--dg-brand-stroke);
+}
+
+.dg .dg-card-teal {
+  fill: var(--dg-teal-fill);
+  stroke: var(--dg-teal-stroke);
+}
+
+.dg .dg-card-amber {
+  fill: var(--dg-amber-fill);
+  stroke: var(--dg-amber-stroke);
+}
+
+.dg .dg-card-rose {
+  fill: var(--dg-rose-fill);
+  stroke: var(--dg-rose-stroke);
+}
+
+.dg .dg-card-violet {
+  fill: var(--dg-violet-fill);
+  stroke: var(--dg-violet-stroke);
+}
+
+/* Edge of a card marking a terminal (START/END) or a paused state. */
+.dg .dg-card-dashed {
+  stroke-dasharray: 4 3;
+}
+
+/* Accent bar along the top edge of a card. Author as a filled rect. */
+.dg .dg-rule-brand { fill: var(--dg-brand-stroke); stroke: none; }
+.dg .dg-rule-teal { fill: var(--dg-teal-stroke); stroke: none; }
+.dg .dg-rule-amber { fill: var(--dg-amber-stroke); stroke: none; }
+.dg .dg-rule-rose { fill: var(--dg-rose-stroke); stroke: none; }
+.dg .dg-rule-violet { fill: var(--dg-violet-stroke); stroke: none; }
+
+/* Connectors. */
+.dg .dg-link {
+  fill: none;
+  stroke: var(--dg-line-strong);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dg .dg-link-soft {
+  stroke: var(--dg-line);
+}
+
+.dg .dg-link-brand { stroke: var(--dg-brand-stroke); }
+.dg .dg-link-teal { stroke: var(--dg-teal-stroke); }
+.dg .dg-link-amber { stroke: var(--dg-amber-stroke); }
+.dg .dg-link-rose { stroke: var(--dg-rose-stroke); }
+.dg .dg-link-violet { stroke: var(--dg-violet-stroke); }
+
+.dg .dg-link-dashed {
+  stroke-dasharray: 5 4;
+}
+
+.dg .dg-arrow {
+  fill: var(--dg-line-strong);
+  stroke: none;
+}
+
+.dg .dg-arrow-brand { fill: var(--dg-brand-stroke); }
+.dg .dg-arrow-teal { fill: var(--dg-teal-stroke); }
+.dg .dg-arrow-amber { fill: var(--dg-amber-stroke); }
+.dg .dg-arrow-rose { fill: var(--dg-rose-stroke); }
+.dg .dg-arrow-violet { fill: var(--dg-violet-stroke); }
+
+/* A group/lane behind a cluster of nodes. */
+.dg .dg-lane {
+  fill: var(--dg-grid);
+  stroke: var(--dg-neutral-stroke);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Pill used for small status words ("writes", "2 tasks", "paused"). */
+.dg .dg-pill-neutral { fill: var(--dg-neutral-fill); stroke: var(--dg-neutral-stroke); }
+.dg .dg-pill-brand { fill: var(--dg-brand-fill); stroke: var(--dg-brand-stroke); }
+.dg .dg-pill-teal { fill: var(--dg-teal-fill); stroke: var(--dg-teal-stroke); }
+.dg .dg-pill-amber { fill: var(--dg-amber-fill); stroke: var(--dg-amber-stroke); }
+.dg .dg-pill-rose { fill: var(--dg-rose-fill); stroke: var(--dg-rose-stroke); }
+.dg .dg-pill-violet { fill: var(--dg-violet-fill); stroke: var(--dg-violet-stroke); }
+
+.dg text.dg-chip-neutral { fill: var(--dg-ink-muted); }
+.dg text.dg-chip-brand { fill: var(--dg-brand-text); }
+.dg text.dg-chip-teal { fill: var(--dg-teal-text); }
+.dg text.dg-chip-amber { fill: var(--dg-amber-text); }
+.dg text.dg-chip-rose { fill: var(--dg-rose-text); }
+.dg text.dg-chip-violet { fill: var(--dg-violet-text); }
+
+/* Sequence-diagram primitives (lifelines, activations). */
+.dg .dg-lifeline {
+  stroke: var(--dg-line);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.dg .dg-activation {
+  fill: var(--dg-brand-fill);
+  stroke: var(--dg-brand-stroke);
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Numbered step badge. */
+.dg .dg-step {
+  fill: var(--dg-brand-fill);
+  stroke: var(--dg-brand-stroke);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.dg text.dg-step-text {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--dg-brand-text);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* ---------------------------------------------------------------------------
+   Feature grid used on the overview pages, mirroring LangGraph's card decks.
+   --------------------------------------------------------------------------- */
+
+.md-typeset .grid.cards.dg-cards > ul > li,
+.md-typeset .dg-cards > ul > li {
+  border-radius: 0.6rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.md-typeset .dg-cards > ul > li:hover {
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.35);
+  transform: translateY(-2px);
+}
+
+/* Small monospace label above a card's description. */
+.md-typeset .dg-cards .dg-tag {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  margin-bottom: 0.35rem;
+  border-radius: 0.3rem;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: 0.6rem;
+  color: var(--md-default-fg-color--light);
+  background: var(--md-code-bg-color);
+}
+
+/* ---------------------------------------------------------------------------
+   Mermaid: the runtime is loaded by javascripts/mermaid-init.js. These rules
+   frame the rendered SVG the same way as a hand-drawn figure so both diagram
+   kinds sit together.
+   --------------------------------------------------------------------------- */
+
+.md-typeset .mermaid {
+  margin: 1.8em 0 2.1em;
+  text-align: center;
+}
+
+.md-typeset .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Keep mermaid quiet until it has rendered, so the source is never flashed. */
+.md-typeset .mermaid:not([data-processed="true"]) {
+  visibility: hidden;
 }

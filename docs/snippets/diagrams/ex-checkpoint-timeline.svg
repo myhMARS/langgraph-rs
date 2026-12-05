@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>One thread writes a checkpoint per super-step; history is newest-first, and an older checkpoint id forks a new branch</title>
+  <defs>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">thread h</text>
+  <rect class="dg-lane" x="20" y="36" width="920" height="120" rx="12"/>
+  <text class="dg-label" x="36" y="58">every super-step persists one checkpoint</text>
+  <rect class="dg-card dg-card-teal" x="36" y="64" width="150" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="86" text-anchor="start">invoke 1</text>
+  <text class="dg-sub" x="50" y="103" text-anchor="start">value 0 to 1</text>
+  <rect class="dg-card dg-card-violet" x="206" y="64" width="170" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="218" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="220" y="86" text-anchor="start">checkpoint 0</text>
+  <text class="dg-sub" x="220" y="103" text-anchor="start">values after step 0</text>
+  <rect class="dg-card dg-card-teal" x="396" y="64" width="150" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="408" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="410" y="86" text-anchor="start">invoke 2</text>
+  <text class="dg-sub" x="410" y="103" text-anchor="start">value 1 to 2</text>
+  <rect class="dg-card dg-card-violet" x="566" y="64" width="170" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="578" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="580" y="86" text-anchor="start">checkpoint 1</text>
+  <text class="dg-sub" x="580" y="103" text-anchor="start">the latest row</text>
+  <rect class="dg-card" x="756" y="64" width="164" height="64" rx="10"/>
+  <text class="dg-title" x="770" y="86" text-anchor="start">history</text>
+  <text class="dg-sub" x="770" y="103" text-anchor="start">newest row first</text>
+  <path class="dg-link dg-link-violet" d="M186 96 L206 96" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M376 96 L396 96" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M546 96 L566 96" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M736 96 L756 96" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-amber" x="396" y="220" width="260" height="80" rx="10"/>
+  <rect class="dg-rule-amber" x="408" y="220" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="410" y="242" text-anchor="start">fork from checkpoint 0</text>
+  <text class="dg-sub" x="410" y="259" text-anchor="start">invoke(input, checkpoint_id)</text>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M291 128 L291 248 Q291 260 303 260 L396 260" marker-end="url(#dg-head-violet-d)"/>
+  <text class="dg-sub" x="291" y="240.5" text-anchor="middle">checkpoint_id</text>
+  <rect class="dg-card" x="700" y="220" width="240" height="80" rx="10"/>
+  <text class="dg-title" x="714" y="242" text-anchor="start">a new branch</text>
+  <text class="dg-sub" x="714" y="259" text-anchor="start">the original rows stay</text>
+  <path class="dg-link dg-link-amber" d="M656 260 L700 260" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="20" y="340" text-anchor="start">The newest row comes first, so history[0] is the latest checkpoint and a replay starts from any older row.</text>
+  <text class="dg-sub" x="20" y="362" text-anchor="start">A fork does not rewrite the thread: it appends a branch that shares the rows before the chosen checkpoint.</text>
+</svg>

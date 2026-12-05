@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The query agent loop: the model writes a tool call, run_query reads the in-process tables, and a failed tool becomes a tool message the model can read</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-teal" x="40" y="64" width="200" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="52" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="86" text-anchor="start">model</text>
+  <text class="dg-sub" x="54" y="103" text-anchor="start">writes the query</text>
+  <rect class="dg-card dg-card-amber" x="310" y="70" width="190" height="68" rx="10"/>
+  <rect class="dg-rule-amber" x="322" y="70" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="324" y="92" text-anchor="start">tool_calls</text>
+  <text class="dg-sub" x="324" y="109" text-anchor="start">a conditional edge</text>
+  <rect class="dg-card dg-card-teal" x="560" y="56" width="240" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="572" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="574" y="78" text-anchor="start">run_query</text>
+  <text class="dg-sub" x="574" y="95" text-anchor="start">table and where clause</text>
+  <rect class="dg-card dg-card-dashed" x="860" y="76" width="80" height="52" rx="10"/>
+  <text class="dg-mono" x="874" y="100" text-anchor="start">END</text>
+  <path class="dg-link dg-link-brand" d="M240 104 L310 104" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-amber" d="M500 96 L560 100" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="530" y="92" text-anchor="middle">tool call</text>
+  <path class="dg-link dg-link-amber" d="M405 70 L405 48 Q405 36 417 36 L888 36 Q900 36 900 48 L900 76" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="655.5" y="30" text-anchor="middle">no tool call</text>
+  <path class="dg-link dg-link-violet" d="M680 144 L680 178 Q680 190 668 190 L152 190 Q140 190 140 178 L140 144" marker-end="url(#dg-head-violet-s)"/>
+  <text class="dg-sub" x="410" y="184" text-anchor="middle">tool message</text>
+  <rect class="dg-card dg-card-rose" x="560" y="230" width="260" height="90" rx="10"/>
+  <rect class="dg-rule-rose" x="572" y="230" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="574" y="252" text-anchor="start">handle_tool_errors</text>
+  <text class="dg-sub" x="574" y="269" text-anchor="start">a failed tool becomes a tool message</text>
+  <path class="dg-link dg-link-rose dg-link-dashed" d="M800 100 L838 100 Q850 100 850 112 L850 218 Q850 230 838 230 L820 230" marker-end="url(#dg-head-rose-d)"/>
+  <text class="dg-sub" x="850" y="149" text-anchor="middle">raises</text>
+  <text class="dg-sub" x="40" y="268" text-anchor="start">The tool owns the backend: it is the only function that knows about tables.</text>
+  <text class="dg-sub" x="40" y="292" text-anchor="start">A tool that raises without the error policy ends the run, because the exception reaches the caller.</text>
+  <text class="dg-sub" x="40" y="340" text-anchor="start">Without a tool call on the last message the edge ends the run, so the loop is bounded by the model and by the recursion limit.</text>
+</svg>

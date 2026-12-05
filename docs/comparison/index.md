@@ -12,19 +12,10 @@ so the printed output is what both libraries returned.
 
 Every pair below differs only in the import line; the graph is built the same way.
 
-```mermaid
-flowchart LR
-    subgraph lg["LangGraph"]
-        l1["from langgraph.graph import StateGraph, START, END"]
-        l2["graph.compile().invoke(...)"]
-    end
-    subgraph rs["langgraph-rs"]
-        r1["from langgraph_rs.graph import StateGraph, START, END"]
-        r2["graph.compile().invoke(...)"]
-    end
-    l1 -.->|"rewrite the import"| r1
-    l2 -.->|unchanged| r2
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/compare-two-imports.svg"
+<figcaption><strong>Figure 1.</strong> The import line changes; everything after it is the same code.</figcaption>
+</figure>
 
 ## 1. Minimal graph
 

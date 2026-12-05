@@ -49,11 +49,15 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+      toc_depth: 3
   - pymdownx.details
   - pymdownx.highlight
   - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.snippets:
-      base_path: ["."]
+      base_path: [".", "docs"]
       check_paths: true
   - pymdownx.superfences:
       custom_fences:
@@ -83,60 +87,61 @@ plugins:
             Get started: 开始使用
             Installation: 安装
             Quickstart: 快速上手
-            Fault tolerance: 容错
+            Architecture: 架构
             Graph API: Graph API
             Define and update state: 定义与更新状态
             Build sequences, branches, and loops: 组合顺序、分支与循环
             Use Send and Command: 使用 Send 与 Command
             Configure nodes: 配置节点
             Visualize your graph: 可视化你的图
-            Functional API: Functional API
+            Build checklist for the Graph API: Graph API 建设清单
+            Capabilities: 能力
             Persistence: 持久化
             Checkpointers: Checkpointers
             Stores: Stores
             Memory: 记忆
-            Interrupts: 中断
+            Time travel: 时间旅行
             Streaming: 流式输出
             Event streaming: 事件流
             Subgraphs: 子图
             Parallelism: 并行
-            Workflows and agents: 工作流与智能体
-            Thinking in the Graph API: 用 Graph API 思考
-            Build checklist for the Graph API: Graph API 建设清单
-            Time travel: 时间旅行
+            Functional API: Functional API
             Async: 异步
-            Cooperative stop: 协作式停止
-            Examples: 示例
-            Reference: 参考
-            Running and operations: 运行与运维
-            Streaming and interfaces: 流式与界面
+            Thinking in the Graph API: 用 Graph API 思考
+            Workflows and agents: 工作流与智能体
+            Patterns: 模式
+            Graph basics: 图基础
+            Durable runs: 持久运行
+            Agents: 智能体
             Reliability: 可靠性
-            State and memory: 状态与记忆
-            Core concepts: 核心概念
+            Fault tolerance: 容错
+            Cooperative stop: 协作式停止
+            Deployment: 部署
+            Application structure: 应用结构
+            Test: 测试
+            Run a local server: 本地运行一个服务
+            Observability: 可观测性
+            Backward compatibility: 向前兼容
+            Custom stream channels: 自定义流通道
+            Interrupts: 中断
+            Frontend integration: 前端集成
+            Studio and Agent Chat UI: Studio 与 Agent Chat UI
+            Examples: 示例
             Minimal state graph: 最小状态图
             Channels and reducers: 通道与 reducer
             Conditional routing: 条件路由
+            Pause for human input: 暂停等待人工输入
+            Stream a run: 流式观察一次运行
             Checkpoints and time travel: 检查点与时间旅行
             Parallelism and Send: 并行与 Send
             Memory and stores: 记忆与 store
             Async nodes: 异步节点
-            Pause for human input: 暂停等待人工输入
-            Stream a run: 流式观察一次运行
             Stop a run early: 提前停止运行
             Build a retrieval agent: 构建检索 agent
             Build a query agent: 构建查询 agent
+            Reference: 参考
             Case studies: 案例
             LangGraph comparison: 与 LangGraph 对照
-            Architecture: 架构
-            Run a local server: 本地运行一个服务
-            Application structure: 应用结构
-            Test: 测试
-            Backward compatibility: 向前兼容
-            Frontend integration: 前端集成
-            Custom stream channels: 自定义流通道
-            Studio and Agent Chat UI: Studio 与 Agent Chat UI
-            Deployment: 部署
-            Observability: 可观测性
             Compatibility: 兼容性
             Performance: 性能
             Performance report: 性能报告
@@ -152,60 +157,62 @@ nav:
   - Get started:
       - Installation: getting-started/installation.md
       - Quickstart: getting-started/quickstart.md
-  - Core concepts:
       - Architecture: architecture.md
-      - Graph API:
-          - Overview: guides/graph-api/index.md
-          - Build checklist for the Graph API: guides/graph-api/checklist.md
-          - Define and update state: guides/graph-api/state.md
-          - Build sequences, branches, and loops: guides/graph-api/control-flow.md
-          - Use Send and Command: guides/graph-api/send-command.md
-          - Configure nodes: guides/graph-api/nodes.md
-          - Visualize your graph: guides/graph-api/visualize.md
-      - Thinking in the Graph API: guides/thinking-in-graph-api.md
-      - Functional API: guides/functional-api.md
-      - Async: guides/async.md
-      - Workflows and agents: guides/workflows-and-agents.md
-  - Subgraphs: guides/subgraphs.md
-  - Parallelism: guides/parallelism.md
-  - State and memory:
+  - Graph API:
+      - Overview: guides/graph-api/index.md
+      - Build checklist for the Graph API: guides/graph-api/checklist.md
+      - Define and update state: guides/graph-api/state.md
+      - Build sequences, branches, and loops: guides/graph-api/control-flow.md
+      - Use Send and Command: guides/graph-api/send-command.md
+      - Configure nodes: guides/graph-api/nodes.md
+      - Visualize your graph: guides/graph-api/visualize.md
+  - Capabilities:
       - Persistence:
           - Overview: guides/persistence/index.md
           - Checkpointers: guides/persistence/checkpointers.md
           - Stores: guides/persistence/stores.md
       - Memory: guides/memory.md
       - Time travel: guides/time-travel.md
-  - Reliability:
-      - Fault tolerance: guides/fault-tolerance.md
-      - Cooperative stop: guides/cooperative-stop.md
-  - Streaming and interfaces:
       - Streaming: guides/streaming.md
       - Event streaming: guides/event-streaming.md
       - Custom stream channels: guides/custom-stream-channels.md
       - Interrupts: guides/interrupts.md
-      - Frontend integration: guides/frontend.md
-      - Studio and Agent Chat UI: guides/studio.md
-  - Running and operations:
+      - Subgraphs: guides/subgraphs.md
+      - Parallelism: guides/parallelism.md
+  - Reliability:
+      - Fault tolerance: guides/fault-tolerance.md
+      - Cooperative stop: guides/cooperative-stop.md
+  - Deployment:
       - Application structure: guides/application-structure.md
       - Test: guides/testing.md
       - Run a local server: guides/local-server.md
       - Deployment: guides/deployment.md
       - Observability: guides/observability.md
       - Backward compatibility: guides/backward-compatibility.md
+      - Frontend integration: guides/frontend.md
+      - Studio and Agent Chat UI: guides/studio.md
+  - Patterns:
+      - Functional API: guides/functional-api.md
+      - Async: guides/async.md
+      - Thinking in the Graph API: guides/thinking-in-graph-api.md
+      - Workflows and agents: guides/workflows-and-agents.md
   - Examples:
       - Overview: examples/index.md
-      - Minimal state graph: examples/minimal-state-graph.md
-      - Channels and reducers: examples/channels-and-reducers.md
-      - Conditional routing: examples/conditional-routing.md
-      - Pause for human input: examples/interrupts.md
-      - Stream a run: examples/streaming.md
-      - Checkpoints and time travel: examples/checkpoints-and-time-travel.md
-      - Parallelism and Send: examples/parallelism-and-send.md
-      - Memory and stores: examples/memory-store.md
-      - Async nodes: examples/async-nodes.md
-      - Stop a run early: examples/cooperative-stop.md
-      - Build a retrieval agent: examples/agentic-rag.md
-      - Build a query agent: examples/sql-agent.md
+      - Graph basics:
+          - Minimal state graph: examples/minimal-state-graph.md
+          - Channels and reducers: examples/channels-and-reducers.md
+          - Conditional routing: examples/conditional-routing.md
+          - Parallelism and Send: examples/parallelism-and-send.md
+      - Durable runs:
+          - Checkpoints and time travel: examples/checkpoints-and-time-travel.md
+          - Memory and stores: examples/memory-store.md
+          - Pause for human input: examples/interrupts.md
+          - Stream a run: examples/streaming.md
+          - Async nodes: examples/async-nodes.md
+          - Stop a run early: examples/cooperative-stop.md
+      - Agents:
+          - Build a retrieval agent: examples/agentic-rag.md
+          - Build a query agent: examples/sql-agent.md
   - Reference:
       - Case studies: case-studies.md
       - LangGraph comparison: comparison/index.md
@@ -217,4 +224,5 @@ nav:
       - Contributing: contributing/index.md
       - FAQ: faq.md
       - License: license.md
-      - Rust API reference: https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html
+  - Rust API reference: https://myhmars.github.io/langgraph-rs/api/langgraph_rs/index.html
+

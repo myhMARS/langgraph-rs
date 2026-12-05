@@ -1,0 +1,34 @@
+{
+  "width": 960,
+  "height": 350,
+  "title": "One super-step of an async graph: the scheduler queues the tasks, the executor polls their futures together, the writes merge, and the checkpoint is written before the edges route",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "one super-step" },
+    { "type": "label", "x": 700, "y": 24, "text": "after the awaits" },
+
+    { "type": "card", "x": 20, "y": 60, "w": 150, "h": 86, "title": "Scheduler", "tone": "brand",
+      "sub": "take the tasks queued\nfor this step" },
+    { "type": "arrow", "points": [[170, 103], [200, 103]], "tone": "brand" },
+
+    { "type": "lane", "x": 204, "y": 44, "w": 470, "h": 190, "label": "the executor drives every future of the step" },
+    { "type": "card", "x": 220, "y": 84, "w": 134, "h": 58, "title": "read_db", "mono": true, "tone": "teal",
+      "sub": "await on a socket" },
+    { "type": "card", "x": 220, "y": 156, "w": 134, "h": 58, "title": "call_api", "mono": true, "tone": "teal",
+      "sub": "await on a socket" },
+    { "type": "label", "x": 384, "y": 96, "text": "an .await yields, so the", "kind": "sub" },
+    { "type": "label", "x": 384, "y": 114, "text": "next node starts while", "kind": "sub" },
+    { "type": "label", "x": 384, "y": 132, "text": "the first one waits", "kind": "sub" },
+    { "type": "label", "x": 384, "y": 168, "text": "the window is bounded by", "kind": "sub" },
+    { "type": "label", "x": 384, "y": 186, "text": "max_concurrency", "kind": "mono" },
+
+    { "type": "arrow", "points": [[674, 140], [698, 140]], "tone": "brand" },
+    { "type": "card", "x": 700, "y": 110, "w": 122, "h": 60, "title": "merge", "tone": "brand",
+      "sub": "via the reducers" },
+    { "type": "arrow", "points": [[822, 140], [838, 140]], "tone": "violet" },
+    { "type": "card", "x": 840, "y": 110, "w": 100, "h": 60, "title": "checkpoint", "tone": "violet",
+      "sub": "then route" },
+
+    { "type": "card", "x": 20, "y": 262, "w": 920, "h": 58, "title": "Python coroutine nodes", "dashed": true,
+      "accent": false, "sub": "each coroutine is driven to completion on a thread-local event loop, so two of them in one step run one after the other" }
+  ]
+}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>A dispatcher emits one Send per item, each worker task receives only its own input, and a reducer channel joins the writes</title>
+  <defs>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">one super-step: every Send is a task</text>
+  <rect class="dg-card dg-card-amber" x="20" y="150" width="170" height="90" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="172" text-anchor="start">dispatcher</text>
+  <text class="dg-sub" x="34" y="189" text-anchor="start">reads a list of 3</text>
+  <text class="dg-sub" x="34" y="203" text-anchor="start">and emits 3 Sends</text>
+  <rect class="dg-lane" x="265" y="34" width="230" height="316" rx="12"/>
+  <text class="dg-label" x="281" y="56">same super-step</text>
+  <rect class="dg-card dg-card-teal" x="285" y="62" width="190" height="62" rx="10"/>
+  <rect class="dg-rule-teal" x="297" y="62" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="299" y="84" text-anchor="start">worker</text>
+  <text class="dg-sub" x="299" y="101" text-anchor="start">state: {i: 0}</text>
+  <rect class="dg-card dg-card-teal" x="285" y="160" width="190" height="62" rx="10"/>
+  <rect class="dg-rule-teal" x="297" y="160" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="299" y="182" text-anchor="start">worker</text>
+  <text class="dg-sub" x="299" y="199" text-anchor="start">state: {i: 1}</text>
+  <rect class="dg-card dg-card-teal" x="285" y="258" width="190" height="62" rx="10"/>
+  <rect class="dg-rule-teal" x="297" y="258" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="299" y="280" text-anchor="start">worker</text>
+  <text class="dg-sub" x="299" y="297" text-anchor="start">state: {i: 2}</text>
+  <path class="dg-link dg-link-amber" d="M190 176 L223 176 Q235 176 235 164 L235 105 Q235 93 247 93 L285 93" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="235" y="126" text-anchor="middle">Send 0</text>
+  <path class="dg-link dg-link-amber" d="M190 195 L233 195 Q235 195 235 193 L235 193 Q235 191 237 191 L285 191" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="235.5" y="185" text-anchor="middle">Send 1</text>
+  <path class="dg-link dg-link-amber" d="M190 214 L223 214 Q235 214 235 226 L235 277 Q235 289 247 289 L285 289" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="235" y="248" text-anchor="middle">Send 2</text>
+  <rect class="dg-card dg-card-brand" x="560" y="150" width="200" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="572" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="574" y="172" text-anchor="start">items channel</text>
+  <text class="dg-sub" x="574" y="189" text-anchor="start">append: three writes</text>
+  <text class="dg-sub" x="574" y="203" text-anchor="start">merge in task order</text>
+  <path class="dg-link dg-link-teal" d="M475 93 L508 93 Q520 93 520 105 L520 163 Q520 175 532 175 L560 175" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M475 191 L560 191" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M475 289 L508 289 Q520 289 520 277 L520 227 Q520 215 532 215 L560 215" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-teal" x="800" y="150" width="140" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="812" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="814" y="172" text-anchor="start">reduce</text>
+  <text class="dg-sub" x="814" y="189" text-anchor="start">reads the merged</text>
+  <text class="dg-sub" x="814" y="203" text-anchor="start">list once</text>
+  <path class="dg-link dg-link-brand" d="M760 195 L800 195" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="20" y="376" text-anchor="start">each task gets its own input, so the fan-out width can come from the state</text>
+</svg>

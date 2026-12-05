@@ -1,0 +1,38 @@
+{
+  "width": 960,
+  "height": 470,
+  "title": "The crate in three layers: the public surface calls the kernel, and the adapters implement the ports the kernel defines",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 44, "w": 920, "h": 100, "label": "public surface" },
+    { "type": "card", "x": 40, "y": 72, "w": 280, "h": 60, "title": "graph/", "mono": true, "tone": "brand",
+      "sub": "StateGraph, compile, CompiledGraph" },
+    { "type": "card", "x": 360, "y": 72, "w": 280, "h": 60, "title": "pregel/", "mono": true, "tone": "brand",
+      "sub": "run_loop: the only super-step loop" },
+    { "type": "card", "x": 680, "y": 72, "w": 240, "h": 60, "title": "runtime/", "mono": true, "tone": "teal",
+      "sub": "interrupt, custom, managed values" },
+
+    { "type": "lane", "x": 20, "y": 184, "w": 920, "h": 100, "label": "kernel — _internal/ (knows no adapter)" },
+    { "type": "card", "x": 40, "y": 212, "w": 280, "h": 60, "title": "state.rs", "mono": true, "tone": "brand",
+      "sub": "apply_updates: writes become values" },
+    { "type": "card", "x": 360, "y": 212, "w": 280, "h": 60, "title": "ports.rs", "mono": true, "tone": "violet",
+      "sub": "Checkpointer, Store, TraceSink" },
+    { "type": "card", "x": 680, "y": 212, "w": 240, "h": 60, "title": "plugin.rs", "mono": true, "tone": "brand",
+      "sub": "Kernel, Plugin, ChannelFactory" },
+
+    { "type": "arrow", "points": [[180, 132], [180, 212]], "tone": "brand" },
+    { "type": "arrow", "points": [[500, 132], [500, 212]], "tone": "brand" },
+
+    { "type": "lane", "x": 20, "y": 324, "w": 920, "h": 100, "label": "adapters — implement the ports" },
+    { "type": "card", "x": 40, "y": 352, "w": 272, "h": 60, "title": "memory", "mono": true, "tone": "violet",
+      "sub": "InMemorySaver, Store, Cache" },
+    { "type": "card", "x": 336, "y": 352, "w": 300, "h": 60, "title": "sqlite · redis · postgres", "mono": true, "tone": "violet",
+      "sub": "persistent savers, stores, caches" },
+    { "type": "card", "x": 660, "y": 352, "w": 260, "h": 60, "title": "tokio_runtime · python", "mono": true, "tone": "teal",
+      "sub": "Tokio adapter and PyO3 bindings" },
+
+    { "type": "arrow", "points": [[176, 352], [176, 300], [400, 300], [400, 272]], "tone": "violet" },
+    { "type": "arrow", "points": [[486, 352], [486, 272]], "tone": "violet" },
+
+    { "type": "label", "x": 20, "y": 450, "text": "The Tokio adapter drives the same pregel loop; the bindings call the same graph API.", "kind": "sub" }
+  ]
+}

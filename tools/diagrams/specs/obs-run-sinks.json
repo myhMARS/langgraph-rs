@@ -1,0 +1,25 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "One run feeds three sinks: stream chunks while it runs, checkpoints for history, and per-node trace records with usage totals",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one run, three records" },
+
+    { "type": "card", "x": 20, "y": 110, "w": 170, "h": 96, "title": "the run", "sub": "super-step after\nsuper-step", "tone": "brand" },
+
+    { "type": "arrow", "points": [[190, 128], [250, 78]], "tone": "teal" },
+    { "type": "card", "x": 250, "y": 36, "w": 280, "h": 84, "title": "stream chunks", "sub": "values, updates, custom, messages,\ndebug, tasks, checkpoints, tools", "tone": "teal", "mono": true },
+    { "type": "arrow", "points": [[530, 78], [588, 78]], "tone": "teal" },
+    { "type": "card", "x": 588, "y": 36, "w": 332, "h": 84, "title": "a UI, a log pipeline, a progress list", "sub": "consumed as they arrive", "tone": "neutral", "accent": false },
+
+    { "type": "arrow", "points": [[190, 158], [250, 158]], "tone": "violet" },
+    { "type": "card", "x": 250, "y": 134, "w": 280, "h": 84, "title": "checkpoints", "sub": "get_state, get_state_history:\nstep, source, parents, values", "tone": "violet" },
+    { "type": "arrow", "points": [[530, 176], [588, 176]], "tone": "violet" },
+    { "type": "card", "x": 588, "y": 134, "w": 332, "h": 84, "title": "an audit, a resume, a time-travel read", "sub": "the durable record of the thread", "tone": "neutral", "accent": false },
+
+    { "type": "arrow", "points": [[190, 190], [250, 240]], "tone": "amber" },
+    { "type": "card", "x": 250, "y": 226, "w": 280, "h": 84, "title": "trace sinks and RunReport", "sub": "NodeExecution per attempt,\nUsage per node, totals", "tone": "amber" },
+    { "type": "arrow", "points": [[530, 268], [588, 268]], "tone": "amber" },
+    { "type": "card", "x": 588, "y": 226, "w": 332, "h": 84, "title": "metrics, cost, a slow-node report", "sub": "Rust only: the Python API does not expose RunReport", "tone": "neutral", "accent": false }
+  ]
+}

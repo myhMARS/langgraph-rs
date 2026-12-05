@@ -25,7 +25,7 @@ MKDOCS = os.path.join(ROOT, "mkdocs.yml")
 # The audit log is a historical record, not a published page.
 EXCLUDED = {"compatibility-audit.md"}
 
-NAV_ENTRY = re.compile(r"^\s*- ([^:\n]+): ([A-Za-z0-9_\-/]+\.md)\s*$", re.M)
+NAV_ENTRY = re.compile(r"^\s+- ([^:\n]+): ([A-Za-z0-9_\-/]+\.md)\s*$", re.M)
 LINK = re.compile(r"\]\(([^)#]+\.md)(#[^)]*)?\)")
 FENCE = re.compile(r"^\s*```")
 SUBTLETITLE = 'class="subtitle"'
@@ -50,6 +50,11 @@ def pages() -> list[str]:
             continue
         found.append(path)
     return sorted(found)
+
+
+def page_files() -> list[str]:
+    """Every published page as a docs-relative path, both languages."""
+    return [relative(path) for path in pages()]
 
 
 def english_pages() -> list[str]:

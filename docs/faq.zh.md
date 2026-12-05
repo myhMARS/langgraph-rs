@@ -6,16 +6,10 @@
 
 下面的问题各自对应一页。
 
-```mermaid
-flowchart LR
-    q["一个问题"] --> dropin{"要替换 LangGraph 吗"}
-    dropin -- 是 --> compat["兼容性"]
-    dropin -- 否 --> stop{"要停下长任务吗"}
-    stop -- 是 --> drain["协作式停止"]
-    stop -- 否 --> state{"状态存在哪里"}
-    state -- "线程之内" --> persistence["Checkpointers"]
-    state -- "跨线程" --> store["Stores"]
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/faq-map.svg"
+<figcaption><strong>图 1。</strong>反复出现的问题，以及回答它的那一页。</figcaption>
+</figure>
 
 ## 它能直接替换 `langgraph` 吗？
 

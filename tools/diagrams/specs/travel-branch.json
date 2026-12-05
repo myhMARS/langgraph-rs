@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 344,
+  "title": "A thread is a timeline; replay re-runs a checkpoint, a fork writes a new state and grows a branch",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one thread, two branches" },
+
+    { "type": "card", "x": 40, "y": 60, "w": 180, "h": 84, "title": "step -1", "sub": "input seeded", "tone": "violet" },
+    { "type": "card", "x": 240, "y": 60, "w": 180, "h": 84, "title": "step 0", "sub": "first node ran", "tone": "violet" },
+    { "type": "card", "x": 440, "y": 60, "w": 180, "h": 84, "title": "step 1", "sub": "original path", "tone": "violet" },
+    { "type": "card", "x": 640, "y": 60, "w": 180, "h": 84, "title": "step 2", "sub": "latest", "tone": "brand" },
+
+    { "type": "arrow", "points": [[220, 102], [240, 102]], "tone": "violet" },
+    { "type": "arrow", "points": [[420, 102], [440, 102]], "tone": "violet" },
+    { "type": "arrow", "points": [[620, 102], [640, 102]], "tone": "violet" },
+
+    { "type": "card", "x": 440, "y": 210, "w": 180, "h": 84, "title": "step 1′", "sub": "patched state", "tone": "amber", "dashed": true },
+    { "type": "card", "x": 640, "y": 210, "w": 180, "h": 84, "title": "step 2′", "sub": "new branch", "tone": "amber" },
+
+    { "type": "arrow", "points": [[330, 144], [330, 252], [440, 252]], "tone": "amber", "dashed": true, "label": "fork from here" },
+    { "type": "arrow", "points": [[620, 252], [640, 252]], "tone": "amber" },
+
+    { "type": "label", "x": 40, "y": 196, "text": "replay: same state, re-run downstream", "kind": "sub" },
+    { "type": "label", "x": 40, "y": 218, "text": "fork: patched state, new branch", "kind": "sub" },
+    { "type": "label", "x": 40, "y": 240, "text": "both keep the original checkpoints", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 322, "text": "get_state_history() returns the newest branch first; every branch keeps its own parent_id chain.", "kind": "sub" }
+  ]
+}

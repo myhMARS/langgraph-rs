@@ -16,24 +16,16 @@ $env:PYTHONPATH = "$PWD\target\python"
 
 环境要求：Rust 1.85+（edition 2024），Python 绑定需要 3.12+，以及 C 工具链。
 
-## 四道闸门
+## 一次改动如何穿过各道闸门
 
 每道闸门本地与 CI 都会跑；全部通过才算一次改动完成。
 
-```mermaid
-flowchart LR
-    change["一次改动"] --> fmt["cargo fmt<br/>cargo clippy"]
-    fmt --> rust["cargo test<br/>引擎"]
-    rust --> python["python -m unittest<br/>绑定"]
-    python --> types["check_types<br/>gen_stub --check"]
-    types --> docs["文档闸门<br/>mkdocs --strict"]
-    docs --> merge["可以合并"]
-    fmt -.->|失败| fix["修好后重跑"]
-    python -.->|失败| fix
-    docs -.->|失败| fix
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/contrib-gates.svg"
+<figcaption><strong>图 1。</strong>一次改动按这个顺序穿过各道闸门；任何一道失败都会阻止合并，改动回到修复。</figcaption>
+</figure>
 
-## 四道闸门
+## 每道闸门跑什么
 
 任何改动都必须通过这四项；CI 跑的是同样的命令。
 
@@ -43,7 +35,10 @@ flowchart LR
 | Python 测试 | `$env:PYTHONPATH = "target\python"; python -m unittest discover -s python\tests` | 约 710 个 |
 | 静态检查 | `cargo fmt --all --check` 与 `cargo clippy --all-targets --all-features -- -D warnings` | CI 里警告即错误 |
 | 类型 | `python python/check_types.py`、`python python/gen_stub.py --check` | 随扩展发布的 stub 与其签名一致 |
-| 文档 | `python python/check_docs_coverage.py`、`python python/check_docs_structure.py`、`python python/check_docs_links.py`、`python python/check_versions.py`、`python python/check_wheel_surface.py`（装配后的包与装好的 wheel 都审）、`python python/check_docs_diagrams.py`、`python python/check_docs_snippets.py`、`python python/check_docs_parity.py` + `mkdocs build --strict` | 每个片段都执行；每个 LangGraph 章节都映射到页面；导航标签、译文与副标题保持一致 |
+| 文档 | `python python/check_docs_coverage.py`、`python python/check_docs_structure.py`、`python python/check_docs_links.py`、`python python/check_docs_diagrams.py`、`python python/check_docs_snippets.py`、`python python/check_docs_parity.py`、`python python/check_docs_tone.py`、`python python/check_docs_tone_zh.py`、`python tools/docs/sync_footers.py --check`、`python tools/docs/render_doc_map.py --check` + `mkdocs build --strict`；`python python/check_versions.py` 保证 crate 与包版本一致；`python python/check_wheel_surface.py` 审装配后的包与装好的 wheel | 每个片段都执行；每张图都由规格生成；每个 LangGraph 章节都映射到页面；导航标签、译文、页脚与副标题保持一致 |
+
+`python tools/docs/verify.py` 用一条命令跑完所有文档闸门；`python tools/docs/page_audit.py` 打印
+每一页的形状（长度、配图数、表格数、缺失章节），便于成批复核。
 
 需要数据库的测试（`sqlite`、`redis`、`postgres`）通过环境变量按需启用：`REDIS_URL`、
 `POSTGRES_URL`，或一个 `langgraph_sqlite` 路径夹具。
@@ -134,28 +129,42 @@ PyPI 不接受同一版本的第二次上传，因此按失败发生的位置处
 
 ## 配图
 
-页面里的图用 Mermaid 写成文本：它能随页面一起翻译，也能在 diff 里审阅。代码块就是普通的 `mermaid`，
-`mkdocs.yml` 通过 `pymdownx.superfences` 把它交给主题渲染。
+站点上的每一张图都是由 JSON 规格生成的 inline SVG，因为站点不加载 Mermaid 运行时：一个 ```` ```mermaid ````
+代码块会被当作普通代码发布。整条流水线很小，说明见
+[`tools/diagrams/README.md`](https://github.com/myhMARS/langgraph-rs/blob/master/tools/diagrams/README.md)。
 
-有三条规则来自解析器本身，任意一条写错都会渲染失败：
+```powershell
+python tools/diagrams/build_svg.py          # 规格 -> docs/snippets/diagrams/*.svg
+python tools/diagrams/build_svg.py --check  # SVG 过期则失败
+python python/check_docs_diagrams.py        # 规格、引用、figure 与图注
+```
 
-- `graph`、`end`、`call`、`class`、`style`、`default` 是保留字，绝不能用作节点 id。
-- 边标签里的逗号会被当作分隔符：写 `yes attempts left`，不要写 `yes, attempts left`。
-- `subgraph` 的标题不能含括号。
+页面用 snippets 扩展引入一张图，图注是普通正文，因此会随页面一起翻译：
 
-`python python/check_docs_diagrams.py` 会用 `mermaid-cli` 真实渲染每个块，因此坏图在上站之前就会失败。
-浏览器侧由主题从 CDN 加载 Mermaid 11，支持同样的图类型（`flowchart`、`sequenceDiagram`、`xychart-beta`）。
+```markdown
+<figure class="dg">
+--8<-- "snippets/diagrams/super-step-runtime.svg"
+<figcaption><strong>图 2。</strong>用一句话说明这张图画了什么。</figcaption>
+</figure>
+```
+
+检查脚本强制以下几件事：每个规格都能生成最新的 SVG、每个被引用的 SVG 都真实存在、每张图都在
+`<figure class="dg">` 里并有 `<figcaption>`、没有生成但没人引用的 SVG、也没有页面保留 Mermaid 代码块。
+视觉语言 —— 卡片、五种强调色、连线与字号 —— 都放在 `docs/stylesheets/extra.css` 的 `--dg-*` 自定义属性里，
+因此一份资源同时服务明暗两种模式。
 
 ## 文档语气
 
-本站沿用 LangGraph 官方文档的语气，其中可机械检查的部分由 `python/check_docs_tone.py` 把关：
+本站沿用 LangGraph 官方文档的语气，其中可机械检查的部分由 `python/check_docs_tone.py` 与
+`python/check_docs_tone_zh.py` 把关：
 
 - 陈述句与祈使句。不使用第二人称、第一人称与缩写形式。
 - 不使用口语填充词（"just"、"simply"、"actually"、"really"、"of course"）。
-- 正文不用反问句；只有 FAQ 的标题是问题形式。中文侧同样不使用第二人称，不用语气词与口语填充词，
-  由 `python/check_docs_tone_zh.py` 检查。
+- 正文不用反问句；只有 FAQ 的标题是问题形式。中文侧同样不使用第二人称，不用语气词与口语填充词。
 - 标题陈述主题（"定义与更新状态"），而不是读者的动作。
 - 关于行为的断言，要么配有 CI 会执行的片段，要么在旁边记录实测数据。
+
+检查脚本只看正文 —— 标题、表格行、代码块与 admonition 标记都被跳过 —— 因此表格单元格里可以用口语化措辞，而段落里不可以。
 
 ## 下一步
 

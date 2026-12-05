@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Drain and abort differ in what they keep: a drain keeps the super-step that just ran and reports Error::Drained; an abort discards the in-flight super-step and leaves the previous checkpoint</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">two ways to stop</text>
+  <rect class="dg-lane" x="20" y="36" width="440" height="190" rx="12"/>
+  <text class="dg-label" x="36" y="58">request_drain(reason)</text>
+  <rect class="dg-card dg-card-teal" x="36" y="74" width="200" height="74" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="96" text-anchor="start">finish the super-step</text>
+  <text class="dg-sub" x="50" y="113" text-anchor="start">merge and commit its writes</text>
+  <path class="dg-link" d="M236 111 L272 111" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-rose" x="272" y="74" width="172" height="74" rx="10"/>
+  <rect class="dg-rule-rose" x="284" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="286" y="96" text-anchor="start">Error::Drained</text>
+  <text class="dg-sub" x="286" y="113" text-anchor="start">GraphDrained in Python</text>
+  <rect class="dg-card dg-card-violet" x="36" y="160" width="408" height="52" rx="10"/>
+  <text class="dg-title" x="50" y="182" text-anchor="start">next points at the step that never started</text>
+  <text class="dg-sub" x="50" y="199" text-anchor="start">a later run continues from there</text>
+  <rect class="dg-lane" x="500" y="36" width="440" height="190" rx="12"/>
+  <text class="dg-label" x="516" y="58">abort()</text>
+  <rect class="dg-card dg-card-rose" x="516" y="74" width="200" height="74" rx="10"/>
+  <rect class="dg-rule-rose" x="528" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="530" y="96" text-anchor="start">discard the super-step</text>
+  <text class="dg-sub" x="530" y="113" text-anchor="start">its writes are dropped</text>
+  <path class="dg-link" d="M716 111 L752 111" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-rose" x="752" y="74" width="172" height="74" rx="10"/>
+  <rect class="dg-rule-rose" x="764" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="766" y="96" text-anchor="start">RuntimeError</text>
+  <text class="dg-sub" x="766" y="113" text-anchor="start">the run was aborted</text>
+  <rect class="dg-card dg-card-violet" x="516" y="160" width="408" height="52" rx="10"/>
+  <text class="dg-title" x="530" y="182" text-anchor="start">the thread keeps the previous checkpoint</text>
+  <text class="dg-sub" x="530" y="199" text-anchor="start">resuming re-runs the discarded step</text>
+  <rect class="dg-card dg-card-amber" x="20" y="244" width="920" height="62" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="244" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="266" text-anchor="start">both stop at the boundary, never inside a node</text>
+  <text class="dg-sub" x="34" y="283" text-anchor="start">the difference is whether the step that was running is kept</text>
+</svg>

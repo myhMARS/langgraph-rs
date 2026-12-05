@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The twelve examples in three stages: graph basics, durable runs, agents; each stage assumes the one before it</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-brand" x="20" y="32" width="290" height="64" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="32" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="54" text-anchor="start">Graph basics</text>
+  <text class="dg-sub" x="34" y="71" text-anchor="start">no prerequisite</text>
+  <rect class="dg-card dg-card-violet" x="336" y="32" width="290" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="348" y="32" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="350" y="54" text-anchor="start">Durable runs</text>
+  <text class="dg-sub" x="350" y="71" text-anchor="start">a graph that already runs once</text>
+  <rect class="dg-card dg-card-teal" x="652" y="32" width="288" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="664" y="32" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="666" y="54" text-anchor="start">Agents</text>
+  <text class="dg-sub" x="666" y="71" text-anchor="start">a loop, a tool, a stop condition</text>
+  <path class="dg-link dg-link-brand" d="M310 64 L336 64" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-violet" d="M626 64 L652 64" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-lane" x="20" y="112" width="290" height="176" rx="12"/>
+  <text class="dg-label" x="36" y="134">four pages</text>
+  <rect class="dg-pill-brand" x="36" y="144" width="126" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-brand" x="99" y="158.5" text-anchor="middle">minimal state graph</text>
+  <rect class="dg-pill-brand" x="36" y="176" width="137" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-brand" x="104.5" y="190.5" text-anchor="middle">channels and reducers</text>
+  <rect class="dg-pill-brand" x="36" y="208" width="128" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-brand" x="100" y="222.5" text-anchor="middle">conditional routing</text>
+  <rect class="dg-pill-brand" x="36" y="240" width="132" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-brand" x="102" y="254.5" text-anchor="middle">parallelism and Send</text>
+  <rect class="dg-lane" x="336" y="112" width="290" height="240" rx="12"/>
+  <text class="dg-label" x="352" y="134">six pages</text>
+  <rect class="dg-pill-violet" x="352" y="144" width="168" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="436" y="158.5" text-anchor="middle">checkpoints and time travel</text>
+  <rect class="dg-pill-violet" x="352" y="176" width="115" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="409.5" y="190.5" text-anchor="middle">memory and stores</text>
+  <rect class="dg-pill-violet" x="352" y="208" width="135" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="419.5" y="222.5" text-anchor="middle">pause for human input</text>
+  <rect class="dg-pill-violet" x="352" y="240" width="87" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="395.5" y="254.5" text-anchor="middle">stream a run</text>
+  <rect class="dg-pill-violet" x="352" y="272" width="83" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="393.5" y="286.5" text-anchor="middle">async nodes</text>
+  <rect class="dg-pill-violet" x="352" y="304" width="107" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="405.5" y="318.5" text-anchor="middle">stop a run early</text>
+  <rect class="dg-lane" x="652" y="112" width="288" height="112" rx="12"/>
+  <text class="dg-label" x="668" y="134">two pages</text>
+  <rect class="dg-pill-teal" x="668" y="144" width="146" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-teal" x="741" y="158.5" text-anchor="middle">build a retrieval agent</text>
+  <rect class="dg-pill-teal" x="668" y="176" width="123" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-teal" x="729.5" y="190.5" text-anchor="middle">build a query agent</text>
+  <text class="dg-label" x="20" y="384" text-anchor="start">One path through the set</text>
+  <text class="dg-sub" x="20" y="406" text-anchor="start">Graph basics shows how a run is shaped, Durable runs keeps a run across processes, Agents repeats a run until a condition holds.</text>
+  <text class="dg-sub" x="20" y="426" text-anchor="start">Every page is a standalone program, so the order is a reading order rather than a build order.</text>
+</svg>

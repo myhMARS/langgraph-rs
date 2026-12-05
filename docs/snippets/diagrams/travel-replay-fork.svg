@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Replay re-runs from a checkpoint with the stored state; a fork patches the state first and starts a new branch</title>
+  <defs>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="36" width="430" height="230" rx="12"/>
+  <text class="dg-label" x="36" y="58">replay — invoke(None, config)</text>
+  <rect class="dg-card dg-card-violet" x="40" y="76" width="190" height="76" rx="10"/>
+  <rect class="dg-rule-violet" x="52" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="98" text-anchor="start">checkpoint at step 1</text>
+  <text class="dg-sub" x="54" y="115" text-anchor="start">stored state</text>
+  <rect class="dg-card dg-card-amber" x="40" y="176" width="190" height="76" rx="10"/>
+  <rect class="dg-rule-amber" x="52" y="176" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="198" text-anchor="start">step 2 re-runs</text>
+  <text class="dg-sub" x="54" y="215" text-anchor="start">same writes, new branch</text>
+  <path class="dg-link dg-link-amber" d="M135 152 L135 176" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-lane" x="500" y="36" width="440" height="230" rx="12"/>
+  <text class="dg-label" x="516" y="58">fork — invoke(input, config)</text>
+  <rect class="dg-card dg-card-violet" x="520" y="76" width="180" height="76" rx="10"/>
+  <rect class="dg-rule-violet" x="532" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="98" text-anchor="start">checkpoint at step 1</text>
+  <text class="dg-sub" x="534" y="115" text-anchor="start">stored state</text>
+  <rect class="dg-card dg-card-brand" x="520" y="176" width="180" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="532" y="176" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="198" text-anchor="start">patch the state</text>
+  <text class="dg-sub" x="534" y="215" text-anchor="start">the invoke input</text>
+  <rect class="dg-card dg-card-amber" x="730" y="176" width="190" height="76" rx="10"/>
+  <rect class="dg-rule-amber" x="742" y="176" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="744" y="198" text-anchor="start">step 2 re-runs</text>
+  <text class="dg-sub" x="744" y="215" text-anchor="start">on the patched state</text>
+  <path class="dg-link dg-link-brand" d="M610 152 L610 176" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-amber" d="M700 214 L730 214" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="20" y="300" text-anchor="start">Both paths keep every existing checkpoint; the thread gains a branch instead of losing history.</text>
+</svg>

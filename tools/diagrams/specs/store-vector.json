@@ -1,0 +1,25 @@
+{
+  "width": 960,
+  "height": 320,
+  "title": "Indexed store search: writes are embedded through the Embedder, queries are embedded the same way and ranked by score",
+  "elements": [
+    { "type": "card", "x": 20, "y": 50, "w": 210, "h": 84, "title": "put(ns, key, value)", "mono": true, "tone": "teal", "sub": "with index=[fields]" },
+    { "type": "card", "x": 20, "y": 186, "w": 210, "h": 84, "title": "search(ns, query=…)", "mono": true, "tone": "amber", "sub": "text or embedding" },
+
+    { "type": "card", "x": 300, "y": 118, "w": 200, "h": 100, "title": "Embedder", "mono": true, "tone": "brand", "sub": "embed_documents\nembed_query" },
+
+    { "type": "card", "x": 570, "y": 50, "w": 220, "h": 84, "title": "indexed item", "sub": "value + vector", "tone": "violet" },
+    { "type": "card", "x": 570, "y": 186, "w": 220, "h": 100, "title": "SearchHit", "mono": true, "tone": "violet", "sub": "item + score\nranked by similarity" },
+
+    { "type": "arrow", "points": [[230, 92], [265, 92], [265, 150], [300, 150]], "tone": "teal" },
+    { "type": "arrow", "points": [[230, 228], [265, 228], [265, 186], [300, 186]], "tone": "amber" },
+    { "type": "arrow", "points": [[500, 140], [535, 140], [535, 92], [570, 92]], "tone": "violet" },
+    { "type": "arrow", "points": [[500, 196], [535, 196], [535, 236], [570, 236]], "tone": "violet" },
+
+    { "type": "label", "x": 820, "y": 96, "text": "the only native", "kind": "sub" },
+    { "type": "label", "x": 820, "y": 116, "text": "Embedder ships with", "kind": "sub" },
+    { "type": "label", "x": 820, "y": 136, "text": "the python feature", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 300, "text": "Without an index, query text is accepted and ignored: every item comes back with score = None.", "kind": "sub" }
+  ]
+}

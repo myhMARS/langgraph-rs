@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The same program against both libraries differs only in the import line</title>
+  <defs>
+    <marker id="dg-head-brand-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="280" y="44" text-anchor="middle">LangGraph</text>
+  <text class="dg-label" x="680" y="44" text-anchor="middle">langgraph-rs</text>
+  <rect class="dg-card" x="130" y="60" width="300" height="60" rx="10"/>
+  <text class="dg-mono" x="144" y="84" text-anchor="start">from langgraph.graph import StateGraph</text>
+  <rect class="dg-card" x="130" y="150" width="300" height="60" rx="10"/>
+  <text class="dg-mono" x="144" y="174" text-anchor="start">graph.compile().invoke(...)</text>
+  <rect class="dg-card dg-card-brand" x="530" y="60" width="300" height="60" rx="10"/>
+  <rect class="dg-rule-brand" x="542" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="544" y="84" text-anchor="start">from langgraph_rs.graph import StateGraph</text>
+  <rect class="dg-card dg-card-teal" x="530" y="150" width="300" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="542" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="544" y="174" text-anchor="start">graph.compile().invoke(...)</text>
+  <path class="dg-link dg-link-brand dg-link-dashed" d="M430 90 L499.5 90 Q500 90 500 90 L500 90 Q500 90 500.5 90 L530 90" marker-end="url(#dg-head-brand-d)"/>
+  <text class="dg-sub" x="480" y="78" text-anchor="middle">rewrite</text>
+  <path class="dg-link dg-link-teal dg-link-dashed" d="M430 180 L499.5 180 Q500 180 500 180 L500 180 Q500 180 500.5 180 L530 180" marker-end="url(#dg-head-teal-d)"/>
+  <text class="dg-sub" x="480" y="168" text-anchor="middle">unchanged</text>
+</svg>

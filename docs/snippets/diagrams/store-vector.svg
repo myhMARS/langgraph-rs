@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Indexed store search: writes are embedded through the Embedder, queries are embedded the same way and ranked by score</title>
+  <defs>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-teal" x="20" y="50" width="210" height="84" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="72" text-anchor="start">put(ns, key, value)</text>
+  <text class="dg-sub" x="34" y="89" text-anchor="start">with index=[fields]</text>
+  <rect class="dg-card dg-card-amber" x="20" y="186" width="210" height="84" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="186" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="208" text-anchor="start">search(ns, query=…)</text>
+  <text class="dg-sub" x="34" y="225" text-anchor="start">text or embedding</text>
+  <rect class="dg-card dg-card-brand" x="300" y="118" width="200" height="100" rx="10"/>
+  <rect class="dg-rule-brand" x="312" y="118" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="314" y="140" text-anchor="start">Embedder</text>
+  <text class="dg-sub" x="314" y="157" text-anchor="start">embed_documents</text>
+  <text class="dg-sub" x="314" y="171" text-anchor="start">embed_query</text>
+  <rect class="dg-card dg-card-violet" x="570" y="50" width="220" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="582" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="584" y="72" text-anchor="start">indexed item</text>
+  <text class="dg-sub" x="584" y="89" text-anchor="start">value + vector</text>
+  <rect class="dg-card dg-card-violet" x="570" y="186" width="220" height="100" rx="10"/>
+  <rect class="dg-rule-violet" x="582" y="186" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="584" y="208" text-anchor="start">SearchHit</text>
+  <text class="dg-sub" x="584" y="225" text-anchor="start">item + score</text>
+  <text class="dg-sub" x="584" y="239" text-anchor="start">ranked by similarity</text>
+  <path class="dg-link dg-link-teal" d="M230 92 L253 92 Q265 92 265 104 L265 138 Q265 150 277 150 L300 150" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-amber" d="M230 228 L253 228 Q265 228 265 216 L265 198 Q265 186 277 186 L300 186" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-violet" d="M500 140 L523 140 Q535 140 535 128 L535 104 Q535 92 547 92 L570 92" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M500 196 L523 196 Q535 196 535 208 L535 224 Q535 236 547 236 L570 236" marker-end="url(#dg-head-violet-s)"/>
+  <text class="dg-sub" x="820" y="96" text-anchor="start">the only native</text>
+  <text class="dg-sub" x="820" y="116" text-anchor="start">Embedder ships with</text>
+  <text class="dg-sub" x="820" y="136" text-anchor="start">the python feature</text>
+  <text class="dg-sub" x="20" y="300" text-anchor="start">Without an index, query text is accepted and ignored: every item comes back with score = None.</text>
+</svg>

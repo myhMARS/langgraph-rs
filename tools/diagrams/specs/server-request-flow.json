@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "One HTTP request per run: the client posts an input and a thread id, the handler builds the run config, the compiled graph reads and writes the checkpoint for that thread, and the response carries the state or the interrupt payload",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one request, one run" },
+
+    { "type": "card", "x": 20, "y": 88, "w": 150, "h": 82, "title": "client", "sub": "POST JSON:\ninput + thread id", "tone": "neutral" },
+    { "type": "arrow", "points": [[170, 129], [206, 129]] },
+
+    { "type": "card", "x": 206, "y": 80, "w": 190, "h": 98, "title": "HTTP handler", "sub": "reads the body, builds\n{'configurable': {...}}", "tone": "teal" },
+    { "type": "arrow", "points": [[396, 129], [432, 129]] },
+
+    { "type": "card", "x": 432, "y": 80, "w": 190, "h": 98, "title": "compiled graph", "sub": "invoke(input, config)\nstream(..., config)", "tone": "brand", "mono": true },
+    { "type": "arrow", "points": [[622, 129], [658, 129]] },
+
+    { "type": "card", "x": 658, "y": 88, "w": 170, "h": 82, "title": "response", "sub": "200 with the state,\nor the interrupt payload", "tone": "teal" },
+
+    { "type": "arrow", "points": [[527, 178], [527, 232]], "tone": "violet" },
+    { "type": "label", "x": 212, "y": 212, "text": "the same thread id reaches the checkpoint", "kind": "sub" },
+    { "type": "card", "x": 432, "y": 232, "w": 190, "h": 76, "title": "checkpointer", "sub": "the thread keeps every\ncommitted super-step", "tone": "violet" },
+
+    { "type": "arrow", "points": [[396, 270], [301, 270], [301, 178]], "tone": "amber", "dashed": true, "label": "resume", "label_at": 0.12 },
+    { "type": "card", "x": 20, "y": 232, "w": 180, "h": 76, "title": "resume request", "sub": "a second POST with the\nanswer; Command(resume=...)", "tone": "amber" }
+  ]
+}

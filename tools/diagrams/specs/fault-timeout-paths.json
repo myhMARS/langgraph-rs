@@ -1,0 +1,18 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "TimeoutPolicy per engine: the blocking Rust engine enforces run_timeout on a helper thread and stores idle_timeout without enforcing it; the async engine enforces both; the Python binding rejects a timeout on a sync node",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "where the timeout is enforced" },
+
+    { "type": "lane", "x": 20, "y": 40, "w": 440, "h": 170, "label": "Rust, blocking engine" },
+    { "type": "card", "x": 36, "y": 76, "w": 190, "h": 112, "title": "run_timeout", "sub": "the attempt runs on a helper\nthread; expiry fails the run\nwith Error::Timeout", "tone": "teal" },
+    { "type": "card", "x": 238, "y": 76, "w": 206, "h": 112, "title": "idle_timeout", "sub": "stored, not enforced:\neffective_timeout() reads\nrun_timeout only", "tone": "neutral", "dashed": true },
+
+    { "type": "lane", "x": 500, "y": 40, "w": 440, "h": 170, "label": "Rust, async engine" },
+    { "type": "card", "x": 516, "y": 76, "w": 190, "h": 112, "title": "run_timeout", "sub": "tokio::time::timeout\nwraps the node future", "tone": "teal" },
+    { "type": "card", "x": 718, "y": 76, "w": 206, "h": 112, "title": "idle_timeout", "sub": "a progress-aware wrapper\nfails with Error::IdleTimeout\nwhen no progress is reported", "tone": "teal" },
+
+    { "type": "card", "x": 20, "y": 240, "w": 920, "h": 74, "title": "Python: compile() rejects a timeout on a sync node", "sub": "a sync Python function cannot be cancelled in-process, so the binding raises ValueError at compile time and timeouts stay async-only", "tone": "amber" }
+  ]
+}

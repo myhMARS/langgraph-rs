@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "A conditional edge reads route and picks fast or slow; both lead to polish, which ends the run with goto(END)",
+  "elements": [
+    { "type": "card", "x": 20, "y": 110, "w": 96, "h": 52, "title": "START", "mono": true, "dashed": true, "accent": false },
+    { "type": "card", "x": 156, "y": 96, "w": 190, "h": 80, "title": "classify", "sub": "writes route = fast or slow", "tone": "teal" },
+    { "type": "arrow", "points": [[116, 136], [156, 136]], "tone": "brand" },
+
+    { "type": "card", "x": 376, "y": 96, "w": 170, "h": 80, "title": "route", "sub": "returns a node name", "tone": "amber" },
+    { "type": "arrow", "points": [[346, 136], [376, 136]], "tone": "amber" },
+
+    { "type": "card", "x": 576, "y": 56, "w": 170, "h": 64, "title": "fast", "sub": "short question", "tone": "teal" },
+    { "type": "card", "x": 576, "y": 168, "w": 170, "h": 64, "title": "slow", "sub": "long question", "tone": "teal" },
+    { "type": "arrow", "points": [[546, 122], [561, 122], [561, 88], [576, 88]], "tone": "amber", "label": "fast" },
+    { "type": "arrow", "points": [[546, 150], [561, 150], [561, 200], [576, 200]], "tone": "amber", "label": "slow" },
+
+    { "type": "card", "x": 776, "y": 64, "w": 164, "h": 80, "title": "polish", "sub": "returns goto(END)", "tone": "teal" },
+    { "type": "arrow", "points": [[746, 88], [761, 88], [761, 104], [776, 104]], "tone": "brand" },
+    { "type": "arrow", "points": [[746, 200], [761, 200], [761, 120], [776, 120]], "tone": "brand" },
+
+    { "type": "card", "x": 776, "y": 196, "w": 164, "h": 52, "title": "END", "mono": true, "dashed": true, "accent": false },
+    { "type": "arrow", "points": [[858, 144], [858, 196]], "tone": "brand" },
+
+    { "type": "lane", "x": 20, "y": 288, "w": 920, "h": 86, "label": "the same edge can point backwards" },
+    { "type": "label", "x": 40, "y": 330, "text": "A router that returns its own source node repeats the step until the condition flips.", "kind": "sub" },
+    { "type": "label", "x": 40, "y": 352, "text": "The recursion limit, 10007 super-steps by default, is the guard that ends a runaway loop.", "kind": "sub" }
+  ]
+}

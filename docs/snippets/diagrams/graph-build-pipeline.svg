@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 468" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>State, nodes, edges and node configuration are validated by compile() into a runnable graph</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">declare</text>
+  <text class="dg-label" x="336" y="24" text-anchor="start">assemble</text>
+  <text class="dg-label" x="548" y="24" text-anchor="start">check</text>
+  <text class="dg-label" x="752" y="24" text-anchor="start">run</text>
+  <rect class="dg-card dg-card-brand" x="20" y="44" width="190" height="64" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="66" text-anchor="start">State</text>
+  <text class="dg-sub" x="34" y="83" text-anchor="start">channels + merge rules</text>
+  <rect class="dg-card dg-card-teal" x="20" y="124" width="190" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="124" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="146" text-anchor="start">Nodes</text>
+  <text class="dg-sub" x="34" y="163" text-anchor="start">functions: state to writes</text>
+  <rect class="dg-card dg-card-amber" x="20" y="204" width="190" height="64" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="204" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="226" text-anchor="start">Edges</text>
+  <text class="dg-sub" x="34" y="243" text-anchor="start">static + conditional</text>
+  <rect class="dg-card dg-card-violet" x="20" y="284" width="190" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="284" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="306" text-anchor="start">Node config</text>
+  <text class="dg-sub" x="34" y="323" text-anchor="start">retry, timeout, cache</text>
+  <path class="dg-link" d="M210 76 L250 76 Q262 76 262 88 L262 196 Q262 208 274 208 L300 208" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M210 156 L250 156 Q262 156 262 168 L262 196 Q262 208 274 208 L300 208" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M210 236 L250 236 Q262 236 262 224 L262 224 Q262 212 274 212 L300 212" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M210 316 L250 316 Q262 316 262 304 L262 224 Q262 212 274 212 L300 212" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-brand" x="302" y="158" width="182" height="108" rx="10"/>
+  <rect class="dg-rule-brand" x="314" y="158" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="316" y="180" text-anchor="start">StateGraph</text>
+  <text class="dg-sub" x="316" y="197" text-anchor="start">add_node()</text>
+  <text class="dg-sub" x="316" y="211" text-anchor="start">add_edge()</text>
+  <text class="dg-sub" x="316" y="225" text-anchor="start">add_conditional_edges()</text>
+  <path class="dg-link dg-link-brand" d="M484 212 L524 212" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card" x="526" y="158" width="166" height="108" rx="10"/>
+  <text class="dg-title" x="540" y="180" text-anchor="start">compile()</text>
+  <text class="dg-sub" x="540" y="197" text-anchor="start">validate wiring</text>
+  <text class="dg-sub" x="540" y="211" text-anchor="start">freeze the graph</text>
+  <text class="dg-sub" x="540" y="225" text-anchor="start">attach saver / store</text>
+  <path class="dg-link dg-link-brand" d="M692 212 L732 212" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="734" y="136" width="206" height="160" rx="10"/>
+  <rect class="dg-rule-brand" x="746" y="136" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="748" y="158" text-anchor="start">Runnable graph</text>
+  <text class="dg-sub" x="748" y="175" text-anchor="start">invoke(state)</text>
+  <text class="dg-sub" x="748" y="189" text-anchor="start">stream(state, mode)</text>
+  <text class="dg-sub" x="748" y="203" text-anchor="start">get_state(config)</text>
+  <text class="dg-sub" x="748" y="217" text-anchor="start">Command(resume=…)</text>
+  <rect class="dg-lane" x="20" y="380" width="920" height="68" rx="12"/>
+  <text class="dg-label" x="36" y="402">same declarations, four ways to observe them</text>
+  <rect class="dg-pill-neutral" x="38" y="408" width="78" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="77" y="422.5" text-anchor="middle">one result</text>
+  <rect class="dg-pill-neutral" x="146" y="408" width="94" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="193" y="422.5" text-anchor="middle">state updates</text>
+  <rect class="dg-pill-neutral" x="268" y="408" width="86" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="311" y="422.5" text-anchor="middle">checkpoints</text>
+  <rect class="dg-pill-neutral" x="384" y="408" width="111" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="439.5" y="422.5" text-anchor="middle">interrupt points</text>
+  <text class="dg-sub" x="526" y="423" text-anchor="start">One object, four windows onto the same run.</text>
+</svg>

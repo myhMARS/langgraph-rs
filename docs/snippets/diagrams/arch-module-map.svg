@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The crate in three layers: the public surface calls the kernel, and the adapters implement the ports the kernel defines</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="44" width="920" height="100" rx="12"/>
+  <text class="dg-label" x="36" y="66">public surface</text>
+  <rect class="dg-card dg-card-brand" x="40" y="72" width="280" height="60" rx="10"/>
+  <rect class="dg-rule-brand" x="52" y="72" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="54" y="94" text-anchor="start">graph/</text>
+  <text class="dg-sub" x="54" y="111" text-anchor="start">StateGraph, compile, CompiledGraph</text>
+  <rect class="dg-card dg-card-brand" x="360" y="72" width="280" height="60" rx="10"/>
+  <rect class="dg-rule-brand" x="372" y="72" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="374" y="94" text-anchor="start">pregel/</text>
+  <text class="dg-sub" x="374" y="111" text-anchor="start">run_loop: the only super-step loop</text>
+  <rect class="dg-card dg-card-teal" x="680" y="72" width="240" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="692" y="72" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="694" y="94" text-anchor="start">runtime/</text>
+  <text class="dg-sub" x="694" y="111" text-anchor="start">interrupt, custom, managed values</text>
+  <rect class="dg-lane" x="20" y="184" width="920" height="100" rx="12"/>
+  <text class="dg-label" x="36" y="206">kernel — _internal/ (knows no adapter)</text>
+  <rect class="dg-card dg-card-brand" x="40" y="212" width="280" height="60" rx="10"/>
+  <rect class="dg-rule-brand" x="52" y="212" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="54" y="234" text-anchor="start">state.rs</text>
+  <text class="dg-sub" x="54" y="251" text-anchor="start">apply_updates: writes become values</text>
+  <rect class="dg-card dg-card-violet" x="360" y="212" width="280" height="60" rx="10"/>
+  <rect class="dg-rule-violet" x="372" y="212" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="374" y="234" text-anchor="start">ports.rs</text>
+  <text class="dg-sub" x="374" y="251" text-anchor="start">Checkpointer, Store, TraceSink</text>
+  <rect class="dg-card dg-card-brand" x="680" y="212" width="240" height="60" rx="10"/>
+  <rect class="dg-rule-brand" x="692" y="212" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="694" y="234" text-anchor="start">plugin.rs</text>
+  <text class="dg-sub" x="694" y="251" text-anchor="start">Kernel, Plugin, ChannelFactory</text>
+  <path class="dg-link dg-link-brand" d="M180 132 L180 212" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M500 132 L500 212" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-lane" x="20" y="324" width="920" height="100" rx="12"/>
+  <text class="dg-label" x="36" y="346">adapters — implement the ports</text>
+  <rect class="dg-card dg-card-violet" x="40" y="352" width="272" height="60" rx="10"/>
+  <rect class="dg-rule-violet" x="52" y="352" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="54" y="374" text-anchor="start">memory</text>
+  <text class="dg-sub" x="54" y="391" text-anchor="start">InMemorySaver, Store, Cache</text>
+  <rect class="dg-card dg-card-violet" x="336" y="352" width="300" height="60" rx="10"/>
+  <rect class="dg-rule-violet" x="348" y="352" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="350" y="374" text-anchor="start">sqlite · redis · postgres</text>
+  <text class="dg-sub" x="350" y="391" text-anchor="start">persistent savers, stores, caches</text>
+  <rect class="dg-card dg-card-teal" x="660" y="352" width="260" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="672" y="352" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="674" y="374" text-anchor="start">tokio_runtime · python</text>
+  <text class="dg-sub" x="674" y="391" text-anchor="start">Tokio adapter and PyO3 bindings</text>
+  <path class="dg-link dg-link-violet" d="M176 352 L176 312 Q176 300 188 300 L388 300 Q400 300 400 288 L400 272" marker-end="url(#dg-head-violet-s)"/>
+  <path class="dg-link dg-link-violet" d="M486 352 L486 272" marker-end="url(#dg-head-violet-s)"/>
+  <text class="dg-sub" x="20" y="450" text-anchor="start">The Tokio adapter drives the same pregel loop; the bindings call the same graph API.</text>
+</svg>

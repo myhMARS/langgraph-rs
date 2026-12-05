@@ -1,0 +1,24 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "A custom chunk leaves the node for the consumer without touching the state or the checkpoint",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one node execution" },
+
+    { "type": "card", "x": 20, "y": 110, "w": 190, "h": 110, "title": "node", "sub": "runs inside a super-step", "tone": "teal" },
+
+    { "type": "lane", "x": 250, "y": 36, "w": 690, "h": 110, "label": "custom lane — outside the state" },
+    { "type": "card", "x": 270, "y": 66, "w": 220, "h": 64, "title": "StreamChunk::Custom", "mono": true, "tone": "violet", "sub": "stream_mode=\"custom\"" },
+    { "type": "card", "x": 530, "y": 66, "w": 200, "h": 64, "title": "consumer", "sub": "progress, partial results", "tone": "violet" },
+    { "type": "arrow", "points": [[210, 140], [240, 140], [240, 98], [270, 98]], "tone": "violet", "dashed": true },
+    { "type": "arrow", "points": [[490, 98], [530, 98]], "tone": "violet" },
+
+    { "type": "lane", "x": 250, "y": 180, "w": 690, "h": 110, "label": "state lane — inside the checkpoint" },
+    { "type": "card", "x": 270, "y": 210, "w": 220, "h": 64, "title": "NodeOutput", "mono": true, "tone": "brand", "sub": "channel writes" },
+    { "type": "card", "x": 530, "y": 210, "w": 200, "h": 64, "title": "checkpoint", "sub": "persisted with the step", "tone": "brand" },
+    { "type": "arrow", "points": [[210, 190], [240, 190], [240, 242], [270, 242]], "tone": "brand" },
+    { "type": "arrow", "points": [[490, 242], [530, 242]], "tone": "brand" },
+
+    { "type": "label", "x": 20, "y": 316, "text": "The lanes never mix: custom chunks are not persisted, and channel writes are not replayed as custom chunks.", "kind": "sub" }
+  ]
+}

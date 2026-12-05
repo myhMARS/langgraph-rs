@@ -1,0 +1,24 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "Event streaming in the Python shim is a run object with typed projections; the Rust crate has chunks and modes only",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 36, "w": 440, "h": 250, "label": "python shim" },
+
+    { "type": "card", "x": 40, "y": 76, "w": 200, "h": 90, "title": "stream_events", "mono": true, "tone": "brand", "sub": "version=\"v3\"\nreturns a run object" },
+    { "type": "card", "x": 270, "y": 76, "w": 170, "h": 160, "title": "projections", "sub": "run.values\nrun.messages\nrun.interrupts\nrun.output" },
+    { "type": "arrow", "points": [[240, 121], [270, 121]], "tone": "brand" },
+
+    { "type": "card", "x": 40, "y": 196, "w": 200, "h": 70, "title": "astream_events", "mono": true, "tone": "neutral", "sub": "version=\"v2\"\non_chain_* dicts" },
+
+    { "type": "lane", "x": 500, "y": 36, "w": 440, "h": 250, "label": "rust crate" },
+
+    { "type": "card", "x": 520, "y": 76, "w": 200, "h": 90, "title": "stream_modes_with", "mono": true, "tone": "teal", "sub": "sink + requested modes" },
+    { "type": "card", "x": 750, "y": 76, "w": 170, "h": 160, "title": "StreamChunk", "mono": true, "tone": "teal", "sub": "8 modes\nmatch and filter\naccumulate by hand" },
+    { "type": "arrow", "points": [[720, 121], [750, 121]], "tone": "teal" },
+
+    { "type": "card", "x": 520, "y": 196, "w": 400, "h": 70, "title": "no event bus", "sub": "no stream_events, no Stream type, no async iterator", "tone": "rose" },
+
+    { "type": "label", "x": 20, "y": 312, "text": "The closest Rust equivalent of a projection is a filtered, accumulated sink over the chunks of one run.", "kind": "sub" }
+  ]
+}

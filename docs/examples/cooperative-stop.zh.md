@@ -2,85 +2,130 @@
 
 <p class="subtitle">在 super-step 边界停下，保留已完成的工作。</p>
 
-引擎无法在节点执行中途打断（节点跑在工作线程上），所以"停止"是**协作式**的：在下一个 superstep
-边界停手，已完成的 superstep 写入保留，线程可继续 `invoke(None)`。
+运行是协作式停止的：引擎在 super-step 之间检查一个控制对象，所以正在执行的节点会跑完、它的写入会提交，
+线程仍然可以恢复。没有任何东西被强杀，也没有已提交的写入丢失 —— 这正是「排空」与「中止」的区别。
+
+## 问题
+
+一次长运行必须在配额耗尽时让出，而已经完成的工作要能熬过这次停止。程序在节点内部排空运行，查看它停在
+哪里，然后在同一个线程上把剩下的活做完。
+
+<figure class="dg">
+--8<-- "snippets/diagrams/ex-drain-boundary.svg"
+<figcaption><strong>图 1。</strong>请求在当前 super-step 之后的边界被接受，错误携带原因，快照保留
+已提交的值，而 <code>next</code> 指向没有运行的工作。</figcaption>
+</figure>
+
+检查位于 super-step 之间，而不是内部。节点运行期间无法被打断，所以一个长节点会把停止延后它自身的时长；
+换来的好处是，运行的状态永远是已提交的状态。
+
+## 程序
 
 ```python
-import threading
 import langgraph_rs as lg
 from langgraph_rs.errors import GraphDrained
+from langgraph_rs.runtime import get_runtime
+
+
+def first(state):
+    get_runtime().control.request_drain("quota exhausted")
+    return {"value": state["value"] + 1, "steps": ["first"]}
+
+
+def second(state):
+    return {"value": state["value"] + 1, "steps": ["second"]}
+
+
+graph = lg.StateGraph({"value": "last_value", "steps": "append"})
+graph.add_node("first", first)
+graph.add_node("second", second)
+graph.add_edge(lg.START, "first")
+graph.add_edge("first", "second")
+graph.add_edge("second", lg.END)
+
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "drain-in-node"}}
+
+try:
+    app.invoke({"value": 0, "steps": []}, config)
+except GraphDrained as error:
+    print("drained:", error.reason)
+
+snapshot = app.get_state(config)
+print(snapshot["values"], snapshot["next"])
+print(app.invoke(None, config))
+```
+
+```text
+drained: quota exhausted
+{'steps': ['first'], 'value': 1} ('second',)
+{'steps': ['first', 'second'], 'value': 2}
+```
+
+`first` 完整运行完，写入在引擎注意到请求之前就已提交，所以检查点里是 `value: 1` 与
+`steps: ['first']`。`next` 是 `('second',)`，即从未运行的节点。用 `invoke(None, …)` 恢复会从停下的
+位置继续，以 `value: 2` 结束，并且不会重跑 `first`。
+
+## 从调用方排空
+
+如果调用方事先就知道这次运行该停，可以在开始之前排空，既不需要额外线程，也不需要时序配合。
+
+```python
+import langgraph_rs as lg
 
 control = lg.RunControl()
+control.request_drain("cancel before start")
 
 graph = lg.StateGraph({"value": "last_value"})
 graph.add_node("a", lambda state: {"value": 1})
-graph.add_node("b", lambda state: {"value": 2})
 graph.add_edge(lg.START, "a")
-graph.add_edge("a", "b")
-graph.add_edge("b", lg.END)
+graph.add_edge("a", lg.END)
 
 app = graph.compile(checkpointer=lg.InMemorySaver())
-config = {"configurable": {"thread_id": "stop"}}
-outcome = {}
+config = {"configurable": {"thread_id": "pre"}}
+try:
+    app.invoke({"value": 0}, config, control=control)
+    print("completed")
+except Exception as error:
+    print(type(error).__name__)
 
-def run():
-    try:
-        app.invoke({"value": 0}, config, control=control)
-        outcome["result"] = "completed"
-    except GraphDrained as exc:
-        outcome["result"] = f"drained: {exc.reason}"
-
-thread = threading.Thread(target=run)
-thread.start()
-control.request_drain("user stop")
-thread.join()
-
-print(outcome["result"])                 # 'drained: user stop'（或 'completed'，取决于时机）
-snapshot = app.get_state(config)
-print(snapshot.next)                     # 停手位置：('__start__',) / ('b',) / ()
-print(app.invoke(None, config))          # 续跑到底：{'value': 2}
+print(app.get_state(config)["next"])
 ```
 
-三种"停手"的行为：
-
-| 动作 | 效果 |
-|---|---|
-| `control.request_drain("原因")` | 边界停手，抛 `GraphDrained`，**保留**已完成 superstep，可续跑 |
-| 放弃流（`stream()` 后 `close()`，或 `astream` 里 `break`） | 同样边界停手，保留进度 |
-| `task.cancel()`（取消 `ainvoke`） | 抛 `CancelledError`，**丢弃**在飞的 superstep（与 LangGraph 一致） |
-
-节点内也可以主动停手：
-
-```python
-from langgraph_rs.runtime import get_runtime
-
-def node(state):
-    ...
-    get_runtime().control.request_drain("shutdown")
-    return {"value": 1}
+```text
+GraphDrained
+('__start__',)
 ```
 
-## 这张图
+`next` 指向入口点，因为什么都没运行：第一次检查时请求已经可见。同一个 `RunControl` 对象可以交给多次
+运行，`drain_reason()` 返回调用方给出的原因。
 
-```mermaid
-flowchart LR
-    start(["START"]) --> one["第一步"]
-    one --> two["第二步"]
-    two --> three["第三步"]
-    three --> finish(["END"])
-    two -.->|"此处请求停手"| boundary["在这个 super-step 之后停下"]
-```
+## 三种「停止」
 
-## 示例说明
+| 动作 | 对运行的影响 | 调用方看到 |
+|---|---|---|
+| `control.request_drain("原因")` | 在下一个边界停下，保留已提交的 super-step，可恢复 | 带 `reason` 的 `GraphDrained` |
+| 放弃流（`close()`，或从流里 `break`） | 同样是边界停止，保留已有进度 | 流在最后几块之前结束 |
+| 取消任务（`task.cancel()`） | 节点跑完、结果丢弃，恢复时该节点重跑 | `CancelledError` |
 
-- 排空请求在下一个 super-step 边界生效，而不是在运行中的节点内部。
-- 已提交的 super-step 留在线程上，不需要重做。
-- 运行以 `GraphDrained` 结束，它携带调用方给出的原因。
+前两种是优雅形态：线程保持一致，下一次调用接着它继续。第三种是取消，在飞的 super-step 被丢弃。
 
-## 变体
+## 为什么能工作
 
-之后再恢复同一个线程，它会从那个边界继续，而不是从头开始。在节点内部请求排空时，该节点所在的 super-step
-仍会提交，所以它的写入被保留，`next` 指向没有执行的工作。
+1. `request_drain(reason)` 在控制对象上置一个标记；它不是打进某个线程的信号。
+2. 引擎在 super-step 之间检查这个标记，所以正在运行的 step 会完成，它的写入正常合并。
+3. 检查失败时以 `GraphDrained { reason }` 结束运行，此时已完成步骤的检查点已经写好。
+4. `invoke(None, config)` 读取最新的检查点，看到 `next = ('second',)`，于是只调度没有运行的那部分。
+
+## 常见陷阱
+
+| 错误 | 会发生什么 | 处理 |
+|---|---|---|
+| 指望节点执行到一半就停 | 节点会跑到底，停止发生在之后 | 长节点若在意时长，就在内部检查控制对象 |
+| 没有 checkpointer 就排空 | 没有已提交状态可供恢复 | 需要可恢复的停止时用 saver 编译 |
+| 把 `GraphDrained` 当成失败 | 它是协作式停止，不是图中的错误 | 与其他错误分开捕获 |
+| 以为停下后 `next` 为空 | `next` 指出没有运行的工作 | 用 `invoke(None, …)` 续跑，或查看 `next` |
+| 换一个线程 id 去恢复 | 新线程从零开始 | 用同一个 `thread_id` 恢复 |
 
 ## 下一步
 

@@ -53,6 +53,9 @@ def prose_lines(path: str):
         # Admonition markers (`!!! note`, `??? tip`) are not prose.
         if stripped.startswith(("!!!", "???")):
             continue
+        # HTML comments are markup — generated blocks mark their bounds this way.
+        if stripped.startswith("<!--"):
+            continue
         line = re.sub(r"`[^`]*`", "", stripped)
         # Link labels are page titles ("Visualize your graph"), not prose.
         line = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)

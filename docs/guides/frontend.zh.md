@@ -2,46 +2,51 @@
 
 <p class="subtitle">用户界面订阅的流模式。</p>
 
-用户界面需要图提供四件事：当前跑到哪一步、token 是否在实时产出、节点想上报的进度、以及最终状态。运行时把
-这四件事都做成流模式，所以前端消费的是 `stream` 或 `stream_events`，而不是另一套协议。
+用户界面需要从图里得到四样东西：用于渲染对话记录的状态、随生成到达的文本、节点想上报的进度，以及运行暂停时的
+提示。运行时把这四样都作为流模式暴露出来，因此前端只是一个流的消费者，而不是第二套协议。
 
-## 浏览器订阅什么
+## 界面、服务器与图
 
-界面只读一条流，然后按块类型分派：状态用于渲染历史，token 用于对话，`custom` 用于进度，而带 `__interrupt__`
-的 `values` 块用于弹出审批。
+三跳，每一跳只负责一件事：浏览器渲染，应用的 HTTP 层转发，图负责产出。
 
-```mermaid
-flowchart LR
-    engine["运行中的图"] --> stream["一条 HTTP 流"]
-    stream --> ui{"块类型"}
-    ui -->|values| history["渲染状态"]
-    ui -->|messages| chat["追加 token"]
-    ui -->|custom| progress["显示进度"]
-    ui -->|"带 __interrupt__ 的 values"| prompt["询问用户"]
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/front-ui-graph.svg"
+<figcaption><strong>图 1。</strong>浏览器从应用的 HTTP 层读取一个流，该层转发编译后的图产出的数据块，并保留 thread id，使后续请求能恢复同一次运行。</figcaption>
+</figure>
 
-## 每个流模式对应界面的什么
+运行时提供数据块与暂停，不提供套接字。`stream()` 收集一次运行的数据块，`stream_live()` 在引擎产出的同时逐个
+推送，由 HTTP 层决定把它变成服务端推送事件、分块响应还是 WebSocket。thread id 是浏览器唯一必须保存的状态：
+它让后续请求成为恢复，而不是一段新对话。
+
+## 每种模式给界面什么
 
 | 界面元素 | 流模式 | 载荷 |
 |---|---|---|
-| 步骤指示器 | `tasks` | 任务开始与结束，带节点名 |
-| 对话文本 | `messages` | 模型产出的增量块 |
-| 进度提示 | `custom` | 节点写什么就是什么 |
-| 最终状态 | `values` | 每个 super-step 之后的状态 |
-| 审批提示 | `values` 块上的 `interrupts` | `Interrupt` 载荷 |
+| 对话记录 | `values` | 每个 super-step 之后合并的状态 |
+| 逐节点细节 | `updates` | 某个节点的写入 |
+| 助手文本 | `messages` | 生成过程中的模型数据块 |
+| 进度提示 | `custom` | 节点写入的任意内容 |
+| 步骤指示 | `tasks` | 任务开始与结束，带节点名 |
+| 审批提示 | `values` 或 `updates` | 携带 `__interrupt__` 的数据块 |
+| 工具活动 | `tools` | 工具开始、输出增量、结束、错误 |
 
-## 从节点上报进度
+可以一次请求多个模式；此时流产出 `(mode, chunk)` 对，这正是浏览器里的分发器需要的形状。
 
-`get_stream_writer()` 返回绑定到当前运行的写入器；写进去的内容会在节点仍在运行时以 `custom` 块出现。
+## 节点发出的自定义进度
+
+`get_stream_writer()` 返回绑定到当前运行的写入器。通过它写入的内容会在节点仍在执行时以 `custom` 数据块出现，
+较长的检索步骤据此上报自己在做什么。
 
 ```python
 import langgraph_rs as lg
 from langgraph_rs.runtime import get_stream_writer
 
+
 def retrieve(state):
     writer = get_stream_writer()
     writer({"stage": "searching", "query": state["query"]})
     return {"documents": ["doc-1"]}
+
 
 graph = lg.StateGraph({"query": "last_value", "documents": "last_value"})
 graph.add_node("retrieve", retrieve)
@@ -50,13 +55,17 @@ graph.add_edge("retrieve", lg.END)
 
 app = graph.compile()
 print(list(app.stream({"query": "rust", "documents": []}, stream_mode="custom")))
-# [{'stage': 'searching', 'query': 'rust'}]
+# [{'query': 'rust', 'stage': 'searching'}]
 print(app.invoke({"query": "rust", "documents": []})["documents"])   # ['doc-1']
 ```
 
+写入器只在节点内部有效。在节点之外调用会抛出
+`RuntimeError: custom() can only be called from inside a running graph node`。
+
 ## 步骤状态
 
-`stream_mode="tasks"` 为每个任务报一次开始与一次结束，这正是进度列表需要的东西。
+`tasks` 为每个任务报告开始与结束，这正是进度列表需要的。开始携带节点名、输入与触发条件；结束携带结果、错误与
+中断。
 
 ```python
 import langgraph_rs as lg
@@ -70,31 +79,91 @@ graph.add_edge("b", lg.END)
 
 app = graph.compile()
 for chunk in app.stream({"n": 0}, stream_mode="tasks"):
-    print(chunk["name"], "error" in chunk, "result" in chunk)
+    print(chunk["name"], "result" in chunk, "error" in chunk)
+# a False False
+# a True True
+# b False False
+# b True True
 ```
 
-每个块都带 `name`；开始时有 `input`/`triggers`，结束时有 `result`/`error`。
+每一对里的第一行是开始，第二行是结束；渲染转圈状态的界面依据这一对是否闭合，而不是依据节点名。
 
-## 用类型化投影代替原始块
+## 审批提示
 
-`stream_events` 把同一次运行给出为投影，这通常才是组件订阅的对象：`run.messages` 取对话，
-`run.values` 取状态，配了 transformer 时还有 `run.tool_calls`（见[事件流](event-streaming.md)）。
+节点调用 `interrupt()` 时，这次运行最后一个 `values` 数据块会带上 `__interrupt__` 键，其值是 `Interrupt` 对象的
+元组。这就是渲染审批控件的信号。
 
-## 调用已部署的图
+```python
+import langgraph_rs as lg
 
-`RemoteGraph` 调用的是运行在 LangGraph Server API 后面的图，因此前端在两种情况下可以用同一套客户端：
+graph = lg.StateGraph({"answer": "last_value"})
+graph.add_node("ask", lambda state: {"answer": lg.interrupt("approve?")})
+graph.add_edge(lg.START, "ask")
+graph.add_edge("ask", lg.END)
 
-```python { .docs-fragment }
-from langgraph_rs.pregel.remote import RemoteGraph
+app = graph.compile(checkpointer=lg.InMemorySaver())
+config = {"configurable": {"thread_id": "ui-1"}}
 
-graph = RemoteGraph("assistant", url="http://127.0.0.1:8000")
+for chunk in app.stream({"answer": None}, config, stream_mode="values"):
+    print(sorted(chunk))          # ['answer']，然后 ['__interrupt__', 'answer']
+
+prompt = app.invoke({"answer": None}, config)["__interrupt__"][0]
+print(prompt.value, prompt.id)     # approve? <一个稳定的 id>
 ```
 
-它需要一个讲这套协议的服务端；扩展本身不提供。要自己把图服务起来，见[本地运行一个服务](local-server.md)，
-并保持客户端期待的请求与响应形状。
+`id` 对同一个中断是稳定的，客户端可以据此给答案编号：`Command(resume={id: value})` 是被接受的，一次暂停在
+多个中断上的运行因此可以逐个回答。恢复是同一条线程上的第二次请求。
+
+## 类型化投影
+
+`stream_events` 是同一运行的类型化表达，用投影代替原始数据块。`run.values` 读起来像一份实时的状态列表，
+`run.interrupted` 在运行暂停后变为 true，`run.interrupts` 保存载荷。
+
+```python
+import langgraph_rs as lg
+from langgraph_rs.stream import TasksTransformer
+
+graph = lg.StateGraph({"n": "last_value"})
+graph.add_node("a", lambda state: {"n": 1})
+graph.add_edge(lg.START, "a")
+graph.add_edge("a", lg.END)
+
+app = graph.compile()
+run = app.stream_events({"n": 0})
+print(list(run.values))        # [{'n': 0}, {'n': 1}]
+print(run.output)              # {'n': 1}
+
+detailed = app.stream_events({"n": 0}, transformers=[TasksTransformer])
+print(sorted(detailed.extensions))       # values, messages, lifecycle, subgraphs, tasks
+for task in detailed.extensions["tasks"]:
+    print(task["name"], "result" in task)
+```
+
+`values`、`messages`、`lifecycle` 与 `subgraphs` 默认注册；捕获类投影 —— `updates`、`custom`、`tasks`、
+`checkpoints`、`debug` —— 需要通过 `transformers=` 开启，并出现在 `run.extensions` 下。节点不产出模型数据块
+时，`run.messages` 是空的。
+
+## 界面仍要自己做的事
+
+- **选择线上格式。** 运行时把数据块推给回调，把它变成 SSE 或 WebSocket 是应用的代码
+  （[运行本地服务器](local-server.md)）。
+- **保存 thread id。** 刷新时丢掉它，就等于开始一段新对话，暂停的运行无法恢复。
+- **投影中断。** 标准编码器无法序列化 `Interrupt`；发送 `value`、`id` 与 `node`。
+- **处理关闭的流。** 断开连接会关闭生成器，运行在下一个边界被 drain（[协作式停止](cooperative-stop.md)）。
+
+## 常见陷阱
+
+| 陷阱 | 后果 | 处理方式 |
+|---|---|---|
+| 把 `values` 当增量渲染 | 每个数据块都是完整状态，对话记录会重复 | 与上一个数据块做差 |
+| 等一个沉默的图给出 `messages` 数据块 | 什么也等不到 | 状态用 `values`，只在模型会流式输出时用 `messages` |
+| 把 `__interrupt__` 当成通道 | 它是 `Interrupt` 的元组，不是通道 | 读取后渲染前移除 |
+| 每个浏览器标签页共用一个 thread id | 两个标签页互相恢复对方 | 每个会话一个 thread id |
+| 把中断对象直接发到线上 | 编码时抛 `TypeError` | 发送 `value`、`id` 与 `node` |
+| 忽略模式前缀 | 多模式流产出的是元组 | 按 `(mode, chunk)` 分发 |
 
 ## 下一步
 
-- [Studio 与 Agent Chat UI](studio.md) — 通过 HTTP 层接入 Studio 与对话界面
-- [应用结构](application-structure.md) — 托管一张图的项目该怎么分层
-- [测试](testing.md) — 测试节点、整图、检查点、中断与失败路径
+- [Studio 与 Agent Chat UI](studio.md) — 通过 HTTP 层与 Studio 及聊天界面集成
+- [Functional API](functional-api.md) — 用持久化、中断与流式包装普通函数
+- [异步](async.md) — 等待异步节点、并发执行 superstep，并安全取消

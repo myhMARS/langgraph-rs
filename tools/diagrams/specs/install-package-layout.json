@@ -1,0 +1,33 @@
+{
+  "width": 960,
+  "height": 360,
+  "title": "Where the extension has to sit: the assembled package holds the shim and the compiled module, while the bare source tree holds only the shim",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 44, "w": 440, "h": 280, "label": "target/python/langgraph_rs/ — assembled" },
+
+    { "type": "card", "x": 40, "y": 78, "w": 190, "h": 70, "title": "__init__.py", "mono": true,
+      "sub": "re-exports the API" },
+    { "type": "card", "x": 250, "y": 78, "w": 190, "h": 70, "title": "graph/", "mono": true,
+      "sub": "StateGraph, START, END" },
+    { "type": "card", "x": 40, "y": 170, "w": 190, "h": 70, "title": "checkpoint/", "mono": true,
+      "sub": "memory.InMemorySaver" },
+    { "type": "card", "x": 250, "y": 170, "w": 190, "h": 70, "title": "langgraph_rs.pyd", "mono": true, "tone": "brand",
+      "sub": "the compiled engine" },
+
+    { "type": "pill", "x": 40, "y": 262, "text": "import langgraph_rs works", "tone": "teal" },
+
+    { "type": "lane", "x": 480, "y": 44, "w": 460, "h": 280, "label": "python/langgraph_rs/ — the source tree alone" },
+
+    { "type": "card", "x": 500, "y": 78, "w": 190, "h": 70, "title": "__init__.py", "mono": true,
+      "sub": "the shim only" },
+    { "type": "arrow", "points": [[690, 113], [710, 113]], "tone": "rose" },
+    { "type": "card", "x": 710, "y": 78, "w": 210, "h": 70, "title": "no .pyd / .so", "mono": true, "dashed": true, "tone": "rose",
+      "sub": "nothing for the shim to load" },
+
+    { "type": "arrow", "points": [[595, 148], [595, 176]], "tone": "rose" },
+    { "type": "card", "x": 500, "y": 176, "w": 420, "h": 78, "title": "ImportError", "tone": "rose",
+      "sub": "the compiled extension is not inside this package" },
+
+    { "type": "label", "x": 500, "y": 292, "text": "build_package.py run with --inplace also copies the extension here.", "kind": "sub" }
+  ]
+}

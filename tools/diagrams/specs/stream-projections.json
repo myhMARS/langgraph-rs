@@ -1,0 +1,31 @@
+{
+  "width": 960,
+  "height": 420,
+  "title": "One run produces several projections: values, updates, messages, custom and tasks are modes over the same super-steps",
+  "elements": [
+    { "type": "card", "x": 20, "y": 150, "w": 170, "h": 100, "title": "one run", "sub": "super-step after step", "tone": "brand" },
+
+    { "type": "card", "x": 240, "y": 36, "w": 230, "h": 58, "title": "values", "sub": "state after each step", "tone": "brand" },
+    { "type": "card", "x": 240, "y": 110, "w": 230, "h": 58, "title": "updates", "sub": "one dict per writing node", "tone": "teal" },
+    { "type": "card", "x": 240, "y": 184, "w": 230, "h": 58, "title": "messages", "sub": "tokens plus metadata", "tone": "amber" },
+    { "type": "card", "x": 240, "y": 258, "w": 230, "h": 58, "title": "custom", "sub": "what a node emitted", "tone": "violet" },
+    { "type": "card", "x": 240, "y": 332, "w": 230, "h": 58, "title": "tasks", "sub": "start and finish records", "tone": "neutral" },
+
+    { "type": "arrow", "points": [[190, 190], [215, 190], [215, 65], [240, 65]] },
+    { "type": "arrow", "points": [[190, 196], [215, 196], [215, 139], [240, 139]] },
+    { "type": "arrow", "points": [[190, 204], [240, 213]] },
+    { "type": "arrow", "points": [[190, 210], [215, 210], [215, 287], [240, 287]] },
+    { "type": "arrow", "points": [[190, 216], [215, 216], [215, 361], [240, 361]] },
+
+    { "type": "card", "x": 540, "y": 150, "w": 200, "h": 100, "title": "each chunk", "sub": "carries its mode when\nseveral are requested", "tone": "brand" },
+
+    { "type": "arrow", "points": [[470, 65], [505, 65], [505, 180], [540, 180]], "tone": "neutral" },
+    { "type": "arrow", "points": [[470, 139], [505, 139], [505, 190], [540, 190]], "tone": "neutral" },
+    { "type": "arrow", "points": [[470, 213], [540, 200]], "tone": "neutral" },
+    { "type": "arrow", "points": [[470, 287], [505, 287], [505, 220], [540, 220]], "tone": "neutral" },
+    { "type": "arrow", "points": [[470, 361], [505, 361], [505, 230], [540, 230]], "tone": "neutral" },
+
+    { "type": "card", "x": 790, "y": 150, "w": 150, "h": 100, "title": "consumer", "sub": "UI, log, test", "tone": "neutral" },
+    { "type": "arrow", "points": [[740, 200], [790, 200]], "tone": "brand" }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "width": 960,
+  "height": 384,
+  "title": "An interrupt ends the invocation at a super-step boundary; the resume runs the same node again with the answer available",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "first invoke" },
+
+    { "type": "lane", "x": 20, "y": 36, "w": 920, "h": 140, "label": "the node raises; the run stops at the step boundary" },
+    { "type": "card", "x": 40, "y": 76, "w": 190, "h": 84, "title": "run starts", "sub": "entry node runs", "tone": "teal" },
+    { "type": "card", "x": 250, "y": 76, "w": 190, "h": 84, "title": "interrupt()", "mono": true, "tone": "rose", "sub": "no writes committed" },
+    { "type": "card", "x": 460, "y": 76, "w": 190, "h": 84, "title": "checkpoint", "sub": "next = [review]", "tone": "violet", "dashed": true },
+    { "type": "card", "x": 670, "y": 76, "w": 190, "h": 84, "title": "caller receives", "sub": "the interrupt value", "tone": "rose" },
+    { "type": "arrow", "points": [[230, 118], [250, 118]], "tone": "teal" },
+    { "type": "arrow", "points": [[440, 118], [460, 118]], "tone": "rose" },
+    { "type": "arrow", "points": [[650, 118], [670, 118]], "tone": "rose" },
+
+    { "type": "label", "x": 20, "y": 210, "text": "resume" },
+
+    { "type": "lane", "x": 20, "y": 224, "w": 920, "h": 140, "label": "the same node re-runs and this time the call returns the answer" },
+    { "type": "card", "x": 40, "y": 264, "w": 190, "h": 84, "title": "resume(value)", "mono": true, "tone": "brand", "sub": "same thread id" },
+    { "type": "card", "x": 250, "y": 264, "w": 190, "h": 84, "title": "node re-runs", "sub": "interrupt() returns value", "tone": "teal" },
+    { "type": "card", "x": 460, "y": 264, "w": 190, "h": 84, "title": "step continues", "sub": "later nodes run", "tone": "teal" },
+    { "type": "card", "x": 670, "y": 264, "w": 190, "h": 84, "title": "final state", "sub": "invoke returns", "tone": "brand" },
+    { "type": "arrow", "points": [[230, 306], [250, 306]], "tone": "brand" },
+    { "type": "arrow", "points": [[440, 306], [460, 306]], "tone": "teal" },
+    { "type": "arrow", "points": [[650, 306], [670, 306]], "tone": "teal" },
+
+    { "type": "arrow", "points": [[765, 160], [765, 196], [135, 196], [135, 264]], "tone": "rose", "dashed": true, "label": "the answer, on the same thread" }
+  ]
+}

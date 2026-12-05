@@ -9,15 +9,10 @@
 
 六项检查按建图的顺序排：状态、schema 分层、控制流、带数据的路由、节点选项、持久化。
 
-```mermaid
-flowchart LR
-    c1["状态"] --> c2["输入/输出<br/>schema"]
-    c2 --> c3["控制流"]
-    c3 --> c4["带数据的<br/>路由"]
-    c4 --> c5["节点选项"]
-    c5 --> c6["持久化<br/>与可见性"]
-    c6 --> done["编译并运行"]
-```
+<figure class="dg">
+--8<-- "snippets/diagrams/checklist-rail.svg"
+<figcaption><strong>图 1。</strong>六个决定按建图顺序排列；每一项都有对应的页面，以及它能避免的那个错误。</figcaption>
+</figure>
 
 ## 1. 状态
 

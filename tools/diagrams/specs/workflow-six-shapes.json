@@ -1,0 +1,58 @@
+{
+  "width": 960,
+  "height": 370,
+  "title": "The six orchestration shapes side by side: a chain, a branch, a fan-out and join, a runtime fan-out, and two loops that differ in their exit",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 20, "w": 300, "h": 155, "label": "1 prompt chaining" },
+    { "type": "card", "x": 36, "y": 80, "w": 70, "h": 40, "title": "draft", "mono": true, "tone": "teal" },
+    { "type": "arrow", "points": [[106, 100], [128, 100]] },
+    { "type": "card", "x": 130, "y": 80, "w": 70, "h": 40, "title": "refine", "mono": true, "tone": "teal" },
+    { "type": "arrow", "points": [[200, 100], [222, 100]] },
+    { "type": "card", "x": 224, "y": 80, "w": 70, "h": 40, "title": "finish", "mono": true, "tone": "teal" },
+
+    { "type": "lane", "x": 340, "y": 20, "w": 300, "h": 155, "label": "2 routing" },
+    { "type": "card", "x": 356, "y": 80, "w": 84, "h": 40, "title": "classify", "mono": true, "tone": "amber" },
+    { "type": "card", "x": 470, "y": 58, "w": 72, "h": 38, "title": "billing", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 470, "y": 110, "w": 72, "h": 38, "title": "tech", "mono": true, "tone": "teal" },
+    { "type": "arrow", "points": [[440, 100], [452, 100], [452, 77], [468, 77]], "tone": "amber" },
+    { "type": "arrow", "points": [[440, 100], [452, 100], [452, 129], [468, 129]], "tone": "amber" },
+
+    { "type": "lane", "x": 660, "y": 20, "w": 300, "h": 155, "label": "3 parallelisation" },
+    { "type": "card", "x": 676, "y": 80, "w": 66, "h": 40, "title": "split", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 760, "y": 58, "w": 68, "h": 38, "title": "a", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 760, "y": 110, "w": 68, "h": 38, "title": "b", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 850, "y": 80, "w": 66, "h": 40, "title": "merge", "mono": true, "tone": "teal" },
+    { "type": "arrow", "points": [[742, 100], [748, 100], [748, 77], [758, 77]] },
+    { "type": "arrow", "points": [[742, 100], [748, 100], [748, 129], [758, 129]] },
+    { "type": "arrow", "points": [[828, 77], [838, 77], [838, 100], [848, 100]] },
+    { "type": "arrow", "points": [[828, 129], [838, 129], [838, 100], [848, 100]] },
+
+    { "type": "lane", "x": 20, "y": 190, "w": 300, "h": 155, "label": "4 orchestrator-worker" },
+    { "type": "card", "x": 36, "y": 248, "w": 80, "h": 40, "title": "dispatch", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 126, "y": 234, "w": 96, "h": 68, "title": "workers", "tone": "teal",
+      "sub": "one per Send" },
+    { "type": "card", "x": 232, "y": 248, "w": 66, "h": 40, "title": "reduce", "mono": true, "tone": "teal" },
+    { "type": "arrow", "points": [[116, 268], [124, 268]], "tone": "amber" },
+    { "type": "arrow", "points": [[222, 268], [230, 268]], "tone": "teal" },
+
+    { "type": "lane", "x": 340, "y": 190, "w": 300, "h": 155, "label": "5 evaluator-optimiser" },
+    { "type": "card", "x": 356, "y": 248, "w": 84, "h": 40, "title": "generate", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 470, "y": 248, "w": 80, "h": 40, "title": "judge", "mono": true, "tone": "amber" },
+    { "type": "card", "x": 586, "y": 248, "w": 64, "h": 40, "title": "END", "mono": true, "dashed": true },
+    { "type": "arrow", "points": [[440, 268], [468, 268]], "tone": "teal" },
+    { "type": "arrow", "points": [[550, 268], [584, 268]], "tone": "amber" },
+    { "type": "label", "x": 567, "y": 262, "text": "pass", "kind": "sub", "anchor": "middle" },
+    { "type": "curve", "start": [510, 288], "c1": [0, 30], "c2": [0, 30], "end": [398, 288],
+      "tone": "amber", "dashed": true },
+    { "type": "label", "x": 454, "y": 326, "text": "below the bar", "kind": "sub", "anchor": "middle" },
+
+    { "type": "lane", "x": 660, "y": 190, "w": 300, "h": 155, "label": "6 agent" },
+    { "type": "card", "x": 676, "y": 248, "w": 80, "h": 40, "title": "model", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 790, "y": 248, "w": 80, "h": 40, "title": "tools", "mono": true, "tone": "teal" },
+    { "type": "card", "x": 886, "y": 248, "w": 54, "h": 40, "title": "END", "mono": true, "dashed": true },
+    { "type": "arrow", "points": [[756, 268], [788, 268]], "tone": "amber" },
+    { "type": "arrow", "points": [[830, 288], [830, 310], [716, 310], [716, 290]], "tone": "teal", "dashed": true },
+    { "type": "arrow", "points": [[716, 248], [716, 232], [913, 232], [913, 246]], "tone": "amber" },
+    { "type": "label", "x": 813, "y": 226, "text": "done", "kind": "sub", "anchor": "middle" }
+  ]
+}

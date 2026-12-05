@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Checkpointers keep one chain per thread; stores keep namespaced values that every thread reads</title>
+  <defs>
+    <marker id="dg-head-teal-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="36" width="430" height="250" rx="12"/>
+  <text class="dg-label" x="36" y="58">checkpointer — one chain per thread</text>
+  <rect class="dg-card dg-card-violet" x="40" y="80" width="190" height="90" rx="10"/>
+  <rect class="dg-rule-violet" x="52" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="102" text-anchor="start">thread t1</text>
+  <text class="dg-sub" x="54" y="119" text-anchor="start">state per super-step</text>
+  <rect class="dg-card dg-card-violet" x="40" y="186" width="190" height="90" rx="10"/>
+  <rect class="dg-rule-violet" x="52" y="186" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="208" text-anchor="start">thread t2</text>
+  <text class="dg-sub" x="54" y="225" text-anchor="start">a separate chain</text>
+  <rect class="dg-lane" x="530" y="36" width="410" height="250" rx="12"/>
+  <text class="dg-label" x="546" y="58">store — shared by every thread</text>
+  <rect class="dg-card dg-card-teal" x="550" y="80" width="180" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="562" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="564" y="102" text-anchor="start">('users','ada')</text>
+  <text class="dg-sub" x="564" y="119" text-anchor="start">preferences, facts</text>
+  <rect class="dg-card dg-card-teal" x="550" y="186" width="180" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="562" y="186" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="564" y="208" text-anchor="start">('docs','42')</text>
+  <text class="dg-sub" x="564" y="225" text-anchor="start">summary, chunks</text>
+  <rect class="dg-card dg-card-amber" x="750" y="80" width="170" height="90" rx="10"/>
+  <rect class="dg-rule-amber" x="762" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="764" y="102" text-anchor="start">search()</text>
+  <text class="dg-sub" x="764" y="119" text-anchor="start">prefix, filter, limit</text>
+  <path class="dg-link dg-link-teal dg-link-dashed" d="M230 125 L550 125" marker-end="url(#dg-head-teal-d)"/>
+  <text class="dg-sub" x="390" y="119" text-anchor="middle">read / write</text>
+  <path class="dg-link dg-link-teal dg-link-dashed" d="M230 231 L550 231" marker-end="url(#dg-head-teal-d)"/>
+  <text class="dg-sub" x="750" y="200" text-anchor="start">no thread owns a key</text>
+  <text class="dg-sub" x="750" y="222" text-anchor="start">any thread may read it</text>
+  <text class="dg-sub" x="20" y="312" text-anchor="start">prune_thread() trims a chain; delete() removes one store key. The two layers are independently configured.</text>
+</svg>

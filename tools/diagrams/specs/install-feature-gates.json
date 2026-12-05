@@ -1,0 +1,37 @@
+{
+  "width": 960,
+  "height": 344,
+  "title": "Feature gates: python implies async, python-async implies python, and each backend feature is opted into on its own",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "one python feature needs another" },
+
+    { "type": "card", "x": 20, "y": 56, "w": 200, "h": 76, "title": "python-async", "mono": true, "tone": "brand",
+      "sub": "the bridge behind\nainvoke and astream" },
+    { "type": "arrow", "points": [[220, 94], [256, 94]], "tone": "brand" },
+
+    { "type": "card", "x": 256, "y": 56, "w": 200, "h": 76, "title": "python", "mono": true, "tone": "brand",
+      "sub": "the PyO3 extension;\nenables async" },
+    { "type": "arrow", "points": [[456, 94], [492, 94]], "tone": "brand" },
+
+    { "type": "card", "x": 492, "y": 56, "w": 200, "h": 76, "title": "async", "mono": true, "tone": "brand",
+      "sub": "Tokio runtime adapter,\nasync savers" },
+
+    { "type": "card", "x": 716, "y": 56, "w": 204, "h": 76, "title": "no default feature", "dashed": true,
+      "sub": "the synchronous engine needs\nnone of them" },
+
+    { "type": "lane", "x": 20, "y": 170, "w": 920, "h": 150, "label": "each backend feature is opt-in and independent" },
+
+    { "type": "card", "x": 20, "y": 208, "w": 170, "h": 84, "title": "sqlite", "mono": true, "tone": "violet",
+      "sub": "savers, store, cache;\nlinks system SQLite" },
+    { "type": "card", "x": 214, "y": 208, "w": 170, "h": 84, "title": "sqlite-bundled", "mono": true, "tone": "violet",
+      "sub": "the same, with SQLite\ncompiled in" },
+    { "type": "arrow", "points": [[214, 250], [190, 250]], "tone": "violet", "dashed": true },
+
+    { "type": "card", "x": 408, "y": 208, "w": 170, "h": 84, "title": "redis", "mono": true, "tone": "violet",
+      "sub": "savers, store, cache" },
+    { "type": "card", "x": 602, "y": 208, "w": 170, "h": 84, "title": "postgres", "mono": true, "tone": "violet",
+      "sub": "savers, store, cache" },
+    { "type": "card", "x": 796, "y": 208, "w": 144, "h": 84, "title": "msgpack", "mono": true, "tone": "violet",
+      "sub": "MessagePack\ncheckpoint codec" }
+  ]
+}

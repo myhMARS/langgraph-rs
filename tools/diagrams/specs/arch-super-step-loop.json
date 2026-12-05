@@ -1,0 +1,48 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "One iteration of the run loop: budget, gate, task execution, merge, scheduling, checkpoint, then either the next super-step or the final state",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "one iteration of the loop" },
+    { "type": "label", "x": 684, "y": 24, "text": "the work of the step" },
+
+    { "type": "card", "x": 20, "y": 64, "w": 180, "h": 76, "title": "start", "mono": true, "tone": "brand",
+      "sub": "channel values and\nentry tasks" },
+    { "type": "arrow", "points": [[200, 102], [236, 102]], "tone": "brand" },
+
+    { "type": "card", "x": 238, "y": 64, "w": 170, "h": 76, "title": "budget", "mono": true, "tone": "amber",
+      "sub": "superstep count\nvs recursion limit" },
+    { "type": "arrow", "points": [[408, 102], [444, 102]], "tone": "amber" },
+
+    { "type": "card", "x": 446, "y": 64, "w": 200, "h": 76, "title": "interrupt_before", "mono": true, "tone": "amber",
+      "sub": "a matching hook\npauses the run" },
+    { "type": "arrow", "points": [[646, 102], [682, 102]], "tone": "amber" },
+
+    { "type": "card", "x": 684, "y": 64, "w": 236, "h": 76, "title": "run tasks", "mono": true, "tone": "teal",
+      "sub": "one inline, or the pool;\nresults in task order" },
+
+    { "type": "arrow", "points": [[802, 140], [802, 196]], "tone": "teal" },
+
+    { "type": "card", "x": 684, "y": 196, "w": 236, "h": 76, "title": "merge", "mono": true, "tone": "brand",
+      "sub": "apply_updates per channel" },
+    { "type": "arrow", "points": [[684, 234], [644, 234]], "tone": "brand" },
+
+    { "type": "card", "x": 444, "y": 196, "w": 200, "h": 76, "title": "schedule", "mono": true, "tone": "amber",
+      "sub": "static and conditional\nedges, deduped by node" },
+    { "type": "arrow", "points": [[444, 234], [408, 234]], "tone": "amber" },
+
+    { "type": "card", "x": 238, "y": 196, "w": 170, "h": 76, "title": "checkpoint", "mono": true, "tone": "violet",
+      "sub": "one per superstep,\nwith a saver" },
+    { "type": "arrow", "points": [[238, 234], [200, 234]], "tone": "violet" },
+
+    { "type": "card", "x": 20, "y": 196, "w": 180, "h": 76, "title": "no task left", "mono": true, "tone": "brand",
+      "sub": "return the final state,\nor take the loop" },
+
+    { "type": "arrow", "points": [[110, 272], [110, 300], [219, 300], [219, 168], [323, 168], [323, 140]], "tone": "brand" },
+    { "type": "label", "x": 122, "y": 322, "text": "next super-step", "kind": "sub" },
+
+    { "type": "arrow", "points": [[802, 272], [802, 300]], "tone": "rose" },
+    { "type": "card", "x": 684, "y": 300, "w": 236, "h": 72, "title": "interrupt", "mono": true, "tone": "rose",
+      "sub": "save the pause and\nreturn Error::Interrupt" }
+  ]
+}

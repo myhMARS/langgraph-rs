@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Feature gates: python implies async, python-async implies python, and each backend feature is opted into on its own</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">one python feature needs another</text>
+  <rect class="dg-card dg-card-brand" x="20" y="56" width="200" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="78" text-anchor="start">python-async</text>
+  <text class="dg-sub" x="34" y="95" text-anchor="start">the bridge behind</text>
+  <text class="dg-sub" x="34" y="109" text-anchor="start">ainvoke and astream</text>
+  <path class="dg-link dg-link-brand" d="M220 94 L256 94" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="256" y="56" width="200" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="268" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="270" y="78" text-anchor="start">python</text>
+  <text class="dg-sub" x="270" y="95" text-anchor="start">the PyO3 extension;</text>
+  <text class="dg-sub" x="270" y="109" text-anchor="start">enables async</text>
+  <path class="dg-link dg-link-brand" d="M456 94 L492 94" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="492" y="56" width="200" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="504" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="506" y="78" text-anchor="start">async</text>
+  <text class="dg-sub" x="506" y="95" text-anchor="start">Tokio runtime adapter,</text>
+  <text class="dg-sub" x="506" y="109" text-anchor="start">async savers</text>
+  <rect class="dg-card dg-card-dashed" x="716" y="56" width="204" height="76" rx="10"/>
+  <text class="dg-title" x="730" y="78" text-anchor="start">no default feature</text>
+  <text class="dg-sub" x="730" y="95" text-anchor="start">the synchronous engine needs</text>
+  <text class="dg-sub" x="730" y="109" text-anchor="start">none of them</text>
+  <rect class="dg-lane" x="20" y="170" width="920" height="150" rx="12"/>
+  <text class="dg-label" x="36" y="192">each backend feature is opt-in and independent</text>
+  <rect class="dg-card dg-card-violet" x="20" y="208" width="170" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="208" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="230" text-anchor="start">sqlite</text>
+  <text class="dg-sub" x="34" y="247" text-anchor="start">savers, store, cache;</text>
+  <text class="dg-sub" x="34" y="261" text-anchor="start">links system SQLite</text>
+  <rect class="dg-card dg-card-violet" x="214" y="208" width="170" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="226" y="208" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="228" y="230" text-anchor="start">sqlite-bundled</text>
+  <text class="dg-sub" x="228" y="247" text-anchor="start">the same, with SQLite</text>
+  <text class="dg-sub" x="228" y="261" text-anchor="start">compiled in</text>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M214 250 L190 250" marker-end="url(#dg-head-violet-d)"/>
+  <rect class="dg-card dg-card-violet" x="408" y="208" width="170" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="420" y="208" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="422" y="230" text-anchor="start">redis</text>
+  <text class="dg-sub" x="422" y="247" text-anchor="start">savers, store, cache</text>
+  <rect class="dg-card dg-card-violet" x="602" y="208" width="170" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="614" y="208" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="616" y="230" text-anchor="start">postgres</text>
+  <text class="dg-sub" x="616" y="247" text-anchor="start">savers, store, cache</text>
+  <rect class="dg-card dg-card-violet" x="796" y="208" width="144" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="808" y="208" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="810" y="230" text-anchor="start">msgpack</text>
+  <text class="dg-sub" x="810" y="247" text-anchor="start">MessagePack</text>
+  <text class="dg-sub" x="810" y="261" text-anchor="start">checkpoint codec</text>
+</svg>

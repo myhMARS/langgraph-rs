@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The differences split in two: behaviour that is missing or delayed, and behaviour that exists only in langgraph_rs</title>
+  <rect class="dg-lane" x="20" y="40" width="440" height="240" rx="12"/>
+  <text class="dg-label" x="36" y="62">missing or delayed</text>
+  <rect class="dg-card dg-card-rose" x="36" y="76" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="100" text-anchor="start">cancellation waits for a boundary</text>
+  <rect class="dg-card dg-card-rose" x="36" y="128" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="152" text-anchor="start">an abandoned stream stops at a boundary</text>
+  <rect class="dg-card dg-card-rose" x="36" y="180" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="204" text-anchor="start">cache entries are CachedOutput dicts</text>
+  <rect class="dg-card dg-card-rose" x="36" y="232" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="256" text-anchor="start">trace_policy is accepted, ignored</text>
+  <rect class="dg-lane" x="500" y="40" width="440" height="190" rx="12"/>
+  <text class="dg-label" x="516" y="62">added here</text>
+  <rect class="dg-card dg-card-teal" x="516" y="76" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="530" y="100" text-anchor="start">StateGraph from a mapping literal</text>
+  <rect class="dg-card dg-card-teal" x="516" y="128" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="530" y="152" text-anchor="start">InMemoryStore(ttl=...)</text>
+  <rect class="dg-card dg-card-teal" x="516" y="180" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="530" y="204" text-anchor="start">AsyncStateGraph collects astream</text>
+  <text class="dg-sub" x="20" y="320" text-anchor="start">Everything outside these two lists behaves the same on both sides: same results, same payload shapes, same call order.</text>
+  <text class="dg-sub" x="20" y="342" text-anchor="start">The first list is read when porting a LangGraph program; the second is read when porting back.</text>
+</svg>

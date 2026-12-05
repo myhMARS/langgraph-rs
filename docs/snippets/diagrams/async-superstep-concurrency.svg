@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>One super-step of an async graph: the scheduler queues the tasks, the executor polls their futures together, the writes merge, and the checkpoint is written before the edges route</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">one super-step</text>
+  <text class="dg-label" x="700" y="24" text-anchor="start">after the awaits</text>
+  <rect class="dg-card dg-card-brand" x="20" y="60" width="150" height="86" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="82" text-anchor="start">Scheduler</text>
+  <text class="dg-sub" x="34" y="99" text-anchor="start">take the tasks queued</text>
+  <text class="dg-sub" x="34" y="113" text-anchor="start">for this step</text>
+  <path class="dg-link dg-link-brand" d="M170 103 L200 103" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-lane" x="204" y="44" width="470" height="190" rx="12"/>
+  <text class="dg-label" x="220" y="66">the executor drives every future of the step</text>
+  <rect class="dg-card dg-card-teal" x="220" y="84" width="134" height="58" rx="10"/>
+  <rect class="dg-rule-teal" x="232" y="84" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="234" y="106" text-anchor="start">read_db</text>
+  <text class="dg-sub" x="234" y="123" text-anchor="start">await on a socket</text>
+  <rect class="dg-card dg-card-teal" x="220" y="156" width="134" height="58" rx="10"/>
+  <rect class="dg-rule-teal" x="232" y="156" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="234" y="178" text-anchor="start">call_api</text>
+  <text class="dg-sub" x="234" y="195" text-anchor="start">await on a socket</text>
+  <text class="dg-sub" x="384" y="96" text-anchor="start">an .await yields, so the</text>
+  <text class="dg-sub" x="384" y="114" text-anchor="start">next node starts while</text>
+  <text class="dg-sub" x="384" y="132" text-anchor="start">the first one waits</text>
+  <text class="dg-sub" x="384" y="168" text-anchor="start">the window is bounded by</text>
+  <text class="dg-mono" x="384" y="186" text-anchor="start">max_concurrency</text>
+  <path class="dg-link dg-link-brand" d="M674 140 L698 140" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="700" y="110" width="122" height="60" rx="10"/>
+  <rect class="dg-rule-brand" x="712" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="714" y="132" text-anchor="start">merge</text>
+  <text class="dg-sub" x="714" y="149" text-anchor="start">via the reducers</text>
+  <path class="dg-link dg-link-violet" d="M822 140 L838 140" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-violet" x="840" y="110" width="100" height="60" rx="10"/>
+  <rect class="dg-rule-violet" x="852" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="854" y="132" text-anchor="start">checkpoint</text>
+  <text class="dg-sub" x="854" y="149" text-anchor="start">then route</text>
+  <rect class="dg-card dg-card-dashed" x="20" y="262" width="920" height="58" rx="10"/>
+  <text class="dg-title" x="34" y="284" text-anchor="start">Python coroutine nodes</text>
+  <text class="dg-sub" x="34" y="301" text-anchor="start">each coroutine is driven to completion on a thread-local event loop, so two of them in one step run one after the other</text>
+</svg>

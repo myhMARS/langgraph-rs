@@ -1,0 +1,26 @@
+{
+  "width": 960,
+  "height": 352,
+  "title": "What one checkpoint holds: channel values, pending tasks, metadata and the writes of the step, linked to its parent",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "one checkpoint" },
+
+    { "type": "card", "x": 20, "y": 48, "w": 250, "h": 56, "title": "values", "sub": "channels after the merge" },
+    { "type": "card", "x": 20, "y": 126, "w": 250, "h": 56, "title": "next", "sub": "tasks the next step runs" },
+    { "type": "card", "x": 20, "y": 204, "w": 250, "h": 56, "title": "metadata", "sub": "step, source, parent id" },
+    { "type": "card", "x": 20, "y": 282, "w": 250, "h": 56, "title": "writes", "sub": "what each task emitted" },
+
+    { "type": "arrow", "points": [[270, 76], [320, 76], [320, 150], [380, 150]], "tone": "neutral" },
+    { "type": "arrow", "points": [[270, 154], [380, 154]], "tone": "neutral" },
+    { "type": "arrow", "points": [[270, 232], [320, 232], [320, 190], [380, 190]], "tone": "neutral" },
+    { "type": "arrow", "points": [[270, 310], [320, 310], [320, 200], [380, 200]], "tone": "neutral" },
+
+    { "type": "card", "x": 380, "y": 110, "w": 200, "h": 120, "title": "Checkpoint", "sub": "id, thread_id, step\nnamespace, parent_id", "tone": "violet", "mono": true },
+
+    { "type": "card", "x": 660, "y": 70, "w": 280, "h": 90, "title": "parent checkpoint", "sub": "parent_id links the chain", "tone": "violet" },
+    { "type": "card", "x": 660, "y": 200, "w": 280, "h": 90, "title": "get_state_history()", "sub": "walks the chain, newest first", "tone": "violet", "mono": true },
+
+    { "type": "arrow", "points": [[580, 140], [620, 140], [620, 115], [660, 115]], "tone": "violet", "label": "parent_id" },
+    { "type": "arrow", "points": [[580, 200], [620, 200], [620, 245], [660, 245]], "tone": "violet" }
+  ]
+}

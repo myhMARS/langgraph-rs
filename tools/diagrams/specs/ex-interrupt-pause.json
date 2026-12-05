@@ -1,0 +1,31 @@
+{
+  "width": 960,
+  "height": 360,
+  "title": "A pause is a checkpoint plus an unwound run: the first invoke returns the interrupt payload, and a second invoke with the resume value re-runs the node",
+  "elements": [
+    { "type": "lane", "x": 20, "y": 36, "w": 920, "h": 120, "label": "first invoke" },
+    { "type": "card", "x": 36, "y": 64, "w": 180, "h": 64, "title": "draft", "sub": "writes draft v1", "tone": "teal" },
+    { "type": "card", "x": 250, "y": 64, "w": 220, "h": 64, "title": "review", "sub": "interrupt(payload)", "tone": "rose" },
+    { "type": "card", "x": 500, "y": 64, "w": 220, "h": 64, "title": "paused", "sub": "next = review", "tone": "rose", "dashed": true },
+    { "type": "card", "x": 750, "y": 64, "w": 170, "h": 64, "title": "thread kept", "sub": "checkpoint written", "tone": "violet" },
+
+    { "type": "arrow", "points": [[216, 96], [250, 96]], "tone": "brand" },
+    { "type": "arrow", "points": [[470, 96], [500, 96]], "tone": "rose" },
+    { "type": "arrow", "points": [[720, 96], [750, 96]], "tone": "violet", "dashed": true },
+
+    { "type": "lane", "x": 20, "y": 180, "w": 920, "h": 120, "label": "second invoke" },
+    { "type": "card", "x": 36, "y": 214, "w": 200, "h": 64, "title": "resume", "sub": "Command(resume=answer)", "tone": "amber" },
+    { "type": "card", "x": 270, "y": 214, "w": 220, "h": 64, "title": "review re-runs", "sub": "returns the answer", "tone": "rose" },
+    { "type": "card", "x": 520, "y": 214, "w": 200, "h": 64, "title": "publish", "sub": "writes the outcome", "tone": "teal" },
+    { "type": "card", "x": 760, "y": 220, "w": 120, "h": 52, "title": "END", "mono": true, "dashed": true, "accent": false },
+
+    { "type": "arrow", "points": [[236, 246], [270, 246]], "tone": "amber" },
+    { "type": "arrow", "points": [[490, 246], [520, 246]], "tone": "brand" },
+    { "type": "arrow", "points": [[720, 246], [760, 246]], "tone": "brand" },
+
+    { "type": "arrow", "points": [[610, 128], [610, 214]], "tone": "violet", "dashed": true },
+    { "type": "label", "x": 620, "y": 176, "text": "the same thread", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 340, "text": "The run is unwound, not aborted: committed writes stay, and the pending node is recorded in next.", "kind": "sub" }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "width": 960,
+  "height": 400,
+  "title": "Module map of an application: callers reach one build_graph function, which returns a compiled graph built from the state module, the node modules and the tool module",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "the shape of an application" },
+
+    { "type": "card", "x": 20, "y": 96, "w": 180, "h": 120, "title": "callers", "sub": "the process start,\nthe test suite,\nan HTTP handler", "tone": "violet" },
+    { "type": "arrow", "points": [[200, 156], [240, 156]], "tone": "violet" },
+
+    { "type": "card", "x": 240, "y": 90, "w": 210, "h": 132, "title": "build_graph()", "sub": "state, nodes and edges\nin one function", "tone": "brand", "mono": true },
+
+    { "type": "arrow", "points": [[450, 120], [500, 76]], "tone": "brand" },
+    { "type": "card", "x": 500, "y": 36, "w": 190, "h": 80, "title": "state.rs", "sub": "the state struct\nand its StateSchema", "tone": "teal", "mono": true },
+
+    { "type": "arrow", "points": [[450, 168], [500, 176]], "tone": "brand" },
+    { "type": "card", "x": 500, "y": 132, "w": 190, "h": 88, "title": "nodes/", "sub": "one function per step,\ntestable on its own", "tone": "teal", "mono": true },
+
+    { "type": "arrow", "points": [[450, 204], [470, 204], [470, 274], [500, 274]], "tone": "brand" },
+    { "type": "card", "x": 500, "y": 236, "w": 190, "h": 76, "title": "tools.rs", "sub": "tool functions,\nregistered once", "tone": "teal", "mono": true },
+
+    { "type": "arrow", "points": [[345, 260], [345, 222]], "dashed": true, "tone": "amber" },
+    { "type": "card", "x": 240, "y": 260, "w": 210, "h": 80, "title": "the test suite", "sub": "calls build_graph and passes\nan in-memory saver", "tone": "amber" },
+
+    { "type": "card", "x": 740, "y": 236, "w": 200, "h": 76, "title": "compiled once", "sub": "the compiled value is reused,\nnot rebuilt per call", "tone": "violet", "accent": false },
+
+    { "type": "label", "x": 20, "y": 372, "text": "main.rs owns the process, graph.rs owns the wiring, nodes stay plain functions" }
+  ]
+}

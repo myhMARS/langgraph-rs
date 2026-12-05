@@ -1,0 +1,21 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "Where this repository stops and the application starts: the compiled graph and a client are shipped, the HTTP server that speaks the LangGraph Server API and the Studio front end are not",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "what ships and what does not" },
+
+    { "type": "lane", "x": 20, "y": 36, "w": 440, "h": 200, "label": "this repository" },
+    { "type": "card", "x": 36, "y": 70, "w": 200, "h": 76, "title": "compiled graph", "sub": "invoke, stream, resume", "tone": "brand" },
+    { "type": "card", "x": 36, "y": 156, "w": 200, "h": 64, "title": "RemoteGraph", "sub": "a client, not a server", "tone": "teal", "mono": true },
+    { "type": "card", "x": 252, "y": 70, "w": 192, "h": 150, "title": "not shipped", "sub": "no HTTP server,\nno Studio plugin,\nno LangSmith client,\nno langgraph dev", "tone": "rose", "dashed": true },
+
+    { "type": "lane", "x": 500, "y": 36, "w": 440, "h": 200, "label": "the application writes" },
+    { "type": "card", "x": 516, "y": 70, "w": 190, "h": 76, "title": "an HTTP server", "sub": "the LangGraph Server\nAPI surface it needs", "tone": "amber" },
+    { "type": "arrow", "points": [[706, 108], [742, 108]], "tone": "amber" },
+    { "type": "card", "x": 742, "y": 70, "w": 182, "h": 76, "title": "Studio or a chat UI", "sub": "a front end on top", "tone": "neutral" },
+    { "type": "card", "x": 516, "y": 156, "w": 408, "h": 64, "title": "RemoteGraph points at that server", "sub": "same protocol, from Python", "tone": "teal", "accent": false },
+
+    { "type": "card", "x": 20, "y": 252, "w": 920, "h": 64, "title": "the boundary is the wire protocol, not a plugin", "sub": "the graph side is this library; the request and response shapes belong to the application", "tone": "amber" }
+  ]
+}

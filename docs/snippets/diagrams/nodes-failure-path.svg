@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The failure path of one node attempt: the call raises, the retry policy decides, then an error edge hands control to a handler or the run aborts</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">one scheduled task, one attempt at a time</text>
+  <rect class="dg-card" x="20" y="60" width="130" height="60" rx="10"/>
+  <text class="dg-title" x="34" y="82" text-anchor="start">task</text>
+  <text class="dg-sub" x="34" y="99" text-anchor="start">scheduled for this</text>
+  <text class="dg-sub" x="34" y="113" text-anchor="start">step</text>
+  <path class="dg-link" d="M150 90 L180 90" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="180" y="60" width="140" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="192" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="194" y="82" text-anchor="start">run the node</text>
+  <text class="dg-sub" x="194" y="99" text-anchor="start">state in, writes out</text>
+  <path class="dg-link dg-link-teal" d="M320 90 L350 90" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-amber" x="350" y="60" width="130" height="60" rx="10"/>
+  <rect class="dg-rule-amber" x="362" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="364" y="82" text-anchor="start">raised?</text>
+  <text class="dg-sub" x="364" y="99" text-anchor="start">error or timeout</text>
+  <path class="dg-link dg-link-teal" d="M480 90 L520 90" marker-end="url(#dg-head-teal-s)"/>
+  <text class="dg-sub" x="500" y="84" text-anchor="middle">no</text>
+  <rect class="dg-card dg-card-teal" x="520" y="60" width="170" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="532" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="82" text-anchor="start">writes merged</text>
+  <text class="dg-sub" x="534" y="99" text-anchor="start">the step continues</text>
+  <path class="dg-link dg-link-rose" d="M415 120 L415 188 Q415 200 427 200 L520 200" marker-end="url(#dg-head-rose-s)"/>
+  <text class="dg-sub" x="427.5" y="194" text-anchor="middle">error</text>
+  <rect class="dg-card dg-card-amber" x="520" y="170" width="170" height="60" rx="10"/>
+  <rect class="dg-rule-amber" x="532" y="170" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="192" text-anchor="start">retry allowed?</text>
+  <text class="dg-sub" x="534" y="209" text-anchor="start">attempts left and</text>
+  <text class="dg-sub" x="534" y="223" text-anchor="start">the predicate matches</text>
+  <path class="dg-link dg-link-amber" d="M520 215 L262 215 Q250 215 250 203 L250 120" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="337.5" y="209" text-anchor="middle">yes</text>
+  <rect class="dg-card dg-card-amber" x="740" y="170" width="180" height="60" rx="10"/>
+  <rect class="dg-rule-amber" x="752" y="170" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="754" y="192" text-anchor="start">error edge?</text>
+  <text class="dg-sub" x="754" y="209" text-anchor="start">a handler is declared</text>
+  <path class="dg-link dg-link-amber" d="M690 200 L740 200" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="715" y="194" text-anchor="middle">no</text>
+  <rect class="dg-card dg-card-teal" x="740" y="290" width="180" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="752" y="290" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="754" y="312" text-anchor="start">handler node</text>
+  <text class="dg-sub" x="754" y="329" text-anchor="start">runs next super-step,</text>
+  <text class="dg-sub" x="754" y="343" text-anchor="start">reads the failure</text>
+  <path class="dg-link dg-link-amber" d="M830 230 L830 290" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="830" y="254" text-anchor="middle">yes</text>
+  <rect class="dg-card dg-card-rose" x="520" y="290" width="170" height="60" rx="10"/>
+  <rect class="dg-rule-rose" x="532" y="290" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="312" text-anchor="start">run aborts</text>
+  <text class="dg-sub" x="534" y="329" text-anchor="start">the failure reaches</text>
+  <text class="dg-sub" x="534" y="343" text-anchor="start">the caller</text>
+  <path class="dg-link dg-link-rose" d="M740 215 L727 215 Q715 215 715 227 L715 308 Q715 320 703 320 L690 320" marker-end="url(#dg-head-rose-s)"/>
+  <text class="dg-sub" x="715" y="261.5" text-anchor="middle">no</text>
+  <text class="dg-sub" x="20" y="376" text-anchor="start">the handler is outside the retry loop, so it sees the final failure rather than an intermediate attempt</text>
+</svg>

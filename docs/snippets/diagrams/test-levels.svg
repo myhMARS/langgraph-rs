@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The three levels of a graph test, from the cheapest to the slowest: a node called as a function, the compiled graph invoked end to end, and a paused thread driven through a checkpointer</title>
+  <text class="dg-label" x="20" y="22" text-anchor="start">cheap and frequent</text>
+  <text class="dg-label" x="20" y="108" text-anchor="start">1</text>
+  <rect class="dg-card dg-card-teal" x="220" y="66" width="520" height="66" rx="10"/>
+  <rect class="dg-rule-teal" x="232" y="66" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="234" y="88" text-anchor="start">a node as a function</text>
+  <text class="dg-sub" x="234" y="105" text-anchor="start">call it with a state value; no graph, no checkpointer</text>
+  <text class="dg-sub" x="764" y="104" text-anchor="start">milliseconds</text>
+  <text class="dg-label" x="20" y="200" text-anchor="start">2</text>
+  <rect class="dg-card dg-card-brand" x="270" y="158" width="420" height="66" rx="10"/>
+  <rect class="dg-rule-brand" x="282" y="158" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="284" y="180" text-anchor="start">the compiled graph</text>
+  <text class="dg-sub" x="284" y="197" text-anchor="start">invoke is deterministic: same input, same state</text>
+  <text class="dg-sub" x="764" y="196" text-anchor="start">in memory</text>
+  <text class="dg-label" x="20" y="292" text-anchor="start">3</text>
+  <rect class="dg-card dg-card-violet" x="320" y="250" width="320" height="66" rx="10"/>
+  <rect class="dg-rule-violet" x="332" y="250" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="334" y="272" text-anchor="start">a paused thread</text>
+  <text class="dg-sub" x="334" y="289" text-anchor="start">a saver, a thread id, a resume</text>
+  <text class="dg-sub" x="764" y="288" text-anchor="start">still no disk</text>
+  <text class="dg-label" x="20" y="336" text-anchor="start">cheap checks first: a failing node test explains itself faster than a failing run</text>
+</svg>

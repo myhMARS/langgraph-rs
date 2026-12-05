@@ -1,0 +1,35 @@
+{
+  "width": 960,
+  "height": 440,
+  "title": "The twelve examples in three stages: graph basics, durable runs, agents; each stage assumes the one before it",
+  "elements": [
+    { "type": "card", "x": 20, "y": 32, "w": 290, "h": 64, "title": "Graph basics", "sub": "no prerequisite", "tone": "brand" },
+    { "type": "card", "x": 336, "y": 32, "w": 290, "h": 64, "title": "Durable runs", "sub": "a graph that already runs once", "tone": "violet" },
+    { "type": "card", "x": 652, "y": 32, "w": 288, "h": 64, "title": "Agents", "sub": "a loop, a tool, a stop condition", "tone": "teal" },
+
+    { "type": "arrow", "points": [[310, 64], [336, 64]], "tone": "brand" },
+    { "type": "arrow", "points": [[626, 64], [652, 64]], "tone": "violet" },
+
+    { "type": "lane", "x": 20, "y": 112, "w": 290, "h": 176, "label": "four pages" },
+    { "type": "pill", "x": 36, "y": 144, "text": "minimal state graph", "tone": "brand" },
+    { "type": "pill", "x": 36, "y": 176, "text": "channels and reducers", "tone": "brand" },
+    { "type": "pill", "x": 36, "y": 208, "text": "conditional routing", "tone": "brand" },
+    { "type": "pill", "x": 36, "y": 240, "text": "parallelism and Send", "tone": "brand" },
+
+    { "type": "lane", "x": 336, "y": 112, "w": 290, "h": 240, "label": "six pages" },
+    { "type": "pill", "x": 352, "y": 144, "text": "checkpoints and time travel", "tone": "violet" },
+    { "type": "pill", "x": 352, "y": 176, "text": "memory and stores", "tone": "violet" },
+    { "type": "pill", "x": 352, "y": 208, "text": "pause for human input", "tone": "violet" },
+    { "type": "pill", "x": 352, "y": 240, "text": "stream a run", "tone": "violet" },
+    { "type": "pill", "x": 352, "y": 272, "text": "async nodes", "tone": "violet" },
+    { "type": "pill", "x": 352, "y": 304, "text": "stop a run early", "tone": "violet" },
+
+    { "type": "lane", "x": 652, "y": 112, "w": 288, "h": 112, "label": "two pages" },
+    { "type": "pill", "x": 668, "y": 144, "text": "build a retrieval agent", "tone": "teal" },
+    { "type": "pill", "x": 668, "y": 176, "text": "build a query agent", "tone": "teal" },
+
+    { "type": "label", "x": 20, "y": 384, "text": "One path through the set", "kind": "label" },
+    { "type": "label", "x": 20, "y": 406, "text": "Graph basics shows how a run is shaped, Durable runs keeps a run across processes, Agents repeats a run until a condition holds.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 426, "text": "Every page is a standalone program, so the order is a reading order rather than a build order.", "kind": "sub" }
+  ]
+}

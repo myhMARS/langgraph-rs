@@ -1,0 +1,41 @@
+{
+  "width": 960,
+  "height": 468,
+  "title": "State, nodes, edges and node configuration are validated by compile() into a runnable graph",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "declare" },
+    { "type": "label", "x": 336, "y": 24, "text": "assemble" },
+    { "type": "label", "x": 548, "y": 24, "text": "check" },
+    { "type": "label", "x": 752, "y": 24, "text": "run" },
+
+    { "type": "card", "x": 20, "y": 44, "w": 190, "h": 64, "title": "State", "sub": "channels + merge rules", "tone": "brand" },
+    { "type": "card", "x": 20, "y": 124, "w": 190, "h": 64, "title": "Nodes", "sub": "functions: state to writes", "tone": "teal" },
+    { "type": "card", "x": 20, "y": 204, "w": 190, "h": 64, "title": "Edges", "sub": "static + conditional", "tone": "amber" },
+    { "type": "card", "x": 20, "y": 284, "w": 190, "h": 64, "title": "Node config", "sub": "retry, timeout, cache", "tone": "violet" },
+
+    { "type": "arrow", "points": [[210, 76], [262, 76], [262, 208], [300, 208]] },
+    { "type": "arrow", "points": [[210, 156], [262, 156], [262, 208], [300, 208]] },
+    { "type": "arrow", "points": [[210, 236], [262, 236], [262, 212], [300, 212]] },
+    { "type": "arrow", "points": [[210, 316], [262, 316], [262, 212], [300, 212]] },
+
+    { "type": "card", "x": 302, "y": 158, "w": 182, "h": 108, "title": "StateGraph", "mono": true, "tone": "brand",
+      "sub": "add_node()\nadd_edge()\nadd_conditional_edges()" },
+
+    { "type": "arrow", "points": [[484, 212], [524, 212]], "tone": "brand" },
+
+    { "type": "card", "x": 526, "y": 158, "w": 166, "h": 108, "title": "compile()",
+      "sub": "validate wiring\nfreeze the graph\nattach saver / store" },
+
+    { "type": "arrow", "points": [[692, 212], [732, 212]], "tone": "brand" },
+
+    { "type": "card", "x": 734, "y": 136, "w": 206, "h": 160, "title": "Runnable graph",
+      "sub": "invoke(state)\nstream(state, mode)\nget_state(config)\nCommand(resume=…)", "tone": "brand" },
+
+    { "type": "lane", "x": 20, "y": 380, "w": 920, "h": 68, "label": "same declarations, four ways to observe them" },
+    { "type": "pill", "x": 38, "y": 408, "text": "one result" },
+    { "type": "pill", "x": 146, "y": 408, "text": "state updates" },
+    { "type": "pill", "x": 268, "y": 408, "text": "checkpoints" },
+    { "type": "pill", "x": 384, "y": 408, "text": "interrupt points" },
+    { "type": "label", "x": 526, "y": 423, "text": "One object, four windows onto the same run.", "kind": "sub" }
+  ]
+}

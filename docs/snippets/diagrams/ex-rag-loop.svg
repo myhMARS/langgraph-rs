@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The retrieval agent loop: the model decides whether to search, search appends a tool message, and the model answers once a tool message exists</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-teal" x="40" y="64" width="210" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="52" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="86" text-anchor="start">model</text>
+  <text class="dg-sub" x="54" y="103" text-anchor="start">decides: search or answer</text>
+  <rect class="dg-card dg-card-amber" x="320" y="70" width="200" height="68" rx="10"/>
+  <rect class="dg-rule-amber" x="332" y="70" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="334" y="92" text-anchor="start">tool_calls</text>
+  <text class="dg-sub" x="334" y="109" text-anchor="start">a conditional edge</text>
+  <rect class="dg-card dg-card-teal" x="580" y="64" width="220" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="592" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="594" y="86" text-anchor="start">search</text>
+  <text class="dg-sub" x="594" y="103" text-anchor="start">ToolNode([search])</text>
+  <rect class="dg-card dg-card-dashed" x="860" y="76" width="80" height="52" rx="10"/>
+  <text class="dg-mono" x="874" y="100" text-anchor="start">END</text>
+  <path class="dg-link dg-link-brand" d="M250 104 L320 104" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-amber" d="M520 96 L580 96" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="550" y="90" text-anchor="middle">called a tool</text>
+  <path class="dg-link dg-link-amber" d="M420 70 L420 48 Q420 36 432 36 L888 36 Q900 36 900 48 L900 76" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="663" y="30" text-anchor="middle">no tool call</text>
+  <path class="dg-link dg-link-violet" d="M690 144 L690 178 Q690 190 678 190 L157 190 Q145 190 145 178 L145 144" marker-end="url(#dg-head-violet-s)"/>
+  <text class="dg-sub" x="417.5" y="184" text-anchor="middle">a tool message</text>
+  <rect class="dg-card dg-card-brand" x="40" y="240" width="340" height="110" rx="10"/>
+  <rect class="dg-rule-brand" x="52" y="240" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="264" text-anchor="start">messages</text>
+  <text class="dg-mono" x="54" y="284" text-anchor="start">0</text>
+  <text class="dg-sub" x="71.75" y="284">human question</text>
+  <text class="dg-mono" x="54" y="302" text-anchor="start">1</text>
+  <text class="dg-sub" x="71.75" y="302">ai + tool_calls</text>
+  <text class="dg-mono" x="54" y="320" text-anchor="start">2</text>
+  <text class="dg-sub" x="71.75" y="320">tool result</text>
+  <text class="dg-mono" x="54" y="338" text-anchor="start">3</text>
+  <text class="dg-sub" x="71.75" y="338">ai answer</text>
+  <path class="dg-link dg-link-brand dg-link-dashed" d="M210 240 L210 144" marker-end="url(#dg-head-brand-d)"/>
+  <text class="dg-sub" x="210" y="186" text-anchor="middle">the transcript grows</text>
+  <text class="dg-sub" x="420" y="280" text-anchor="start">The tool result is a message, so the next model call reads it like any other turn.</text>
+  <text class="dg-sub" x="420" y="304" text-anchor="start">Every path returns to model, which makes the recursion limit a real backstop.</text>
+  <text class="dg-sub" x="420" y="328" text-anchor="start">The conditional edge is the stopping condition: no tool call means the run ends.</text>
+</svg>

@@ -1,0 +1,32 @@
+{
+  "width": 960,
+  "height": 360,
+  "title": "Two nodes write items and total in one super-step; the reducers merge append, max and last value, then summarize reads the result",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "the graph" },
+    { "type": "label", "x": 176, "y": 52, "text": "both nodes run in one super-step", "kind": "sub" },
+
+    { "type": "card", "x": 20, "y": 120, "w": 96, "h": 52, "title": "START", "mono": true, "dashed": true, "accent": false },
+
+    { "type": "card", "x": 176, "y": 64, "w": 190, "h": 72, "title": "left", "sub": "2 items, total 3", "tone": "teal" },
+    { "type": "card", "x": 176, "y": 176, "w": 190, "h": 72, "title": "right", "sub": "2 items, total 7", "tone": "teal" },
+
+    { "type": "arrow", "points": [[116, 146], [146, 146], [146, 100], [176, 100]], "tone": "brand" },
+    { "type": "arrow", "points": [[116, 146], [146, 146], [146, 212], [176, 212]], "tone": "brand" },
+
+    { "type": "card", "x": 396, "y": 96, "w": 200, "h": 120, "title": "merge", "tone": "brand",
+      "lines": [["items", "append"], ["total", "max"], ["note", "last_value"]] },
+
+    { "type": "arrow", "points": [[366, 100], [381, 100], [381, 150], [396, 150]], "tone": "brand" },
+    { "type": "arrow", "points": [[366, 212], [381, 212], [381, 162], [396, 162]], "tone": "brand" },
+
+    { "type": "card", "x": 636, "y": 120, "w": 180, "h": 72, "title": "summarize", "sub": "note = 4 items, total=7", "tone": "teal" },
+    { "type": "arrow", "points": [[596, 156], [636, 156]], "tone": "brand" },
+
+    { "type": "card", "x": 846, "y": 132, "w": 94, "h": 52, "title": "END", "mono": true, "dashed": true, "accent": false },
+    { "type": "arrow", "points": [[816, 156], [846, 158]], "tone": "brand" },
+
+    { "type": "label", "x": 20, "y": 296, "text": "A channel without a reducer is a last-value channel, and two writes in one step to it raise InvalidUpdateError.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 318, "text": "A reducer receives the stored value and the incoming write, and returns the merged value.", "kind": "sub" }
+  ]
+}

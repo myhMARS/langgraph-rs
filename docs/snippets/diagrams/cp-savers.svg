@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The four checkpoint savers and the cargo features that add them</title>
+  <text class="dg-label" x="20" y="22" text-anchor="start">savers</text>
+  <rect class="dg-card dg-card-violet" x="20" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="74" text-anchor="start">InMemorySaver</text>
+  <text class="dg-sub" x="34" y="91" text-anchor="start">process memory</text>
+  <text class="dg-sub" x="34" y="105" text-anchor="start">tests and demos</text>
+  <rect class="dg-card dg-card-violet" x="250" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="262" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="74" text-anchor="start">SqliteSaver</text>
+  <text class="dg-sub" x="264" y="91" text-anchor="start">one file</text>
+  <text class="dg-sub" x="264" y="105" text-anchor="start">feature: sqlite</text>
+  <rect class="dg-card dg-card-violet" x="480" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="492" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="494" y="74" text-anchor="start">RedisSaver</text>
+  <text class="dg-sub" x="494" y="91" text-anchor="start">shared between processes</text>
+  <text class="dg-sub" x="494" y="105" text-anchor="start">feature: redis</text>
+  <rect class="dg-card dg-card-violet" x="710" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="722" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="724" y="74" text-anchor="start">PostgresSaver</text>
+  <text class="dg-sub" x="724" y="91" text-anchor="start">shared, one table</text>
+  <text class="dg-sub" x="724" y="105" text-anchor="start">feature: postgres</text>
+  <rect class="dg-lane" x="20" y="196" width="920" height="92" rx="12"/>
+  <text class="dg-label" x="36" y="218">cargo features that add each saver</text>
+  <rect class="dg-pill-violet" x="40" y="236" width="144" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="112" y="250.5" text-anchor="middle">sqlite / sqlite-bundled</text>
+  <rect class="dg-pill-violet" x="262" y="236" width="52" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="288" y="250.5" text-anchor="middle">redis</text>
+  <rect class="dg-pill-violet" x="356" y="236" width="69" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="390.5" y="250.5" text-anchor="middle">postgres</text>
+  <rect class="dg-pill-brand" x="474" y="236" width="153" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-brand" x="550.5" y="250.5" text-anchor="middle">async: *AsyncSaver twins</text>
+  <rect class="dg-pill-amber" x="700" y="236" width="153" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-amber" x="776.5" y="250.5" text-anchor="middle">msgpack: LangGraph bytes</text>
+  <text class="dg-sub" x="20" y="328" text-anchor="start">The trait is the port: Checkpointer put/get/history/prune. InMemorySaver needs no feature; every other saver is gated.</text>
+</svg>

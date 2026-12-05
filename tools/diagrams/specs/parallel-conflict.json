@@ -1,0 +1,22 @@
+{
+  "width": 960,
+  "height": 330,
+  "title": "Two writes to one channel in one super-step fail without a reducer and fold with one",
+  "elements": [
+    { "type": "card", "x": 20, "y": 50, "w": 180, "h": 70, "title": "node a", "sub": "writes x = 1", "tone": "teal" },
+    { "type": "card", "x": 20, "y": 180, "w": 180, "h": 70, "title": "node b", "sub": "writes x = 2", "tone": "teal" },
+
+    { "type": "card", "x": 270, "y": 110, "w": 230, "h": 90, "title": "channel x", "sub": "last_value: one write per step", "tone": "brand" },
+
+    { "type": "arrow", "points": [[200, 85], [235, 85], [235, 140], [270, 140]], "tone": "teal" },
+    { "type": "arrow", "points": [[200, 215], [235, 215], [235, 170], [270, 170]], "tone": "teal" },
+
+    { "type": "card", "x": 580, "y": 40, "w": 330, "h": 90, "title": "concurrent write", "sub": "the step fails: declare a reducer", "tone": "rose" },
+    { "type": "card", "x": 580, "y": 170, "w": 330, "h": 110, "title": "with a reducer", "sub": "the batch folds in task order:\nappend, add, messages, custom", "tone": "brand" },
+
+    { "type": "arrow", "points": [[500, 140], [540, 140], [540, 85], [580, 85]], "tone": "rose" },
+    { "type": "arrow", "points": [[500, 180], [540, 180], [540, 225], [580, 225]], "tone": "brand" },
+
+    { "type": "label", "x": 20, "y": 306, "text": "The conflict is raised at merge time, after both nodes have run, so neither write is committed.", "kind": "sub" }
+  ]
+}

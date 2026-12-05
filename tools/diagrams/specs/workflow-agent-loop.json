@@ -1,0 +1,32 @@
+{
+  "width": 960,
+  "height": 320,
+  "title": "The agent loop: the model writes a message, a router checks for tool calls, the tool node appends its result and hands control back to the model",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "the loop" },
+    { "type": "label", "x": 760, "y": 24, "text": "why it ends" },
+
+    { "type": "card", "x": 20, "y": 120, "w": 96, "h": 56, "title": "START", "mono": true, "dashed": true },
+    { "type": "arrow", "points": [[116, 148], [158, 148]] },
+
+    { "type": "card", "x": 160, "y": 110, "w": 160, "h": 76, "title": "model", "mono": true, "tone": "teal",
+      "sub": "writes a message with\ntool_calls or content" },
+    { "type": "arrow", "points": [[320, 148], [358, 148]], "tone": "teal" },
+
+    { "type": "card", "x": 356, "y": 118, "w": 150, "h": 60, "title": "tool_calls?", "tone": "amber",
+      "sub": "the only exit" },
+    { "type": "arrow", "points": [[506, 148], [618, 148]], "tone": "amber", "label": "no" },
+
+    { "type": "card", "x": 620, "y": 120, "w": 96, "h": 56, "title": "END", "mono": true, "dashed": true },
+
+    { "type": "arrow", "points": [[420, 178], [420, 230]], "tone": "amber" },
+    { "type": "label", "x": 432, "y": 210, "text": "yes", "kind": "sub" },
+
+    { "type": "card", "x": 340, "y": 232, "w": 160, "h": 64, "title": "tools", "mono": true, "tone": "teal",
+      "sub": "appends tool messages" },
+    { "type": "arrow", "points": [[340, 264], [240, 264], [240, 190]], "tone": "teal" },
+
+    { "type": "card", "x": 760, "y": 96, "w": 180, "h": 104, "accent": false,
+      "title": "one branch, one cycle", "sub": "the router reads the last\nmessage, so the run ends" }
+  ]
+}

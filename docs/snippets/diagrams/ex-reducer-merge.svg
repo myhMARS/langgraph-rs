@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Two nodes write items and total in one super-step; the reducers merge append, max and last value, then summarize reads the result</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">the graph</text>
+  <text class="dg-sub" x="176" y="52" text-anchor="start">both nodes run in one super-step</text>
+  <rect class="dg-card dg-card-dashed" x="20" y="120" width="96" height="52" rx="10"/>
+  <text class="dg-mono" x="34" y="144" text-anchor="start">START</text>
+  <rect class="dg-card dg-card-teal" x="176" y="64" width="190" height="72" rx="10"/>
+  <rect class="dg-rule-teal" x="188" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="190" y="86" text-anchor="start">left</text>
+  <text class="dg-sub" x="190" y="103" text-anchor="start">2 items, total 3</text>
+  <rect class="dg-card dg-card-teal" x="176" y="176" width="190" height="72" rx="10"/>
+  <rect class="dg-rule-teal" x="188" y="176" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="190" y="198" text-anchor="start">right</text>
+  <text class="dg-sub" x="190" y="215" text-anchor="start">2 items, total 7</text>
+  <path class="dg-link dg-link-brand" d="M116 146 L134 146 Q146 146 146 134 L146 112 Q146 100 158 100 L176 100" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M116 146 L134 146 Q146 146 146 158 L146 200 Q146 212 158 212 L176 212" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="396" y="96" width="200" height="120" rx="10"/>
+  <rect class="dg-rule-brand" x="408" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="410" y="120" text-anchor="start">merge</text>
+  <text class="dg-mono" x="410" y="140" text-anchor="start">items</text>
+  <text class="dg-sub" x="450.75" y="140">append</text>
+  <text class="dg-mono" x="410" y="158" text-anchor="start">total</text>
+  <text class="dg-sub" x="450.75" y="158">max</text>
+  <text class="dg-mono" x="410" y="176" text-anchor="start">note</text>
+  <text class="dg-sub" x="445" y="176">last_value</text>
+  <path class="dg-link dg-link-brand" d="M366 100 L373.5 100 Q381 100 381 107.5 L381 142.5 Q381 150 388.5 150 L396 150" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M366 212 L373.5 212 Q381 212 381 204.5 L381 169.5 Q381 162 388.5 162 L396 162" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="636" y="120" width="180" height="72" rx="10"/>
+  <rect class="dg-rule-teal" x="648" y="120" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="650" y="142" text-anchor="start">summarize</text>
+  <text class="dg-sub" x="650" y="159" text-anchor="start">note = 4 items, total=7</text>
+  <path class="dg-link dg-link-brand" d="M596 156 L636 156" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-dashed" x="846" y="132" width="94" height="52" rx="10"/>
+  <text class="dg-mono" x="860" y="156" text-anchor="start">END</text>
+  <path class="dg-link dg-link-brand" d="M816 156 L846 158" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="20" y="296" text-anchor="start">A channel without a reducer is a last-value channel, and two writes in one step to it raise InvalidUpdateError.</text>
+  <text class="dg-sub" x="20" y="318" text-anchor="start">A reducer receives the stored value and the incoming write, and returns the merged value.</text>
+</svg>

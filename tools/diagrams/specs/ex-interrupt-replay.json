@@ -1,0 +1,30 @@
+{
+  "width": 960,
+  "height": 380,
+  "title": "The node body runs once before the interrupt and again after the resume, so a side effect before interrupt() happens twice",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "first pass" },
+    { "type": "label", "x": 480, "y": 24, "text": "after resume" },
+
+    { "type": "lane", "x": 20, "y": 36, "w": 420, "h": 240, "label": "the node runs from the top" },
+    { "type": "card", "x": 36, "y": 70, "w": 200, "h": 56, "title": "side effect", "sub": "an audit row, a counter", "tone": "neutral" },
+    { "type": "card", "x": 36, "y": 142, "w": 220, "h": 60, "title": "interrupt(payload)", "mono": true, "sub": "raises the pause", "tone": "rose" },
+    { "type": "card", "x": 36, "y": 218, "w": 220, "h": 52, "title": "pause and checkpoint", "tone": "violet" },
+
+    { "type": "arrow", "points": [[136, 126], [136, 142]], "tone": "rose" },
+    { "type": "arrow", "points": [[146, 202], [146, 218]], "tone": "violet" },
+
+    { "type": "lane", "x": 480, "y": 36, "w": 460, "h": 240, "label": "the same node, one more time" },
+    { "type": "card", "x": 496, "y": 70, "w": 200, "h": 56, "title": "side effect", "sub": "runs a second time", "tone": "neutral" },
+    { "type": "card", "x": 496, "y": 142, "w": 260, "h": 60, "title": "interrupt(payload)", "mono": true, "sub": "returns the resume value", "tone": "rose" },
+    { "type": "card", "x": 496, "y": 218, "w": 230, "h": 52, "title": "the node returns its writes" },
+
+    { "type": "arrow", "points": [[596, 126], [596, 142]], "tone": "rose" },
+    { "type": "arrow", "points": [[626, 202], [626, 218]], "tone": "brand" },
+
+    { "type": "arrow", "points": [[256, 244], [460, 244], [460, 98], [496, 98]], "tone": "amber", "dashed": true, "label": "resume" },
+
+    { "type": "label", "x": 20, "y": 332, "text": "The replay is what makes a paused run resumable without a second scheduler, and it is why writes before interrupt() must be idempotent.", "kind": "sub" },
+    { "type": "label", "x": 20, "y": 354, "text": "A node that must not repeat work keeps the guard above interrupt() or moves the effect after the resume value arrives.", "kind": "sub" }
+  ]
+}

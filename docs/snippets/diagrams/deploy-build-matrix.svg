@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>The build matrix: one Cargo feature set feeds maturin, which produces a wheel per platform plus a source distribution, and a tag publishes both after the suite passes</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">build → artefact → publish</text>
+  <rect class="dg-card dg-card-brand" x="20" y="56" width="190" height="116" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="78" text-anchor="start">Cargo features</text>
+  <text class="dg-sub" x="34" y="95" text-anchor="start">python, python-async,</text>
+  <text class="dg-sub" x="34" y="109" text-anchor="start">sqlite-bundled, redis,</text>
+  <text class="dg-sub" x="34" y="123" text-anchor="start">postgres, abi3</text>
+  <path class="dg-link dg-link-brand" d="M210 114 L246 114" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="246" y="76" width="190" height="76" rx="10"/>
+  <rect class="dg-rule-teal" x="258" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="260" y="98" text-anchor="start">maturin build</text>
+  <text class="dg-sub" x="260" y="115" text-anchor="start">one invocation,</text>
+  <text class="dg-sub" x="260" y="129" text-anchor="start">--release</text>
+  <path class="dg-link dg-link-teal" d="M436 100 L472 76" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-violet" x="472" y="36" width="180" height="76" rx="10"/>
+  <rect class="dg-rule-violet" x="484" y="36" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="486" y="58" text-anchor="start">wheel</text>
+  <text class="dg-sub" x="486" y="75" text-anchor="start">cp312-abi3,</text>
+  <text class="dg-sub" x="486" y="89" text-anchor="start">one per platform</text>
+  <path class="dg-link dg-link-violet" d="M652 74 L690 74" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card" x="690" y="28" width="230" height="92" rx="10"/>
+  <text class="dg-title" x="704" y="50" text-anchor="start">five platforms</text>
+  <text class="dg-sub" x="704" y="67" text-anchor="start">linux x86_64 and aarch64,</text>
+  <text class="dg-sub" x="704" y="81" text-anchor="start">macos arm64 and x86_64 (optional),</text>
+  <text class="dg-sub" x="704" y="95" text-anchor="start">windows x64</text>
+  <path class="dg-link dg-link-teal" d="M436 134 L472 158" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-violet" x="472" y="140" width="180" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="484" y="140" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="486" y="162" text-anchor="start">sdist</text>
+  <text class="dg-sub" x="486" y="179" text-anchor="start">built from the same tree</text>
+  <path class="dg-link dg-link-amber" d="M652 172 L690 190" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-amber" x="690" y="148" width="230" height="96" rx="10"/>
+  <rect class="dg-rule-amber" x="702" y="148" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="704" y="170" text-anchor="start">publish</text>
+  <text class="dg-sub" x="704" y="187" text-anchor="start">a v* tag and PUBLISH_ENABLED:</text>
+  <text class="dg-sub" x="704" y="201" text-anchor="start">TestPyPI, then PyPI,</text>
+  <text class="dg-sub" x="704" y="215" text-anchor="start">plus a GitHub Release</text>
+  <rect class="dg-card dg-card-teal" x="20" y="240" width="440" height="72" rx="10"/>
+  <text class="dg-mono" x="34" y="262" text-anchor="start">target/python</text>
+  <text class="dg-sub" x="34" y="279" text-anchor="start">build_package.py assembles the package the tests and the docs import</text>
+  <rect class="dg-card" x="480" y="240" width="440" height="72" rx="10"/>
+  <text class="dg-title" x="494" y="262" text-anchor="start">the same tree is tested before a tag</text>
+  <text class="dg-sub" x="494" y="279" text-anchor="start">cargo test --all-targets, then unittest discover -s python/tests</text>
+</svg>

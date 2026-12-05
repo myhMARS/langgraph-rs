@@ -1,0 +1,31 @@
+{
+  "width": 960,
+  "height": 320,
+  "title": "A thread's checkpoint history: the input, one checkpoint per superstep, a paused checkpoint, and the resume that continues from it",
+  "elements": [
+    { "type": "label", "x": 20, "y": 24, "text": "one thread, one history" },
+
+    { "type": "card", "x": 20, "y": 96, "w": 150, "h": 84, "title": "input", "mono": true, "tone": "violet",
+      "sub": "next = [START]" },
+    { "type": "arrow", "points": [[170, 138], [204, 138]], "tone": "violet" },
+
+    { "type": "card", "x": 206, "y": 96, "w": 160, "h": 84, "title": "step 1", "mono": true, "tone": "violet",
+      "sub": "after the first merge" },
+    { "type": "arrow", "points": [[366, 138], [398, 138]], "tone": "violet" },
+
+    { "type": "card", "x": 400, "y": 96, "w": 160, "h": 84, "title": "step 2", "mono": true, "tone": "violet",
+      "sub": "after the second merge" },
+    { "type": "arrow", "points": [[560, 138], [592, 138]], "tone": "rose" },
+
+    { "type": "card", "x": 594, "y": 96, "w": 160, "h": 84, "title": "paused", "mono": true, "dashed": true, "tone": "rose",
+      "sub": "interrupted = true" },
+    { "type": "arrow", "points": [[754, 138], [786, 138]], "tone": "rose", "dashed": true },
+
+    { "type": "card", "x": 788, "y": 96, "w": 152, "h": 84, "title": "resumed", "mono": true, "tone": "brand",
+      "sub": "the pause re-runs" },
+
+    { "type": "lane", "x": 20, "y": 210, "w": 920, "h": 88, "label": "one thread is one parent-linked history" },
+    { "type": "label", "x": 36, "y": 258, "text": "Each checkpoint stores the id of the previous one, so the chain reaches back to the input.", "kind": "sub" },
+    { "type": "label", "x": 36, "y": 280, "text": "A pause keeps the pending tasks in next; resume loads that checkpoint and replays it.", "kind": "sub" }
+  ]
+}

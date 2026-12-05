@@ -1,0 +1,22 @@
+{
+  "width": 960,
+  "height": 340,
+  "title": "The three levels of a graph test, from the cheapest to the slowest: a node called as a function, the compiled graph invoked end to end, and a paused thread driven through a checkpointer",
+  "elements": [
+    { "type": "label", "x": 20, "y": 22, "text": "cheap and frequent" },
+
+    { "type": "label", "x": 20, "y": 108, "text": "1" },
+    { "type": "card", "x": 220, "y": 66, "w": 520, "h": 66, "title": "a node as a function", "sub": "call it with a state value; no graph, no checkpointer", "tone": "teal" },
+    { "type": "label", "x": 764, "y": 104, "text": "milliseconds", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 200, "text": "2" },
+    { "type": "card", "x": 270, "y": 158, "w": 420, "h": 66, "title": "the compiled graph", "sub": "invoke is deterministic: same input, same state", "tone": "brand" },
+    { "type": "label", "x": 764, "y": 196, "text": "in memory", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 292, "text": "3" },
+    { "type": "card", "x": 320, "y": 250, "w": 320, "h": 66, "title": "a paused thread", "sub": "a saver, a thread id, a resume", "tone": "violet" },
+    { "type": "label", "x": 764, "y": 288, "text": "still no disk", "kind": "sub" },
+
+    { "type": "label", "x": 20, "y": 336, "text": "cheap checks first: a failing node test explains itself faster than a failing run" }
+  ]
+}

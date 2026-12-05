@@ -2,17 +2,20 @@
 
 <p class="subtitle">The migration path, plus the differences split into missing behaviour and extensions.</p>
 
-`langgraph_rs` targets **LangGraph 1.2.25** (the current release); earlier 1.2.x releases are covered by the same surface. Everything that is not listed on this page behaves the
-same on both sides — same results, same shapes, same call sequence.
+`langgraph_rs` targets **LangGraph 1.2.25**, and every 1.2.x release is covered by the same surface. A
+program written for LangGraph generally runs unchanged apart from its import lines; what remains is a
+short list of behaviour that is missing or delayed, and a shorter list of behaviour this package adds.
 
-The parity claim is measured, not asserted:
-| Layer | What it covers |
-|---|---|
-| [Side-by-side page](comparison/index.md) | 10 programs written against both libraries; both halves are executed in CI and must print identical output |
-| Python test suite (866 tests) | API surface, payload shapes, error messages |
-| `benchmarks/parity.py` (102 scenarios) | element-by-element diff against real LangGraph 1.2.25 |
+## How migration works
 
-## Migration is an import change
+The migration is an import rewrite. Graph definitions, node functions, `compile`, `invoke`, `stream`,
+`astream`, `get_state`, `update_state`, `get_state_history` and the async API keep their names and
+their shapes.
+
+<figure class="dg">
+--8<-- "snippets/diagrams/compat-migration-path.svg"
+<figcaption><strong>Figure 1.</strong> Only the import lines change: the graph API, compilation, invocation, streaming and state reads keep their names, and two behaviours need a look after the first run.</figcaption>
+</figure>
 
 ```diff
 - from langgraph.graph import StateGraph, START, END
@@ -23,43 +26,62 @@ The parity claim is measured, not asserted:
 + from langgraph_rs.checkpoint.memory import InMemorySaver
 ```
 
-Graph definitions, node functions, `compile`, `invoke` / `stream` / `astream`, `get_state`,
-`update_state`, `get_state_history` and the async API are unchanged.
+The module layout mirrors LangGraph's on purpose: `graph`, `types`, `checkpoint.memory`, `prebuilt`,
+`errors` and `config` all exist under the new package name. A program that imports from those modules
+therefore needs no other edit, which is the property the two rows at the bottom of the figure qualify —
+cancellation and tracing are the two places where a first run can behave differently.
+
+## How parity is measured
+
+The parity claim is measured rather than asserted, on four layers.
+
+| Layer | What it covers |
+|---|---|
+| [Side-by-side page](comparison/index.md) | 10 programs written against both libraries; both halves run in CI and must print identical output |
+| Python test suite (866 tests) | API surface, payload shapes, error messages |
+| `benchmarks/parity.py` (102 scenarios) | Element-by-element diff against real LangGraph 1.2.25 |
+| Documentation checks | Every Python snippet on this site runs against the assembled package |
 
 ## Missing LangGraph behaviour
 
-These are places where code written for LangGraph can observe that a behaviour is not fully
-implemented. Most are graceful degradations, not crashes.
+These are places where a program written for LangGraph can observe that a behaviour is not fully
+implemented. Most are graceful degradations rather than crashes.
 
-| Situation | LangGraph 1.2.25 | langgraph_rs | Impact / workaround |
+<figure class="dg">
+--8<-- "snippets/diagrams/compat-differences.svg"
+<figcaption><strong>Figure 2.</strong> The differences have two directions: behaviour that is delayed or absent when porting from LangGraph, and behaviour that only exists here and has to be removed when porting back.</figcaption>
+</figure>
+
+| Situation | LangGraph 1.2.25 | langgraph_rs | Impact and workaround |
 |---|---|---|---|
 | Cancelling a run whose node is executing | Cancels at once; the in-flight node's result is dropped | The node finishes, its result is dropped, and it re-runs on resume | Use the cooperative stop below for a graceful stop |
-| Abandoning a stream (`close()` / `break`) | Cancels at once | Stops at the next superstep boundary, keeping committed supersteps | The committed state is correct; cancellation is delayed by one boundary |
-| `InMemoryCache` cached node values | `cache.get` returns the node's write sequence | `get` / `set` / `aget` / `aset` / `clear` are implemented and drive the engine, but engine entries are stored as `CachedOutput` dicts under a private namespace | Use the cache protocol for your own keys; treat engine entries as internal |
-| `add_node(trace_policy=...)` | transforms the node's own LangSmith trace payloads (`process_inputs` / `process_outputs`) | accepted but ignored: the extension has no LangSmith exporter | Only relevant when LangSmith tracing is configured |
+| Abandoning a stream (`close()` or `break`) | Cancels at once | Stops at the next super-step boundary, keeping committed super-steps | The committed state is correct; cancellation is delayed by one boundary |
+| `InMemoryCache` cached node values | `cache.get` returns the node's write sequence | `get` / `set` / `aget` / `aset` / `clear` are implemented and drive the engine, but engine entries are stored as `CachedOutput` dicts under a private namespace | Use the cache protocol for custom keys; treat engine entries as internal |
+| `add_node(trace_policy=...)` | Transforms the node's own LangSmith trace payloads (`process_inputs` / `process_outputs`) | Accepted and ignored: this package has no LangSmith exporter | Only relevant when LangSmith tracing is configured |
 
 ## Extensions in langgraph_rs
 
-These are additions that LangGraph 1.2.25 does not provide. A LangGraph program does not need
-them, so remove them when porting in the other direction.
+These are additions that LangGraph 1.2.25 does not provide. A LangGraph program does not need them, so
+they are removed when porting in the other direction.
 
 | Situation | langgraph_rs | LangGraph 1.2.25 | Porting note |
 |---|---|---|---|
-| `StateGraph({...})` (a mapping literal) | accepted as an untyped, permissive schema | `TypeError: unhashable type: 'dict'`; pass a TypedDict class or `dict` | Extension-only; remove when porting LangGraph code |
-| `InMemoryStore(ttl=...)` | a default TTL is accepted and applies to every item | `InMemoryStore()` takes no `ttl` (it is per-`put` and unsupported in memory) | Extension-only |
-| `AsyncStateGraph.astream` | extension-only builder; `astream` collects chunks instead of streaming per superstep, and per-node `input_schema` / managed values are not wired into the async builder | — (no such class) | Use `StateGraph` + `async def` nodes for incremental delivery |
+| `StateGraph({...})` (a mapping literal) | Accepted as an untyped, permissive schema | `TypeError: unhashable type: 'dict'`; a `TypedDict` class or `dict` is required | Extension only; use the `TypedDict` form when the program must run on both |
+| `InMemoryStore(ttl=...)` | A default TTL is accepted and applies to every item | `InMemoryStore()` takes no `ttl` (it is per-`put` and unsupported in memory) | Extension only |
+| `AsyncStateGraph.astream` | Extension-only builder; `astream` collects chunks instead of streaming per super-step, and per-node `input_schema` / managed values are not wired into the async builder | No such class | Use `StateGraph` with `async def` nodes for incremental delivery |
 
 ## Cooperative stop
 
-Because a node runs on a worker thread, stopping is cooperative: it stops at the next superstep
+Because a node runs on a worker thread, stopping is cooperative: the engine stops at the next super-step
 boundary and keeps what was already committed.
 
 ```python
-import threading
 import langgraph_rs as lg
 from langgraph_rs.errors import GraphDrained
 
 control = lg.RunControl()
+control.request_drain("user pressed stop")     # raises GraphDrained at the next boundary
+
 graph = lg.StateGraph({"value": "last_value"})
 graph.add_node("a", lambda state: {"value": 1})
 graph.add_node("b", lambda state: {"value": 2})
@@ -69,29 +91,27 @@ graph.add_edge("b", lg.END)
 
 app = graph.compile(checkpointer=lg.InMemorySaver())
 config = {"configurable": {"thread_id": "compat"}}
-outcome = {}
-
-def run():
-    try:
-        app.invoke({"value": 0}, config, control=control)
-        outcome["result"] = "completed"
-    except GraphDrained as exc:
-        outcome["result"] = f"drained: {exc.reason}"
-
-thread = threading.Thread(target=run)
-thread.start()
-control.request_drain("user pressed stop")   # raises GraphDrained at the next boundary
-thread.join()
-print(outcome["result"])
+try:
+    app.invoke({"value": 0}, config, control=control)
+    print("completed")
+except GraphDrained as error:
+    print("drained:", error.reason)
+print(app.get_state(config)["next"])
 ```
 
-A node can do the same through `get_runtime().control.request_drain("reason")`. See
-[Cooperative stop](guides/cooperative-stop.md) for the full picture.
+```text
+drained: user pressed stop
+('__start__',)
+```
+
+A node can request the same stop through `get_runtime().control.request_drain("reason")`, and the thread
+resumes with `invoke(None, config)` from wherever it stopped. [Cooperative stop](guides/cooperative-stop.md)
+covers the full picture, including the difference between a drain and a cancellation.
 
 ## Historical detail
 
-The round-by-round investigation log (every difference found, how it was measured, what fixed it)
-lives in the repository as `docs/compatibility-audit.md`; it is not part of the site because it
+The round-by-round investigation log — every difference found, how it was measured, what fixed it —
+lives in the repository as `docs/compatibility-audit.md`. It is not part of the site because it
 describes history rather than current behaviour.
 
 ## Next steps

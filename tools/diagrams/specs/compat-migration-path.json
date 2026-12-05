@@ -1,0 +1,28 @@
+{
+  "width": 960,
+  "height": 430,
+  "title": "Migration is an import rewrite: the graph API, compilation, invocation, streaming and state reads keep their names and shapes",
+  "elements": [
+    { "type": "card", "x": 20, "y": 50, "w": 260, "h": 90, "title": "LangGraph program", "sub": "from langgraph.graph import ..." },
+    { "type": "arrow", "points": [[280, 95], [330, 95]], "tone": "amber", "label": "imports only" },
+    { "type": "card", "x": 330, "y": 50, "w": 260, "h": 90, "title": "langgraph_rs program", "sub": "from langgraph_rs.graph import ...", "tone": "brand" },
+
+    { "type": "lane", "x": 20, "y": 180, "w": 920, "h": 120, "label": "unchanged by the migration" },
+    { "type": "pill", "x": 40, "y": 214, "text": "StateGraph" },
+    { "type": "pill", "x": 170, "y": 214, "text": "compile" },
+    { "type": "pill", "x": 280, "y": 214, "text": "invoke" },
+    { "type": "pill", "x": 390, "y": 214, "text": "stream" },
+    { "type": "pill", "x": 500, "y": 214, "text": "astream" },
+    { "type": "pill", "x": 620, "y": 214, "text": "get_state" },
+    { "type": "pill", "x": 760, "y": 214, "text": "update_state" },
+    { "type": "pill", "x": 40, "y": 248, "text": "get_state_history" },
+    { "type": "pill", "x": 240, "y": 248, "text": "InMemorySaver" },
+    { "type": "pill", "x": 400, "y": 248, "text": "Command" },
+    { "type": "pill", "x": 510, "y": 248, "text": "Send" },
+    { "type": "pill", "x": 600, "y": 248, "text": "interrupt" },
+    { "type": "pill", "x": 720, "y": 248, "text": "add_messages" },
+
+    { "type": "card", "x": 20, "y": 330, "w": 440, "h": 70, "title": "cancellation", "sub": "stops at the next super-step boundary", "tone": "amber" },
+    { "type": "card", "x": 500, "y": 330, "w": 440, "h": 70, "title": "trace_policy", "sub": "accepted, with no exporter behind it", "tone": "neutral" }
+  ]
+}
