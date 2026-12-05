@@ -12,7 +12,7 @@
 不需要网络、向量库或 API key 就能跑；之后替换其中任何一个都不改变图。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-rag-loop.svg"
+--8<-- "snippets/diagrams/ex-rag-loop.zh.svg"
 <figcaption><strong>图 1。</strong>模型要么调用检索工具、要么直接作答；条件边读取最后一条消息，
 <code>ToolNode</code> 追加一条工具消息，第二次模型调用据此作答。</figcaption>
 </figure>

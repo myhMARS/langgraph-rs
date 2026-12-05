@@ -10,7 +10,7 @@
 三个出口彼此独立：部署可以只用其中一个而不碰另外两个。
 
 <figure class="dg">
---8<-- "snippets/diagrams/obs-run-sinks.svg"
+--8<-- "snippets/diagrams/obs-run-sinks.zh.svg"
 <figcaption><strong>图 1。</strong>一次运行同时喂给三个出口：执行期间的数据块、用于历史回溯的检查点，以及带用量汇总的逐节点跟踪记录。</figcaption>
 </figure>
 

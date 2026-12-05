@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>Python shim 里的事件流是一个带类型化投影的 run 对象；Rust crate 只有块和模式。</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="36" width="440" height="250" rx="12"/>
+  <text class="dg-label" x="36" y="58">Python shim 层</text>
+  <rect class="dg-card dg-card-brand" x="40" y="76" width="200" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="52" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="54" y="98" text-anchor="start">stream_events</text>
+  <text class="dg-sub" x="54" y="115" text-anchor="start">version=&quot;v3&quot;</text>
+  <text class="dg-sub" x="54" y="129" text-anchor="start">返回 run 对象</text>
+  <rect class="dg-card" x="270" y="76" width="170" height="160" rx="10"/>
+  <text class="dg-title" x="284" y="98" text-anchor="start">projections</text>
+  <text class="dg-sub" x="284" y="115" text-anchor="start">run.values 值</text>
+  <text class="dg-sub" x="284" y="129" text-anchor="start">run.messages 消息</text>
+  <text class="dg-sub" x="284" y="143" text-anchor="start">run.interrupts 中断</text>
+  <text class="dg-sub" x="284" y="157" text-anchor="start">run.output 输出</text>
+  <path class="dg-link dg-link-brand" d="M240 121 L270 121" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card" x="40" y="196" width="200" height="70" rx="10"/>
+  <text class="dg-mono" x="54" y="218" text-anchor="start">astream_events</text>
+  <text class="dg-sub" x="54" y="235" text-anchor="start">version=&quot;v2&quot;</text>
+  <text class="dg-sub" x="54" y="249" text-anchor="start">on_chain_* 字典</text>
+  <rect class="dg-lane" x="500" y="36" width="440" height="250" rx="12"/>
+  <text class="dg-label" x="516" y="58">Rust crate</text>
+  <rect class="dg-card dg-card-teal" x="520" y="76" width="200" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="532" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="534" y="98" text-anchor="start">stream_modes_with</text>
+  <text class="dg-sub" x="534" y="115" text-anchor="start">sink + 请求的模式</text>
+  <rect class="dg-card dg-card-teal" x="750" y="76" width="170" height="160" rx="10"/>
+  <rect class="dg-rule-teal" x="762" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="764" y="98" text-anchor="start">StreamChunk</text>
+  <text class="dg-sub" x="764" y="115" text-anchor="start">8 种模式</text>
+  <text class="dg-sub" x="764" y="129" text-anchor="start">匹配与过滤</text>
+  <text class="dg-sub" x="764" y="143" text-anchor="start">手动累积</text>
+  <path class="dg-link dg-link-teal" d="M720 121 L750 121" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-rose" x="520" y="196" width="400" height="70" rx="10"/>
+  <rect class="dg-rule-rose" x="532" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="218" text-anchor="start">无事件总线</text>
+  <text class="dg-sub" x="534" y="235" text-anchor="start">无 stream_events，无 Stream 类型，无异步迭代器</text>
+  <text class="dg-sub" x="20" y="312" text-anchor="start">投影在 Rust 里最接近的等价物，是对一次运行的块做过滤并累积的 sink。</text>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>五项决策按相互约束的顺序排列，最后落到编写图的代码</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">按以下顺序判断</text>
+  <rect class="dg-card dg-card-brand" x="20" y="44" width="270" height="96" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="66" text-anchor="start">1 · 状态</text>
+  <text class="dg-sub" x="34" y="83" text-anchor="start">步骤之间留存的内容；</text>
+  <text class="dg-sub" x="34" y="97" text-anchor="start">每个节点读取其中一片</text>
+  <path class="dg-link dg-link-brand" d="M290 92 L343 92" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="345" y="44" width="270" height="96" rx="10"/>
+  <rect class="dg-rule-teal" x="357" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="359" y="66" text-anchor="start">2 · 节点</text>
+  <text class="dg-sub" x="359" y="83" text-anchor="start">每个节点一次决定；</text>
+  <text class="dg-sub" x="359" y="97" text-anchor="start">重试会重跑整个函数体</text>
+  <path class="dg-link dg-link-teal" d="M615 92 L668 92" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-amber" x="670" y="44" width="270" height="96" rx="10"/>
+  <rect class="dg-rule-amber" x="682" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="684" y="66" text-anchor="start">3 · 控制流</text>
+  <text class="dg-sub" x="684" y="83" text-anchor="start">静态边、动态路由器；</text>
+  <text class="dg-sub" x="684" y="97" text-anchor="start">每个循环都靠状态退出</text>
+  <path class="dg-link dg-link-amber" d="M805 140 L805 174 Q805 186 793 186 L167 186 Q155 186 155 198 L155 220" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-violet" x="20" y="222" width="270" height="96" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="222" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="244" text-anchor="start">4 · 持久化</text>
+  <text class="dg-sub" x="34" y="261" text-anchor="start">在 compile() 处决定一次；</text>
+  <text class="dg-sub" x="34" y="275" text-anchor="start">配 saver，或完全不配</text>
+  <path class="dg-link dg-link-violet" d="M290 270 L343 270" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-brand" x="345" y="222" width="270" height="96" rx="10"/>
+  <rect class="dg-rule-brand" x="357" y="222" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="359" y="244" text-anchor="start">5 · 组合</text>
+  <text class="dg-sub" x="359" y="261" text-anchor="start">复用，或第二个 schema；</text>
+  <text class="dg-sub" x="359" y="275" text-anchor="start">然后是子图</text>
+  <path class="dg-link dg-link-brand" d="M615 270 L668 270" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-dashed" x="670" y="222" width="270" height="96" rx="10"/>
+  <text class="dg-title" x="684" y="244" text-anchor="start">6 · 代码</text>
+  <text class="dg-sub" x="684" y="261" text-anchor="start">五个答案确定之后，</text>
+  <text class="dg-sub" x="684" y="275" text-anchor="start">最省事的部分</text>
+</svg>

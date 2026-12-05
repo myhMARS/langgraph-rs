@@ -10,7 +10,7 @@
 一次请求给出输入与线程标识。处理函数把线程标识变成运行配置，用它调用图，并把结果状态以 JSON 写回。
 
 <figure class="dg">
---8<-- "snippets/diagrams/server-request-flow.svg"
+--8<-- "snippets/diagrams/server-request-flow.zh.svg"
 <figcaption><strong>图 1。</strong>每次运行一次 HTTP 请求：请求体携带输入与 thread id，处理函数构造配置，图读写该线程的检查点，响应携带状态或中断载荷。</figcaption>
 </figure>
 

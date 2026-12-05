@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一次调用用输入给通道播种，然后重复一个 super-step，直到没有任务剩下。</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">一次调用</text>
+  <rect class="dg-card" x="20" y="104" width="104" height="76" rx="10"/>
+  <text class="dg-title" x="34" y="126" text-anchor="start">input</text>
+  <text class="dg-sub" x="34" y="143" text-anchor="start">调用参数</text>
+  <path class="dg-link" d="M124 142 L146 142" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-brand" x="148" y="104" width="120" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="160" y="104" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="162" y="126" text-anchor="start">seed</text>
+  <text class="dg-sub" x="162" y="143" text-anchor="start">用 reducer</text>
+  <text class="dg-sub" x="162" y="157" text-anchor="start">折叠输入</text>
+  <path class="dg-link dg-link-brand" d="M268 142 L292 142" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-lane" x="294" y="46" width="340" height="214" rx="12"/>
+  <text class="dg-label" x="310" y="68">一个 super-step，反复执行</text>
+  <rect class="dg-card dg-card-teal" x="312" y="74" width="172" height="66" rx="10"/>
+  <rect class="dg-rule-teal" x="324" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="326" y="96" text-anchor="start">运行已调度的节点</text>
+  <text class="dg-sub" x="326" y="113" text-anchor="start">每个任务调用其节点</text>
+  <path class="dg-link dg-link-teal" d="M398 140 L398 166" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-brand" x="312" y="168" width="172" height="66" rx="10"/>
+  <rect class="dg-rule-brand" x="324" y="168" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="326" y="190" text-anchor="start">合并写入</text>
+  <text class="dg-sub" x="326" y="207" text-anchor="start">经由通道 reducer</text>
+  <path class="dg-link dg-link-brand" d="M484 201 L536 201 Q548 201 548 189 L548 164 Q548 152 560 152 L616 152" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="516" y="226" text-anchor="middle">第 N+1 步由此开始</text>
+  <rect class="dg-card dg-card-amber" x="618" y="112" width="142" height="80" rx="10"/>
+  <rect class="dg-rule-amber" x="630" y="112" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="632" y="134" text-anchor="start">route</text>
+  <text class="dg-sub" x="632" y="151" text-anchor="start">已运行节点的边</text>
+  <path class="dg-link dg-link-teal" d="M760 130 L780 130 Q792 130 792 118 L792 88 Q792 80 800 80 L808 80" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card" x="810" y="46" width="130" height="68" rx="10"/>
+  <text class="dg-title" x="824" y="68" text-anchor="start">最终状态</text>
+  <text class="dg-sub" x="824" y="85" text-anchor="start">没有剩余任务</text>
+  <path class="dg-link dg-link-amber" d="M760 174 L780 174 Q792 174 792 186 L792 208 Q792 216 800 216 L808 216" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-amber" x="810" y="182" width="130" height="68" rx="10"/>
+  <rect class="dg-rule-amber" x="822" y="182" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="824" y="204" text-anchor="start">第 N+1 步</text>
+  <text class="dg-sub" x="824" y="221" text-anchor="start">循环再次运行</text>
+</svg>

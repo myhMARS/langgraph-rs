@@ -12,7 +12,7 @@
 根本不属于状态的事件 —— 一个百分比、一个 token、一次工具调用的开始。两者都是流，只是模式不同。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-stream-modes.svg"
+--8<-- "snippets/diagrams/ex-stream-modes.zh.svg"
 <figcaption><strong>图 1。</strong>同一次运行的四种视角：每个节点一个 <code>updates</code> 数据块、
 每个 super-step 一个 <code>values</code> 数据块、节点内部发出的 <code>custom</code> 事件，以及
 <code>tasks</code> 的调度细节。</figcaption>

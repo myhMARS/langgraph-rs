@@ -120,6 +120,8 @@ jobs:
         run: python3 python/check_workflows.py
       - name: Check the documentation diagrams
         run: python3 python/check_docs_diagrams.py
+      - name: Check every diagram string is translated
+        run: python3 tools/diagrams/build_svg.py --check-i18n
       - name: Check the documentation footers follow the sidebar
         run: python3 tools/docs/sync_footers.py --check
       - name: Check the landing page map follows the sidebar

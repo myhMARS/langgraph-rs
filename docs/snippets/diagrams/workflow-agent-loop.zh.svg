@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>agent 循环：模型写入消息，路由器检查工具调用，工具节点追加结果并把控制权交还模型</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">循环</text>
+  <text class="dg-label" x="760" y="24" text-anchor="start">为何结束</text>
+  <rect class="dg-card dg-card-dashed" x="20" y="120" width="96" height="56" rx="10"/>
+  <text class="dg-mono" x="34" y="144" text-anchor="start">START</text>
+  <path class="dg-link" d="M116 148 L158 148" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="160" y="110" width="160" height="76" rx="10"/>
+  <rect class="dg-rule-teal" x="172" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="174" y="132" text-anchor="start">model</text>
+  <text class="dg-sub" x="174" y="149" text-anchor="start">写入一条带 tool_calls</text>
+  <text class="dg-sub" x="174" y="163" text-anchor="start">或 content 的消息</text>
+  <path class="dg-link dg-link-teal" d="M320 148 L358 148" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-amber" x="356" y="118" width="150" height="60" rx="10"/>
+  <rect class="dg-rule-amber" x="368" y="118" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="370" y="140" text-anchor="start">tool_calls？</text>
+  <text class="dg-sub" x="370" y="157" text-anchor="start">唯一的出口</text>
+  <path class="dg-link dg-link-amber" d="M506 148 L618 148" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="562" y="142" text-anchor="middle">no</text>
+  <rect class="dg-card dg-card-dashed" x="620" y="120" width="96" height="56" rx="10"/>
+  <text class="dg-mono" x="634" y="144" text-anchor="start">END</text>
+  <path class="dg-link dg-link-amber" d="M420 178 L420 230" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="432" y="210" text-anchor="start">yes</text>
+  <rect class="dg-card dg-card-teal" x="340" y="232" width="160" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="352" y="232" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="354" y="254" text-anchor="start">tools</text>
+  <text class="dg-sub" x="354" y="271" text-anchor="start">追加工具消息</text>
+  <path class="dg-link dg-link-teal" d="M340 264 L252 264 Q240 264 240 252 L240 190" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card" x="760" y="96" width="180" height="104" rx="10"/>
+  <text class="dg-title" x="774" y="118" text-anchor="start">一个分支，一个循环</text>
+  <text class="dg-sub" x="774" y="135" text-anchor="start">路由器读取最后一条</text>
+  <text class="dg-sub" x="774" y="149" text-anchor="start">消息，于是运行结束</text>
+</svg>

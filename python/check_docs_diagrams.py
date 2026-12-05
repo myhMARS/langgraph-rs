@@ -1,17 +1,22 @@
 """Validate the documentation's diagrams.
 
 The site draws its diagrams with `tools/diagrams/build_svg.py`: a JSON spec becomes an
-inline SVG that the pages include with `pymdownx.snippets`. Nothing in that chain is
-checked by MkDocs, so a typo in a spec name, a spec that was edited without rebuilding,
-or a deleted snippet would publish as a blank space or a raw `--8<--` line.
+inline SVG that the pages include with `pymdownx.snippets`. Each spec renders twice — the
+base `<name>.svg` for the English pages, `<name>.zh.svg` for the Chinese ones, with the text
+looked up in `tools/diagrams/i18n/zh.json`. Nothing in that chain is checked by MkDocs, so a
+typo in a spec name, a spec edited without rebuilding, a Chinese page still pointing at the
+English asset, or a deleted snippet would publish as a blank space or a raw `--8<--` line.
 
 This checks the whole chain:
 
-1. every spec builds and renders to the SVG on disk (`build --check`);
+1. every spec builds and renders both variants to the SVGs on disk (`build --check`);
 2. every `--8<-- "snippets/diagrams/*.svg"` reference points at a file that exists;
-3. every included diagram sits inside a `<figure class="dg">` with a `<figcaption>`;
-4. a diagram that no page includes is reported (it is either dead or forgotten);
-5. no page still carries a Mermaid block, because the site loads no Mermaid runtime.
+3. a Chinese page includes the `.zh.svg` variant and an English page the base one;
+4. every base SVG has a Chinese twin, and the twin really contains Chinese text;
+5. every included diagram sits inside a `<figure class="dg">` with a `<figcaption>`;
+6. a diagram that no page includes is reported (it is either dead or forgotten);
+7. no shape or label escapes the canvas, and every class has a rule in the stylesheet;
+8. no page still carries a Mermaid block, because the site loads no Mermaid runtime.
 
     python python/check_docs_diagrams.py
     python python/check_docs_diagrams.py --list    # print every reference
@@ -41,6 +46,7 @@ CIRCLE = re.compile(r'<circle[^>]*cx="(?P<x>[-\d.]+)"[^>]*cy="(?P<y>[-\d.]+)"[^>
 TEXT = re.compile(r'<text[^>]*x="(?P<x>[-\d.]+)"[^>]*y="(?P<y>[-\d.]+)"')
 CLASS_ATTR = re.compile(r'class="(?P<names>[^"]+)"')
 CSS_SELECTOR = re.compile(r"\.([A-Za-z][A-Za-z0-9_-]*)")
+CJK = re.compile(r"[\u4e00-\u9fff]")
 STYLESHEET = os.path.join(DOCS, "stylesheets", "extra.css")
 
 
@@ -127,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for path in pages():
         relative = os.path.relpath(path, ROOT).replace("\\", "/")
+        chinese = relative.endswith(".zh.md")
         text = open(path, encoding="utf-8").read()
         if MERMAID.search(text):
             problems.append(f"{relative}: still carries a ```mermaid block")
@@ -137,6 +144,16 @@ def main(argv: list[str] | None = None) -> int:
             used[name] = used.get(name, 0) + 1
             if not os.path.exists(target):
                 problems.append(f"{relative}: includes a missing diagram {match.group('path')}")
+            # A Chinese page draws the translated asset, an English page the base one.
+            translated = ".zh.svg" in name
+            if chinese and not translated:
+                problems.append(
+                    f"{relative}: a Chinese page must include the {name[:-4]}.zh.svg variant"
+                )
+            if not chinese and translated:
+                problems.append(
+                    f"{relative}: an English page must not include the translated {name}"
+                )
             if args.list:
                 print(f"  {relative} -> {name}")
 
@@ -160,13 +177,26 @@ def main(argv: list[str] | None = None) -> int:
 
     if os.path.isdir(DIAGRAMS):
         defined = known_classes()
-        for name in sorted(os.listdir(DIAGRAMS)):
-            if name.endswith(".svg"):
-                path = os.path.join(DIAGRAMS, name)
-                problems.extend(check_bounds(path))
-                problems.extend(check_classes(path, defined))
-                if name not in used:
-                    problems.append(f"docs/snippets/diagrams/{name} is not included by any page")
+        names = sorted(os.listdir(DIAGRAMS))
+        translated_names = {name for name in names if name.endswith(".zh.svg")}
+        for name in names:
+            if not name.endswith(".svg"):
+                continue
+            path = os.path.join(DIAGRAMS, name)
+            problems.extend(check_bounds(path))
+            problems.extend(check_classes(path, defined))
+            if name not in used:
+                problems.append(f"docs/snippets/diagrams/{name} is not included by any page")
+            if not name.endswith(".zh.svg"):
+                twin = f"{name[:-4]}.zh.svg"
+                if twin not in translated_names:
+                    problems.append(f"docs/snippets/diagrams/{name} has no Chinese twin ({twin})")
+            else:
+                base = name[: -len(".zh.svg")] + ".svg"
+                if base not in names:
+                    problems.append(f"docs/snippets/diagrams/{name} has no English original ({base})")
+                if not CJK.search(open(path, encoding="utf-8").read()):
+                    problems.append(f"docs/snippets/diagrams/{name} carries no Chinese text")
 
     print(f"diagrams: {figures} figures, {len(used)} used")
     for problem in problems:

@@ -10,7 +10,7 @@
 图可以在三个层级上测试，越便宜的层级越先回本。
 
 <figure class="dg">
---8<-- "snippets/diagrams/test-levels.svg"
+--8<-- "snippets/diagrams/test-levels.zh.svg"
 <figcaption><strong>图 1。</strong>图测试的三个层级：从当作普通函数调用的节点，到通过检查点驱动的暂停线程，各自附带其成本。</figcaption>
 </figure>
 

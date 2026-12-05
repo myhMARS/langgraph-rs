@@ -15,7 +15,7 @@ entrypoint 是调用方执行的函数，task 是 entrypoint 调用的函数。�
 的结果，键由任务名与输入共同决定。
 
 <figure class="dg">
---8<-- "snippets/diagrams/func-entrypoint-tasks.svg"
+--8<-- "snippets/diagrams/func-entrypoint-tasks.zh.svg"
 <figcaption><strong>图 1。</strong>一个 entrypoint 在两条独立链条上调用四个 task，每个完成的结果都会记录在 entrypoint 的检查点上。</figcaption>
 </figure>
 

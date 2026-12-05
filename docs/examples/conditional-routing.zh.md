@@ -12,7 +12,7 @@
 结束运行，而不是由边来结束 —— 这是同一个决定的第二种形态：下一步由谁选，边还是节点。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-router-loop.svg"
+--8<-- "snippets/diagrams/ex-router-loop.zh.svg"
 <figcaption><strong>图 1。</strong><code>classify</code> 写入路由值，路由器读取它并挑选
 <code>fast</code> 或 <code>slow</code>，两者都通向 <code>polish</code>，而 <code>polish</code>
 自己用 <code>goto(END)</code> 结束运行。</figcaption>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一个通道、一个节点、两条边：START 把输入送给 inc，inc 写入 value + 1，END 结束运行。</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">整张图</text>
+  <rect class="dg-card dg-card-dashed" x="20" y="52" width="120" height="64" rx="10"/>
+  <text class="dg-mono" x="34" y="76" text-anchor="start">START</text>
+  <rect class="dg-card dg-card-teal" x="196" y="44" width="220" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="208" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="210" y="66" text-anchor="start">inc</text>
+  <text class="dg-sub" x="210" y="83" text-anchor="start">读取 value，写入 value + 1</text>
+  <rect class="dg-card dg-card-dashed" x="472" y="52" width="120" height="64" rx="10"/>
+  <text class="dg-mono" x="486" y="76" text-anchor="start">END</text>
+  <path class="dg-link dg-link-brand" d="M140 84 L196 84" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M416 84 L472 84" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="660" y="32" width="280" height="104" rx="10"/>
+  <rect class="dg-rule-brand" x="672" y="32" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="674" y="54" text-anchor="start">schema</text>
+  <text class="dg-sub" x="674" y="71" text-anchor="start">一个通道：value</text>
+  <text class="dg-sub" x="674" y="85" text-anchor="start">last_value 保留最新写入</text>
+  <rect class="dg-lane" x="20" y="168" width="920" height="128" rx="12"/>
+  <text class="dg-label" x="36" y="190">一个 super-step，从头到尾</text>
+  <circle class="dg-step" cx="48" cy="232" r="11"/>
+  <text class="dg-step-text" x="48" y="232.5">1</text>
+  <text class="dg-sub" x="70" y="237" text-anchor="start">用输入初始化通道：value = 0</text>
+  <circle class="dg-step" cx="48" cy="262" r="11"/>
+  <text class="dg-step-text" x="48" y="262.5">2</text>
+  <text class="dg-sub" x="70" y="267" text-anchor="start">运行 inc：读取 0 并返回一次写入，value = 1</text>
+  <circle class="dg-step" cx="560" cy="232" r="11"/>
+  <text class="dg-step-text" x="560" y="232.5">3</text>
+  <text class="dg-sub" x="582" y="237" text-anchor="start">通过通道合并写入</text>
+  <circle class="dg-step" cx="560" cy="262" r="11"/>
+  <text class="dg-step-text" x="560" y="262.5">4</text>
+  <text class="dg-sub" x="582" y="267" text-anchor="start">没有剩余任务，invoke 返回 {'value': 1}</text>
+  <text class="dg-sub" x="20" y="322" text-anchor="start">节点返回写入的映射而不是新状态，因此合并的含义由通道决定。</text>
+</svg>

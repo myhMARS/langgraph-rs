@@ -27,7 +27,7 @@ super-step 仍是推进单位：这一步调度的任务全部被 await、写入
 socket 时不会挡住同批的兄弟节点。
 
 <figure class="dg">
---8<-- "snippets/diagrams/async-superstep-concurrency.svg"
+--8<-- "snippets/diagrams/async-superstep-concurrency.zh.svg"
 <figcaption><strong>图 1。</strong>异步图的一个 super-step：调度器取出任务，执行器一起推进它们的 future，写入合并，检查点在边路由之前落盘。</figcaption>
 </figure>
 

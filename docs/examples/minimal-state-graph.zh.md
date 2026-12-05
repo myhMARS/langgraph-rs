@@ -12,7 +12,7 @@
 图交回的是合并后的状态，而不是节点的返回值。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-minimal-graph.svg"
+--8<-- "snippets/diagrams/ex-minimal-graph.zh.svg"
 <figcaption><strong>图 1。</strong>一个通道、一个节点、两条边：<code>START</code> 把运行送进
 <code>inc</code>，<code>inc</code> 写入 <code>value + 1</code>，没有剩余任务时运行结束。</figcaption>
 </figure>

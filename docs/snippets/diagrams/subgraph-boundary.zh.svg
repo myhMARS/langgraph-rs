@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 374" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>编译好的子图作为父图的一个节点运行，处在自己的检查点命名空间下。</title>
+  <defs>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="36" width="920" height="140" rx="12"/>
+  <text class="dg-label" x="36" y="58">父图 — 命名空间 &quot;&quot;</text>
+  <rect class="dg-card dg-card-teal" x="40" y="76" width="170" height="84" rx="10"/>
+  <rect class="dg-rule-teal" x="52" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="54" y="98" text-anchor="start">prepare</text>
+  <text class="dg-sub" x="54" y="115" text-anchor="start">父状态</text>
+  <rect class="dg-card dg-card-brand" x="250" y="76" width="190" height="84" rx="10"/>
+  <rect class="dg-rule-brand" x="262" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="264" y="98" text-anchor="start">research</text>
+  <text class="dg-sub" x="264" y="115" text-anchor="start">编译后的子图</text>
+  <rect class="dg-card dg-card-teal" x="520" y="76" width="170" height="84" rx="10"/>
+  <rect class="dg-rule-teal" x="532" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="98" text-anchor="start">summarise</text>
+  <text class="dg-sub" x="534" y="115" text-anchor="start">看到映射后的输出</text>
+  <rect class="dg-card" x="730" y="76" width="190" height="84" rx="10"/>
+  <text class="dg-title" x="744" y="98" text-anchor="start">END</text>
+  <text class="dg-sub" x="744" y="115" text-anchor="start">运行结束</text>
+  <path class="dg-link dg-link-teal" d="M210 118 L250 118" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-violet" d="M440 118 L520 118" marker-end="url(#dg-head-violet-s)"/>
+  <text class="dg-sub" x="480" y="112" text-anchor="middle">变更的通道</text>
+  <path class="dg-link dg-link-teal" d="M690 118 L730 118" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-lane" x="120" y="216" width="720" height="130" rx="12"/>
+  <text class="dg-label" x="136" y="238">子图 — 命名空间 research:&lt;task id&gt;</text>
+  <rect class="dg-card dg-card-teal" x="140" y="252" width="170" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="152" y="252" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="154" y="274" text-anchor="start">search</text>
+  <text class="dg-sub" x="154" y="291" text-anchor="start">子状态</text>
+  <rect class="dg-card dg-card-teal" x="350" y="252" width="170" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="362" y="252" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="364" y="274" text-anchor="start">rank</text>
+  <text class="dg-sub" x="364" y="291" text-anchor="start">自有通道</text>
+  <rect class="dg-card" x="560" y="252" width="170" height="80" rx="10"/>
+  <text class="dg-title" x="574" y="274" text-anchor="start">END</text>
+  <text class="dg-sub" x="574" y="291" text-anchor="start">子图返回</text>
+  <path class="dg-link dg-link-teal" d="M310 292 L350 292" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M520 292 L560 292" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M345 160 L345 252" marker-end="url(#dg-head-violet-d)"/>
+  <text class="dg-sub" x="345" y="200" text-anchor="middle">input</text>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M730 292 L758 292 Q770 292 770 280 L770 198 Q770 186 758 186 L632 186 Q620 186 620 174 L620 160" marker-end="url(#dg-head-violet-d)"/>
+  <text class="dg-sub" x="755" y="180" text-anchor="middle">output</text>
+</svg>

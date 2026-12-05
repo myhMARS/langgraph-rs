@@ -11,7 +11,7 @@ super-step 里的节点会被并发 await，`ainvoke` 与 `astream` 把控制权
 运行，并收集与同步路径形状相同的更新数据块。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-async-superstep.svg"
+--8<-- "snippets/diagrams/ex-async-superstep.zh.svg"
 <figcaption><strong>图 1。</strong>Python 绑定通过每次调用一次桥接抵达 Tokio 运行时；在 super-step
 内部，异步节点被并发 await，写入只合并一次。</figcaption>
 </figure>

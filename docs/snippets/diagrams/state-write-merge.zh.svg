@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一个节点的写入经各通道的合并规则扇出，并作为下一个 super-step 的合并状态发布。</title>
+  <defs>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">一个节点，一个 super-step</text>
+  <rect class="dg-card dg-card-teal" x="20" y="150" width="150" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="172" text-anchor="start">节点返回</text>
+  <text class="dg-sub" x="34" y="189" text-anchor="start">value、items、</text>
+  <text class="dg-sub" x="34" y="203" text-anchor="start">total、messages</text>
+  <rect class="dg-card dg-card-brand" x="300" y="56" width="220" height="56" rx="10"/>
+  <rect class="dg-rule-brand" x="312" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="314" y="78" text-anchor="start">last_value</text>
+  <text class="dg-sub" x="314" y="95" text-anchor="start">每步一次写入，最后一次胜出</text>
+  <rect class="dg-card dg-card-brand" x="300" y="128" width="220" height="56" rx="10"/>
+  <rect class="dg-rule-brand" x="312" y="128" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="314" y="150" text-anchor="start">append</text>
+  <text class="dg-sub" x="314" y="167" text-anchor="start">拼接到列表上</text>
+  <rect class="dg-card dg-card-brand" x="300" y="200" width="220" height="56" rx="10"/>
+  <rect class="dg-rule-brand" x="312" y="200" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="314" y="222" text-anchor="start">add</text>
+  <text class="dg-sub" x="314" y="239" text-anchor="start">对数值写入求和</text>
+  <rect class="dg-card dg-card-brand" x="300" y="272" width="220" height="56" rx="10"/>
+  <rect class="dg-rule-brand" x="312" y="272" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="314" y="294" text-anchor="start">messages</text>
+  <text class="dg-sub" x="314" y="311" text-anchor="start">按 id 合并，识别删除标记</text>
+  <path class="dg-link dg-link-teal" d="M170 180 L223 180 Q235 180 235 168 L235 96 Q235 84 247 84 L300 84" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M170 190 L223 190 Q235 190 235 178 L235 168 Q235 156 247 156 L300 156" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M170 200 L223 200 Q235 200 235 212 L235 216 Q235 228 247 228 L300 228" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M170 210 L223 210 Q235 210 235 222 L235 288 Q235 300 247 300 L300 300" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-violet" x="700" y="150" width="240" height="90" rx="10"/>
+  <rect class="dg-rule-violet" x="712" y="150" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="714" y="172" text-anchor="start">合并后的状态</text>
+  <text class="dg-sub" x="714" y="189" text-anchor="start">super-step N+1 的</text>
+  <text class="dg-sub" x="714" y="203" text-anchor="start">每个任务都会读取</text>
+  <path class="dg-link dg-link-brand" d="M520 84 L598 84 Q610 84 610 96 L610 168 Q610 180 622 180 L700 180" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M520 156 L598 156 Q610 156 610 168 L610 174 Q610 186 622 186 L700 186" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M520 228 L598 228 Q610 228 610 216 L610 212 Q610 200 622 200 L700 200" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M520 300 L598 300 Q610 300 610 288 L610 226 Q610 214 622 214 L700 214" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="20" y="372" text-anchor="start">写入按通道名拆分，每个通道折叠整批写入，合并后的映射只发布一次</text>
+</svg>

@@ -14,7 +14,8 @@ Gates:
     links       python/check_docs_links.py         relative links and heading anchors
     tone        python/check_docs_tone.py          English voice
     tone-zh     python/check_docs_tone_zh.py       Chinese voice
-    diagrams    python/check_docs_diagrams.py      specs, SVG references, figures, captions
+    i18n        tools/diagrams/build_svg.py --check-i18n   every diagram string translated
+    diagrams    python/check_docs_diagrams.py      specs, SVG pairs, figures, captions
     snippets    python/check_docs_snippets.py      every Python block runs
     build       mkdocs build --strict
 """
@@ -34,6 +35,7 @@ GATES: list[tuple[str, list[str], bool]] = [
     ("links", [PY, "python/check_docs_links.py"], False),
     ("tone", [PY, "python/check_docs_tone.py"], False),
     ("tone-zh", [PY, "python/check_docs_tone_zh.py"], False),
+    ("i18n", [PY, "tools/diagrams/build_svg.py", "--check-i18n"], False),
     ("diagrams", [PY, "python/check_docs_diagrams.py"], False),
     ("snippets", [PY, "python/check_docs_snippets.py"], True),
     ("build", [PY, "-m", "mkdocs", "build", "--strict", "-q"], True),

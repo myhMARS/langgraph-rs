@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>暂停是一次检查点加一次展开的运行：第一次 invoke 返回中断载荷，带恢复值的第二次 invoke 重跑该节点。</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="36" width="920" height="120" rx="12"/>
+  <text class="dg-label" x="36" y="58">首次调用</text>
+  <rect class="dg-card dg-card-teal" x="36" y="64" width="180" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="86" text-anchor="start">draft</text>
+  <text class="dg-sub" x="50" y="103" text-anchor="start">写入草稿 v1</text>
+  <rect class="dg-card dg-card-rose" x="250" y="64" width="220" height="64" rx="10"/>
+  <rect class="dg-rule-rose" x="262" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="264" y="86" text-anchor="start">review</text>
+  <text class="dg-sub" x="264" y="103" text-anchor="start">interrupt(payload)</text>
+  <rect class="dg-card dg-card-rose dg-card-dashed" x="500" y="64" width="220" height="64" rx="10"/>
+  <rect class="dg-rule-rose" x="512" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="514" y="86" text-anchor="start">paused</text>
+  <text class="dg-sub" x="514" y="103" text-anchor="start">next 指向 review</text>
+  <rect class="dg-card dg-card-violet" x="750" y="64" width="170" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="762" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="764" y="86" text-anchor="start">线程保留</text>
+  <text class="dg-sub" x="764" y="103" text-anchor="start">检查点已写入</text>
+  <path class="dg-link dg-link-brand" d="M216 96 L250 96" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-rose" d="M470 96 L500 96" marker-end="url(#dg-head-rose-s)"/>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M720 96 L750 96" marker-end="url(#dg-head-violet-d)"/>
+  <rect class="dg-lane" x="20" y="180" width="920" height="120" rx="12"/>
+  <text class="dg-label" x="36" y="202">第二次 invoke</text>
+  <rect class="dg-card dg-card-amber" x="36" y="214" width="200" height="64" rx="10"/>
+  <rect class="dg-rule-amber" x="48" y="214" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="236" text-anchor="start">resume</text>
+  <text class="dg-sub" x="50" y="253" text-anchor="start">Command(resume=答案)</text>
+  <rect class="dg-card dg-card-rose" x="270" y="214" width="220" height="64" rx="10"/>
+  <rect class="dg-rule-rose" x="282" y="214" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="284" y="236" text-anchor="start">审阅会重跑</text>
+  <text class="dg-sub" x="284" y="253" text-anchor="start">返回答案</text>
+  <rect class="dg-card dg-card-teal" x="520" y="214" width="200" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="532" y="214" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="534" y="236" text-anchor="start">publish</text>
+  <text class="dg-sub" x="534" y="253" text-anchor="start">写入最终结果</text>
+  <rect class="dg-card dg-card-dashed" x="760" y="220" width="120" height="52" rx="10"/>
+  <text class="dg-mono" x="774" y="244" text-anchor="start">END</text>
+  <path class="dg-link dg-link-amber" d="M236 246 L270 246" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-brand" d="M490 246 L520 246" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M720 246 L760 246" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M610 128 L610 214" marker-end="url(#dg-head-violet-d)"/>
+  <text class="dg-sub" x="620" y="176" text-anchor="start">同一线程</text>
+  <text class="dg-sub" x="20" y="340" text-anchor="start">运行是回退而不是中止：已提交的写入保留，待执行的节点记录在 next 中。</text>
+</svg>

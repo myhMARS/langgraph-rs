@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>drain 与 abort 的区别在于保留什么：drain 保留刚跑完的 super-step 并报出 Error::Drained；abort 丢弃进行中的 super-step，留下上一个检查点。</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">两种停止方式</text>
+  <rect class="dg-lane" x="20" y="36" width="440" height="190" rx="12"/>
+  <text class="dg-label" x="36" y="58">request_drain(reason)</text>
+  <rect class="dg-card dg-card-teal" x="36" y="74" width="200" height="74" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="96" text-anchor="start">完成该 super-step</text>
+  <text class="dg-sub" x="50" y="113" text-anchor="start">合并并提交其写入</text>
+  <path class="dg-link" d="M236 111 L272 111" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-rose" x="272" y="74" width="172" height="74" rx="10"/>
+  <rect class="dg-rule-rose" x="284" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="286" y="96" text-anchor="start">Error::Drained 错误</text>
+  <text class="dg-sub" x="286" y="113" text-anchor="start">Python 中的 GraphDrained</text>
+  <rect class="dg-card dg-card-violet" x="36" y="160" width="408" height="52" rx="10"/>
+  <text class="dg-title" x="50" y="182" text-anchor="start">next 指向从未开始的步骤</text>
+  <text class="dg-sub" x="50" y="199" text-anchor="start">之后的运行从那里继续</text>
+  <rect class="dg-lane" x="500" y="36" width="440" height="190" rx="12"/>
+  <text class="dg-label" x="516" y="58">abort()</text>
+  <rect class="dg-card dg-card-rose" x="516" y="74" width="200" height="74" rx="10"/>
+  <rect class="dg-rule-rose" x="528" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="530" y="96" text-anchor="start">丢弃该 super-step</text>
+  <text class="dg-sub" x="530" y="113" text-anchor="start">其写入被丢弃</text>
+  <path class="dg-link" d="M716 111 L752 111" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-rose" x="752" y="74" width="172" height="74" rx="10"/>
+  <rect class="dg-rule-rose" x="764" y="74" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="766" y="96" text-anchor="start">RuntimeError</text>
+  <text class="dg-sub" x="766" y="113" text-anchor="start">运行已中止</text>
+  <rect class="dg-card dg-card-violet" x="516" y="160" width="408" height="52" rx="10"/>
+  <text class="dg-title" x="530" y="182" text-anchor="start">线程保留上一个检查点</text>
+  <text class="dg-sub" x="530" y="199" text-anchor="start">恢复会重跑被丢弃的步骤</text>
+  <rect class="dg-card dg-card-amber" x="20" y="244" width="920" height="62" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="244" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="266" text-anchor="start">两者都停在边界，从不在节点内部</text>
+  <text class="dg-sub" x="34" y="283" text-anchor="start">区别在于正在运行的步骤是否保留</text>
+</svg>

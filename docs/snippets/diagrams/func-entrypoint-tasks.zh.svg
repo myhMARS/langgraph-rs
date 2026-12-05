@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一个 entrypoint，其函数体调用三个任务：一条依赖链和一条独立链，由检查点和可选的 store 记录结果。</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">调用方</text>
+  <text class="dg-label" x="180" y="24" text-anchor="start">一个节点</text>
+  <text class="dg-label" x="396" y="24" text-anchor="start">任务</text>
+  <text class="dg-label" x="700" y="24" text-anchor="start">留存的内容</text>
+  <rect class="dg-card" x="20" y="120" width="130" height="64" rx="10"/>
+  <text class="dg-title" x="34" y="142" text-anchor="start">caller</text>
+  <text class="dg-sub" x="34" y="159" text-anchor="start">invoke(input)</text>
+  <path class="dg-link" d="M150 152 L178 152" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-brand" x="180" y="110" width="170" height="84" rx="10"/>
+  <rect class="dg-rule-brand" x="192" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="194" y="132" text-anchor="start">entrypoint</text>
+  <text class="dg-sub" x="194" y="149" text-anchor="start">函数体作为</text>
+  <text class="dg-sub" x="194" y="163" text-anchor="start">一个节点运行</text>
+  <path class="dg-link dg-link-brand" d="M350 152 L380 152" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-lane" x="382" y="50" width="298" height="200" rx="12"/>
+  <text class="dg-label" x="398" y="72">任务调用</text>
+  <rect class="dg-card dg-card-teal" x="396" y="82" width="124" height="52" rx="10"/>
+  <rect class="dg-rule-teal" x="408" y="82" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="410" y="106" text-anchor="start">prepare</text>
+  <rect class="dg-card dg-card-teal" x="548" y="82" width="116" height="52" rx="10"/>
+  <rect class="dg-rule-teal" x="560" y="82" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="562" y="106" text-anchor="start">draft</text>
+  <path class="dg-link dg-link-teal" d="M520 108 L546 108" marker-end="url(#dg-head-teal-s)"/>
+  <text class="dg-sub" x="533" y="102" text-anchor="middle">result</text>
+  <rect class="dg-card dg-card-teal" x="396" y="158" width="124" height="52" rx="10"/>
+  <rect class="dg-rule-teal" x="408" y="158" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="410" y="182" text-anchor="start">lookup</text>
+  <rect class="dg-card dg-card-teal" x="548" y="158" width="116" height="52" rx="10"/>
+  <rect class="dg-rule-teal" x="560" y="158" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="562" y="182" text-anchor="start">score</text>
+  <path class="dg-link dg-link-teal" d="M520 184 L546 184" marker-end="url(#dg-head-teal-s)"/>
+  <text class="dg-sub" x="396" y="228" text-anchor="start">两条独立链，仍然内联</text>
+  <path class="dg-link dg-link-violet" d="M680 152 L698 152" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-violet" x="700" y="60" width="240" height="110" rx="10"/>
+  <rect class="dg-rule-violet" x="712" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="714" y="82" text-anchor="start">checkpoint</text>
+  <text class="dg-sub" x="714" y="99" text-anchor="start">返回值就是状态；</text>
+  <text class="dg-sub" x="714" y="113" text-anchor="start">已完成的结果一并返回</text>
+  <path class="dg-link dg-link-violet dg-link-dashed" d="M820 170 L820 194" marker-end="url(#dg-head-violet-d)"/>
+  <rect class="dg-card dg-card-violet dg-card-dashed" x="700" y="196" width="240" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="712" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="714" y="218" text-anchor="start">store</text>
+  <text class="dg-sub" x="714" y="235" text-anchor="start">可选：跨运行保留的</text>
+  <text class="dg-sub" x="714" y="249" text-anchor="start">任务备忘</text>
+</svg>

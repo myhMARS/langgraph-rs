@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 254" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一项改动要先过格式化与 lint、Rust 测试、Python 测试、类型检查与文档门禁才能合并；哪道门禁失败，就退回修改。</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">每个门禁都在本地与 CI 中运行</text>
+  <rect class="dg-card" x="20" y="46" width="132" height="68" rx="10"/>
+  <text class="dg-title" x="34" y="68" text-anchor="start">一次改动</text>
+  <text class="dg-sub" x="34" y="85" text-anchor="start">一个聚焦的 pull</text>
+  <text class="dg-sub" x="34" y="99" text-anchor="start">request</text>
+  <path class="dg-link" d="M152 80 L178 80" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-brand" x="180" y="46" width="140" height="68" rx="10"/>
+  <rect class="dg-rule-brand" x="192" y="46" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="194" y="68" text-anchor="start">格式化 + lint</text>
+  <text class="dg-sub" x="194" y="85" text-anchor="start">cargo fmt 与 clippy</text>
+  <path class="dg-link dg-link-brand" d="M320 80 L346 80" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-teal" x="348" y="46" width="132" height="68" rx="10"/>
+  <rect class="dg-rule-teal" x="360" y="46" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="362" y="68" text-anchor="start">Rust 测试</text>
+  <text class="dg-sub" x="362" y="85" text-anchor="start">运行 cargo test</text>
+  <path class="dg-link dg-link-teal" d="M480 80 L506 80" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-violet" x="508" y="46" width="136" height="68" rx="10"/>
+  <rect class="dg-rule-violet" x="520" y="46" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="522" y="68" text-anchor="start">Python 测试</text>
+  <text class="dg-sub" x="522" y="85" text-anchor="start">unittest</text>
+  <path class="dg-link dg-link-violet" d="M644 80 L670 80" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-amber" x="672" y="46" width="132" height="68" rx="10"/>
+  <rect class="dg-rule-amber" x="684" y="46" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="686" y="68" text-anchor="start">类型检查</text>
+  <text class="dg-sub" x="686" y="85" text-anchor="start">mypy、gen_stub</text>
+  <path class="dg-link dg-link-amber" d="M804 80 L826 80" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-brand" x="828" y="46" width="112" height="68" rx="10"/>
+  <rect class="dg-rule-brand" x="840" y="46" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="842" y="68" text-anchor="start">文档门禁</text>
+  <text class="dg-sub" x="842" y="85" text-anchor="start">mkdocs、语气</text>
+  <rect class="dg-card dg-card-teal" x="828" y="160" width="112" height="54" rx="10"/>
+  <text class="dg-title" x="842" y="184" text-anchor="start">准备合并</text>
+  <path class="dg-link dg-link-teal" d="M884 114 L884 160" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-lane" x="20" y="146" width="760" height="82" rx="12"/>
+  <text class="dg-label" x="36" y="168">任何失败</text>
+  <rect class="dg-card dg-card-rose" x="38" y="168" width="132" height="44" rx="10"/>
+  <text class="dg-title" x="52" y="192" text-anchor="start">修复后重跑</text>
+  <path class="dg-link dg-link-rose dg-link-dashed" d="M96 114 L96 168" marker-end="url(#dg-head-rose-d)"/>
+  <path class="dg-link dg-link-rose dg-link-dashed" d="M252 114 L252 168" marker-end="url(#dg-head-rose-d)"/>
+  <path class="dg-link dg-link-rose dg-link-dashed" d="M576 114 L576 168" marker-end="url(#dg-head-rose-d)"/>
+  <path class="dg-link dg-link-rose dg-link-dashed" d="M738 114 L738 168" marker-end="url(#dg-head-rose-d)"/>
+  <text class="dg-sub" x="180" y="196" text-anchor="start">闸门失败会阻止合并：修好原因，绝不跳过闸门</text>
+</svg>

@@ -13,7 +13,7 @@ Pregel 的 super-step 是并发的单位。在一步开始时已就绪的任务�
 一步开始时已就绪的节点都在这一步里执行，它们全部结束之前不会有任何合并。
 
 <figure class="dg">
---8<-- "snippets/diagrams/parallel-superstep.svg"
+--8<-- "snippets/diagrams/parallel-superstep.zh.svg"
 <figcaption><strong>图 1。</strong>三个任务被调度进同一个 super-step 并发执行，它们的写入按任务顺序合并一次。</figcaption>
 </figure>
 
@@ -100,7 +100,7 @@ print(graph.compile().invoke({"items": []}))   # {'items': [0, 1, 2]}
 任何路由发生之前，结果按任务顺序折叠。通道决定多次写入的含义，这个决定就是"汇合"与"失败"之间的区别。
 
 <figure class="dg">
---8<-- "snippets/diagrams/parallel-conflict.svg"
+--8<-- "snippets/diagrams/parallel-conflict.zh.svg"
 <figcaption><strong>图 2。</strong>同一个 <code>last_value</code> 通道在一步内被写两次是引擎会报告的歧义；reducer 把同样的写入变成一次折叠。</figcaption>
 </figure>
 

@@ -13,7 +13,7 @@
 节点里读取合并结果。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-reducer-merge.svg"
+--8<-- "snippets/diagrams/ex-reducer-merge.zh.svg"
 <figcaption><strong>图 1。</strong><code>left</code> 与 <code>right</code> 在同一个 super-step
 运行；<code>items</code> 以拼接合并，<code>total</code> 取较大值，<code>note</code> 只有一个写入者，
 默认的最新值规则就够了。</figcaption>

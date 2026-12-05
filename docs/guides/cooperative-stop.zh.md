@@ -10,7 +10,7 @@
 控制句柄在每个 super-step 只被读取一次，就在引擎准备调度下一步的时刻。这一次检查就是全部机制。
 
 <figure class="dg">
---8<-- "snippets/diagrams/stop-boundary.svg"
+--8<-- "snippets/diagrams/stop-boundary.zh.svg"
 <figcaption><strong>图 1。</strong>停手请求在 super-step 之间被看到：正在执行的那一步跑完、写入合并、检查点写入磁盘，运行带着指向未开始工作的 <code>next</code> 返回。</figcaption>
 </figure>
 
@@ -23,7 +23,7 @@
 两种请求共享同一个边界检查。**drain** 保留已经跑完的那个 super-step；**abort** 丢弃进行中的 super-step。
 
 <figure class="dg">
---8<-- "snippets/diagrams/stop-drain-vs-abort.svg"
+--8<-- "snippets/diagrams/stop-drain-vs-abort.zh.svg"
 <figcaption><strong>图 2。</strong>两种停手方式及其留下的结果：drain 提交已完成的那一步并报出 <code>Error::Drained</code>，abort 丢弃正在执行的那一步。</figcaption>
 </figure>
 

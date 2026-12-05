@@ -11,7 +11,7 @@
 一次节点尝试要么返回写入，要么返回错误。错误之后有三个出口：重试、节点的处理节点，或者运行中止。
 
 <figure class="dg">
---8<-- "snippets/diagrams/fault-failure-path.svg"
+--8<-- "snippets/diagrams/fault-failure-path.zh.svg"
 <figcaption><strong>图 1。</strong>一次节点尝试，以及失败之后的三个出口：策略允许时重试、交给节点的错误处理，或者中止运行；中断不走这条路径。</figcaption>
 </figure>
 
@@ -161,7 +161,7 @@ except RuntimeError:
 的时间。
 
 <figure class="dg">
---8<-- "snippets/diagrams/fault-timeout-paths.svg"
+--8<-- "snippets/diagrams/fault-timeout-paths.zh.svg"
 <figcaption><strong>图 2。</strong>哪个引擎执行哪个时钟：阻塞式 Rust 引擎只执行 <code>run_timeout</code>，异步引擎两个都执行，而 Python 绑定会拒绝同步节点上的超时。</figcaption>
 </figure>
 

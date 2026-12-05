@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>六种编排形状并排：链、分支、扇出与汇合、运行时扇出，以及两种出口不同的循环</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-lane" x="20" y="20" width="300" height="155" rx="12"/>
+  <text class="dg-label" x="36" y="42">1 提示词链</text>
+  <rect class="dg-card dg-card-teal" x="36" y="80" width="70" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="50" y="104" text-anchor="start">draft</text>
+  <path class="dg-link" d="M106 100 L128 100" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="130" y="80" width="70" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="142" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="144" y="104" text-anchor="start">refine</text>
+  <path class="dg-link" d="M200 100 L222 100" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="224" y="80" width="70" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="236" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="238" y="104" text-anchor="start">finish</text>
+  <rect class="dg-lane" x="340" y="20" width="300" height="155" rx="12"/>
+  <text class="dg-label" x="356" y="42">2 路由</text>
+  <rect class="dg-card dg-card-amber" x="356" y="80" width="84" height="40" rx="10"/>
+  <rect class="dg-rule-amber" x="368" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="370" y="104" text-anchor="start">classify</text>
+  <rect class="dg-card dg-card-teal" x="470" y="58" width="72" height="38" rx="10"/>
+  <rect class="dg-rule-teal" x="482" y="58" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="484" y="82" text-anchor="start">billin</text>
+  <text class="dg-mono" x="484" y="97" text-anchor="start">g</text>
+  <rect class="dg-card dg-card-teal" x="470" y="110" width="72" height="38" rx="10"/>
+  <rect class="dg-rule-teal" x="482" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="484" y="134" text-anchor="start">tech</text>
+  <path class="dg-link dg-link-amber" d="M440 100 L446 100 Q452 100 452 94 L452 85 Q452 77 460 77 L468 77" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-amber" d="M440 100 L446 100 Q452 100 452 106 L452 121 Q452 129 460 129 L468 129" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-lane" x="660" y="20" width="300" height="155" rx="12"/>
+  <text class="dg-label" x="676" y="42">3 并行化</text>
+  <rect class="dg-card dg-card-teal" x="676" y="80" width="66" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="688" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="690" y="104" text-anchor="start">split</text>
+  <rect class="dg-card dg-card-teal" x="760" y="58" width="68" height="38" rx="10"/>
+  <rect class="dg-rule-teal" x="772" y="58" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="774" y="82" text-anchor="start">a</text>
+  <rect class="dg-card dg-card-teal" x="760" y="110" width="68" height="38" rx="10"/>
+  <rect class="dg-rule-teal" x="772" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="774" y="134" text-anchor="start">b</text>
+  <rect class="dg-card dg-card-teal" x="850" y="80" width="66" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="862" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="864" y="104" text-anchor="start">merge</text>
+  <path class="dg-link" d="M742 100 L745 100 Q748 100 748 97 L748 82 Q748 77 753 77 L758 77" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M742 100 L745 100 Q748 100 748 103 L748 124 Q748 129 753 129 L758 129" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M828 77 L833 77 Q838 77 838 82 L838 95 Q838 100 843 100 L848 100" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M828 129 L833 129 Q838 129 838 124 L838 105 Q838 100 843 100 L848 100" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-lane" x="20" y="190" width="300" height="155" rx="12"/>
+  <text class="dg-label" x="36" y="212">4 编排器-工作单元</text>
+  <rect class="dg-card dg-card-teal" x="36" y="248" width="80" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="248" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="50" y="272" text-anchor="start">dispatch</text>
+  <rect class="dg-card dg-card-teal" x="126" y="234" width="96" height="68" rx="10"/>
+  <rect class="dg-rule-teal" x="138" y="234" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="140" y="256" text-anchor="start">workers</text>
+  <text class="dg-sub" x="140" y="273" text-anchor="start">每个 Send</text>
+  <text class="dg-sub" x="140" y="287" text-anchor="start">一个</text>
+  <rect class="dg-card dg-card-teal" x="232" y="248" width="66" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="244" y="248" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="246" y="272" text-anchor="start">reduc</text>
+  <text class="dg-mono" x="246" y="287" text-anchor="start">e</text>
+  <path class="dg-link dg-link-amber" d="M116 268 L124 268" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-teal" d="M222 268 L230 268" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-lane" x="340" y="190" width="300" height="155" rx="12"/>
+  <text class="dg-label" x="356" y="212">5 评估器-优化器</text>
+  <rect class="dg-card dg-card-teal" x="356" y="248" width="84" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="368" y="248" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="370" y="272" text-anchor="start">generate</text>
+  <rect class="dg-card dg-card-amber" x="470" y="248" width="80" height="40" rx="10"/>
+  <rect class="dg-rule-amber" x="482" y="248" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="484" y="272" text-anchor="start">judge</text>
+  <rect class="dg-card dg-card-dashed" x="586" y="248" width="64" height="40" rx="10"/>
+  <text class="dg-mono" x="600" y="272" text-anchor="start">END</text>
+  <path class="dg-link dg-link-teal" d="M440 268 L468 268" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-amber" d="M550 268 L584 268" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="567" y="262" text-anchor="middle">pass</text>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M510 288 C510 318 398 318 398 288" marker-end="url(#dg-head-amber-d)"/>
+  <text class="dg-sub" x="454" y="326" text-anchor="middle">低于标准线</text>
+  <rect class="dg-lane" x="660" y="190" width="300" height="155" rx="12"/>
+  <text class="dg-label" x="676" y="212">6 agent</text>
+  <rect class="dg-card dg-card-teal" x="676" y="248" width="80" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="688" y="248" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="690" y="272" text-anchor="start">model</text>
+  <rect class="dg-card dg-card-teal" x="790" y="248" width="80" height="40" rx="10"/>
+  <rect class="dg-rule-teal" x="802" y="248" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="804" y="272" text-anchor="start">tools</text>
+  <rect class="dg-card dg-card-dashed" x="886" y="248" width="54" height="40" rx="10"/>
+  <text class="dg-mono" x="900" y="272" text-anchor="start">END</text>
+  <path class="dg-link dg-link-amber" d="M756 268 L788 268" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-teal dg-link-dashed" d="M830 288 L830 299 Q830 310 819 310 L726 310 Q716 310 716 300 L716 290" marker-end="url(#dg-head-teal-d)"/>
+  <path class="dg-link dg-link-amber" d="M716 248 L716 240 Q716 232 724 232 L906 232 Q913 232 913 239 L913 246" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="813" y="226" text-anchor="middle">done</text>
+</svg>

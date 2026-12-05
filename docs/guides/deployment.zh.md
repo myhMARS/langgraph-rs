@@ -10,7 +10,7 @@
 每个特性组合一次 Cargo 调用，本地使用再加一次组装步骤，wheel 则由 maturin 产出。同一份源码同时得到两者。
 
 <figure class="dg">
---8<-- "snippets/diagrams/deploy-build-matrix.svg"
+--8<-- "snippets/diagrams/deploy-build-matrix.zh.svg"
 <figcaption><strong>图 1。</strong>一套 Cargo 特性输入 maturin，产出每个平台一个稳定 ABI 的 wheel 以及源码分发包；打标签之后，测试通过才会发布两者。</figcaption>
 </figure>
 

@@ -14,7 +14,7 @@
 `interrupt()` 在节点内抛起；引擎写下检查点、把载荷交回调用方，同一线程上的下一次调用带着答案重跑该节点。
 
 <figure class="dg">
---8<-- "snippets/diagrams/interrupt-roundtrip.svg"
+--8<-- "snippets/diagrams/interrupt-roundtrip.zh.svg"
 <figcaption><strong>图 1。</strong>第一次调用停在 super-step 边界，留下暂停的检查点；恢复时重跑被中断的节点，并带着答案继续。</figcaption>
 </figure>
 

@@ -12,7 +12,7 @@
 放大。扇出的宽度来自数据，而不是图的形状。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-send-fanout.svg"
+--8<-- "snippets/diagrams/ex-send-fanout.zh.svg"
 <figcaption><strong>图 1。</strong><code>dispatch</code> 为每个数字发一个 <code>Send</code>，
 四个 worker 任务在同一个 super-step 运行，<code>append</code> 合并它们的写入，<code>reduce</code>
 汇总列表，子图再把总和放大。</figcaption>

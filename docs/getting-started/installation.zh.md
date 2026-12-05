@@ -12,7 +12,7 @@
 包在外面。
 
 <figure class="dg">
---8<-- "snippets/diagrams/install-build-pipeline.svg"
+--8<-- "snippets/diagrams/install-build-pipeline.zh.svg"
 <figcaption><strong>图 1。</strong><code>cargo build</code> 把 <code>src/</code> 编译成动态库，<code>build_package.py</code> 再把 shim 复制到该库周围，最后这个目录就是 <code>PYTHONPATH</code> 指向的位置。</figcaption>
 </figure>
 
@@ -46,7 +46,7 @@ feature**，因此一个普通依赖就包含整套同步引擎 —— `StateGra
 中断、流式输出、重试、store 与节点缓存 —— 既不链接 Tokio，也不引入数据库客户端。
 
 <figure class="dg">
---8<-- "snippets/diagrams/install-feature-gates.svg"
+--8<-- "snippets/diagrams/install-feature-gates.zh.svg"
 <figcaption><strong>图 2。</strong>三个 Python feature 构成一条链 —— <code>python-async</code> 需要 <code>python</code>，而 <code>python</code> 需要 <code>async</code> —— 每个后端 feature 则各自独立。</figcaption>
 </figure>
 
@@ -163,7 +163,7 @@ release，包括为片段检查器生成 `target/python` 的那一条。
 导入 shim，却找不到它旁边的扩展。
 
 <figure class="dg">
---8<-- "snippets/diagrams/install-package-layout.svg"
+--8<-- "snippets/diagrams/install-package-layout.zh.svg"
 <figcaption><strong>图 3。</strong>组装好的包里 shim 与编译模块并列存在；裸源码树里只有 shim —— 这正是导入成功与 <code>ImportError</code> 的差别。</figcaption>
 </figure>
 

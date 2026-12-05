@@ -14,7 +14,7 @@
 一次调用先用输入给通道播种，然后反复执行 super-step，直到没有待执行任务。
 
 <figure class="dg">
---8<-- "snippets/diagrams/run-loop.svg"
+--8<-- "snippets/diagrams/run-loop.zh.svg"
 <figcaption><strong>图 1。</strong>一次调用先播种通道，然后重复「执行 → 合并 → 路由」这一循环，直到没有任务被调度。</figcaption>
 </figure>
 

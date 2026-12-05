@@ -11,7 +11,7 @@
 `Command` 是一种返回值，同时携带路由与更新；`Send` 是一种任务描述，携带某个节点的一份输入。
 
 <figure class="dg">
---8<-- "snippets/diagrams/send-fanout-join.svg"
+--8<-- "snippets/diagrams/send-fanout-join.zh.svg"
 <figcaption><strong>图 1。</strong>分发节点为每个元素发出一个 <code>Send</code>，每个 worker 任务只收到自己那份输入，reducer 通道把它们的写入汇合回共享状态。</figcaption>
 </figure>
 

@@ -21,7 +21,7 @@ $env:PYTHONPATH = "$PWD\target\python"
 每道闸门本地与 CI 都会跑；全部通过才算一次改动完成。
 
 <figure class="dg">
---8<-- "snippets/diagrams/contrib-gates.svg"
+--8<-- "snippets/diagrams/contrib-gates.zh.svg"
 <figcaption><strong>图 1。</strong>一次改动按这个顺序穿过各道闸门；任何一道失败都会阻止合并，改动回到修复。</figcaption>
 </figure>
 
@@ -134,22 +134,25 @@ PyPI 不接受同一版本的第二次上传，因此按失败发生的位置处
 [`tools/diagrams/README.md`](https://github.com/myhMARS/langgraph-rs/blob/master/tools/diagrams/README.md)。
 
 ```powershell
-python tools/diagrams/build_svg.py          # 规格 -> docs/snippets/diagrams/*.svg
-python tools/diagrams/build_svg.py --check  # SVG 过期则失败
-python python/check_docs_diagrams.py        # 规格、引用、figure 与图注
+python tools/diagrams/build_svg.py                # 规格 -> *.svg 与 *.zh.svg
+python tools/diagrams/build_svg.py --check        # SVG 过期则失败
+python tools/diagrams/build_svg.py --check-i18n   # 有标签缺中文翻译则失败
+python python/check_docs_diagrams.py              # 规格、语言配对、figure 与图注
 ```
 
-页面用 snippets 扩展引入一张图，图注是普通正文，因此会随页面一起翻译：
+同一份规格生成两张图：英文页引入 `<name>.svg`，中文页引入 `<name>.zh.svg`，每个标签都到
+`tools/diagrams/i18n/zh.json` 里查。几何只写一次，因此一次布局改动能同时落到两种语言。
 
 ```markdown
 <figure class="dg">
---8<-- "snippets/diagrams/super-step-runtime.svg"
+--8<-- "snippets/diagrams/super-step-runtime.zh.svg"
 <figcaption><strong>图 2。</strong>用一句话说明这张图画了什么。</figcaption>
 </figure>
 ```
 
-检查脚本强制以下几件事：每个规格都能生成最新的 SVG、每个被引用的 SVG 都真实存在、每张图都在
-`<figure class="dg">` 里并有 `<figcaption>`、没有生成但没人引用的 SVG、也没有页面保留 Mermaid 代码块。
+检查脚本强制以下几件事：每个规格都能生成两种语言的最新 SVG、每个被引用的 SVG 都真实存在、中文页指向
+中文变体、每张英文图都有真正含中文的孪生文件、每张图都在 `<figure class="dg">` 里并有 `<figcaption>`、
+没有生成但没人引用的 SVG、图形不越出画布、也没有页面保留 Mermaid 代码块。
 视觉语言 —— 卡片、五种强调色、连线与字号 —— 都放在 `docs/stylesheets/extra.css` 的 `--dg-*` 自定义属性里，
 因此一份资源同时服务明暗两种模式。
 

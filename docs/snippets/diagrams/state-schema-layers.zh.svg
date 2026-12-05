@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>输入层过滤调用方可提交的内容，内部状态保留全部已声明通道与私有通道，输出层决定运行返回什么</title>
+  <defs>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">同一批通道的三种视图</text>
+  <rect class="dg-card dg-card-amber" x="20" y="76" width="200" height="84" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="98" text-anchor="start">调用方提交</text>
+  <text class="dg-sub" x="34" y="115" text-anchor="start">{a: 1, c: 9}</text>
+  <text class="dg-sub" x="34" y="129" text-anchor="start">（TypedDict 或映射）</text>
+  <path class="dg-link dg-link-amber" d="M220 118 L252 118" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-brand" x="252" y="76" width="200" height="84" rx="10"/>
+  <rect class="dg-rule-brand" x="264" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="266" y="98" text-anchor="start">输入层</text>
+  <text class="dg-sub" x="266" y="115" text-anchor="start">input_schema = [a]</text>
+  <text class="dg-sub" x="266" y="129" text-anchor="start">c 在入口处被丢弃</text>
+  <path class="dg-link dg-link-brand" d="M452 118 L484 118" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="484" y="60" width="200" height="116" rx="10"/>
+  <rect class="dg-rule-brand" x="496" y="60" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="498" y="82" text-anchor="start">内部状态</text>
+  <text class="dg-sub" x="498" y="99" text-anchor="start">声明：a、b</text>
+  <text class="dg-sub" x="498" y="113" text-anchor="start">私有：plan</text>
+  <path class="dg-link dg-link-brand" d="M684 118 L716 118" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="716" y="76" width="200" height="84" rx="10"/>
+  <rect class="dg-rule-brand" x="728" y="76" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="730" y="98" text-anchor="start">输出层</text>
+  <text class="dg-sub" x="730" y="115" text-anchor="start">output_schema = [b]</text>
+  <text class="dg-sub" x="730" y="129" text-anchor="start">只返回 b</text>
+  <path class="dg-link dg-link-brand dg-link-dashed" d="M584 176 L584 216" marker-end="url(#dg-head-brand-d)"/>
+  <rect class="dg-card dg-card-rose dg-card-dashed" x="484" y="216" width="200" height="64" rx="10"/>
+  <rect class="dg-rule-rose" x="496" y="216" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="498" y="238" text-anchor="start">私有通道</text>
+  <text class="dg-sub" x="498" y="255" text-anchor="start">从不返回，从不持久化</text>
+  <rect class="dg-card dg-card-teal" x="716" y="216" width="200" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="728" y="216" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="730" y="238" text-anchor="start">调用方接收</text>
+  <text class="dg-sub" x="730" y="255" text-anchor="start">{b: 2}</text>
+  <text class="dg-sub" x="20" y="306" text-anchor="start">输入过滤在第一个 super-step 前运行一次，输出过滤在最后一个之后运行一次</text>
+</svg>

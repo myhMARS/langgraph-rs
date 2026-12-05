@@ -12,7 +12,7 @@
 `update_state`、`get_state_history` 以及异步 API 都保留原来的名字与形状。
 
 <figure class="dg">
---8<-- "snippets/diagrams/compat-migration-path.svg"
+--8<-- "snippets/diagrams/compat-migration-path.zh.svg"
 <figcaption><strong>图 1。</strong>只有 import 行会变：图 API、编译、调用、流式与状态读取都保留原名，
 另有两点行为需要在首次运行之后复查。</figcaption>
 </figure>
@@ -46,7 +46,7 @@
 这些是 LangGraph 程序能观察到的「功能尚未完全实现」之处。多数是优雅降级，而不是崩溃。
 
 <figure class="dg">
---8<-- "snippets/diagrams/compat-differences.svg"
+--8<-- "snippets/diagrams/compat-differences.zh.svg"
 <figcaption><strong>图 2。</strong>差异有两个方向：从 LangGraph 迁移过来时会延迟或缺失的行为，以及
 只在这里存在、反向移植时必须去掉的行为。</figcaption>
 </figure>

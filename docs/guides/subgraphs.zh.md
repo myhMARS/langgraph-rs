@@ -13,7 +13,7 @@
 子图是一个"函数体是另一张图"的节点。它在自己的命名空间里运行，因此它的检查点与流出的数据块都能与父图区分。
 
 <figure class="dg">
---8<-- "snippets/diagrams/subgraph-boundary.svg"
+--8<-- "snippets/diagrams/subgraph-boundary.zh.svg"
 <figcaption><strong>图 1。</strong>父图把子图当作一个节点调度；子图在自己的命名空间下运行自己的节点，只有它改动过的通道穿过边界。</figcaption>
 </figure>
 

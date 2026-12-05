@@ -67,7 +67,11 @@ def measure(text: str, size: float, weight: str = "regular") -> float:
 
 
 def wrap(text: str, size: float, width: float, weight: str = "regular") -> list[str]:
-    """Greedy word wrap that respects explicit `\\n` breaks."""
+    """Greedy word wrap that respects explicit `\\n` breaks.
+
+    Chinese has no spaces between words, so a "word" there is the whole paragraph. When a single
+    token is wider than the line, it is split between characters rather than let it overflow.
+    """
     lines: list[str] = []
     for paragraph in str(text).split("\n"):
         words = paragraph.split(" ")
@@ -79,8 +83,15 @@ def wrap(text: str, size: float, width: float, weight: str = "regular") -> list[
                 current = word
             else:
                 current = candidate
+            while measure(current, size, weight) > width:
+                # Break the over-wide token at the last character that still fits.
+                cut = len(current)
+                while cut > 1 and measure(current[:cut], size, weight) > width:
+                    cut -= 1
+                lines.append(current[:cut])
+                current = current[cut:]
         lines.append(current)
-    return lines
+    return [line for line in lines if line != ""] or [""]
 
 
 def esc(text: Any) -> str:
@@ -521,32 +532,84 @@ class Curve:
 # Element order inside `elements` is the paint order.
 
 
-def build(spec: dict[str, Any]) -> Diagram:
+# --- translation ------------------------------------------------------------
+# A diagram is drawn once per language. Every text string in a spec is looked up in the
+# locale dictionary (`i18n/<locale>.json`); a string that is missing there is a coverage
+# error rather than a silent English fallback, except for the identifiers the dictionary
+# maps to themselves (`StateGraph`, `compile()`, `START`, …).
+#
+# A spec may also carry a `"zh": {...}` block to override a shared translation where the
+# meaning differs in context.
+
+I18N = pathlib.Path(__file__).resolve().parent / "i18n"
+LOCALES = ("zh",)
+
+
+def _identity(text: str) -> str:
+    return text
+
+
+def load_dictionary(locale: str) -> dict[str, str]:
+    path = I18N / f"{locale}.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def translator(locale: str, overrides: dict[str, str] | None = None):
+    """A lookup that prefers the spec's own override, then the shared dictionary."""
+    dictionary = load_dictionary(locale)
+
+    def tr(text: str) -> str:
+        if not text:
+            return text
+        if overrides and text in overrides:
+            return overrides[text]
+        return dictionary.get(text, text)
+
+    return tr
+
+
+def translatable_strings(spec: dict[str, Any]) -> list[str]:
+    """Every user-visible string in a spec, in document order."""
+    found: list[str] = []
+    if spec.get("title"):
+        found.append(spec["title"])
+    for el in spec.get("elements", []):
+        for key in ("title", "sub", "text", "label"):
+            if el.get(key):
+                found.append(str(el[key]))
+        for name, value in el.get("lines", []) or []:
+            found.extend([str(name), str(value)])
+    return found
+
+
+def build(spec: dict[str, Any], tr=_identity) -> Diagram:
     diagram = Diagram(
         width=int(spec.get("width", 960)),
         height=int(spec.get("height", 420)),
-        title=spec.get("title", ""),
+        title=tr(spec.get("title", "")),
     )
     for el in spec.get("elements", []):
         kind = el["type"]
         if kind == "card":
             diagram.card(
                 el["x"], el["y"], el["w"], el["h"],
-                title=el.get("title", ""),
-                sub=el.get("sub", ""),
+                title=tr(el.get("title", "")),
+                sub=tr(el.get("sub", "")),
                 tone=el.get("tone", "neutral"),
                 mono=el.get("mono", False),
                 dashed=el.get("dashed", False),
                 accent=el.get("accent", True),
                 align=el.get("align", "left"),
-                lines=el.get("lines"),
+                lines=[(tr(name), tr(value)) for name, value in (el.get("lines") or [])] or None,
             )
         elif kind == "lane":
-            diagram.lane(el["x"], el["y"], el["w"], el["h"], el.get("label", ""))
+            diagram.lane(el["x"], el["y"], el["w"], el["h"], tr(el.get("label", "")))
         elif kind == "label":
-            diagram.label(el["x"], el["y"], el["text"], el.get("anchor", "start"), el.get("kind", "label"))
+            diagram.label(el["x"], el["y"], tr(el["text"]), el.get("anchor", "start"), el.get("kind", "label"))
         elif kind == "pill":
-            diagram.pill(el["x"], el["y"], el["text"], el.get("tone", "neutral"))
+            diagram.pill(el["x"], el["y"], tr(el["text"]), el.get("tone", "neutral"))
         elif kind == "badge":
             diagram.badge(el["x"], el["y"], str(el["text"]))
         elif kind == "arrow":
@@ -554,7 +617,7 @@ def build(spec: dict[str, Any]) -> Diagram:
                 [tuple(point) for point in el["points"]],
                 tone=el.get("tone", "neutral"),
                 dashed=el.get("dashed", False),
-                label=el.get("label", ""),
+                label=tr(el.get("label", "")),
                 label_at=el.get("label_at", 0.5),
                 radius=el.get("radius", 12),
             )
@@ -563,16 +626,49 @@ def build(spec: dict[str, Any]) -> Diagram:
                 tuple(el["start"]), tuple(el["c1"]), tuple(el["c2"]), tuple(el["end"]),
                 tone=el.get("tone", "neutral"),
                 dashed=el.get("dashed", False),
-                label=el.get("label", ""),
+                label=tr(el.get("label", "")),
             )
         else:
             raise ValueError(f"unknown element type {kind!r}")
     return diagram
 
 
+def render_pair(spec: dict[str, Any]) -> dict[str, str]:
+    """`{filename: svg}` for the default locale plus one file per translated locale."""
+    files = {"default": build(spec).render()}
+    for locale in LOCALES:
+        overrides = spec.get(locale) or {}
+        if not (I18N / f"{locale}.json").exists() and not overrides:
+            continue
+        files[locale] = build(spec, translator(locale, overrides)).render()
+    return files
+
+
+def check_coverage(specs: list[pathlib.Path]) -> list[str]:
+    """Report spec strings that have no entry in a locale dictionary."""
+    problems: list[str] = []
+    for locale in LOCALES:
+        dictionary = load_dictionary(locale)
+        if not dictionary:
+            problems.append(f"i18n/{locale}.json is missing")
+            continue
+        missing: set[str] = set()
+        for path in specs:
+            spec = json.loads(path.read_text(encoding="utf-8"))
+            overrides = spec.get(locale) or {}
+            for text in translatable_strings(spec):
+                if text not in dictionary and text not in overrides:
+                    missing.add(text)
+        for text in sorted(missing):
+            problems.append(f"no {locale} translation for {text!r}")
+    return problems
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify the outputs are current")
+    parser.add_argument("--check-i18n", action="store_true",
+                        help="verify every diagram string has a translation")
     parser.add_argument("--no-prune", action="store_true",
                         help="leave SVGs whose spec has not been written yet (parallel authors)")
     parser.add_argument("--view", type=pathlib.Path, help="print the SVG for one spec")
@@ -582,22 +678,36 @@ def main(argv: list[str]) -> int:
         sys.stdout.write(build(json.loads(args.view.read_text(encoding="utf-8"))).render())
         return 0
 
+    specs = sorted(SPECS.glob("*.json"))
+    if args.check_i18n:
+        problems = check_coverage(specs)
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        if problems:
+            print(f"{len(problems)} untranslated diagram strings", file=sys.stderr)
+            return 1
+        print(f"diagram text: {len(specs)} specs fully translated")
+        return 0
+
     OUT.mkdir(parents=True, exist_ok=True)
     known = {f"{path.stem}.svg" for path in SPECS.glob("*.json")}
+    for locale in LOCALES:
+        known |= {f"{path.stem}.{locale}.svg" for path in SPECS.glob("*.json")}
     stale: list[str] = []
     written = 0
-    for spec_path in sorted(SPECS.glob("*.json")):
+    for spec_path in specs:
         spec = json.loads(spec_path.read_text(encoding="utf-8"))
-        target = OUT / f"{spec_path.stem}.svg"
-        rendered = build(spec).render()
-        if target.exists() and target.read_text(encoding="utf-8") == rendered:
-            continue
-        if args.check:
-            stale.append(f"{spec_path.name} is stale ({target.name})")
-            continue
-        target.write_text(rendered, encoding="utf-8", newline="\n")
-        written += 1
-        print(f"wrote {target.relative_to(ROOT)}")
+        for suffix, rendered in render_pair(spec).items():
+            name = f"{spec_path.stem}.svg" if suffix == "default" else f"{spec_path.stem}.{suffix}.svg"
+            target = OUT / name
+            if target.exists() and target.read_text(encoding="utf-8") == rendered:
+                continue
+            if args.check:
+                stale.append(f"{spec_path.name} is stale ({target.name})")
+                continue
+            target.write_text(rendered, encoding="utf-8", newline="\n")
+            written += 1
+            print(f"wrote {target.relative_to(ROOT)}")
 
     # A removed spec should not leave an orphan SVG behind. Parallel authors can turn this
     # off while a page references an SVG whose spec has not been written yet.
@@ -615,9 +725,9 @@ def main(argv: list[str]) -> int:
     for warning in WARNINGS:
         print(f"warning: {warning}", file=sys.stderr)
     if args.check:
-        print(f"diagrams: {len(known)} specs, all current")
+        print(f"diagrams: {len(specs)} specs, {len(known)} assets, all current")
     else:
-        print(f"diagrams: {len(known)} specs, {written} written")
+        print(f"diagrams: {len(specs)} specs, {len(known)} assets, {written} written")
     return 0
 
 

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>示例目录按讲解它们的指南分组</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="26" text-anchor="start">examples/  （每个三种实现）</text>
+  <text class="dg-label" x="520" y="26" text-anchor="start">背后的指南</text>
+  <rect class="dg-card dg-card-teal" x="20" y="44" width="380" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="66" text-anchor="start">quickstart、state_reducers、routing</text>
+  <text class="dg-sub" x="34" y="83" text-anchor="start">一张图、它的通道与分支</text>
+  <path class="dg-link dg-link-brand" d="M400 88 L518 88" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="520" y="44" width="420" height="88" rx="10"/>
+  <rect class="dg-rule-brand" x="532" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="534" y="66" text-anchor="start">guides/graph-api</text>
+  <text class="dg-sub" x="534" y="83" text-anchor="start">索引、状态、控制流、节点、send-command</text>
+  <rect class="dg-card dg-card-teal" x="20" y="164" width="380" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="164" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="186" text-anchor="start">中断 · 检查点 · store</text>
+  <text class="dg-sub" x="34" y="203" text-anchor="start">暂停一次运行，并保留已知状态</text>
+  <path class="dg-link dg-link-brand" d="M400 208 L518 208" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="520" y="164" width="420" height="88" rx="10"/>
+  <rect class="dg-rule-brand" x="532" y="164" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="534" y="186" text-anchor="start">guides/persistence 与 interrupts</text>
+  <text class="dg-sub" x="534" y="203" text-anchor="start">checkpointer、store 与时间旅行 API</text>
+  <rect class="dg-card dg-card-teal" x="20" y="284" width="380" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="284" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="306" text-anchor="start">streaming、streaming-liveness、subgraph</text>
+  <text class="dg-sub" x="34" y="323" text-anchor="start">观察一次运行，以及嵌套图</text>
+  <path class="dg-link dg-link-brand" d="M400 328 L518 328" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="520" y="284" width="420" height="88" rx="10"/>
+  <rect class="dg-rule-brand" x="532" y="284" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="534" y="306" text-anchor="start">guides/streaming 与 subgraphs</text>
+  <text class="dg-sub" x="534" y="323" text-anchor="start">流式模式、自定义通道与组合</text>
+  <rect class="dg-card dg-card-teal" x="20" y="404" width="380" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="404" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="426" text-anchor="start">异步 · 工具 · 应用结构 · 可观测性</text>
+  <text class="dg-sub" x="34" y="443" text-anchor="start">并发、工具、布局与报告</text>
+  <path class="dg-link dg-link-brand" d="M400 448 L518 448" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="520" y="404" width="420" height="88" rx="10"/>
+  <rect class="dg-rule-brand" x="532" y="404" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="534" y="426" text-anchor="start">guides/async 与 workflows-and-agents</text>
+  <text class="dg-sub" x="534" y="443" text-anchor="start">异步接口、六种形态与发布指南</text>
+</svg>

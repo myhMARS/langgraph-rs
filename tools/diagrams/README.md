@@ -8,8 +8,38 @@ file.
 ```text
 tools/diagrams/build_svg.py        spec -> SVG renderer (the only code)
 tools/diagrams/specs/*.json        one file per diagram, reviewed in diffs
-docs/snippets/diagrams/*.svg       generated output, included by the pages
+tools/diagrams/i18n/zh.json        every diagram string, English -> 简体中文
+docs/snippets/diagrams/*.svg       generated output for the English pages
+docs/snippets/diagrams/*.zh.svg    generated output for the Chinese pages
 ```
+
+## Two languages, one spec
+
+Each spec renders **twice**: `<name>.svg` for the English page and `<name>.zh.svg` for its Chinese
+counterpart. The geometry is written once; only the text differs, and it is looked up in
+`i18n/zh.json`:
+
+```json
+{
+  "one write per step, latest wins": "每步一次写入，最后一次胜出",
+  "merge writes": "合并写入"
+}
+```
+
+Rules:
+
+- **Every string in a spec must have an entry.** `build_svg.py --check-i18n` fails otherwise, so a
+  new label cannot silently publish in English on the Chinese site. Identifiers are mapped to
+  themselves (`"StateGraph": "StateGraph"`, `"START": "START"`).
+- **A spec may override a shared translation** with its own `"zh": {...}` block, for a word that
+  means something different in that diagram.
+- **Chinese text wraps by character.** A token wider than its card is broken between characters
+  rather than overflowing; the build warns if the text needs more lines than the card has room for.
+- The Chinese page includes the translated variant, the English page the base one, and
+  `check_docs_diagrams.py` enforces the pairing.
+
+`python tools/diagrams/merge_i18n.py` assembles a dictionary from translated parts, and
+`python tools/docs/use_translated_diagrams.py` points every Chinese page at the translated asset.
 
 ## Why generated SVG
 
@@ -37,6 +67,9 @@ parallel.
 
 ## Including a diagram
 
+The English page includes the base asset, the Chinese page the `.zh.svg` variant; the caption is
+ordinary prose and is translated like any other paragraph.
+
 ```markdown
 <figure class="dg">
 --8<-- "snippets/diagrams/graph-build-pipeline.svg"
@@ -44,11 +77,21 @@ parallel.
 </figure>
 ```
 
+```markdown
+<figure class="dg">
+--8<-- "snippets/diagrams/graph-build-pipeline.zh.svg"
+<figcaption><strong>图 1。</strong>用一句话说明这张图画了什么。</figcaption>
+</figure>
+```
+
 Rules checked by `python/check_docs_diagrams.py`:
 
 - the snippet path exists and matches a generated SVG;
+- a Chinese page includes the `.zh.svg` variant, an English page the base one;
+- every base SVG has a Chinese twin that really contains Chinese text;
 - the include sits inside `<figure class="dg">` and has a `<figcaption>`;
 - every generated SVG is included somewhere (no dead assets);
+- no shape or label escapes the canvas, and every class used has a rule in the stylesheet;
 - no page keeps a `/```mermaid` block.
 
 ## Spec reference
@@ -101,7 +144,11 @@ and `specs/super-step-runtime.json` (a lane with parallel cards, converging arro
 ## Adding a diagram: the whole loop
 
 1. Write `specs/<name>.json`.
-2. Run `python tools/diagrams/build_svg.py`.
-3. Include the SVG in the English page and its Chinese twin, with a translated caption.
-4. Run `python python/check_docs_diagrams.py` and `python -m mkdocs build --strict -q`.
-5. Look at the page once in light and once in dark mode.
+2. Add a `zh` entry to `i18n/zh.json` for every string in the spec — `build_svg.py --check-i18n`
+   lists what is missing.
+3. Run `python tools/diagrams/build_svg.py`; it writes `<name>.svg` and `<name>.zh.svg`.
+4. Include `<name>.svg` in the English page and `<name>.zh.svg` in the Chinese one, each with its
+   own caption.
+5. Run `python python/check_docs_diagrams.py`, `python tools/diagrams/build_svg.py --check-i18n`
+   and `python -m mkdocs build --strict -q`.
+6. Look at the page once in light and once in dark mode.

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>store 是一棵命名空间树；一个键是一个命名空间元组加一个名字，search 沿前缀遍历。</title>
+  <defs>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-teal" x="20" y="116" width="170" height="90" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="116" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="138" text-anchor="start">store</text>
+  <text class="dg-sub" x="34" y="155" text-anchor="start">命名空间 + 键</text>
+  <rect class="dg-card dg-card-brand" x="240" y="40" width="250" height="104" rx="10"/>
+  <rect class="dg-rule-brand" x="252" y="40" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="254" y="64" text-anchor="start">('users','ada')</text>
+  <text class="dg-mono" x="254" y="84" text-anchor="start">preferences</text>
+  <text class="dg-sub" x="329.25" y="84">语言、语气</text>
+  <text class="dg-mono" x="254" y="102" text-anchor="start">history</text>
+  <text class="dg-sub" x="306.25" y="102">近期事实</text>
+  <rect class="dg-card dg-card-brand" x="240" y="176" width="250" height="104" rx="10"/>
+  <rect class="dg-rule-brand" x="252" y="176" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="254" y="200" text-anchor="start">('docs','42')</text>
+  <text class="dg-mono" x="254" y="220" text-anchor="start">summary</text>
+  <text class="dg-sub" x="306.25" y="220">短文本</text>
+  <text class="dg-mono" x="254" y="238" text-anchor="start">chunks</text>
+  <text class="dg-sub" x="300.5" y="238">asset id 列表</text>
+  <rect class="dg-card dg-card-amber" x="560" y="88" width="210" height="110" rx="10"/>
+  <rect class="dg-rule-amber" x="572" y="88" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="574" y="110" text-anchor="start">search(('users',))</text>
+  <text class="dg-sub" x="574" y="127" text-anchor="start">遍历前缀子树</text>
+  <text class="dg-sub" x="574" y="141" text-anchor="start">filter、limit、offset</text>
+  <path class="dg-link dg-link-teal" d="M190 148 L203 148 Q215 148 215 136 L215 104 Q215 92 227 92 L240 92" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M190 176 L203 176 Q215 176 215 188 L215 216 Q215 228 227 228 L240 228" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M560 160 L532 160 Q520 160 520 148 L520 104 Q520 92 508 92 L490 92" marker-end="url(#dg-head-amber-d)"/>
+  <text class="dg-sub" x="520" y="125" text-anchor="middle">prefix</text>
+  <text class="dg-mono" x="800" y="116" text-anchor="start">list_namespaces()</text>
+  <text class="dg-sub" x="800" y="138" text-anchor="start">枚举出</text>
+  <text class="dg-sub" x="800" y="158" text-anchor="start">命名空间本身</text>
+  <text class="dg-sub" x="20" y="306" text-anchor="start">键在命名空间内唯一；更宽的前缀返回树中更多内容，而不会返回另一个键。</text>
+</svg>

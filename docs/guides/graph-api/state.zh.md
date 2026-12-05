@@ -12,7 +12,7 @@
 super-step 内多条写入到达时怎么办，以及下一个 super-step 节点读回什么。
 
 <figure class="dg">
---8<-- "snippets/diagrams/state-write-merge.svg"
+--8<-- "snippets/diagrams/state-write-merge.zh.svg"
 <figcaption><strong>图 1。</strong>节点返回"通道到值"的映射；引擎按通道拆分，每条通道对本步的写入批次应用自己的规则，合并后的值成为下一个 super-step 的状态。</figcaption>
 </figure>
 
@@ -315,7 +315,7 @@ print(graph.compile().invoke({"order": []}))
 一张图可以为同一批通道声明三种视图：调用方能提交什么、运行内部保留什么、运行返回什么。
 
 <figure class="dg">
---8<-- "snippets/diagrams/state-schema-layers.svg"
+--8<-- "snippets/diagrams/state-schema-layers.zh.svg"
 <figcaption><strong>图 2。</strong>输入层过滤调用方可提交的键，内部状态保留全部已声明通道与私有通道，输出层决定运行返回什么。</figcaption>
 </figure>
 

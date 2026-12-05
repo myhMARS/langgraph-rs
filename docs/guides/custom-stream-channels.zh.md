@@ -14,7 +14,7 @@
 一个节点有两路输出：它返回的通道写入，以及它在运行期间发出的数据块。只有第一路会进入状态。
 
 <figure class="dg">
---8<-- "snippets/diagrams/channels-custom.svg"
+--8<-- "snippets/diagrams/channels-custom.zh.svg"
 <figcaption><strong>图 1。</strong>一个节点喂两条道：自定义块直接交给消费方，通道写入经过合并进入检查点。</figcaption>
 </figure>
 

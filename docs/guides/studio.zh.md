@@ -11,7 +11,7 @@ LangSmith Studio 与 Agent Chat UI 是 LangGraph Server API 的前端：**assist
 图与那个 API 的客户端在这里，两个前端所连接的服务器不在这里。
 
 <figure class="dg">
---8<-- "snippets/diagrams/studio-boundary.svg"
+--8<-- "snippets/diagrams/studio-boundary.zh.svg"
 <figcaption><strong>图 1。</strong>本仓库到哪里为止、应用从哪里开始：交付的是编译后的图与一个客户端，而实现 LangGraph Server API 的 HTTP 服务器与前端本身都不在其中。</figcaption>
 </figure>
 

@@ -27,7 +27,8 @@
   <text class="dg-mono" x="370" y="104" text-anchor="start">classify</text>
   <rect class="dg-card dg-card-teal" x="470" y="58" width="72" height="38" rx="10"/>
   <rect class="dg-rule-teal" x="482" y="58" width="42" height="3" rx="1.5"/>
-  <text class="dg-mono" x="484" y="82" text-anchor="start">billing</text>
+  <text class="dg-mono" x="484" y="82" text-anchor="start">billin</text>
+  <text class="dg-mono" x="484" y="97" text-anchor="start">g</text>
   <rect class="dg-card dg-card-teal" x="470" y="110" width="72" height="38" rx="10"/>
   <rect class="dg-rule-teal" x="482" y="110" width="42" height="3" rx="1.5"/>
   <text class="dg-mono" x="484" y="134" text-anchor="start">tech</text>
@@ -62,7 +63,8 @@
   <text class="dg-sub" x="140" y="273" text-anchor="start">one per Send</text>
   <rect class="dg-card dg-card-teal" x="232" y="248" width="66" height="40" rx="10"/>
   <rect class="dg-rule-teal" x="244" y="248" width="42" height="3" rx="1.5"/>
-  <text class="dg-mono" x="246" y="272" text-anchor="start">reduce</text>
+  <text class="dg-mono" x="246" y="272" text-anchor="start">reduc</text>
+  <text class="dg-mono" x="246" y="287" text-anchor="start">e</text>
   <path class="dg-link dg-link-amber" d="M116 268 L124 268" marker-end="url(#dg-head-amber-s)"/>
   <path class="dg-link dg-link-teal" d="M222 268 L230 268" marker-end="url(#dg-head-teal-s)"/>
   <rect class="dg-lane" x="340" y="190" width="300" height="155" rx="12"/>

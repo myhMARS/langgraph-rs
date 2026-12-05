@@ -14,7 +14,7 @@
 checkpointer 按线程保存一条检查点链；store 保存按命名空间组织的键值文档，所有线程共享。
 
 <figure class="dg">
---8<-- "snippets/diagrams/persist-scope.svg"
+--8<-- "snippets/diagrams/persist-scope.zh.svg"
 <figcaption><strong>图 1。</strong>两种作用域：checkpointer 为每个线程保存一条链，store 保存任何线程都能读的带命名空间的值。</figcaption>
 </figure>
 
@@ -30,7 +30,7 @@ checkpointer 按线程保存一条检查点链；store 保存按命名空间组�
 元数据。
 
 <figure class="dg">
---8<-- "snippets/diagrams/persist-thread-history.svg"
+--8<-- "snippets/diagrams/persist-thread-history.zh.svg"
 <figcaption><strong>图 2。</strong>每个 super-step 追加一个检查点：最新的一个说明线程停在哪，父链接说明它是怎么走到这里的。</figcaption>
 </figure>
 

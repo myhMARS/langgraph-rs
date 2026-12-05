@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>审计循环：静态评审与基准运行指出一个候选改动，只有当耗时改善且行为不变时该改动才会保留</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-brand" x="20" y="50" width="260" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="72" text-anchor="start">静态审阅</text>
+  <text class="dg-sub" x="34" y="89" text-anchor="start">读热路径，点明开销</text>
+  <rect class="dg-card dg-card-brand" x="330" y="50" width="290" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="342" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="344" y="72" text-anchor="start">基准测试套件</text>
+  <text class="dg-sub" x="344" y="89" text-anchor="start">前后对比，同一台机器</text>
+  <rect class="dg-card dg-card-amber" x="670" y="50" width="270" height="90" rx="10"/>
+  <rect class="dg-rule-amber" x="682" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="684" y="72" text-anchor="start">候选变更</text>
+  <text class="dg-sub" x="684" y="89" text-anchor="start">一次只做一项优化</text>
+  <path class="dg-link dg-link-brand" d="M280 95 L330 95" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-amber" d="M620 95 L670 95" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-lane" x="20" y="190" width="920" height="120" rx="12"/>
+  <text class="dg-label" x="36" y="212">决策</text>
+  <rect class="dg-card dg-card-teal" x="36" y="226" width="220" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="48" y="226" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="50" y="248" text-anchor="start">kept</text>
+  <text class="dg-sub" x="50" y="265" text-anchor="start">更快且等价</text>
+  <rect class="dg-card dg-card-rose" x="300" y="226" width="240" height="64" rx="10"/>
+  <rect class="dg-rule-rose" x="312" y="226" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="314" y="248" text-anchor="start">reverted</text>
+  <text class="dg-sub" x="314" y="265" text-anchor="start">改动了语义</text>
+  <text class="dg-sub" x="580" y="258" text-anchor="start">百分比变化即证据</text>
+  <text class="dg-sub" x="20" y="350" text-anchor="start">峰值分配内存与计时一并记录，因为分配更多的更快路径不算胜出。</text>
+  <text class="dg-sub" x="20" y="372" text-anchor="start">场景都是测试套件已覆盖的：线性链、循环、扇出、检查点、编译与规模。</text>
+</svg>

@@ -9,7 +9,7 @@ Windows 11，每次运行都在同一台机器上）。评审指出热路径的�
 ## 方法
 
 <figure class="dg">
---8<-- "snippets/diagrams/perf-audit-method.svg"
+--8<-- "snippets/diagrams/perf-audit-method.zh.svg"
 <figcaption><strong>图 1。</strong>静态评审与基准运行一次只产出一个候选改动；只有当耗时改善且行为
 仍然等价时，这个改动才会被保留。</figcaption>
 </figure>

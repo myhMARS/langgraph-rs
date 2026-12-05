@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>四种检查点 saver 与引入它们的 cargo feature</title>
+  <text class="dg-label" x="20" y="22" text-anchor="start">savers</text>
+  <rect class="dg-card dg-card-violet" x="20" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="74" text-anchor="start">InMemorySaver</text>
+  <text class="dg-sub" x="34" y="91" text-anchor="start">进程内存</text>
+  <text class="dg-sub" x="34" y="105" text-anchor="start">测试与演示</text>
+  <rect class="dg-card dg-card-violet" x="250" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="262" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="74" text-anchor="start">SqliteSaver</text>
+  <text class="dg-sub" x="264" y="91" text-anchor="start">一个文件</text>
+  <text class="dg-sub" x="264" y="105" text-anchor="start">特性：sqlite</text>
+  <rect class="dg-card dg-card-violet" x="480" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="492" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="494" y="74" text-anchor="start">RedisSaver</text>
+  <text class="dg-sub" x="494" y="91" text-anchor="start">跨进程共享</text>
+  <text class="dg-sub" x="494" y="105" text-anchor="start">feature: redis</text>
+  <rect class="dg-card dg-card-violet" x="710" y="52" width="210" height="104" rx="10"/>
+  <rect class="dg-rule-violet" x="722" y="52" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="724" y="74" text-anchor="start">PostgresSaver</text>
+  <text class="dg-sub" x="724" y="91" text-anchor="start">共享，一张表</text>
+  <text class="dg-sub" x="724" y="105" text-anchor="start">feature: postgres</text>
+  <rect class="dg-lane" x="20" y="196" width="920" height="92" rx="12"/>
+  <text class="dg-label" x="36" y="218">添加各个 saver 的 cargo feature</text>
+  <rect class="dg-pill-violet" x="40" y="236" width="167" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="123.5" y="250.5" text-anchor="middle">sqlite / sqlite-bundled 特性</text>
+  <rect class="dg-pill-violet" x="262" y="236" width="52" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="288" y="250.5" text-anchor="middle">redis</text>
+  <rect class="dg-pill-violet" x="356" y="236" width="69" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-violet" x="390.5" y="250.5" text-anchor="middle">postgres</text>
+  <rect class="dg-pill-brand" x="474" y="236" width="148" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-brand" x="548" y="250.5" text-anchor="middle">async：*AsyncSaver 孪生</text>
+  <rect class="dg-pill-amber" x="700" y="236" width="148" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-amber" x="774" y="250.5" text-anchor="middle">msgpack：LangGraph 字节</text>
+  <text class="dg-sub" x="20" y="328" text-anchor="start">trait 即端口：Checkpointer 提供 put/get/history/prune。InMemorySaver 不需要任何 feature；其他 saver 都由 feature 开关控制。</text>
+</svg>

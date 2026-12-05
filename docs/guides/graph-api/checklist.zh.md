@@ -10,7 +10,7 @@
 六项检查按建图的顺序排：状态、schema 分层、控制流、带数据的路由、节点选项、持久化。
 
 <figure class="dg">
---8<-- "snippets/diagrams/checklist-rail.svg"
+--8<-- "snippets/diagrams/checklist-rail.zh.svg"
 <figcaption><strong>图 1。</strong>六个决定按建图顺序排列；每一项都有对应的页面，以及它能避免的那个错误。</figcaption>
 </figure>
 

@@ -11,7 +11,7 @@
 边声明节点运行之后调度什么，而图只在当前 super-step 的全部写入合并完成之后才评估边。
 
 <figure class="dg">
---8<-- "snippets/diagrams/flow-edge-shapes.svg"
+--8<-- "snippets/diagrams/flow-edge-shapes.zh.svg"
 <figcaption><strong>图 1。</strong>三种边的形状：静态边固定一个后继，条件边在运行时从若干后继中选择，扇出则同时调度多个任务，由汇合节点收集它们的写入。</figcaption>
 </figure>
 
@@ -142,7 +142,7 @@ print(app.invoke({"kind": ["seeded"]}))       # {'kind': ['seeded', 'ship']}
 父节点的合并状态。
 
 <figure class="dg">
---8<-- "snippets/diagrams/flow-join-barrier.svg"
+--8<-- "snippets/diagrams/flow-join-barrier.zh.svg"
 <figcaption><strong>图 2。</strong>长度不同的两条分支汇到同一个节点：分开写边时，汇合节点在父节点触发的每个 super-step 各运行一次；使用屏障时，它在两条分支都写入之后只运行一次。</figcaption>
 </figure>
 

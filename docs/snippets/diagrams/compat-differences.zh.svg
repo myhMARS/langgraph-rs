@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>差异分为两类：缺失或延迟的行为，以及仅存在于 langgraph_rs 的行为</title>
+  <rect class="dg-lane" x="20" y="40" width="440" height="240" rx="12"/>
+  <text class="dg-label" x="36" y="62">缺失或延迟</text>
+  <rect class="dg-card dg-card-rose" x="36" y="76" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="100" text-anchor="start">取消要等到边界</text>
+  <rect class="dg-card dg-card-rose" x="36" y="128" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="152" text-anchor="start">被放弃的流停在边界处</text>
+  <rect class="dg-card dg-card-rose" x="36" y="180" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="204" text-anchor="start">缓存项是 CachedOutput 字典</text>
+  <rect class="dg-card dg-card-rose" x="36" y="232" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="50" y="256" text-anchor="start">trace_policy 会被接受但被忽略</text>
+  <rect class="dg-lane" x="500" y="40" width="440" height="190" rx="12"/>
+  <text class="dg-label" x="516" y="62">在此新增</text>
+  <rect class="dg-card dg-card-teal" x="516" y="76" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="530" y="100" text-anchor="start">从映射字面量构建的 StateGraph</text>
+  <rect class="dg-card dg-card-teal" x="516" y="128" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="530" y="152" text-anchor="start">带 ttl 的 InMemoryStore</text>
+  <rect class="dg-card dg-card-teal" x="516" y="180" width="408" height="40" rx="10"/>
+  <text class="dg-title" x="530" y="204" text-anchor="start">AsyncStateGraph 收集 astream</text>
+  <text class="dg-sub" x="20" y="320" text-anchor="start">这两张清单之外的一切在两边行为相同：相同的结果、相同的载荷形状、相同的调用顺序。</text>
+  <text class="dg-sub" x="20" y="342" text-anchor="start">第一份清单在移植 LangGraph 程序时查阅；第二份在反向移植时查阅。</text>
+</svg>

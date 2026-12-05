@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一个 super-step：每个被调度的节点都运行，其写入经通道 reducer 合并，然后由边决定下一步。</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">一个 super-step</text>
+  <rect class="dg-card dg-card-brand" x="20" y="44" width="176" height="78" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="66" text-anchor="start">调度器</text>
+  <text class="dg-sub" x="34" y="83" text-anchor="start">取出本步骤排队的任务</text>
+  <path class="dg-link" d="M196 78 L234 78" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-lane" x="236" y="36" width="456" height="204" rx="12"/>
+  <text class="dg-label" x="252" y="58">该步骤的每个任务先运行，之后才合并</text>
+  <rect class="dg-card dg-card-teal" x="252" y="66" width="128" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="264" y="66" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="266" y="88" text-anchor="start">call_llm</text>
+  <text class="dg-sub" x="266" y="105" text-anchor="start">node(state)</text>
+  <rect class="dg-card dg-card-teal" x="398" y="66" width="128" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="410" y="66" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="412" y="88" text-anchor="start">save</text>
+  <text class="dg-sub" x="412" y="105" text-anchor="start">node(state)</text>
+  <rect class="dg-card dg-card-teal" x="544" y="66" width="128" height="60" rx="10"/>
+  <rect class="dg-rule-teal" x="556" y="66" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="558" y="88" text-anchor="start">audit</text>
+  <text class="dg-sub" x="558" y="105" text-anchor="start">node(state)</text>
+  <text class="dg-sub" x="252" y="158" text-anchor="start">同一步，因此同时运行</text>
+  <text class="dg-sub" x="252" y="180" text-anchor="start">任务看不到其他任务的写入</text>
+  <text class="dg-sub" x="252" y="202" text-anchor="start">中断在这里暂停该步骤，即在合并之后</text>
+  <path class="dg-link" d="M316 126 L316 254 Q316 266 328 266 L470 266" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M462 126 L462 266" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link" d="M608 126 L608 263 Q608 266 611 266 L614 266" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-brand" x="470" y="236" width="144" height="62" rx="10"/>
+  <rect class="dg-rule-brand" x="482" y="236" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="484" y="258" text-anchor="start">合并写入</text>
+  <text class="dg-sub" x="484" y="275" text-anchor="start">经由 reducer</text>
+  <path class="dg-link dg-link-brand" d="M614 266 L656 266" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-violet" x="658" y="236" width="132" height="62" rx="10"/>
+  <rect class="dg-rule-violet" x="670" y="236" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="672" y="258" text-anchor="start">checkpoint</text>
+  <text class="dg-sub" x="672" y="275" text-anchor="start">带 saver</text>
+  <path class="dg-link dg-link-amber" d="M790 266 L826 266" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-amber" x="828" y="236" width="112" height="62" rx="10"/>
+  <rect class="dg-rule-amber" x="840" y="236" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="842" y="258" text-anchor="start">edges</text>
+  <text class="dg-sub" x="842" y="275" text-anchor="start">路由或结束</text>
+  <rect class="dg-card dg-card-amber" x="742" y="44" width="198" height="120" rx="10"/>
+  <rect class="dg-rule-amber" x="754" y="44" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="756" y="66" text-anchor="start">三种结果</text>
+  <text class="dg-sub" x="756" y="83" text-anchor="start">没有剩余任务 → 运行结束</text>
+  <text class="dg-sub" x="756" y="97" text-anchor="start">有节点被调度 → 第 N+1 步</text>
+  <text class="dg-sub" x="756" y="111" text-anchor="start">interrupt() → 暂停直到恢复</text>
+  <path class="dg-link dg-link-amber" d="M884 236 L884 164" marker-end="url(#dg-head-amber-s)"/>
+</svg>

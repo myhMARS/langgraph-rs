@@ -12,7 +12,7 @@
 理由。
 
 <figure class="dg">
---8<-- "snippets/diagrams/think-decision-path.svg"
+--8<-- "snippets/diagrams/think-decision-path.zh.svg"
 <figcaption><strong>图 1。</strong>决定路径：先说状态，再定节点大小，然后控制流、持久化、组合边界 —— 这五步之后才开始写图。</figcaption>
 </figure>
 

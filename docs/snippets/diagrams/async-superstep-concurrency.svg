@@ -35,8 +35,9 @@
   <path class="dg-link dg-link-violet" d="M822 140 L838 140" marker-end="url(#dg-head-violet-s)"/>
   <rect class="dg-card dg-card-violet" x="840" y="110" width="100" height="60" rx="10"/>
   <rect class="dg-rule-violet" x="852" y="110" width="42" height="3" rx="1.5"/>
-  <text class="dg-title" x="854" y="132" text-anchor="start">checkpoint</text>
-  <text class="dg-sub" x="854" y="149" text-anchor="start">then route</text>
+  <text class="dg-title" x="854" y="132" text-anchor="start">checkpoin</text>
+  <text class="dg-title" x="854" y="147" text-anchor="start">t</text>
+  <text class="dg-sub" x="854" y="164" text-anchor="start">then route</text>
   <rect class="dg-card dg-card-dashed" x="20" y="262" width="920" height="58" rx="10"/>
   <text class="dg-title" x="34" y="284" text-anchor="start">Python coroutine nodes</text>
   <text class="dg-sub" x="34" y="301" text-anchor="start">each coroutine is driven to completion on a thread-local event loop, so two of them in one step run one after the other</text>

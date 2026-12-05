@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>快速上手运行：一次调用、三个 super-step，每一轮运行一次 increment 并按它写入的值路由</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">一次调用，三个 super-step</text>
+  <rect class="dg-card dg-card-brand" x="20" y="88" width="150" height="84" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="88" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="110" text-anchor="start">input</text>
+  <text class="dg-sub" x="34" y="127" text-anchor="start">{value: 0}</text>
+  <path class="dg-link dg-link-brand" d="M170 130 L206 130" marker-end="url(#dg-head-brand-s)"/>
+  <circle class="dg-step" cx="226" cy="72" r="11"/>
+  <text class="dg-step-text" x="226" y="72.5">1</text>
+  <rect class="dg-card dg-card-teal" x="208" y="88" width="216" height="84" rx="10"/>
+  <rect class="dg-rule-teal" x="220" y="88" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="222" y="112" text-anchor="start">increment</text>
+  <text class="dg-mono" x="222" y="132" text-anchor="start">value</text>
+  <text class="dg-sub" x="262.75" y="132">0 → 1</text>
+  <text class="dg-mono" x="222" y="150" text-anchor="start">router</text>
+  <text class="dg-sub" x="268.5" y="150">value &lt; 3</text>
+  <path class="dg-link dg-link-teal" d="M424 130 L454 130" marker-end="url(#dg-head-teal-s)"/>
+  <circle class="dg-step" cx="474" cy="72" r="11"/>
+  <text class="dg-step-text" x="474" y="72.5">2</text>
+  <rect class="dg-card dg-card-teal" x="456" y="88" width="216" height="84" rx="10"/>
+  <rect class="dg-rule-teal" x="468" y="88" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="470" y="112" text-anchor="start">increment</text>
+  <text class="dg-mono" x="470" y="132" text-anchor="start">value</text>
+  <text class="dg-sub" x="510.75" y="132">1 → 2</text>
+  <text class="dg-mono" x="470" y="150" text-anchor="start">router</text>
+  <text class="dg-sub" x="516.5" y="150">value &lt; 3</text>
+  <path class="dg-link dg-link-teal" d="M672 130 L702 130" marker-end="url(#dg-head-teal-s)"/>
+  <circle class="dg-step" cx="722" cy="72" r="11"/>
+  <text class="dg-step-text" x="722" y="72.5">3</text>
+  <rect class="dg-card dg-card-teal" x="704" y="88" width="216" height="84" rx="10"/>
+  <rect class="dg-rule-teal" x="716" y="88" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="718" y="112" text-anchor="start">increment</text>
+  <text class="dg-mono" x="718" y="132" text-anchor="start">value</text>
+  <text class="dg-sub" x="758.75" y="132">2 → 3</text>
+  <text class="dg-mono" x="718" y="150" text-anchor="start">router</text>
+  <text class="dg-sub" x="764.5" y="150">value == 3 时 → END</text>
+  <rect class="dg-lane" x="20" y="210" width="920" height="72" rx="12"/>
+  <text class="dg-label" x="36" y="232">第三轮路由到 END，不调度任何任务，运行返回</text>
+  <text class="dg-sub" x="36" y="258" text-anchor="start">invoke 返回合并后的通道：{value: 3}</text>
+</svg>

@@ -3,27 +3,212 @@
   "height": 380,
   "title": "Two branches of different length meet at one node: a barrier holds the join until both branches wrote, so it runs once",
   "elements": [
-    { "type": "label", "x": 20, "y": 22, "text": "join barrier: join:a+b2:j" },
-
-    { "type": "card", "x": 20, "y": 156, "w": 110, "h": 62, "title": "START", "sub": "one super-step", "tone": "neutral", "dashed": true },
-
-    { "type": "card", "x": 180, "y": 74, "w": 140, "h": 62, "title": "a", "sub": "step 2", "tone": "teal", "mono": true },
-    { "type": "card", "x": 180, "y": 238, "w": 140, "h": 62, "title": "b1", "sub": "step 2", "tone": "teal", "mono": true },
-    { "type": "card", "x": 380, "y": 238, "w": 140, "h": 62, "title": "b2", "sub": "step 3", "tone": "teal", "mono": true },
-
-    { "type": "arrow", "points": [[130, 176], [155, 176], [155, 105], [180, 105]], "tone": "neutral" },
-    { "type": "arrow", "points": [[130, 198], [155, 198], [155, 269], [180, 269]], "tone": "neutral" },
-    { "type": "arrow", "points": [[320, 269], [380, 269]], "tone": "teal" },
-
-    { "type": "lane", "x": 560, "y": 120, "w": 220, "h": 140, "label": "barrier: join:a+b2:j" },
-    { "type": "card", "x": 580, "y": 152, "w": 180, "h": 90, "title": "join", "sub": "runs once, after a\nand b2 both wrote", "tone": "violet" },
-
-    { "type": "arrow", "points": [[320, 105], [460, 105], [460, 170], [580, 170]], "tone": "brand" },
-    { "type": "arrow", "points": [[520, 269], [550, 269], [550, 220], [580, 220]], "tone": "brand" },
-
-    { "type": "card", "x": 700, "y": 292, "w": 240, "h": 64, "title": "without the barrier", "sub": "two plain edges run the join once\nper super-step, so twice here", "tone": "rose", "dashed": true },
-    { "type": "arrow", "points": [[670, 242], [670, 300], [700, 300]], "tone": "rose", "dashed": true },
-
-    { "type": "label", "x": 20, "y": 356, "text": "the barrier is what turns two triggers into one run of the target", "kind": "sub" }
+    {
+      "type": "label",
+      "x": 20,
+      "y": 22,
+      "text": "join barrier: join:a+b2:j"
+    },
+    {
+      "type": "card",
+      "x": 20,
+      "y": 156,
+      "w": 110,
+      "h": 62,
+      "title": "START",
+      "sub": "one super-step",
+      "tone": "neutral",
+      "dashed": true
+    },
+    {
+      "type": "card",
+      "x": 180,
+      "y": 74,
+      "w": 140,
+      "h": 62,
+      "title": "a",
+      "sub": "step 2",
+      "tone": "teal",
+      "mono": true
+    },
+    {
+      "type": "card",
+      "x": 180,
+      "y": 238,
+      "w": 140,
+      "h": 62,
+      "title": "b1",
+      "sub": "step 2",
+      "tone": "teal",
+      "mono": true
+    },
+    {
+      "type": "card",
+      "x": 380,
+      "y": 238,
+      "w": 140,
+      "h": 62,
+      "title": "b2",
+      "sub": "step 3",
+      "tone": "teal",
+      "mono": true
+    },
+    {
+      "type": "arrow",
+      "points": [
+        [
+          130,
+          176
+        ],
+        [
+          155,
+          176
+        ],
+        [
+          155,
+          105
+        ],
+        [
+          180,
+          105
+        ]
+      ],
+      "tone": "neutral"
+    },
+    {
+      "type": "arrow",
+      "points": [
+        [
+          130,
+          198
+        ],
+        [
+          155,
+          198
+        ],
+        [
+          155,
+          269
+        ],
+        [
+          180,
+          269
+        ]
+      ],
+      "tone": "neutral"
+    },
+    {
+      "type": "arrow",
+      "points": [
+        [
+          320,
+          269
+        ],
+        [
+          380,
+          269
+        ]
+      ],
+      "tone": "teal"
+    },
+    {
+      "type": "lane",
+      "x": 560,
+      "y": 120,
+      "w": 220,
+      "h": 140,
+      "label": "barrier: join:a+b2:j"
+    },
+    {
+      "type": "card",
+      "x": 580,
+      "y": 152,
+      "w": 180,
+      "h": 90,
+      "title": "join",
+      "sub": "runs once, after a\nand b2 both wrote",
+      "tone": "violet"
+    },
+    {
+      "type": "arrow",
+      "points": [
+        [
+          320,
+          105
+        ],
+        [
+          460,
+          105
+        ],
+        [
+          460,
+          170
+        ],
+        [
+          580,
+          170
+        ]
+      ],
+      "tone": "brand"
+    },
+    {
+      "type": "arrow",
+      "points": [
+        [
+          520,
+          269
+        ],
+        [
+          550,
+          269
+        ],
+        [
+          550,
+          220
+        ],
+        [
+          580,
+          220
+        ]
+      ],
+      "tone": "brand"
+    },
+    {
+      "type": "card",
+      "x": 700,
+      "y": 286,
+      "w": 240,
+      "h": 80,
+      "title": "without the barrier",
+      "sub": "two plain edges run the join once\nper super-step, so twice here",
+      "tone": "rose",
+      "dashed": true
+    },
+    {
+      "type": "arrow",
+      "points": [
+        [
+          670,
+          242
+        ],
+        [
+          670,
+          300
+        ],
+        [
+          700,
+          300
+        ]
+      ],
+      "tone": "rose",
+      "dashed": true
+    },
+    {
+      "type": "label",
+      "x": 20,
+      "y": 356,
+      "text": "the barrier is what turns two triggers into one run of the target",
+      "kind": "sub"
+    }
   ]
 }

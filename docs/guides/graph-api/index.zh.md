@@ -33,7 +33,7 @@ Graph API 是构建 agent 或工作流的显式方式：声明带类型通道的
 一张图是四份声明加一次调用。下图按引入顺序列出它们；后面每个指南都会用到同样的形状。
 
 <figure class="dg">
---8<-- "snippets/diagrams/graph-build-pipeline.svg"
+--8<-- "snippets/diagrams/graph-build-pipeline.zh.svg"
 <figcaption><strong>图 1。</strong>状态、节点、边与节点配置这四份声明，被 <code>compile()</code> 校验成一张可调用、可流式、可恢复、可检查的图。</figcaption>
 </figure>
 
@@ -92,7 +92,7 @@ print(app.invoke({"value": 0}))            # {'value': 1}
 的其余部分都是围绕它的记账工作。
 
 <figure class="dg">
---8<-- "snippets/diagrams/super-step-runtime.svg"
+--8<-- "snippets/diagrams/super-step-runtime.zh.svg"
 <figcaption><strong>图 2。</strong>一个 super-step 内部：被调度的任务全部执行、写入通过通道 reducer 合并、写入检查点，然后边才决定下一步。</figcaption>
 </figure>
 
@@ -138,7 +138,7 @@ print(graph.compile().invoke({"seen": []}))    # {'seen': ['a', 'b', 'join']}
 循环就是一条往回指的边，通常藏在路由函数后面。
 
 <figure class="dg">
---8<-- "snippets/diagrams/control-flow-loop.svg"
+--8<-- "snippets/diagrams/control-flow-loop.zh.svg"
 <figcaption><strong>图 3。</strong>路由器在结束运行与再走一遍同一条边之间选择。步数预算是循环的护栏：用尽时运行抛出 <code>GraphRecursionError</code>，而不是一直挂着。</figcaption>
 </figure>
 

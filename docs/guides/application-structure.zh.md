@@ -10,7 +10,7 @@
 四件东西承担主要重量：状态声明、节点函数、接线，以及一个返回编译后图的构建入口。
 
 <figure class="dg">
---8<-- "snippets/diagrams/app-module-map.svg"
+--8<-- "snippets/diagrams/app-module-map.zh.svg"
 <figcaption><strong>图 1。</strong>调用方 —— 进程、测试套件、HTTP 处理函数 —— 都到达同一个 <code>build_graph()</code>，它把状态模块、节点模块与工具模块组装成编译后的图。</figcaption>
 </figure>
 

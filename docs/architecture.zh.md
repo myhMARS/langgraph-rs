@@ -14,7 +14,7 @@
 从不提及数据库、运行时或语言绑定。
 
 <figure class="dg">
---8<-- "snippets/diagrams/arch-module-map.svg"
+--8<-- "snippets/diagrams/arch-module-map.zh.svg"
 <figcaption><strong>图 1。</strong>公共接口调用内核，内核定义端口，每个适配器实现一个端口 —— 于是持久化、追踪与 Python 绑定都在引擎之外。</figcaption>
 </figure>
 
@@ -83,7 +83,7 @@ super-step 是 `pregel::run_loop` 的一次迭代：运行一批节点、合并�
 递归上限统计的就是 super-step 的个数，每次迭代写一个检查点。
 
 <figure class="dg">
---8<-- "snippets/diagrams/arch-super-step-loop.svg"
+--8<-- "snippets/diagrams/arch-super-step-loop.zh.svg"
 <figcaption><strong>图 2。</strong>一次迭代：检查预算、执行暂停闸门、运行已调度的任务、合并、调度、写检查点，然后决定继续循环还是返回最终状态。</figcaption>
 </figure>
 
@@ -179,7 +179,7 @@ super-step 是 `pregel::run_loop` 的一次迭代：运行一批节点、合并�
 检查点是某条线程某一刻的持久记录：通道值、仍在排队的任务，以及把一串检查点连成历史的链接。
 
 <figure class="dg">
---8<-- "snippets/diagrams/arch-checkpoint-sequence.svg"
+--8<-- "snippets/diagrams/arch-checkpoint-sequence.zh.svg"
 <figcaption><strong>图 3。</strong>一条线程就是一条由 parent 串起来的历史：被播种的输入、每个 super-step 一个检查点、保留待办任务的暂停检查点，以及从它继续的恢复。</figcaption>
 </figure>
 

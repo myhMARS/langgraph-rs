@@ -11,7 +11,7 @@ checkpointer 以线程 id 为单位保存每个 super-step 的状态。正是这
 事值得做：按新到旧读取这段历史；以及从更早的那一行再跑一次，在同一线程上看到不同的结果。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-checkpoint-timeline.svg"
+--8<-- "snippets/diagrams/ex-checkpoint-timeline.zh.svg"
 <figcaption><strong>图 1。</strong>每个 super-step 都在线程 id 下写一个检查点；历史按新到旧排列，
 用更早的 checkpoint id 会分叉出一条新分支，原有历史行不受影响。</figcaption>
 </figure>

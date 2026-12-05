@@ -11,7 +11,7 @@
 一句话。换成真实数据库时只替换一个函数体，图不动。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-sql-agent-loop.svg"
+--8<-- "snippets/diagrams/ex-sql-agent-loop.zh.svg"
 <figcaption><strong>图 1。</strong>模型写出工具调用，<code>run_query</code> 读取进程内的表，工具消息
 回到模型，当模型不再调用工具时运行结束。</figcaption>
 </figure>

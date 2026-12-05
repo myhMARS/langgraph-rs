@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>线程的检查点历史：输入、每个 superstep 一个检查点、一个暂停的检查点，以及从它继续的恢复</title>
+  <defs>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">一个线程，一条历史</text>
+  <rect class="dg-card dg-card-violet" x="20" y="96" width="150" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="32" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="118" text-anchor="start">input</text>
+  <text class="dg-sub" x="34" y="135" text-anchor="start">next 指向 [START]</text>
+  <path class="dg-link dg-link-violet" d="M170 138 L204 138" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-violet" x="206" y="96" width="160" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="218" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="220" y="118" text-anchor="start">第 1 步</text>
+  <text class="dg-sub" x="220" y="135" text-anchor="start">第一次合并之后</text>
+  <path class="dg-link dg-link-violet" d="M366 138 L398 138" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-violet" x="400" y="96" width="160" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="412" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="414" y="118" text-anchor="start">第 2 步</text>
+  <text class="dg-sub" x="414" y="135" text-anchor="start">第二次合并之后</text>
+  <path class="dg-link dg-link-rose" d="M560 138 L592 138" marker-end="url(#dg-head-rose-s)"/>
+  <rect class="dg-card dg-card-rose dg-card-dashed" x="594" y="96" width="160" height="84" rx="10"/>
+  <rect class="dg-rule-rose" x="606" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="608" y="118" text-anchor="start">paused</text>
+  <text class="dg-sub" x="608" y="135" text-anchor="start">interrupted = true</text>
+  <text class="dg-sub" x="608" y="149" text-anchor="start">已中断</text>
+  <path class="dg-link dg-link-rose dg-link-dashed" d="M754 138 L786 138" marker-end="url(#dg-head-rose-d)"/>
+  <rect class="dg-card dg-card-brand" x="788" y="96" width="152" height="84" rx="10"/>
+  <rect class="dg-rule-brand" x="800" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="802" y="118" text-anchor="start">resumed</text>
+  <text class="dg-sub" x="802" y="135" text-anchor="start">暂停后重跑</text>
+  <rect class="dg-lane" x="20" y="210" width="920" height="88" rx="12"/>
+  <text class="dg-label" x="36" y="232">一个线程就是一条按 parent 串联的历史</text>
+  <text class="dg-sub" x="36" y="258" text-anchor="start">每个检查点保存前一个检查点的 id，因此这条链一直回溯到输入。</text>
+  <text class="dg-sub" x="36" y="280" text-anchor="start">暂停把待执行任务留在 next 里；恢复会加载那个检查点并重放它。</text>
+</svg>

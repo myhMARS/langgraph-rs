@@ -13,7 +13,7 @@ store 的单位是一对值：命名空间元组加键。命名空间标识归�
 命名空间是字符串元组；搜索遍历这棵树的一个前缀，所以值可以按用户、按文档，或按应用定义的任何维度分组。
 
 <figure class="dg">
---8<-- "snippets/diagrams/store-tree.svg"
+--8<-- "snippets/diagrams/store-tree.zh.svg"
 <figcaption><strong>图 1。</strong>键挂在命名空间元组之下；前缀搜索返回整棵子树，<code>list_namespaces</code> 则枚举命名空间本身。</figcaption>
 </figure>
 
@@ -84,7 +84,7 @@ filter 是字段等值匹配，作用于值的顶层键。Rust 的 `SearchOption
 配了索引的 store 按相似度排序，而不是按插入顺序返回。索引需要 embedder、维度数，以及要嵌入的字段名。
 
 <figure class="dg">
---8<-- "snippets/diagrams/store-vector.svg"
+--8<-- "snippets/diagrams/store-vector.zh.svg"
 <figcaption><strong>图 2。</strong>写入时嵌入被索引的字段；查询用同样方式嵌入，命中按分数排序返回。</figcaption>
 </figure>
 

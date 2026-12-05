@@ -16,7 +16,7 @@ Rust 的等价物是在 `StreamChunk` 上做过滤的 sink，下文描述它，�
 是一串数据块，投影就是代码。
 
 <figure class="dg">
---8<-- "snippets/diagrams/events-shapes.svg"
+--8<-- "snippets/diagrams/events-shapes.zh.svg"
 <figcaption><strong>图 1。</strong>Python 侧提供带投影的运行对象与 LangChain 风格的事件迭代器；Rust crate 只提供数据块与模式。</figcaption>
 </figure>
 

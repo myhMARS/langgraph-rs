@@ -11,7 +11,7 @@
 方，等答案到达之后收尾。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-interrupt-pause.svg"
+--8<-- "snippets/diagrams/ex-interrupt-pause.zh.svg"
 <figcaption><strong>图 1。</strong>第一次 <code>invoke</code> 跑完 <code>draft</code>，在
 <code>review</code> 内部暂停并返回中断载荷；第二次带着答案重跑 <code>review</code>，让
 <code>publish</code> 收尾。</figcaption>
@@ -70,7 +70,7 @@ print(app.invoke(lg.Command(resume={"approved": True}), config))
 重放这一点会改变节点的写法。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-interrupt-replay.svg"
+--8<-- "snippets/diagrams/ex-interrupt-replay.zh.svg"
 <figcaption><strong>图 2。</strong>节点体在暂停前执行一次、恢复后再执行一次，所以
 <code>interrupt()</code> 之前的任何动作 —— 一次写入、一次 HTTP 调用、一个计数器 —— 都会发生两次。</figcaption>
 </figure>

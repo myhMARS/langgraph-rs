@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>迁移就是改写 import：图 API、编译、调用、流式与状态读取都保持原有的名字和形状。</title>
+  <defs>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card" x="20" y="50" width="260" height="90" rx="10"/>
+  <text class="dg-title" x="34" y="72" text-anchor="start">LangGraph 程序</text>
+  <text class="dg-sub" x="34" y="89" text-anchor="start">from langgraph.graph import ……</text>
+  <path class="dg-link dg-link-amber" d="M280 95 L330 95" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="305" y="89" text-anchor="middle">仅改导入</text>
+  <rect class="dg-card dg-card-brand" x="330" y="50" width="260" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="342" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="344" y="72" text-anchor="start">langgraph_rs 程序</text>
+  <text class="dg-sub" x="344" y="89" text-anchor="start">from langgraph_rs.graph import ……</text>
+  <rect class="dg-lane" x="20" y="180" width="920" height="120" rx="12"/>
+  <text class="dg-label" x="36" y="202">迁移后保持不变</text>
+  <rect class="dg-pill-neutral" x="40" y="214" width="81" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="80.5" y="228.5" text-anchor="middle">StateGraph</text>
+  <rect class="dg-pill-neutral" x="170" y="214" width="63" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="201.5" y="228.5" text-anchor="middle">compile</text>
+  <rect class="dg-pill-neutral" x="280" y="214" width="58" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="309" y="228.5" text-anchor="middle">invoke</text>
+  <rect class="dg-pill-neutral" x="390" y="214" width="58" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="419" y="228.5" text-anchor="middle">stream</text>
+  <rect class="dg-pill-neutral" x="500" y="214" width="63" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="531.5" y="228.5" text-anchor="middle">astream</text>
+  <rect class="dg-pill-neutral" x="620" y="214" width="74" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="657" y="228.5" text-anchor="middle">get_state</text>
+  <rect class="dg-pill-neutral" x="760" y="214" width="91" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="805.5" y="228.5" text-anchor="middle">update_state</text>
+  <rect class="dg-pill-neutral" x="40" y="248" width="119" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="99.5" y="262.5" text-anchor="middle">get_state_history</text>
+  <rect class="dg-pill-neutral" x="240" y="248" width="99" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="289.5" y="262.5" text-anchor="middle">InMemorySaver</text>
+  <rect class="dg-pill-neutral" x="400" y="248" width="64" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="432" y="262.5" text-anchor="middle">Command</text>
+  <rect class="dg-pill-neutral" x="510" y="248" width="47" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="533.5" y="262.5" text-anchor="middle">Send</text>
+  <rect class="dg-pill-neutral" x="600" y="248" width="74" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="637" y="262.5" text-anchor="middle">interrupt</text>
+  <rect class="dg-pill-neutral" x="720" y="248" width="91" height="22" rx="11"/>
+  <text class="dg-chip dg-chip-neutral" x="765.5" y="262.5" text-anchor="middle">add_messages</text>
+  <rect class="dg-card dg-card-amber" x="20" y="330" width="440" height="70" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="330" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="352" text-anchor="start">cancellation</text>
+  <text class="dg-sub" x="34" y="369" text-anchor="start">在下一个 super-step 边界停下</text>
+  <rect class="dg-card" x="500" y="330" width="440" height="70" rx="10"/>
+  <text class="dg-title" x="514" y="352" text-anchor="start">trace_policy</text>
+  <text class="dg-sub" x="514" y="369" text-anchor="start">被接受，但背后没有 exporter</text>
+</svg>

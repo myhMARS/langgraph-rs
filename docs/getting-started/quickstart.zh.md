@@ -14,7 +14,7 @@
 哨兵的最小形状。
 
 <figure class="dg">
---8<-- "snippets/diagrams/quickstart-first-graph.svg"
+--8<-- "snippets/diagrams/quickstart-first-graph.zh.svg"
 <figcaption><strong>图 1。</strong><code>START</code> 进入 <code>increment</code>，路由函数要么把它送回该节点，要么在 <code>END</code> 结束这次运行。</figcaption>
 </figure>
 
@@ -237,7 +237,7 @@ for snapshot in app.get_state_history("counter").unwrap() {
 的阶段，只有值在变。
 
 <figure class="dg">
---8<-- "snippets/diagrams/quickstart-run-trace.svg"
+--8<-- "snippets/diagrams/quickstart-run-trace.zh.svg"
 <figcaption><strong>图 2。</strong>一次调用、三个 super-step：每一轮运行一次 <code>increment</code> 并按它写入的值路由，第三轮不再调度任务。</figcaption>
 </figure>
 

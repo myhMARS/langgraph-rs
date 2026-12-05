@@ -140,13 +140,15 @@ Mermaid runtime: a ```` ```mermaid ```` block would publish as raw code. The pip
 documented in [`tools/diagrams/README.md`](https://github.com/myhMARS/langgraph-rs/blob/master/tools/diagrams/README.md).
 
 ```powershell
-python tools/diagrams/build_svg.py          # spec -> docs/snippets/diagrams/*.svg
-python tools/diagrams/build_svg.py --check  # fail if an SVG is stale
-python python/check_docs_diagrams.py        # specs, references, figures and captions
+python tools/diagrams/build_svg.py             # spec -> *.svg and *.zh.svg
+python tools/diagrams/build_svg.py --check     # fail if an SVG is stale
+python tools/diagrams/build_svg.py --check-i18n  # fail if a label has no Chinese translation
+python python/check_docs_diagrams.py           # specs, language pairs, figures and captions
 ```
 
-A page includes a diagram with the snippets extension, and the caption is ordinary prose, so it
-translates with the page:
+A spec renders twice: the English page includes `<name>.svg`, the Chinese page `<name>.zh.svg`, and
+every label is looked up in `tools/diagrams/i18n/zh.json`. The geometry is written once, so a layout
+change lands in both languages at the same time.
 
 ```markdown
 <figure class="dg">
@@ -155,11 +157,12 @@ translates with the page:
 </figure>
 ```
 
-What the check enforces: every spec renders to a current SVG, every referenced SVG exists, every
-diagram sits inside `<figure class="dg">` with a `<figcaption>`, no generated SVG is left unused, and
-no page keeps a Mermaid block. The design language — cards, the five accent tones, connectors, type
-sizes — lives in `docs/stylesheets/extra.css` as `--dg-*` custom properties, so one asset serves
-light and dark modes.
+What the check enforces: every spec renders to a current SVG in both languages, every referenced SVG
+exists, a Chinese page points at the translated variant, every base SVG has a Chinese twin that
+carries Chinese text, every diagram sits inside `<figure class="dg">` with a `<figcaption>`,
+no generated SVG is left unused, every shape stays inside its canvas, and no page keeps a Mermaid
+block. The design language — cards, the five accent tones, connectors, type sizes — lives in
+`docs/stylesheets/extra.css` as `--dg-*` custom properties, so one asset serves light and dark modes.
 
 ## Documentation voice
 
@@ -180,3 +183,4 @@ so a table cell may carry an informal phrase while a paragraph may not.
 
 - [FAQ](../faq.md) — Short answers to the questions that keep coming up
 - [License](../license.md) — MIT, plus the third-party dependency licences
+

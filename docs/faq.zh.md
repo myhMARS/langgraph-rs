@@ -7,7 +7,7 @@
 下面的问题各自对应一页。
 
 <figure class="dg">
---8<-- "snippets/diagrams/faq-map.svg"
+--8<-- "snippets/diagrams/faq-map.zh.svg"
 <figcaption><strong>图 1。</strong>反复出现的问题，以及回答它的那一页。</figcaption>
 </figure>
 

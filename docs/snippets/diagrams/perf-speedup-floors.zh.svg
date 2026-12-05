@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>各阶段实测加速比的下界，上方是同步绑定、下方是异步绑定：state 差距最大，update_state 最小</title>
+  <text class="dg-label" x="20" y="24" text-anchor="start">同步绑定</text>
+  <rect class="dg-lane" x="20" y="36" width="920" height="110" rx="12"/>
+  <text class="dg-label" x="36" y="58">各阶段观测到的最低加速比</text>
+  <rect class="dg-card dg-card-brand" x="36" y="68" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-brand" x="48" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="50" y="90" text-anchor="start">invoke</text>
+  <text class="dg-sub" x="50" y="107" text-anchor="start">14.8x 下限</text>
+  <rect class="dg-card dg-card-brand" x="182" y="68" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-brand" x="194" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="196" y="90" text-anchor="start">resume</text>
+  <text class="dg-sub" x="196" y="107" text-anchor="start">21.5x 下限</text>
+  <rect class="dg-card dg-card-brand" x="328" y="68" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-brand" x="340" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="342" y="90" text-anchor="start">state</text>
+  <text class="dg-sub" x="342" y="107" text-anchor="start">40.8x 下限</text>
+  <rect class="dg-card dg-card-amber" x="474" y="68" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-amber" x="486" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="488" y="90" text-anchor="start">update_state</text>
+  <text class="dg-sub" x="488" y="107" text-anchor="start">8.6x 下限</text>
+  <rect class="dg-card dg-card-brand" x="620" y="68" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-brand" x="632" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="634" y="90" text-anchor="start">stream</text>
+  <text class="dg-sub" x="634" y="107" text-anchor="start">16.9x 下限</text>
+  <rect class="dg-card dg-card-brand" x="766" y="68" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-brand" x="778" y="68" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="780" y="90" text-anchor="start">batch</text>
+  <text class="dg-sub" x="780" y="107" text-anchor="start">26.0x 下限</text>
+  <text class="dg-label" x="20" y="180" text-anchor="start">异步绑定</text>
+  <rect class="dg-lane" x="20" y="192" width="920" height="110" rx="12"/>
+  <text class="dg-label" x="36" y="214">各阶段观测到的最低加速比</text>
+  <rect class="dg-card dg-card-violet" x="36" y="224" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="48" y="224" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="50" y="246" text-anchor="start">invoke</text>
+  <text class="dg-sub" x="50" y="263" text-anchor="start">4.4x 下限</text>
+  <rect class="dg-card dg-card-rose" x="182" y="224" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-rose" x="194" y="224" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="196" y="246" text-anchor="start">resume</text>
+  <text class="dg-sub" x="196" y="263" text-anchor="start">2.5x 下限</text>
+  <rect class="dg-card dg-card-violet" x="328" y="224" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="340" y="224" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="342" y="246" text-anchor="start">state</text>
+  <text class="dg-sub" x="342" y="263" text-anchor="start">18.0x 下限</text>
+  <rect class="dg-card dg-card-violet" x="474" y="224" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="486" y="224" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="488" y="246" text-anchor="start">update_state</text>
+  <text class="dg-sub" x="488" y="263" text-anchor="start">5.8x 下限</text>
+  <rect class="dg-card dg-card-violet" x="620" y="224" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="632" y="224" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="634" y="246" text-anchor="start">stream</text>
+  <text class="dg-sub" x="634" y="263" text-anchor="start">4.1x 下限</text>
+  <rect class="dg-card dg-card-violet" x="766" y="224" width="130" height="64" rx="10"/>
+  <rect class="dg-rule-violet" x="778" y="224" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="780" y="246" text-anchor="start">batch</text>
+  <text class="dg-sub" x="780" y="263" text-anchor="start">6.1x 下限</text>
+  <text class="dg-sub" x="20" y="340" text-anchor="start">每个格子是阶段表中该区间的下限，而不是平均值；同步绑定在全部六个阶段都不低于 5x。</text>
+  <text class="dg-sub" x="20" y="362" text-anchor="start">异步恢复的下界是唯一低于 5x 的阶段，其开销可分解为一次 asyncio 到 Tokio 的唤醒，加上恢复工作本身。</text>
+</svg>

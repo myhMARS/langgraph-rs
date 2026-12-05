@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>每次运行一个 HTTP 请求：客户端提交输入和线程 id，处理函数构造运行配置，编译后的图读写该线程的检查点，响应携带状态或中断载荷。</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">一个请求，一次运行</text>
+  <rect class="dg-card" x="20" y="88" width="150" height="82" rx="10"/>
+  <text class="dg-title" x="34" y="110" text-anchor="start">client</text>
+  <text class="dg-sub" x="34" y="127" text-anchor="start">POST JSON：</text>
+  <text class="dg-sub" x="34" y="141" text-anchor="start">输入 + 线程 id</text>
+  <path class="dg-link" d="M170 129 L206 129" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="206" y="80" width="190" height="98" rx="10"/>
+  <rect class="dg-rule-teal" x="218" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="220" y="102" text-anchor="start">HTTP 处理函数</text>
+  <text class="dg-sub" x="220" y="119" text-anchor="start">读取请求体，构建</text>
+  <text class="dg-sub" x="220" y="133" text-anchor="start">{'configurable': {...}}</text>
+  <path class="dg-link" d="M396 129 L432 129" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-brand" x="432" y="80" width="190" height="98" rx="10"/>
+  <rect class="dg-rule-brand" x="444" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="446" y="102" text-anchor="start">编译后的图</text>
+  <text class="dg-sub" x="446" y="119" text-anchor="start">invoke(input, config)</text>
+  <text class="dg-sub" x="446" y="133" text-anchor="start">stream(..., config) 流式输出</text>
+  <path class="dg-link" d="M622 129 L658 129" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="658" y="88" width="170" height="82" rx="10"/>
+  <rect class="dg-rule-teal" x="670" y="88" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="672" y="110" text-anchor="start">response</text>
+  <text class="dg-sub" x="672" y="127" text-anchor="start">200 携带状态，</text>
+  <text class="dg-sub" x="672" y="141" text-anchor="start">或中断载荷</text>
+  <path class="dg-link dg-link-violet" d="M527 178 L527 232" marker-end="url(#dg-head-violet-s)"/>
+  <text class="dg-sub" x="212" y="212" text-anchor="start">同一线程 ID 到达检查点</text>
+  <rect class="dg-card dg-card-violet" x="432" y="232" width="190" height="76" rx="10"/>
+  <rect class="dg-rule-violet" x="444" y="232" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="446" y="254" text-anchor="start">checkpointer</text>
+  <text class="dg-sub" x="446" y="271" text-anchor="start">线程保留每个</text>
+  <text class="dg-sub" x="446" y="285" text-anchor="start">已提交的 super-step</text>
+  <path class="dg-link dg-link-amber dg-link-dashed" d="M396 270 L313 270 Q301 270 301 258 L301 178" marker-end="url(#dg-head-amber-d)"/>
+  <text class="dg-sub" x="373.56" y="264" text-anchor="middle">resume</text>
+  <rect class="dg-card dg-card-amber" x="20" y="232" width="180" height="76" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="232" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="254" text-anchor="start">恢复请求</text>
+  <text class="dg-sub" x="34" y="271" text-anchor="start">第二次 POST 带上</text>
+  <text class="dg-sub" x="34" y="285" text-anchor="start">答案；Command(resume=...)</text>
+</svg>

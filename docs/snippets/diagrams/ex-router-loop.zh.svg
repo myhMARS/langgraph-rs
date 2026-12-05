@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>条件边读取 route，选出 fast 或 slow；两条路都通向 polish，由它用 goto(END) 结束运行。</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-dashed" x="20" y="110" width="96" height="52" rx="10"/>
+  <text class="dg-mono" x="34" y="134" text-anchor="start">START</text>
+  <rect class="dg-card dg-card-teal" x="156" y="96" width="190" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="168" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="170" y="118" text-anchor="start">classify</text>
+  <text class="dg-sub" x="170" y="135" text-anchor="start">写入 route = fast 或 slow</text>
+  <path class="dg-link dg-link-brand" d="M116 136 L156 136" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-amber" x="376" y="96" width="170" height="80" rx="10"/>
+  <rect class="dg-rule-amber" x="388" y="96" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="390" y="118" text-anchor="start">route</text>
+  <text class="dg-sub" x="390" y="135" text-anchor="start">返回节点名</text>
+  <path class="dg-link dg-link-amber" d="M346 136 L376 136" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-teal" x="576" y="56" width="170" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="588" y="56" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="590" y="78" text-anchor="start">fast</text>
+  <text class="dg-sub" x="590" y="95" text-anchor="start">短问题</text>
+  <rect class="dg-card dg-card-teal" x="576" y="168" width="170" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="588" y="168" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="590" y="190" text-anchor="start">slow</text>
+  <text class="dg-sub" x="590" y="207" text-anchor="start">长问题</text>
+  <path class="dg-link dg-link-amber" d="M546 122 L553.5 122 Q561 122 561 114.5 L561 95.5 Q561 88 568.5 88 L576 88" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="561" y="99" text-anchor="middle">fast</text>
+  <path class="dg-link dg-link-amber" d="M546 150 L553.5 150 Q561 150 561 157.5 L561 192.5 Q561 200 568.5 200 L576 200" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="561" y="169" text-anchor="middle">slow</text>
+  <rect class="dg-card dg-card-teal" x="776" y="64" width="164" height="80" rx="10"/>
+  <rect class="dg-rule-teal" x="788" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="790" y="86" text-anchor="start">polish</text>
+  <text class="dg-sub" x="790" y="103" text-anchor="start">返回 goto(END)</text>
+  <path class="dg-link dg-link-brand" d="M746 88 L753.5 88 Q761 88 761 95.5 L761 96.5 Q761 104 768.5 104 L776 104" marker-end="url(#dg-head-brand-s)"/>
+  <path class="dg-link dg-link-brand" d="M746 200 L753.5 200 Q761 200 761 192.5 L761 127.5 Q761 120 768.5 120 L776 120" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-dashed" x="776" y="196" width="164" height="52" rx="10"/>
+  <text class="dg-mono" x="790" y="220" text-anchor="start">END</text>
+  <path class="dg-link dg-link-brand" d="M858 144 L858 196" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-lane" x="20" y="288" width="920" height="86" rx="12"/>
+  <text class="dg-label" x="36" y="310">同一条边可以指向后方</text>
+  <text class="dg-sub" x="40" y="330" text-anchor="start">返回自身源节点的路由器会重复这一步，直到条件翻转。</text>
+  <text class="dg-sub" x="40" y="352" text-anchor="start">递归上限默认是 10007 个 super-step，是终止失控循环的兜底。</text>
+</svg>

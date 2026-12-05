@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一个 super-step 运行每个就绪任务，并按任务顺序把写入合并一次。</title>
+  <defs>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-amber" x="20" y="80" width="180" height="80" rx="10"/>
+  <rect class="dg-rule-amber" x="32" y="80" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="102" text-anchor="start">dispatch</text>
+  <text class="dg-sub" x="34" y="119" text-anchor="start">返回三个 Send 值</text>
+  <rect class="dg-lane" x="250" y="36" width="470" height="270" rx="12"/>
+  <text class="dg-label" x="266" y="58">一个 super-step — 每个任务先运行，然后写入合并</text>
+  <rect class="dg-card dg-card-teal" x="270" y="66" width="190" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="282" y="66" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="284" y="88" text-anchor="start">worker</text>
+  <text class="dg-sub" x="284" y="105" text-anchor="start">Send 参数：item 1</text>
+  <rect class="dg-card dg-card-teal" x="270" y="146" width="190" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="282" y="146" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="284" y="168" text-anchor="start">worker</text>
+  <text class="dg-sub" x="284" y="185" text-anchor="start">Send 参数：item 2</text>
+  <rect class="dg-card dg-card-teal" x="270" y="226" width="190" height="64" rx="10"/>
+  <rect class="dg-rule-teal" x="282" y="226" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="284" y="248" text-anchor="start">worker</text>
+  <text class="dg-sub" x="284" y="265" text-anchor="start">Send 参数：item 3</text>
+  <text class="dg-sub" x="490" y="100" text-anchor="start">起始顺序跟随</text>
+  <text class="dg-sub" x="490" y="122" text-anchor="start">completion</text>
+  <text class="dg-sub" x="490" y="180" text-anchor="start">合并顺序取决于</text>
+  <text class="dg-sub" x="490" y="202" text-anchor="start">任务列表</text>
+  <path class="dg-link dg-link-amber" d="M200 120 L214 120 Q225 120 225 109 L225 109 Q225 98 236 98 L270 98" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-amber" d="M200 120 L213 120 Q225 120 225 132 L225 166 Q225 178 237 178 L270 178" marker-end="url(#dg-head-amber-s)"/>
+  <path class="dg-link dg-link-amber" d="M200 120 L213 120 Q225 120 225 132 L225 246 Q225 258 237 258 L270 258" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-brand" x="760" y="110" width="180" height="110" rx="10"/>
+  <rect class="dg-rule-brand" x="772" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="774" y="132" text-anchor="start">汇合 + reducer</text>
+  <text class="dg-sub" x="774" y="149" text-anchor="start">每个通道一次合并</text>
+  <text class="dg-sub" x="774" y="163" text-anchor="start">按任务顺序</text>
+  <path class="dg-link dg-link-brand" d="M460 98 L708 98 Q720 98 720 110 L720 153 Q720 165 732 165 L760 165" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="643.5" y="92" text-anchor="middle">写入合并一次</text>
+  <text class="dg-sub" x="20" y="336" text-anchor="start">汇合会等待每个来源，因此即使各来源落在不同的 super-step，目标也只运行一次。</text>
+</svg>

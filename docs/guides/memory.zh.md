@@ -14,7 +14,7 @@
 checkpointer 恢复一个线程的状态；store 回答的是"某个实体"的问题，而问这个问题的线程有很多。
 
 <figure class="dg">
---8<-- "snippets/diagrams/mem-layers.svg"
+--8<-- "snippets/diagrams/mem-layers.zh.svg"
 <figcaption><strong>图 1。</strong>线程的 checkpointer 在多次调用之间恢复状态，store 保存任何线程都能读写的、属于实体的事实。</figcaption>
 </figure>
 

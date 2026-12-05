@@ -14,7 +14,7 @@
 在 Rust 里出现一次，因此两个引擎之间的差异会表现为对比失败，而不是生产环境里一次悄悄的行为变化。
 
 <figure class="dg">
---8<-- "snippets/diagrams/cases-example-map.svg"
+--8<-- "snippets/diagrams/cases-example-map.zh.svg"
 <figcaption><strong>图 1。</strong>按解释它们的指南分组的示例目录：先建图，再让它持久、可观察、可组合，最后是面向交付的程序。</figcaption>
 </figure>
 

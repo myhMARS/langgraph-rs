@@ -14,7 +14,7 @@
 检查点重新执行；分叉先写入修改后的状态，再让原分支保持完整。
 
 <figure class="dg">
---8<-- "snippets/diagrams/travel-branch.svg"
+--8<-- "snippets/diagrams/travel-branch.zh.svg"
 <figcaption><strong>图 1。</strong>较早步骤的检查点可以成为第二条分支的根：原路径保留，新路径在其旁生长。</figcaption>
 </figure>
 
@@ -80,7 +80,7 @@ print(app.invoke(None, replay))                 # {'value': 1}
 同样的调用**带输入**时会先合并输入，再运行，于是可以探索另一条路径。
 
 <figure class="dg">
---8<-- "snippets/diagrams/travel-replay-fork.svg"
+--8<-- "snippets/diagrams/travel-replay-fork.zh.svg"
 <figcaption><strong>图 2。</strong>重放使用存下的状态，分叉先把调用输入合并进去；两者都追加到同一条线程。</figcaption>
 </figure>
 

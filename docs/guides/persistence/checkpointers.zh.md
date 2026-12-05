@@ -12,7 +12,7 @@ checkpointer 让一次运行变得可查询、可恢复、可回溯。每个产�
 每个任务产生的写入。
 
 <figure class="dg">
---8<-- "snippets/diagrams/cp-anatomy.svg"
+--8<-- "snippets/diagrams/cp-anatomy.zh.svg"
 <figcaption><strong>图 1。</strong>一个检查点记录合并后的值、待执行任务、步骤元数据与写入；<code>parent_id</code> 把这些文档串成一条链。</figcaption>
 </figure>
 
@@ -185,7 +185,7 @@ print(len(list(compiled.get_state_history(config))))              # 3：输入�
 四种 saver 的区别在于行存在哪里，以及由哪个 cargo feature 编译进来。
 
 <figure class="dg">
---8<-- "snippets/diagrams/cp-savers.svg"
+--8<-- "snippets/diagrams/cp-savers.zh.svg"
 <figcaption><strong>图 2。</strong><code>InMemorySaver</code> 始终可用；SQLite、Redis、Postgres 三种 saver、它们的异步孪生与 msgpack 编解码由 feature 开关控制。</figcaption>
 </figure>
 

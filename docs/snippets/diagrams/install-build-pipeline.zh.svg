@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>构建流水线：Rust 源码由 cargo 编译，shim 与编译出的扩展由 build_package.py 组装成可导入的包</title>
+  <defs>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="24" text-anchor="start">source</text>
+  <text class="dg-label" x="224" y="24" text-anchor="start">compile</text>
+  <text class="dg-label" x="462" y="24" text-anchor="start">assemble</text>
+  <text class="dg-label" x="706" y="24" text-anchor="start">import</text>
+  <rect class="dg-card dg-card-brand" x="20" y="64" width="170" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="86" text-anchor="start">src/</text>
+  <text class="dg-sub" x="34" y="103" text-anchor="start">Rust：引擎、通道、</text>
+  <text class="dg-sub" x="34" y="117" text-anchor="start">适配器</text>
+  <path class="dg-link dg-link-brand" d="M190 102 L222 102" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card dg-card-brand" x="224" y="64" width="204" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="236" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="238" y="86" text-anchor="start">运行 cargo build --release</text>
+  <text class="dg-sub" x="238" y="103" text-anchor="start">--features python python-async</text>
+  <text class="dg-sub" x="238" y="117" text-anchor="start">等</text>
+  <path class="dg-link dg-link-brand" d="M428 102 L460 102" marker-end="url(#dg-head-brand-s)"/>
+  <rect class="dg-card" x="462" y="64" width="214" height="76" rx="10"/>
+  <text class="dg-mono" x="476" y="86" text-anchor="start">target/release/langgraph_rs.dl</text>
+  <text class="dg-mono" x="476" y="101" text-anchor="start">l</text>
+  <text class="dg-sub" x="476" y="118" text-anchor="start">cdylib（旁边还有一个 rlib）</text>
+  <rect class="dg-card dg-card-teal" x="224" y="196" width="204" height="76" rx="10"/>
+  <rect class="dg-rule-teal" x="236" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="238" y="218" text-anchor="start">python/langgraph_rs/</text>
+  <text class="dg-sub" x="238" y="235" text-anchor="start">纯 Python API，不含引擎</text>
+  <path class="dg-link dg-link-teal" d="M428 234 L460 234" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-teal" x="462" y="196" width="214" height="76" rx="10"/>
+  <rect class="dg-rule-teal" x="474" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="476" y="218" text-anchor="start">build_package.py</text>
+  <text class="dg-sub" x="476" y="235" text-anchor="start">--release：复制 shim</text>
+  <text class="dg-sub" x="476" y="249" text-anchor="start">与扩展</text>
+  <path class="dg-link" d="M569 140 L569 196" marker-end="url(#dg-head-neutral-s)"/>
+  <path class="dg-link dg-link-teal" d="M676 234 L704 234" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-brand" x="706" y="196" width="214" height="76" rx="10"/>
+  <rect class="dg-rule-brand" x="718" y="196" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="720" y="218" text-anchor="start">target/python/langgraph_rs/</text>
+  <text class="dg-sub" x="720" y="235" text-anchor="start">可导入的包；</text>
+  <text class="dg-sub" x="720" y="249" text-anchor="start">target/python 在 PYTHONPATH 上</text>
+  <path class="dg-link dg-link-teal" d="M813 196 L813 140" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-teal" x="706" y="64" width="214" height="76" rx="10"/>
+  <rect class="dg-rule-teal" x="718" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="720" y="86" text-anchor="start">import langgraph_rs 即可</text>
+  <text class="dg-sub" x="720" y="103" text-anchor="start">扁平布局与 LangGraph 布局</text>
+  <text class="dg-sub" x="20" y="302" text-anchor="start">shim 不是可选项：包负责解析 import，</text>
+  <text class="dg-sub" x="20" y="322" text-anchor="start">而 __init__.py 从自身内部加载编译模块。</text>
+</svg>

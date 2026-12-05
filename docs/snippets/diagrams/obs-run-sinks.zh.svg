@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>一次运行把记录送进三个 sink：运行中产出的流式块、用于历史的检查点，以及带用量合计的逐节点 trace 记录。</title>
+  <defs>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-violet-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-violet" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">一次运行，三条记录</text>
+  <rect class="dg-card dg-card-brand" x="20" y="110" width="170" height="96" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="132" text-anchor="start">运行</text>
+  <text class="dg-sub" x="34" y="149" text-anchor="start">super-step 一个</text>
+  <text class="dg-sub" x="34" y="163" text-anchor="start">接一个</text>
+  <path class="dg-link dg-link-teal" d="M190 128 L250 78" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-teal" x="250" y="36" width="280" height="84" rx="10"/>
+  <rect class="dg-rule-teal" x="262" y="36" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="264" y="58" text-anchor="start">流式块</text>
+  <text class="dg-sub" x="264" y="75" text-anchor="start">values、updates、custom、messages、</text>
+  <text class="dg-sub" x="264" y="89" text-anchor="start">debug、tasks、checkpoints、tools</text>
+  <path class="dg-link dg-link-teal" d="M530 78 L588 78" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card" x="588" y="36" width="332" height="84" rx="10"/>
+  <text class="dg-title" x="602" y="58" text-anchor="start">一个 UI、一条日志管道、一个进度列表</text>
+  <text class="dg-sub" x="602" y="75" text-anchor="start">到达即被消费</text>
+  <path class="dg-link dg-link-violet" d="M190 158 L250 158" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card dg-card-violet" x="250" y="134" width="280" height="84" rx="10"/>
+  <rect class="dg-rule-violet" x="262" y="134" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="264" y="156" text-anchor="start">checkpoints</text>
+  <text class="dg-sub" x="264" y="173" text-anchor="start">get_state、get_state_history：</text>
+  <text class="dg-sub" x="264" y="187" text-anchor="start">step、source、parents、values</text>
+  <path class="dg-link dg-link-violet" d="M530 176 L588 176" marker-end="url(#dg-head-violet-s)"/>
+  <rect class="dg-card" x="588" y="134" width="332" height="84" rx="10"/>
+  <text class="dg-title" x="602" y="156" text-anchor="start">一次审计、一次恢复、一次时间旅行读取</text>
+  <text class="dg-sub" x="602" y="173" text-anchor="start">线程的持久记录</text>
+  <path class="dg-link dg-link-amber" d="M190 190 L250 240" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card dg-card-amber" x="250" y="226" width="280" height="84" rx="10"/>
+  <rect class="dg-rule-amber" x="262" y="226" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="264" y="248" text-anchor="start">trace 接收端与 RunReport</text>
+  <text class="dg-sub" x="264" y="265" text-anchor="start">每次尝试一个 NodeExecution，</text>
+  <text class="dg-sub" x="264" y="279" text-anchor="start">每个节点一个 Usage 与合计</text>
+  <path class="dg-link dg-link-amber" d="M530 268 L588 268" marker-end="url(#dg-head-amber-s)"/>
+  <rect class="dg-card" x="588" y="226" width="332" height="84" rx="10"/>
+  <text class="dg-title" x="602" y="248" text-anchor="start">指标、成本、慢节点报告</text>
+  <text class="dg-sub" x="602" y="265" text-anchor="start">仅限 Rust：Python API 不暴露 RunReport</text>
+</svg>

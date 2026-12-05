@@ -13,7 +13,7 @@
 每个模式都是同一次运行的不同视图：合并后的状态、写入、token、自定义事件，或引擎自己的任务记账。
 
 <figure class="dg">
---8<-- "snippets/diagrams/stream-projections.svg"
+--8<-- "snippets/diagrams/stream-projections.zh.svg"
 <figcaption><strong>图 1。</strong>一次调用产生多种投影；每个块只属于一个模式，同时请求多个模式时每个块都会带上自己的模式。</figcaption>
 </figure>
 
@@ -130,7 +130,7 @@ Python API 交出的是迭代器，但底层引擎是推送式的，Rust API 直
 继续的同时接收每个块。
 
 <figure class="dg">
---8<-- "snippets/diagrams/stream-push.svg"
+--8<-- "snippets/diagrams/stream-push.zh.svg"
 <figcaption><strong>图 2。</strong><code>stream()</code> 在运行结束后收集所有块，<code>stream_with()</code> 则在每个块产生时调用 sink。</figcaption>
 </figure>
 

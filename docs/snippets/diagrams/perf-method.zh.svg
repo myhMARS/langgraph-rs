@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>三组测量回答三个问题：引擎内部、同一工作流在三种引擎上的表现，以及带逐场景计时的行为等价性</title>
+  <rect class="dg-card dg-card-brand" x="20" y="50" width="280" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="32" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="34" y="72" text-anchor="start">perf_probe.rs</text>
+  <text class="dg-sub" x="34" y="89" text-anchor="start">引擎内部，单进程</text>
+  <rect class="dg-card dg-card-brand" x="330" y="50" width="290" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="342" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="344" y="72" text-anchor="start">bench.py</text>
+  <text class="dg-sub" x="344" y="89" text-anchor="start">三个引擎，交错的测试套件</text>
+  <rect class="dg-card dg-card-brand" x="650" y="50" width="290" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="662" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="664" y="72" text-anchor="start">parity.py</text>
+  <text class="dg-sub" x="664" y="89" text-anchor="start">102 个场景，等价性与时序</text>
+  <rect class="dg-lane" x="20" y="190" width="920" height="100" rx="12"/>
+  <text class="dg-label" x="36" y="212">一轮产生的内容</text>
+  <text class="dg-sub" x="40" y="236" text-anchor="start">每个阶段取中位数</text>
+  <text class="dg-sub" x="260" y="236" text-anchor="start">一次运行内的比值</text>
+  <text class="dg-sub" x="500" y="236" text-anchor="start">每个场景一个等价性判定</text>
+  <text class="dg-sub" x="40" y="266" text-anchor="start">绝对数值在两次运行之间会浮动约 15%，因此只对同一会话内的差值下结论。</text>
+  <rect class="dg-card dg-card-amber" x="330" y="330" width="300" height="72" rx="10"/>
+  <rect class="dg-rule-amber" x="342" y="330" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="344" y="352" text-anchor="start">保留或回退</text>
+  <text class="dg-sub" x="344" y="369" text-anchor="start">先讲语义，再谈数字</text>
+</svg>

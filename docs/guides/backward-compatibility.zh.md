@@ -10,7 +10,7 @@
 新进程加载已存的值并执行已排队的任务。当两者对新代码都仍然成立时，改动就是安全的。
 
 <figure class="dg">
---8<-- "snippets/diagrams/compat-change-tree.svg"
+--8<-- "snippets/diagrams/compat-change-tree.zh.svg"
 <figcaption><strong>图 1。</strong>一次部署遇上一个暂停的线程：检查点被加载，新 schema 决定已存的值如何读，而一个已不存在的待执行节点会让恢复失败。</figcaption>
 </figure>
 

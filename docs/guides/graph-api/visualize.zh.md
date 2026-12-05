@@ -10,7 +10,7 @@ Mermaid 文本、Graphviz DOT 文档或 PNG 图片，让结构可以在合并请
 渲染是只读步骤：编译后的图产出结构描述，各个渲染器再把这份描述变成一种产物。
 
 <figure class="dg">
---8<-- "snippets/diagrams/viz-render-pipeline.svg"
+--8<-- "snippets/diagrams/viz-render-pipeline.zh.svg"
 <figcaption><strong>图 1。</strong>编译后的图被读取一次成为结构描述，三个渲染器把它变成 Mermaid 文本、DOT 文档或 PNG 字节。</figcaption>
 </figure>
 

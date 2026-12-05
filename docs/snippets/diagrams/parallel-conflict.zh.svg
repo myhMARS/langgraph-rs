@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>同一个通道在一个 super-step 内被写两次，没有 reducer 会失败，有 reducer 则折叠</title>
+  <defs>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-rose-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-rose" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-brand-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-brand" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <rect class="dg-card dg-card-teal" x="20" y="50" width="180" height="70" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="50" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="72" text-anchor="start">节点 a</text>
+  <text class="dg-sub" x="34" y="89" text-anchor="start">写入 x = 1</text>
+  <rect class="dg-card dg-card-teal" x="20" y="180" width="180" height="70" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="180" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="202" text-anchor="start">节点 b</text>
+  <text class="dg-sub" x="34" y="219" text-anchor="start">写入 x = 2</text>
+  <rect class="dg-card dg-card-brand" x="270" y="110" width="230" height="90" rx="10"/>
+  <rect class="dg-rule-brand" x="282" y="110" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="284" y="132" text-anchor="start">通道 x</text>
+  <text class="dg-sub" x="284" y="149" text-anchor="start">last_value：每步一次写入</text>
+  <path class="dg-link dg-link-teal" d="M200 85 L223 85 Q235 85 235 97 L235 128 Q235 140 247 140 L270 140" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M200 215 L223 215 Q235 215 235 203 L235 182 Q235 170 247 170 L270 170" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-rose" x="580" y="40" width="330" height="90" rx="10"/>
+  <rect class="dg-rule-rose" x="592" y="40" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="594" y="62" text-anchor="start">并发写入</text>
+  <text class="dg-sub" x="594" y="79" text-anchor="start">步骤失败：声明一个 reducer</text>
+  <rect class="dg-card dg-card-brand" x="580" y="170" width="330" height="110" rx="10"/>
+  <rect class="dg-rule-brand" x="592" y="170" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="594" y="192" text-anchor="start">带 reducer</text>
+  <text class="dg-sub" x="594" y="209" text-anchor="start">批次按任务顺序折叠：</text>
+  <text class="dg-sub" x="594" y="223" text-anchor="start">append, add, messages, custom</text>
+  <path class="dg-link dg-link-rose" d="M500 140 L528 140 Q540 140 540 128 L540 97 Q540 85 552 85 L580 85" marker-end="url(#dg-head-rose-s)"/>
+  <path class="dg-link dg-link-brand" d="M500 180 L528 180 Q540 180 540 192 L540 213 Q540 225 552 225 L580 225" marker-end="url(#dg-head-brand-s)"/>
+  <text class="dg-sub" x="20" y="306" text-anchor="start">冲突在合并时抛出，此时两个节点都已运行，因此两次写入都不会提交。</text>
+</svg>

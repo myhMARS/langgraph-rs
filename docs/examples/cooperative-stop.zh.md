@@ -11,7 +11,7 @@
 哪里，然后在同一个线程上把剩下的活做完。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-drain-boundary.svg"
+--8<-- "snippets/diagrams/ex-drain-boundary.zh.svg"
 <figcaption><strong>图 1。</strong>请求在当前 super-step 之后的边界被接受，错误携带原因，快照保留
 已提交的值，而 <code>next</code> 指向没有运行的工作。</figcaption>
 </figure>

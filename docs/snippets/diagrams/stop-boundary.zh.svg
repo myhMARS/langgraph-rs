@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>停止请求在 super-step 边界被察觉：正在跑的步骤跑完，其写入合并，检查点写入，运行返回部分结果，next 指向尚未开始的工作。</title>
+  <defs>
+    <marker id="dg-head-neutral-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-neutral-d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">停止在此处可见，从不在节点内部</text>
+  <rect class="dg-card dg-card-teal" x="20" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="32" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="34" y="86" text-anchor="start">步骤运行</text>
+  <text class="dg-sub" x="34" y="103" text-anchor="start">每个已调度的节点都会</text>
+  <text class="dg-sub" x="34" y="117" text-anchor="start">完成</text>
+  <path class="dg-link" d="M170 108 L202 108" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-amber" x="202" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-amber" x="214" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="216" y="86" text-anchor="start">已请求停止</text>
+  <text class="dg-sub" x="216" y="103" text-anchor="start">检查排空或中止</text>
+  <path class="dg-link" d="M352 108 L384 108" marker-end="url(#dg-head-neutral-s)"/>
+  <text class="dg-sub" x="368" y="102" text-anchor="middle">yes</text>
+  <rect class="dg-card dg-card-brand" x="384" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-brand" x="396" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="398" y="86" text-anchor="start">写入合并</text>
+  <text class="dg-sub" x="398" y="103" text-anchor="start">步骤完成</text>
+  <path class="dg-link" d="M534 108 L566 108" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-violet" x="566" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-violet" x="578" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="580" y="86" text-anchor="start">checkpoint</text>
+  <text class="dg-sub" x="580" y="103" text-anchor="start">带 saver</text>
+  <path class="dg-link" d="M716 108 L748 108" marker-end="url(#dg-head-neutral-s)"/>
+  <rect class="dg-card dg-card-teal" x="748" y="64" width="150" height="88" rx="10"/>
+  <rect class="dg-rule-teal" x="760" y="64" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="762" y="86" text-anchor="start">部分结果</text>
+  <text class="dg-sub" x="762" y="103" text-anchor="start">next</text>
+  <text class="dg-sub" x="762" y="117" text-anchor="start">列出尚未开始的任务</text>
+  <path class="dg-link dg-link-dashed" d="M277 152 L277 208 Q277 220 265 220 L107 220 Q95 220 95 208 L95 152" marker-end="url(#dg-head-neutral-d)"/>
+  <text class="dg-sub" x="147.84" y="214" text-anchor="middle">否：调度下一步</text>
+  <text class="dg-label" x="20" y="268" text-anchor="start">线程保持可恢复：后续运行读取检查点并从 next 开始</text>
+</svg>

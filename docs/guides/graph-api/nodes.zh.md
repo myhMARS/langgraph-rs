@@ -10,7 +10,7 @@
 每个被调度的任务在写入合并之前都经过同一条流水线，其中每一站都可能提前结束这次调用。
 
 <figure class="dg">
---8<-- "snippets/diagrams/nodes-failure-path.svg"
+--8<-- "snippets/diagrams/nodes-failure-path.zh.svg"
 <figcaption><strong>图 1。</strong>一次节点尝试：命中缓存直接短路，抛出的错误进入重试判断，允许重试则重新尝试，永久失败交给错误处理节点或中止运行。</figcaption>
 </figure>
 

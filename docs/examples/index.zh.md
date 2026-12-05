@@ -12,7 +12,7 @@
 智能体。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-learning-path.svg"
+--8<-- "snippets/diagrams/ex-learning-path.zh.svg"
 <figcaption><strong>图 1。</strong>十二页分为三组：图基础从零开始，持久运行以「已经能跑一次」的图
 为前提，智能体以「带工具和停止条件的循环」为前提。</figcaption>
 </figure>

@@ -12,7 +12,7 @@ store 是挂在「编译好的图」上、而不是挂在线程上的命名空�
 回来 —— 而那个线程本来是从空白开始的。如果这个值属于检查点状态，第二个线程就看不到它。
 
 <figure class="dg">
---8<-- "snippets/diagrams/ex-store-namespaces.svg"
+--8<-- "snippets/diagrams/ex-store-namespaces.zh.svg"
 <figcaption><strong>图 1。</strong>一个节点通过 <code>runtime.store</code> 写入键，另一个节点把它
 读回；store 属于编译好的图，因此运行该图的任何线程都看到同一批条目。</figcaption>
 </figure>

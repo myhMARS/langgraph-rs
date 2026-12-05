@@ -10,7 +10,7 @@
 使用三组独立测量，因为每组回答的问题不同。
 
 <figure class="dg">
---8<-- "snippets/diagrams/perf-method.svg"
+--8<-- "snippets/diagrams/perf-method.zh.svg"
 <figcaption><strong>图 1。</strong>三组测量支撑每轮一个决定：引擎探针回答运行时本身的开销，
 工作流基准回答同一程序在三个引擎上的开销，一致性套件回答行为是否仍然吻合。</figcaption>
 </figure>
@@ -60,7 +60,7 @@ Python 绑定：
 下面两行图给出各阶段**最低**的实测加速比，数据取自其后的阶段表：每个格子是区间的下界，而不是平均值。
 
 <figure class="dg">
---8<-- "snippets/diagrams/perf-speedup-floors.svg"
+--8<-- "snippets/diagrams/perf-speedup-floors.zh.svg"
 <figcaption><strong>图 2。</strong>各阶段实测加速比的下界，上方是同步绑定、下方是异步绑定：state
 差距最大，update_state 最小，而异步 resume 是唯一低于 5 倍的阶段。</figcaption>
 </figure>

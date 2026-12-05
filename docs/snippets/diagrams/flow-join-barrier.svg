@@ -34,11 +34,11 @@
   <text class="dg-sub" x="594" y="205" text-anchor="start">and b2 both wrote</text>
   <path class="dg-link dg-link-brand" d="M320 105 L448 105 Q460 105 460 117 L460 158 Q460 170 472 170 L580 170" marker-end="url(#dg-head-brand-s)"/>
   <path class="dg-link dg-link-brand" d="M520 269 L538 269 Q550 269 550 257 L550 232 Q550 220 562 220 L580 220" marker-end="url(#dg-head-brand-s)"/>
-  <rect class="dg-card dg-card-rose dg-card-dashed" x="700" y="292" width="240" height="64" rx="10"/>
-  <rect class="dg-rule-rose" x="712" y="292" width="42" height="3" rx="1.5"/>
-  <text class="dg-title" x="714" y="314" text-anchor="start">without the barrier</text>
-  <text class="dg-sub" x="714" y="331" text-anchor="start">two plain edges run the join once</text>
-  <text class="dg-sub" x="714" y="345" text-anchor="start">per super-step, so twice here</text>
+  <rect class="dg-card dg-card-rose dg-card-dashed" x="700" y="286" width="240" height="80" rx="10"/>
+  <rect class="dg-rule-rose" x="712" y="286" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="714" y="308" text-anchor="start">without the barrier</text>
+  <text class="dg-sub" x="714" y="325" text-anchor="start">two plain edges run the join once</text>
+  <text class="dg-sub" x="714" y="339" text-anchor="start">per super-step, so twice here</text>
   <path class="dg-link dg-link-rose dg-link-dashed" d="M670 242 L670 288 Q670 300 682 300 L700 300" marker-end="url(#dg-head-rose-d)"/>
   <text class="dg-sub" x="20" y="356" text-anchor="start">the barrier is what turns two triggers into one run of the target</text>
 </svg>

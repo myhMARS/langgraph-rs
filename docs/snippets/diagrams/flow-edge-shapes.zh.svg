@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" preserveAspectRatio="xMidYMid meet">
+  <title>三种边的形状：静态顺序、从若干后继中挑一个的条件分支，以及写入由汇合节点收集的扇出</title>
+  <defs>
+    <marker id="dg-head-teal-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-teal" d="M0,1 L9,5 L0,9 Z"/></marker>
+    <marker id="dg-head-amber-s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="dg-arrow dg-arrow-amber" d="M0,1 L9,5 L0,9 Z"/></marker>
+  </defs>
+  <text class="dg-label" x="20" y="22" text-anchor="start">三种形态，一条规则：写入合并后才读取边</text>
+  <rect class="dg-lane" x="20" y="40" width="920" height="116" rx="12"/>
+  <text class="dg-label" x="36" y="62">sequence</text>
+  <rect class="dg-card dg-card-teal" x="120" y="66" width="130" height="62" rx="10"/>
+  <rect class="dg-rule-teal" x="132" y="66" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="134" y="88" text-anchor="start">a</text>
+  <text class="dg-sub" x="134" y="105" text-anchor="start">返回写入</text>
+  <path class="dg-link dg-link-teal" d="M250 97 L310 97" marker-end="url(#dg-head-teal-s)"/>
+  <rect class="dg-card dg-card-teal" x="310" y="66" width="130" height="62" rx="10"/>
+  <rect class="dg-rule-teal" x="322" y="66" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="324" y="88" text-anchor="start">b</text>
+  <text class="dg-sub" x="324" y="105" text-anchor="start">运行下一步</text>
+  <text class="dg-sub" x="520" y="92" text-anchor="start">一条边，一个后继，各自一个 super-step</text>
+  <rect class="dg-lane" x="20" y="172" width="920" height="116" rx="12"/>
+  <text class="dg-label" x="36" y="194">branch</text>
+  <rect class="dg-card dg-card-amber" x="120" y="198" width="150" height="62" rx="10"/>
+  <rect class="dg-rule-amber" x="132" y="198" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="134" y="220" text-anchor="start">router</text>
+  <text class="dg-sub" x="134" y="237" text-anchor="start">读取状态</text>
+  <rect class="dg-card dg-card-teal" x="330" y="186" width="130" height="44" rx="10"/>
+  <rect class="dg-rule-teal" x="342" y="186" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="344" y="210" text-anchor="start">b</text>
+  <rect class="dg-card dg-card-teal" x="330" y="244" width="130" height="44" rx="10"/>
+  <rect class="dg-rule-teal" x="342" y="244" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="344" y="268" text-anchor="start">c</text>
+  <path class="dg-link dg-link-amber" d="M270 214 L297 214 Q300 214 300 211 L300 211 Q300 208 303 208 L330 208" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="300" y="205" text-anchor="middle">yes</text>
+  <path class="dg-link dg-link-amber" d="M270 240 L288 240 Q300 240 300 252 L300 254 Q300 266 312 266 L330 266" marker-end="url(#dg-head-amber-s)"/>
+  <text class="dg-sub" x="300" y="247" text-anchor="middle">no</text>
+  <text class="dg-sub" x="520" y="222" text-anchor="start">命名目标中恰好运行一个</text>
+  <text class="dg-sub" x="520" y="244" text-anchor="start">每次访问都会再次调用路由器</text>
+  <rect class="dg-lane" x="20" y="304" width="920" height="136" rx="12"/>
+  <text class="dg-label" x="36" y="326">扇出与汇合</text>
+  <rect class="dg-card dg-card-teal" x="120" y="344" width="150" height="62" rx="10"/>
+  <rect class="dg-rule-teal" x="132" y="344" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="134" y="366" text-anchor="start">dispatch</text>
+  <text class="dg-sub" x="134" y="383" text-anchor="start">两个目标</text>
+  <rect class="dg-card dg-card-teal" x="330" y="326" width="130" height="44" rx="10"/>
+  <rect class="dg-rule-teal" x="342" y="326" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="344" y="350" text-anchor="start">x</text>
+  <rect class="dg-card dg-card-teal" x="330" y="382" width="130" height="44" rx="10"/>
+  <rect class="dg-rule-teal" x="342" y="382" width="42" height="3" rx="1.5"/>
+  <text class="dg-mono" x="344" y="406" text-anchor="start">y</text>
+  <rect class="dg-card dg-card-violet" x="540" y="344" width="150" height="62" rx="10"/>
+  <rect class="dg-rule-violet" x="552" y="344" width="42" height="3" rx="1.5"/>
+  <text class="dg-title" x="554" y="366" text-anchor="start">join</text>
+  <text class="dg-sub" x="554" y="383" text-anchor="start">先等待，然后运行一次</text>
+  <path class="dg-link dg-link-teal" d="M270 360 L294 360 Q300 360 300 354 L300 354 Q300 348 306 348 L330 348" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M270 390 L293 390 Q300 390 300 397 L300 397 Q300 404 307 404 L330 404" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M460 348 L491 348 Q500 348 500 357 L500 357 Q500 366 509 366 L540 366" marker-end="url(#dg-head-teal-s)"/>
+  <path class="dg-link dg-link-teal" d="M460 404 L491 404 Q500 404 500 395 L500 395 Q500 386 509 386 L540 386" marker-end="url(#dg-head-teal-s)"/>
+  <text class="dg-sub" x="720" y="366" text-anchor="start">x 与 y 在同一 super-step，</text>
+  <text class="dg-sub" x="720" y="388" text-anchor="start">下一个用于汇合</text>
+</svg>

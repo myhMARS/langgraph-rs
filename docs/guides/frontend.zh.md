@@ -10,7 +10,7 @@
 三跳，每一跳只负责一件事：浏览器渲染，应用的 HTTP 层转发，图负责产出。
 
 <figure class="dg">
---8<-- "snippets/diagrams/front-ui-graph.svg"
+--8<-- "snippets/diagrams/front-ui-graph.zh.svg"
 <figcaption><strong>图 1。</strong>浏览器从应用的 HTTP 层读取一个流，该层转发编译后的图产出的数据块，并保留 thread id，使后续请求能恢复同一次运行。</figcaption>
 </figure>
 

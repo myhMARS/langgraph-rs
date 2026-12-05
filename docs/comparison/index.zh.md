@@ -12,7 +12,7 @@
 下面每一对只在 import 行不同，图的搭法完全一致。
 
 <figure class="dg">
---8<-- "snippets/diagrams/compare-two-imports.svg"
+--8<-- "snippets/diagrams/compare-two-imports.zh.svg"
 <figcaption><strong>图 1。</strong>改变的只有 import 行，其后是完全相同的代码。</figcaption>
 </figure>
 

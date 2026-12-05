@@ -12,7 +12,7 @@
 问题。
 
 <figure class="dg">
---8<-- "snippets/diagrams/workflow-six-shapes.svg"
+--8<-- "snippets/diagrams/workflow-six-shapes.zh.svg"
 <figcaption><strong>图 1。</strong>六种形状并排：链条没有分支，路由分支一次，并行化扇出后汇合，编排者-worker 在运行时扇出，最后两种的差别在于循环在等什么。</figcaption>
 </figure>
 
@@ -152,7 +152,7 @@ print(graph.compile().invoke({"draft": "", "score": 0}))      # {'draft': 'xxx',
 智能体循环是"下一步由模型的判断决定"的形状。模型作答、工具执行、模型再作答，直到模型不再要工具。
 
 <figure class="dg">
---8<-- "snippets/diagrams/workflow-agent-loop.svg"
+--8<-- "snippets/diagrams/workflow-agent-loop.zh.svg"
 <figcaption><strong>图 2。</strong>智能体循环：model 节点在作答与调用工具之间选择，tool 节点追加结果，model 之后的路由器是唯一出口。</figcaption>
 </figure>
 
