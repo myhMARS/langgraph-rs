@@ -266,3 +266,17 @@ def command_routing(engine):
     graph.add_edge(engine.START, "first")
     graph.add_edge("second", engine.END)
     return observe.value(graph.compile().invoke({"value": 1}))
+
+@case("cache: BaseCache get/set/clear round-trip", "runtime")
+def cache_protocol(engine):
+    cache = engine.InMemoryCache()
+    first = (("scope",), "one")
+    second = (("scope",), "two")
+    cache.set({first: ({"value": 1}, None), second: ({"value": 2}, 60)})
+    before = cache.get([first, second, (("scope",), "missing")])
+    cache.clear([("scope",)])
+    after = cache.get([first, second])
+    return {
+        "keys": observe.value(before),
+        "after_clear": observe.value(after),
+    }

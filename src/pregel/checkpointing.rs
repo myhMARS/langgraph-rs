@@ -303,10 +303,7 @@ pub(crate) fn checkpoint_committed(
             entry.insert("name".to_string(), serde_json::json!(task.node));
             entry.insert(
                 "state".to_string(),
-                task.input
-                    .as_ref()
-                    .map(|input| serde_json::Value::Object(input.clone()))
-                    .unwrap_or(serde_json::Value::Null),
+                task.input_value().unwrap_or(serde_json::Value::Null),
             );
             if let Some(error) = &task.error {
                 entry.insert("error".to_string(), serde_json::json!(error.message));

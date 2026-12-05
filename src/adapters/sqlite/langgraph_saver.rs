@@ -218,7 +218,7 @@ impl LangGraphSqliteSaver {
         }
         let mut sends = Vec::new();
         for task in &checkpoint.next {
-            if let Some(input) = &task.input {
+            if let Some(input) = task.input_value() {
                 sends.push(json!({
                     "__langgraph_type__": "Send",
                     "node": task.node,
@@ -312,7 +312,7 @@ fn langgraph_interrupt_entries(
     for (index, task) in checkpoint
         .next
         .iter()
-        .filter(|task| task.input.is_some())
+        .filter(|task| task.input_value().is_some())
         .enumerate()
     {
         let task_id = send_task_id(checkpoint_id, &task.node, checkpoint.step, index);
@@ -478,7 +478,7 @@ impl Checkpointer for LangGraphSqliteSaver {
             .next
             .iter()
             .enumerate()
-            .filter(|(_, task)| task.input.is_none())
+            .filter(|(_, task)| task.input_value().is_none())
         {
             statement
                 .execute(params![

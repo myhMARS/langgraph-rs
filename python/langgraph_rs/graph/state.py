@@ -378,6 +378,10 @@ class StateGraph(_native.StateGraph):
             output_schema if output_schema is not None else state_schema
         )
         instance._builder_managed = manages_values
+        instance._builder_private_schema = private_schema
+        instance._builder_entry = None
+        instance._builder_finish = None
+        instance._builder_raw_actions = {}
         # `add_messages` (and its channel-spec marker) identifies a chat-message channel.
         instance._builder_messages_keys = [
             key
@@ -483,6 +487,7 @@ class StateGraph(_native.StateGraph):
             raise ValueError(f"Node `{key}` already present.")
         names.add(key)
         self.__dict__.setdefault("_node_order", []).append(key)
+        self.__dict__.setdefault("_builder_raw_actions", {})[key] = action
         action = _with_runtime(action)
         if _is_compiled_action(action):
             self.__dict__.setdefault("_child_facades", {})[key] = action
@@ -534,6 +539,7 @@ class StateGraph(_native.StateGraph):
             self._record_node(hidden, handler, kwargs, hidden=True)
             if handlers is not None:
                 handlers[str(name)] = handler
+            self.__dict__.setdefault("_builder_raw_actions", {})[hidden] = handler
             return super().add_node(name, action, **{**kwargs, "error_handler": hidden})
         if handlers is not None and handler is not None:
             handlers[str(name)] = handler
@@ -546,8 +552,24 @@ class StateGraph(_native.StateGraph):
         self.__dict__.setdefault("_child_facades", {})[str(name)] = graph
         return result
 
+    def set_entry_point(self, key: Any) -> Any:
+        self.__dict__["_builder_entry"] = str(key)
+        return super().set_entry_point(key)
+
+    def set_finish_point(self, key: Any) -> Any:
+        self.__dict__["_builder_finish"] = str(key)
+        return super().set_finish_point(key)
+
     def add_edge(self, start_key: Any, end_key: Any) -> Any:
         """Record edge declaration order so `get_graph()` matches LangGraph's ordering."""
+        if isinstance(start_key, (list, tuple)):
+            result = None
+            for source in start_key:
+                result = super().add_edge(source, end_key)
+                self.__dict__.setdefault("_edge_order", []).append(
+                    (source, end_key, False)
+                )
+            return result
         result = super().add_edge(start_key, end_key)
         self.__dict__.setdefault("_edge_order", []).append((start_key, end_key, False))
         return result
@@ -689,8 +711,92 @@ class StateGraph(_native.StateGraph):
         )
         # `invoke(context={...})` builds the declared schema from a mapping, like LangGraph.
         compiled._context_schema = context_schema
+        compiled._builder_snapshot = self._builder_snapshot()
+        compiled._builder_ref = self
+        compiled._compile_options = dict(
+            checkpointer=checkpointer,
+            recursion_limit=recursion_limit,
+            interrupt_before=interrupt_before,
+            interrupt_after=interrupt_after,
+            cache=cache,
+            store=store,
+            name=name,
+            context_schema=context_schema,
+            transformers=transformers,
+            **kwargs,
+        )
         self._builder_compiled = True
         return compiled
+
+    def _builder_snapshot(self) -> dict[str, Any]:
+        """Capture what `attach_*` needs to rebuild a compiled graph."""
+        return {
+            "schema": getattr(self, "_builder_schema", None),
+            "input_schema": getattr(self, "_builder_input_schema", None),
+            "output_schema": getattr(self, "_builder_output_schema", None),
+            "private_schema": getattr(self, "_builder_private_schema", None),
+            "nodes": dict(getattr(self, "_builder_nodes", {})),
+            "node_order": list(getattr(self, "_node_order", ())),
+            "raw_actions": dict(getattr(self, "_builder_raw_actions", {})),
+            "edges": list(getattr(self, "_edge_order", ())),
+            "branches": {
+                source: dict(branch)
+                for source, branch in getattr(self, "_builder_branches", {}).items()
+            },
+            "handlers": dict(getattr(self, "_builder_handlers", {})),
+            "entry": getattr(self, "_builder_entry", None),
+            "finish": getattr(self, "_builder_finish", None),
+        }
+
+    def _rebuild_with(
+        self,
+        snapshot: dict[str, Any],
+        options: dict[str, Any],
+        mutate: Any,
+    ) -> "CompiledStateGraph":
+        """Recompile a snapshot after `attach_*` mutated its declaration."""
+        fresh = StateGraph(
+            snapshot["schema"],
+            input_schema=snapshot["input_schema"],
+            output_schema=snapshot["output_schema"],
+            private_schema=snapshot["private_schema"],
+        )
+        for name in snapshot["node_order"]:
+            spec = snapshot["nodes"].get(name)
+            if spec is None:
+                continue
+            action = snapshot["raw_actions"].get(name)
+            if action is None:
+                action = getattr(getattr(spec, "runnable", None), "action", spec.runnable)
+            kwargs = {
+                field: value
+                for field, value in (
+                    ("metadata", spec.metadata),
+                    ("retry_policy", spec.retry_policy),
+                    ("cache_policy", spec.cache_policy),
+                    ("timeout", spec.timeout),
+                    ("trace_policy", spec.trace_policy),
+                )
+                if value is not None
+            }
+            if spec.input_schema is not None and spec.input_schema != snapshot["schema"]:
+                kwargs["input_schema"] = spec.input_schema
+            if spec.defer:
+                kwargs["defer"] = True
+            fresh.add_node(name, action, **kwargs)
+        for source, target, conditional in snapshot["edges"]:
+            if not conditional and target is not None:
+                fresh.add_edge(source, target)
+        for source, branch in snapshot["branches"].items():
+            fresh.add_conditional_edges(
+                source, branch["path"], branch.get("path_map")
+            )
+        if snapshot["entry"] is not None:
+            fresh.set_entry_point(snapshot["entry"])
+        if snapshot["finish"] is not None:
+            fresh.set_finish_point(snapshot["finish"])
+        mutate(fresh)
+        return fresh.compile(**options)
 
 
 class _UnavailableAsyncStateGraph:
@@ -1467,6 +1573,9 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         node_specs: dict[str, Any] | None = None,
     ) -> None:
         self._inner = inner
+        self._builder_snapshot: dict[str, Any] | None = None
+        self._builder_ref: Any = None
+        self._compile_options: dict[str, Any] | None = None
         self._child_facades = dict(child_facades or {})
         self._node_names = list(node_names or ())
         self._node_specs = dict(node_specs or {})
@@ -1492,6 +1601,50 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         self._async_graph = getattr(inner, "_async_inner", None)
 
     # -- LangGraph introspection surface -----------------------------------------------------
+    def attach_node(self, key: str, node: Any) -> None:
+        """Attach a node to an already compiled graph by recompiling its declaration."""
+        if node is None:
+            raise ValueError("attach_node requires a StateNodeSpec")
+        action = getattr(getattr(node, "runnable", None), "action", node.runnable)
+
+        def mutate(graph: Any) -> None:
+            kwargs = {
+                field: value
+                for field, value in (
+                    ("metadata", node.metadata),
+                    ("retry_policy", node.retry_policy),
+                    ("cache_policy", node.cache_policy),
+                    ("timeout", node.timeout),
+                    ("trace_policy", node.trace_policy),
+                )
+                if value is not None
+            }
+            if node.input_schema is not None:
+                kwargs["input_schema"] = node.input_schema
+            if node.defer:
+                kwargs["defer"] = True
+            graph.add_node(key, action, **kwargs)
+
+        self._attach(mutate)
+
+    def attach_edge(self, starts: Any, end: str) -> None:
+        self._attach(lambda graph: graph.add_edge(starts, end))
+
+    def attach_branch(self, start: str, name: str, branch: Any, *, with_reader: bool = True) -> None:
+        del name, with_reader
+        path = getattr(branch, "path", branch)
+        path_map = getattr(branch, "path_map", None)
+        self._attach(lambda graph: graph.add_conditional_edges(start, path, path_map))
+
+    def _attach(self, mutate: Any) -> None:
+        snapshot = getattr(self, "_builder_snapshot", None)
+        builder = getattr(self, "_builder_ref", None)
+        options = getattr(self, "_compile_options", None)
+        if snapshot is None or builder is None or options is None:
+            raise RuntimeError("this compiled graph was not built by StateGraph.compile()")
+        rebuilt = builder._rebuild_with(snapshot, options, mutate)
+        self.__dict__.update(rebuilt.__dict__)
+
     @property
     def input_channels(self) -> str:
         """LangGraph's single entry channel."""

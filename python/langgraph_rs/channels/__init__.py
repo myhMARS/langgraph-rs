@@ -192,6 +192,42 @@ class DeltaChannel(BaseChannel[Value]):
         super().__init__(typ)
         self.reducer = reducer
         self.snapshot_frequency = snapshot_frequency
+        self.value: Any = _MISSING
+
+    def update(self, values: Sequence[Value]) -> bool:
+        if not values:
+            return False
+        base = self.typ() if self.value is _MISSING else self.value
+        self.value = self.reducer(base, list(values))
+        return True
+
+    def get(self) -> Value:
+        from ..errors import EmptyChannelError
+
+        if self.value is _MISSING:
+            raise EmptyChannelError()
+        return self.value  # type: ignore[no-any-return]
+
+    def is_available(self) -> bool:
+        return self.value is not _MISSING
+
+    def checkpoint(self) -> Any:
+        # Deltas are stored as write history by the engine; the channel itself keeps no blob.
+        return _MISSING
+
+    def replay_writes(self, writes: Sequence[Any]) -> None:
+        values = [item[2] if isinstance(item, tuple) and len(item) == 3 else item for item in writes]
+        if values:
+            base = self.typ() if self.value is _MISSING else self.value
+            self.value = self.reducer(base, values)
+
+    def copy(self) -> "DeltaChannel[Value]":
+        channel = type(self)(
+            self.reducer, self.typ, snapshot_frequency=self.snapshot_frequency
+        )
+        channel.key = self.key
+        channel.value = self.value
+        return channel
 
     @property  # type: ignore[no-redef]  # the class value above is replaced by this property
     def __channel_spec__(self) -> dict[str, Any]:  # type: ignore[override]
@@ -247,6 +283,50 @@ class NamedBarrierValue(BaseChannel[Value]):
 
 class NamedBarrierValueAfterFinish(NamedBarrierValue[Value]):
     """Barrier variant that only fires after the graph finishes."""
+
+    def __init__(self, typ: type[Value], names: set[Value]) -> None:
+        super().__init__(typ, names)
+        self.finished = False
+
+    def copy(self) -> "NamedBarrierValueAfterFinish[Value]":
+        channel = type(self)(self.typ, self.names)
+        channel.key = self.key
+        channel.seen = set(self.seen)
+        channel.finished = self.finished
+        return channel
+
+    def checkpoint(self) -> Any:
+        return (set(self.seen), self.finished)
+
+    @classmethod
+    def from_checkpoint(cls, checkpoint: Any) -> "NamedBarrierValueAfterFinish[Value]":
+        channel = cls(str, set())  # type: ignore[arg-type]
+        if checkpoint is not None:
+            channel.seen, channel.finished = checkpoint
+        return channel
+
+    def get(self) -> Value:
+        from ..errors import EmptyChannelError
+
+        if not self.finished or self.seen != self.names:
+            raise EmptyChannelError()
+        return None  # type: ignore[return-value]
+
+    def is_available(self) -> bool:
+        return self.finished and self.seen == self.names
+
+    def consume(self) -> bool:
+        if self.finished and self.seen == self.names:
+            self.finished = False
+            self.seen = set()
+            return True
+        return False
+
+    def finish(self) -> Any:
+        if not self.finished and self.seen == self.names:
+            self.finished = True
+            return True
+        return False
 
 
 def _unsupported_channel(channel: BaseChannel) -> str:

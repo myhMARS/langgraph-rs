@@ -390,3 +390,25 @@ def runtime_context_default(engine):
     graph.add_edge(engine.START, "n")
     graph.add_edge("n", engine.END)
     return observe.value(graph.compile().invoke({"a": 0, "b": ""}))
+
+@case("send: a scalar arg reaches the node", "nodes")
+def scalar_send(engine):
+    class ScalarState(TypedDict, total=False):
+        value: int
+
+    def router(state):
+        return [engine.Send("worker", 5)]
+
+    def worker(state):
+        return {"value": state if isinstance(state, int) else -1}
+
+    graph = engine.StateGraph(ScalarState)
+    graph.add_node("worker", worker)
+    graph.add_conditional_edges(engine.START, router, ["worker"])
+    graph.add_edge("worker", engine.END)
+    app = graph.compile()
+    return {
+        "invoke": observe.value(app.invoke({})),
+        "updates": observe.chunks(app.stream({}, stream_mode="updates")),
+        "tasks": observe.chunks(app.stream({}, stream_mode="tasks")),
+    }

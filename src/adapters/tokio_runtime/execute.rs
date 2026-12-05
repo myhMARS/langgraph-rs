@@ -298,7 +298,7 @@ impl<S: State> AsyncCompiledGraph<S> {
                 ),
                 usage: Vec::new(),
                 duration_millis: 0,
-                input: task.input.clone().map(Value::Object),
+                input: task.input_value(),
             }));
         };
 
@@ -311,7 +311,7 @@ impl<S: State> AsyncCompiledGraph<S> {
                         failure: NodeFailure::new(&task.node, error.to_string(), 1),
                         usage: Vec::new(),
                         duration_millis: 0,
-                        input: task.input.clone().map(Value::Object),
+                        input: task.input_value(),
                     }));
                 }
             },
@@ -346,7 +346,7 @@ impl<S: State> AsyncCompiledGraph<S> {
                         duration_millis: 0,
                         attempts: 0,
                         cached: true,
-                        input: task.input.clone().map(Value::Object),
+                        input: task.input_value(),
                     }));
                 }
                 Ok(None) => {}
@@ -360,7 +360,7 @@ impl<S: State> AsyncCompiledGraph<S> {
                         ),
                         usage: Vec::new(),
                         duration_millis: 0,
-                        input: task.input.clone().map(Value::Object),
+                        input: task.input_value(),
                     }));
                 }
             }
@@ -448,7 +448,7 @@ impl<S: State> AsyncCompiledGraph<S> {
                                 ),
                                 usage,
                                 duration_millis: started.elapsed().as_millis() as u64,
-                                input: task.input.clone().map(Value::Object),
+                                input: task.input_value(),
                             }));
                         }
                     }
@@ -464,7 +464,7 @@ impl<S: State> AsyncCompiledGraph<S> {
                         duration_millis: started.elapsed().as_millis() as u64,
                         attempts: attempt as u32,
                         cached: false,
-                        input: task.input.clone().map(Value::Object),
+                        input: task.input_value(),
                     }));
                 }
                 Err(Error::Interrupt(interrupt)) => {
@@ -502,7 +502,7 @@ impl<S: State> AsyncCompiledGraph<S> {
             ),
             usage,
             duration_millis: started.elapsed().as_millis() as u64,
-            input: task.input.clone().map(Value::Object),
+            input: task.input_value(),
         }))
     }
 }

@@ -153,6 +153,7 @@ pub(crate) fn process_outcomes<G: OutcomeGraph + ?Sized>(
                             id: crate::_internal::node::new_task_id(handler),
                             node: handler.to_string(),
                             input: None,
+                            raw_input: None,
                             resume: None,
                             resume_history: Vec::new(),
                             error: Some(failure),
@@ -306,18 +307,10 @@ pub(crate) fn process_outcomes<G: OutcomeGraph + ?Sized>(
                     goto_targets.push((target, node.clone()));
                 }
                 for send in sends {
-                    let input = match send.arg {
-                        None | Some(Value::Null) => None,
-                        Some(Value::Object(map)) => Some(map),
-                        Some(other) => {
-                            return Err(Error::routing(
-                                &node,
-                                format!(
-                                    "Send toward `{}` needs a JSON object arg, found `{other}`",
-                                    send.node
-                                ),
-                            ));
-                        }
+                    let (input, raw_input) = match send.arg {
+                        None | Some(Value::Null) => (None, None),
+                        Some(Value::Object(map)) => (Some(map), None),
+                        Some(other) => (None, Some(other)),
                     };
                     if !graph.has_node(&send.node) {
                         // LangGraph logs a warning and drops the send instead of failing the run.
@@ -336,6 +329,7 @@ pub(crate) fn process_outcomes<G: OutcomeGraph + ?Sized>(
                         id: crate::_internal::node::new_task_id(send.node.as_str()),
                         node: send.node,
                         input,
+                        raw_input,
                         resume: None,
                         resume_history: Vec::new(),
                         error: None,
@@ -524,7 +518,7 @@ pub(crate) fn debug_chunk(
             serde_json::json!({
                 "id": task.id,
                 "name": task.node,
-                "state": task.input,
+                "state": task.input_value(),
                 "interrupts": [],
             })
         })
@@ -622,12 +616,7 @@ pub(crate) fn task_start_chunks(
             node: task.node.clone(),
             // LangGraph reports the state a task receives; a scheduled task without an explicit
             // input (the common case) sees the current channel values.
-            input: Some(
-                task.input
-                    .clone()
-                    .map(Value::Object)
-                    .unwrap_or_else(|| values.clone()),
-            ),
+            input: Some(task.input_value().unwrap_or_else(|| values.clone())),
             result: None,
             error: None,
             started: true,

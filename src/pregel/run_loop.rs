@@ -662,11 +662,7 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
                 continue;
             }
             let duplicate = next_tasks.iter().any(|existing| {
-                if existing.input.is_none() && task.input.is_none() {
-                    existing.node == task.node
-                } else {
-                    existing.node == task.node && existing.input == task.input
-                }
+                existing.node == task.node && existing.input_value() == task.input_value()
             });
             if !duplicate {
                 next_tasks.push(task);

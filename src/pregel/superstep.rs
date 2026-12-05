@@ -303,7 +303,7 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
                     duration_millis: 0,
                     attempts: 0,
                     cached: true,
-                    input: task.input.clone().map(Value::Object),
+                    input: task.input_value(),
                 }));
             }
             Ok(None) => {}
@@ -349,7 +349,8 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
                     .with_task_id(task.id.clone())
                     .with_error(task.error.clone())
                     .with_pending_resume(task.resume.clone())
-                    .with_triggers(task.triggers.clone());
+                    .with_triggers(task.triggers.clone())
+                    .with_raw_input(task.raw_input.clone());
                 crate::runtime::context::with_task(context, || node(node_state))
             }
         };
@@ -415,7 +416,7 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
                     duration_millis: started.elapsed().as_millis() as u64,
                     attempts: attempt as u32,
                     cached: false,
-                    input: task.input.clone().map(Value::Object),
+                    input: task.input_value(),
                 }));
             }
             Err(Error::Interrupt(interrupt)) => {
@@ -465,7 +466,7 @@ fn failed(
         failure: NodeFailure::new(task.node.clone(), message, attempts),
         usage,
         duration_millis: started.elapsed().as_millis() as u64,
-        input: task.input.clone().map(Value::Object),
+        input: task.input_value(),
     }))
 }
 
@@ -494,6 +495,7 @@ fn run_node_timed<S: State>(
     let task_id = task.id.clone();
     let error = task.error.clone();
     let triggers = task.triggers.clone();
+    let raw_input = task.raw_input.clone();
     let run = crate::runtime::context::capture_run_context();
     let step = crate::runtime::context::capture_step_context();
     let collector = crate::runtime::context::current_subgraph_collector();
@@ -507,7 +509,8 @@ fn run_node_timed<S: State>(
             .with_task_id(task_id)
             .with_error(error)
             .with_pending_resume(resume.last().cloned())
-            .with_triggers(triggers);
+            .with_triggers(triggers)
+            .with_raw_input(raw_input);
         let outcome = crate::runtime::context::with_task(context, || node(&node_state));
         let _ = sender.send(outcome);
     });

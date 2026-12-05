@@ -13,6 +13,34 @@ def _cache(engine):
     return InMemoryCache()
 
 
+@case("functional: stream modes and history match", "functional")
+def functional_streams_and_history(engine):
+    @engine.task
+    def add(a, b):
+        return a + b
+
+    @engine.entrypoint(checkpointer=engine.InMemorySaver())
+    def ep(x):
+        return add(x, 4).result()
+
+    cfg = {"configurable": {"thread_id": "streams"}}
+    app = ep
+    result = {
+        "updates": observe.chunks(app.stream(3, cfg, stream_mode="updates")),
+        "values": observe.chunks(app.stream(3, cfg, stream_mode="values")),
+        "default": observe.chunks(app.stream(3, cfg)),
+        "history": [
+            {
+                "values": observe.value(snapshot.values),
+                "step": snapshot.metadata.get("step"),
+                "next": observe.value(snapshot.next),
+            }
+            for snapshot in app.get_state_history(cfg)
+        ],
+    }
+    return result
+
+
 @case("functional: entrypoint returns a value", "functional")
 def entrypoint_value(engine):
     @engine.entrypoint()

@@ -259,3 +259,18 @@ def reducer_default_snapshot(engine):
     cfg = _cfg()
     app.invoke({}, cfg)
     return observe.history(app, cfg)
+
+@case("channel: DeltaChannel protocol round-trip", "channels")
+def delta_protocol(engine):
+    channel = engine.DeltaChannel(lambda state, writes: state + writes, list)
+    before = channel.is_available()
+    updated = channel.update([[1, 2]])
+    first = channel.get()
+    channel.update([[3]])
+    second = channel.get()
+    return {
+        "before": before,
+        "updated": updated,
+        "first": observe.value(first),
+        "second": observe.value(second),
+    }

@@ -66,25 +66,18 @@ pub(crate) fn collect_next_nodes<'a, S: State>(
 }
 
 /// Convert a router [`Send`] into a task, validating its target and arg.
-pub(crate) fn send_task(source: &str, send: Send) -> Result<Task> {
+pub(crate) fn send_task(_source: &str, send: Send) -> Result<Task> {
     let timeout_millis = send.timeout_millis;
-    let input = match send.arg {
-        None | Some(serde_json::Value::Null) => None,
-        Some(serde_json::Value::Object(map)) => Some(map),
-        Some(other) => {
-            return Err(Error::routing(
-                source,
-                format!(
-                    "Send toward `{}` needs a JSON object arg, found `{other}`",
-                    send.node
-                ),
-            ));
-        }
+    let (input, raw_input) = match send.arg {
+        None | Some(serde_json::Value::Null) => (None, None),
+        Some(serde_json::Value::Object(map)) => (Some(map), None),
+        Some(other) => (None, Some(other)),
     };
     let mut task = match input {
         Some(input) => Task::with_input(send.node, input),
         None => Task::new(send.node),
     };
+    task.raw_input = raw_input;
     task.push = true;
     task.timeout_millis = timeout_millis;
     Ok(task)
@@ -239,7 +232,17 @@ pub(crate) fn schedule_next_tasks<'a>(
     let (deferred_tasks, regular_tasks): (Vec<Task>, Vec<Task>) = next_tasks
         .into_iter()
         .partition(|task| is_deferred(&task.node));
-    pending_deferred.extend(deferred_tasks);
+    for task in deferred_tasks {
+        // A deferred node joined from several static edges is one pending task, not one per
+        // incoming edge. `Send` fan-out keeps every pushed task because each has its own arg.
+        if task.push
+            || !pending_deferred
+                .iter()
+                .any(|pending| pending.node == task.node)
+        {
+            pending_deferred.push(task);
+        }
+    }
     Ok(
         if promote_deferred && regular_tasks.is_empty() && !pending_deferred.is_empty() {
             std::mem::take(pending_deferred)

@@ -266,7 +266,7 @@ where
         for task in &previous.resume_tasks {
             if !resume_tasks
                 .iter()
-                .any(|known| known.node == task.node && known.input == task.input)
+                .any(|known| known.node == task.node && known.input_value() == task.input_value())
             {
                 resume_tasks.push(task.clone());
             }

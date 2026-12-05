@@ -1087,12 +1087,8 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
                 .ok()
                 .and_then(|name| name.extract::<String>().ok())
                 .unwrap_or_default();
-            if channel_type == "NamedBarrierValueAfterFinish" {
-                return Err(pyo3::exceptions::PyNotImplementedError::new_err(format!(
-                    "channel `{name}` uses NamedBarrierValueAfterFinish, which the langgraph_rs extension does not implement"
-                )));
-            }
-            if channel_type == "NamedBarrierValue" {
+            if channel_type == "NamedBarrierValue" || channel_type == "NamedBarrierValueAfterFinish"
+            {
                 let names: Vec<String> = channel
                     .getattr("names")
                     .ok()
@@ -1649,11 +1645,18 @@ pub(super) fn node_from_python_with_idle(
 {
     move |state: &JsonState| {
         Python::attach(|py| {
-            let state_obj = json_state_to_py(py, state).map_err(|error| {
-                Error::other(format!(
-                    "failed to convert state for node `{name}`: {error}"
-                ))
-            })?;
+            let state_obj = match crate::runtime::context::current_raw_input() {
+                Some(raw) => value_to_py(py, &raw).map_err(|error| {
+                    Error::other(format!(
+                        "failed to convert Send payload for node `{name}`: {error}"
+                    ))
+                })?,
+                None => json_state_to_py(py, state).map_err(|error| {
+                    Error::other(format!(
+                        "failed to convert state for node `{name}`: {error}"
+                    ))
+                })?,
+            };
             let callback_guard = install_langchain_callbacks(py);
             // The engine already installed this node's task context; only the channel writes it
             // performed itself are collected here.

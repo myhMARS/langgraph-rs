@@ -5282,25 +5282,25 @@ re-deriving the scenarios.
 
 ## Round 2: streaming, snapshots, stores, prebuilt and functional API
 
-The harness grew from 42 to 225 cases. Every module was written as the same scenario executed
+The harness grew from 42 to 231 cases. Every module was written as the same scenario executed
 against both engines (the `audit/engines.py` adapter is the only place that knows the two spellings),
 and the diff runner compares return values, stream chunks, snapshots and raised errors:
 
 | Module | Cases | Result |
 |---|---|---|
-| `cases_graph.py` | 42 | equivalent |
-| `cases_channels.py` | 17 | equivalent |
+| `cases_graph.py` | 43 | equivalent |
+| `cases_channels.py` | 18 | equivalent |
 | `cases_interrupts.py` | 20 | equivalent |
-| `cases_streaming.py` | 21 | equivalent |
+| `cases_streaming.py` | 22 | equivalent |
 | `cases_async.py` | 13 | equivalent |
 | `cases_snapshots.py` | 30 | equivalent |
 | `cases_store.py` | 27 | equivalent |
-| `cases_nodes.py` | 17 | equivalent |
-| `cases_runtime.py` | 12 | equivalent |
-| `cases_functional.py` | 11 | equivalent |
+| `cases_nodes.py` | 18 | equivalent |
+| `cases_runtime.py` | 13 | equivalent |
+| `cases_functional.py` | 12 | equivalent |
 | `cases_prebuilt.py` | 15 | equivalent |
 
-Seventy-one behavioural gaps were found and fixed:
+Seventy-nine behavioural gaps were found and fixed:
 
 | # | Scenario | Before | Now (matches LangGraph) |
 |---|---|---|---|
@@ -5375,13 +5375,20 @@ Seventy-one behavioural gaps were found and fixed:
 | 69 | `Interrupt` dataclass status | `dataclasses.is_dataclass()` was false (plain native object) | the class carries LangGraph's `value` / `id` / `response_schema` dataclass fields, so `is_dataclass`, `fields` and `asdict` match |
 | 70 | Node-level `ToolNode(store=...)` | refused with `NotImplementedError` | the native node carries its own store and overrides the run store while its tools execute, so `InjectedStore` tools read the node store and leave the run store untouched |
 | 71 | `runtime.store` identity | a bridge around the native store was returned, so `runtime.store is store_passed_to_compile` was false | the original Python store object is remembered and returned by `app.store`, `runtime.store`, `get_store()` and injected `store` parameters |
+| 72 | `stream_mode=["debug", "tasks"]` order | `debug` blocks were emitted before the superstep's `tasks` blocks | each task chunk is followed by its `debug` record, interleaved per superstep like LangGraph |
+| 73 | Functional-API `stream(values)` | echoed the input first (`[None, 7]`) | yields only the final value (`[7]`), including `None` results |
+| 74 | Functional-API `stream(updates)` | a single `None` chunk | emits each eager task result and then the entrypoint result, e.g. `[{'add': 7}, {'ep': 7}]` |
+| 75 | Functional-API snapshots | three rows per run and a step counter that advanced twice | drops the synthetic pre-node loop row, renumbers steps, and maps the entrypoint node name so history matches LangGraph's two rows per run |
+| 76 | Scalar `Send(target, arg)` | only a JSON object was accepted; scalars raised a routing error | any JSON value becomes a task's `raw_input`, is passed to the Python node as-is, appears in task/debug streams, and survives checkpoint/resume |
+| 77 | `InMemoryCache` protocol | only `len` / `clear` were exposed | `get` / `set` / `aget` / `aset` / `clear(namespaces)` are implemented and a Python cache object now drives the engine cache; cached values remain engine `CachedOutput` dicts |
+| 78 | `CompiledStateGraph.attach_node` / `attach_edge` / `attach_branch` | not exposed; the compiled Rust graph was immutable | the facade keeps a compact builder snapshot and recompiles it after each attach, so attached nodes, edges and branches run like LangGraph's |
+| 79 | `DeltaChannel` Python protocol | only the channel spec was exposed; `update` / `get` / `is_available` / `checkpoint` were missing | the shim implements LangGraph's channel protocol (`update`, `get`, `is_available`, `checkpoint` returning `MISSING`, `replay_writes`, `copy`) while the engine keeps its current checkpoint representation |
 
 Measured and documented rather than fixed:
 
-- Functional-API snapshots: the shim compiles `@entrypoint` into a one-node graph, so
-  `get_state` / `get_state_history` advance two steps per call (LangGraph advances one); values are
-  unwrapped, and functional `cache` / `cache_policy` now memoize results. Functional `stream()`
-  keeps its documented shape differences.
+- `NamedBarrierValueAfterFinish` is accepted and deferred joins run once, but the channel opens
+  as soon as every writer wrote (not only at graph finish) and `stream_mode="tasks"` omits the
+  `join:<sources>:<target>` trigger.
 - Extensions that LangGraph 1.2.25 does not accept: `StateGraph({...})` mapping literals,
   `InMemoryStore(ttl=...)`, and `get_store()` outside a run were folded into the rows above.
 
@@ -5389,8 +5396,8 @@ Evidence after the changes:
 
 | Check | Result |
 |---|---|
-| Python suite | 842 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
+| Python suite | 853 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
 | Rust tests (`async msgpack sqlite-bundled`) | OK |
 | `cargo clippy --all-targets --features "python postgres redis" -D warnings` | clean |
 | Parity suite vs LangGraph 1.2.25 | 102/102 scenarios equivalent |
-| Independent audit harness | 225/225 equivalent, 0 documented, 0 failures |
+| Independent audit harness | 231/231 equivalent, 0 documented, 0 failures |

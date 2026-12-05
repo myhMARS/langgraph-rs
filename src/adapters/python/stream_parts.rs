@@ -369,12 +369,16 @@ pub(crate) fn task_debug_parts(
     };
     let mut parts = Vec::new();
     for (kind, payload) in records {
+        let payload = value_to_py(py, &payload)?;
+        if *started && let Ok(dict) = payload.bind(py).cast::<PyDict>() {
+            dict.set_item("triggers", PyTuple::new(py, triggers.iter())?)?;
+        }
         if v2 {
             let data = PyDict::new(py);
             data.set_item("type", kind)?;
             data.set_item("timestamp", &timestamp)?;
             data.set_item("step", step)?;
-            data.set_item("payload", value_to_py(py, &payload)?)?;
+            data.set_item("payload", &payload)?;
             let part = PyDict::new(py);
             part.set_item("type", "debug")?;
             part.set_item("ns", PyTuple::new(py, Vec::<String>::new())?)?;
@@ -385,7 +389,7 @@ pub(crate) fn task_debug_parts(
             record.set_item("type", kind)?;
             record.set_item("timestamp", &timestamp)?;
             record.set_item("step", step)?;
-            record.set_item("payload", value_to_py(py, &payload)?)?;
+            record.set_item("payload", &payload)?;
             parts.push(record.into_any().unbind());
         }
     }

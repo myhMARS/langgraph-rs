@@ -571,9 +571,12 @@ pub struct Task {
     pub id: String,
     /// Node to execute.
     pub node: String,
-    /// Optional state override (used by [`Send`] fan-out).
+    /// Optional state override (used by [`Send`] fan-out with an object argument).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input: Option<Map<String, Value>>,
+    /// Scalar (or any non-object) override used by [`Send`] fan-out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raw_input: Option<Value>,
     /// Value handed to the node's next `interrupt()` call when resuming.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resume: Option<Value>,
@@ -615,6 +618,7 @@ impl Task {
             id: new_task_id(&node),
             node,
             input: None,
+            raw_input: None,
             resume: None,
             resume_history: Vec::new(),
             error: None,
@@ -635,6 +639,7 @@ impl Task {
             id: new_task_id(&node),
             node,
             input: Some(input),
+            raw_input: None,
             resume: None,
             resume_history: Vec::new(),
             error: None,
@@ -646,6 +651,13 @@ impl Task {
             push: false,
             checkpoint_id: None,
         }
+    }
+
+    /// The value a `Send`-pushed task carries, as JSON (scalar or object).
+    pub fn input_value(&self) -> Option<Value> {
+        self.raw_input
+            .clone()
+            .or_else(|| self.input.clone().map(Value::Object))
     }
 }
 

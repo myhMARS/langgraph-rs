@@ -199,6 +199,8 @@ pub(crate) struct TaskContext {
     messages: Vec<Value>,
     /// Nodes (or `START`) that triggered this task, for LangGraph's `langgraph_triggers` metadata.
     triggers: Vec<String>,
+    /// Scalar `Send` payload handed to the node instead of the graph state.
+    raw_input: Option<Value>,
     /// Channel writes the node performed itself (LangGraph's `CONFIG_KEY_SEND`).
     writes: Vec<(String, Value)>,
     usage: Vec<Usage>,
@@ -226,6 +228,7 @@ impl TaskContext {
             messages: Vec::new(),
             writes: Vec::new(),
             triggers: Vec::new(),
+            raw_input: None,
             usage: Vec::new(),
             error: None,
         }
@@ -234,6 +237,12 @@ impl TaskContext {
     /// Record the nodes (or `START`) that triggered this task.
     pub(crate) fn with_triggers(mut self, triggers: Vec<String>) -> Self {
         self.triggers = triggers;
+        self
+    }
+
+    /// Record the scalar `Send` payload for this task.
+    pub(crate) fn with_raw_input(mut self, raw_input: Option<Value>) -> Self {
+        self.raw_input = raw_input;
         self
     }
 
@@ -370,6 +379,15 @@ pub fn current_node() -> Option<String> {
         return Some(node);
     }
     CURRENT_TASK.with(|slot| slot.borrow().as_ref().map(|context| context.node.clone()))
+}
+
+/// Scalar `Send` payload of the task currently executing, when it has one.
+pub(crate) fn current_raw_input() -> Option<Value> {
+    CURRENT_TASK.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .and_then(|context| context.raw_input.clone())
+    })
 }
 
 #[path = "context_tasks.rs"]

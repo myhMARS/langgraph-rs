@@ -326,6 +326,9 @@ fn convert_stream_chunks_inner(
                     StreamChunk::Debug { .. } | StreamChunk::Task { .. }
                 )
             {
+                if tasks_enabled {
+                    convert_regular(&mut converted, &mut values_indices, chunk)?;
+                }
                 let parts = match &**inner {
                     StreamChunk::Task { .. } => task_debug_parts(py, inner, v2)?,
                     _ => {
@@ -350,9 +353,6 @@ fn convert_stream_chunks_inner(
                             .unbind(),
                     );
                 }
-                if tasks_enabled {
-                    convert_regular(&mut converted, &mut values_indices, chunk)?;
-                }
                 continue;
             }
             match chunk {
@@ -360,6 +360,9 @@ fn convert_stream_chunks_inner(
                     convert_regular(&mut converted, &mut values_indices, chunk)?
                 }
                 StreamChunk::Task { .. } => {
+                    if tasks_enabled {
+                        convert_regular(&mut converted, &mut values_indices, chunk)?;
+                    }
                     let parts = task_debug_parts(py, chunk, v2)?;
                     if v2 || !multi_mode {
                         converted.extend(parts);
@@ -374,9 +377,6 @@ fn convert_stream_chunks_inner(
                                 .unbind(),
                             );
                         }
-                    }
-                    if tasks_enabled {
-                        convert_regular(&mut converted, &mut values_indices, chunk)?;
                     }
                 }
                 StreamChunk::Interrupt {

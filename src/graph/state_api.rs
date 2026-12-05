@@ -947,9 +947,9 @@ impl<S: State> CompiledGraph<S> {
             }
             for (source, send) in router_sends {
                 let task = send_task(&source, send)?;
-                let duplicate = next
-                    .iter()
-                    .any(|known| known.node == task.node && known.input == task.input);
+                let duplicate = next.iter().any(|known| {
+                    known.node == task.node && known.input_value() == task.input_value()
+                });
                 if !duplicate {
                     next.push(task);
                 }

@@ -475,6 +475,7 @@ pub(crate) fn enrich_with(connection: &Connection, checkpoint: &mut Checkpoint) 
             id: task_id,
             node,
             input: None,
+            raw_input: None,
             resume: None,
             resume_history: Vec::new(),
             error,

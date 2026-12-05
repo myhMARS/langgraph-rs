@@ -825,3 +825,27 @@ def dataclass_not_mutated(engine):
     graph.add_edge("n", engine.END)
     graph.compile().invoke(state)
     return {"equal": state == original, "value": observe.value(state.value)}
+
+@case("compiled graph: attach_edge wires nodes after compile", "graph")
+def attach_edge_after_compile(engine):
+    class State(TypedDict, total=False):
+        value: int
+
+    def a(state):
+        return {"value": state.get("value", 0) + 1}
+
+    def b(state):
+        return {"value": state["value"] + 10}
+
+    graph = engine.StateGraph(State)
+    graph.add_node("a", a)
+    graph.add_node("b", b)
+    graph.add_edge(engine.START, "a")
+    graph.add_edge("a", engine.END)
+    app = graph.compile()
+    app.attach_edge("a", "b")
+    app.attach_edge("b", engine.END)
+    return {
+        "invoke": observe.value(app.invoke({"value": 0})),
+        "updates": observe.chunks(app.stream({"value": 0}, stream_mode="updates")),
+    }

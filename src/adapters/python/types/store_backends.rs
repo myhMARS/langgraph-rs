@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use pyo3::exceptions::PyTypeError;
-use pyo3::types::PyAny;
+use pyo3::types::{PyDict, PyList, PyString, PyTuple};
 
 use super::*;
 use crate::store::BaseStore;
@@ -329,6 +329,11 @@ pub(crate) fn cache_from_py(
     if let Ok(cache) = obj.extract::<PyRef<'_, PyPostgresCache>>() {
         return Some(cache.inner.clone());
     }
+    if obj.hasattr("get").unwrap_or(false) && obj.hasattr("set").unwrap_or(false) {
+        return Some(Arc::new(PyCacheAdapter {
+            cache: obj.clone().unbind(),
+        }));
+    }
     None
 }
 
@@ -459,4 +464,87 @@ pub(crate) fn store_from_py(
         "store must be an InMemoryStore, Store, SqliteStore, RedisStore, PostgresStore object or \
          any object implementing LangGraph's `get`/`put`/`search` store protocol",
     ))
+}
+
+/// Adapter that lets the engine use a Python `BaseCache` implementation.
+///
+/// LangGraph caches node writes under `(namespace, key)` pairs; the engine only needs a string key,
+/// so entries are stored under the private namespace below. Values are the JSON form of a
+/// `CachedOutput`, which the Python cache stores and returns unchanged.
+struct PyCacheAdapter {
+    cache: Py<PyAny>,
+}
+
+const PY_CACHE_NAMESPACE: &str = "__langgraph_rs_cache__";
+
+impl PyCacheAdapter {
+    fn key_tuple(py: Python<'_>, key: &str) -> PyResult<Py<PyAny>> {
+        let namespace = PyTuple::new(py, [PY_CACHE_NAMESPACE])?;
+        Ok(PyTuple::new(
+            py,
+            [namespace.into_any(), PyString::new(py, key).into_any()],
+        )?
+        .into_any()
+        .unbind())
+    }
+}
+
+impl crate::_internal::cache::NodeCache for PyCacheAdapter {
+    fn get(&self, key: &str) -> crate::Result<Option<crate::_internal::cache::CachedOutput>> {
+        Python::attach(
+            |py| -> PyResult<Option<crate::_internal::cache::CachedOutput>> {
+                let key = Self::key_tuple(py, key)?;
+                let keys = PyList::new(py, [key.bind(py)])?;
+                let found = self.cache.bind(py).call_method1("get", (keys,))?;
+                let dict = found.cast::<PyDict>()?;
+                let Some(value) = dict.get_item(key.bind(py))? else {
+                    return Ok(None);
+                };
+                let value = py_to_value(&value).map_err(|error| {
+                    PyTypeError::new_err(format!("cache entry is not JSON-serializable: {error}"))
+                })?;
+                Ok(serde_json::from_value(value).ok())
+            },
+        )
+        .map_err(|error| crate::Error::other(format!("python cache get failed: {error}")))
+    }
+
+    fn put(
+        &self,
+        key: &str,
+        output: crate::_internal::cache::CachedOutput,
+        ttl: Option<std::time::Duration>,
+    ) -> crate::Result<()> {
+        Python::attach(|py| -> PyResult<()> {
+            let key = Self::key_tuple(py, key)?;
+            let value = serde_json::to_value(output)
+                .map_err(|error| PyTypeError::new_err(error.to_string()))?;
+            let value = value_to_py(py, &value)?;
+            let ttl = ttl
+                .map(|ttl| ttl.as_secs_f64())
+                .map(|seconds| seconds.into_pyobject(py))
+                .transpose()?;
+            let pair = PyTuple::new(
+                py,
+                [
+                    value.into_bound(py),
+                    ttl.map(|ttl| ttl.into_any())
+                        .unwrap_or_else(|| py.None().into_bound(py)),
+                ],
+            )?;
+            let pairs = PyDict::new(py);
+            pairs.set_item(key.bind(py), pair)?;
+            self.cache.bind(py).call_method1("set", (pairs,))?;
+            Ok(())
+        })
+        .map_err(|error| crate::Error::other(format!("python cache put failed: {error}")))
+    }
+
+    fn clear(&self) -> crate::Result<()> {
+        Python::attach(|py| -> PyResult<()> {
+            self.cache.bind(py).call_method0("clear")?;
+            Ok(())
+        })
+        .map_err(|error| crate::Error::other(format!("python cache clear failed: {error}")))
+    }
 }

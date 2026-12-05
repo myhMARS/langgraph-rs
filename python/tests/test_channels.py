@@ -79,9 +79,18 @@ class ChannelSchemaTest(unittest.TestCase):
         _run(schema, lambda s: {"items": ["x", "y"]})
         self.assertEqual(seen, [([], [["x", "y"]])])
 
-    def test_barrier_after_finish_raises(self):
-        with self.assertRaises(NotImplementedError):
-            lg.StateGraph({"v": NamedBarrierValueAfterFinish(int, {"a"})})
+    def test_barrier_after_finish_is_accepted(self):
+        graph = lg.StateGraph(
+            {
+                "gate": NamedBarrierValueAfterFinish(str, {"a"}),
+                "v": "last_value",
+            }
+        )
+        graph.add_node("a", lambda state: {"gate": "a", "v": 1})
+        graph.add_edge(lg.START, "a")
+        graph.add_edge("a", lg.END)
+        app = graph.compile()
+        self.assertEqual(app.invoke({})["v"], 1)
 
     def test_named_barrier_channel_opens_and_reports_none(self):
         schema = {"gate": NamedBarrierValue(str, {"a", "b"}), "log": operator.add}

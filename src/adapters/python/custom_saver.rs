@@ -105,7 +105,7 @@ fn langgraph_payload(
         }
         let mut sends = Vec::new();
         for task in &checkpoint.next {
-            if let Some(input) = &task.input {
+            if let Some(input) = task.input_value() {
                 sends.push(serde_json::json!({
                     "__langgraph_type__": "Send",
                     "node": task.node,
@@ -405,6 +405,7 @@ fn checkpoint_from_langgraph_tuple(
             id,
             node: node.clone(),
             input: None,
+            raw_input: None,
             resume: None,
             resume_history: Vec::new(),
             error: None,
@@ -578,7 +579,7 @@ fn langgraph_interrupt_entries(
     for (index, task) in checkpoint
         .next
         .iter()
-        .filter(|task| task.input.is_some())
+        .filter(|task| task.input_value().is_some())
         .enumerate()
     {
         let task_id = langgraph_send_task_id(checkpoint_id, &task.node, checkpoint.step, index);

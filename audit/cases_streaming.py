@@ -272,6 +272,27 @@ def events_v3_without_live(engine):
     return asyncio.run(scenario())
 
 
+@case("stream: debug and tasks are interleaved per superstep", "streaming")
+def debug_and_tasks_order(engine):
+    class State(TypedDict, total=False):
+        value: int
+
+    def a(state):
+        return {"value": 1}
+
+    def b(state):
+        return {"value": 2}
+
+    graph = engine.StateGraph(State)
+    graph.add_node("a", a)
+    graph.add_node("b", b)
+    graph.add_edge(engine.START, "a")
+    graph.add_edge("a", "b")
+    graph.add_edge("b", engine.END)
+    app = graph.compile()
+    return observe.chunks(list(app.stream({}, stream_mode=["debug", "tasks"])))
+
+
 @case("stream: tasks mode", "streaming")
 def tasks_mode(engine):
     app = _basic(engine, saver=False)

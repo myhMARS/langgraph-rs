@@ -2345,3 +2345,272 @@ class NodeFeatureRegressionTest(unittest.TestCase):
         self.assertIs(app.store, store)
         self.assertIs(seen["runtime"], store)
         self.assertIs(seen["parameter"], store)
+
+class FirstBatchParityTest(unittest.TestCase):
+    """Stream ordering, functional stream shapes and deferred join scheduling."""
+
+    def test_debug_and_tasks_are_ordered_per_task(self) -> None:
+        class State(TypedDict, total=False):
+            value: int
+
+        def a(state):
+            return {"value": 1}
+
+        def b(state):
+            return {"value": 2}
+
+        graph = langgraph_rs.StateGraph(State)
+        graph.add_node("a", a)
+        graph.add_node("b", b)
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_edge("a", "b")
+        graph.add_edge("b", langgraph_rs.END)
+        chunks = list(graph.compile().stream({}, stream_mode=["debug", "tasks"]))
+        kinds = [chunk[0] for chunk in chunks]
+        self.assertEqual(
+            kinds,
+            ["tasks", "debug", "tasks", "debug", "tasks", "debug", "tasks", "debug"],
+        )
+        self.assertEqual(chunks[1][1]["payload"]["triggers"], ("branch:to:a",))
+
+    def test_functional_stream_shapes_and_history(self) -> None:
+        @langgraph_rs.task
+        def add(a, b):
+            return a + b
+
+        @langgraph_rs.entrypoint(checkpointer=langgraph_rs.InMemorySaver())
+        def ep(x):
+            return add(x, 4).result()
+
+        cfg = {"configurable": {"thread_id": "functional-streams"}}
+        self.assertEqual(
+            list(ep.stream(3, cfg, stream_mode="updates")),
+            [{"add": 7}, {"ep": 7}],
+        )
+        self.assertEqual(
+            list(
+                ep.stream(
+                    3,
+                    {"configurable": {"thread_id": "functional-values"}},
+                    stream_mode="values",
+                )
+            ),
+            [7],
+        )
+        self.assertEqual(
+            list(
+                ep.stream(3, {"configurable": {"thread_id": "functional-default"}})
+            ),
+            [{"add": 7}, {"ep": 7}],
+        )
+        ep.invoke(
+            3, {"configurable": {"thread_id": "functional-history"}}
+        )
+        history = list(
+            ep.get_state_history(
+                {"configurable": {"thread_id": "functional-history"}}
+            )
+        )
+        self.assertEqual([snapshot.values for snapshot in history], [7, None])
+        self.assertEqual(
+            [snapshot.metadata["step"] for snapshot in history], [0, -1]
+        )
+        self.assertEqual(history[1].next, ("ep",))
+
+    def test_functional_resume_does_not_replay_prior_tasks(self) -> None:
+        @langgraph_rs.task
+        def add(a, b):
+            return a + b
+
+        @langgraph_rs.entrypoint(checkpointer=langgraph_rs.InMemorySaver())
+        def interrupted(x):
+            first = add(x, 4).result()
+            answer = langgraph_rs.interrupt({"ask": first})
+            return add(answer, 1).result()
+
+        cfg = {"configurable": {"thread_id": "functional-resume"}}
+        self.assertEqual(
+            list(interrupted.stream(3, cfg, stream_mode="updates"))[0],
+            {"add": 7},
+        )
+        self.assertEqual(
+            list(
+                interrupted.stream(
+                    langgraph_rs.Command(resume=10), cfg, stream_mode="updates"
+                )
+            ),
+            [{"add": 11}, {"interrupted": 11}],
+        )
+
+    def test_deferred_join_runs_once_with_a_list_edge(self) -> None:
+        class State(TypedDict, total=False):
+            value: int
+            seen: Annotated[list, op.add]
+
+        def a(state):
+            return {"seen": ["a"]}
+
+        def b(state):
+            return {"seen": ["b"]}
+
+        def d(state):
+            return {"value": 1}
+
+        graph = langgraph_rs.StateGraph(State)
+        graph.add_node("a", a)
+        graph.add_node("b", b)
+        graph.add_node("d", d, defer=True)
+        graph.add_edge(langgraph_rs.START, "a")
+        graph.add_edge("a", "b")
+        graph.add_edge(["a", "b"], "d")
+        graph.add_edge("d", langgraph_rs.END)
+        app = graph.compile()
+        result = app.invoke({})
+        self.assertEqual(result["value"], 1)
+        self.assertEqual(result["seen"], ["a", "b"])
+        self.assertEqual(
+            list(app.stream({}, stream_mode="updates"))[-1],
+            {"d": {"value": 1}},
+        )
+
+class SecondBatchParityTest(unittest.TestCase):
+    """Scalar Send payloads and persisted pushed tasks."""
+
+    def test_scalar_send_reaches_the_node(self) -> None:
+        def router(state):
+            return [langgraph_rs.Send("worker", 5)]
+
+        def worker(state):
+            return {"value": state if isinstance(state, int) else -1}
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("worker", worker)
+        graph.add_conditional_edges(langgraph_rs.START, router, ["worker"])
+        graph.add_edge("worker", langgraph_rs.END)
+        app = graph.compile()
+        self.assertEqual(app.invoke({})["value"], 5)
+        chunks = list(app.stream({}, stream_mode="tasks"))
+        self.assertEqual(chunks[0]["input"], 5)
+        self.assertEqual(chunks[0]["triggers"], ("__pregel_push",))
+
+    def test_scalar_send_is_persisted_for_resume(self) -> None:
+        def router(state):
+            return [langgraph_rs.Send("worker", 5)]
+
+        def worker(state):
+            answer = langgraph_rs.interrupt({"got": state})
+            return {"value": answer}
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("worker", worker)
+        graph.add_conditional_edges(langgraph_rs.START, router, ["worker"])
+        graph.add_edge("worker", langgraph_rs.END)
+        app = graph.compile(checkpointer=langgraph_rs.InMemorySaver())
+        cfg = {"configurable": {"thread_id": "scalar-send-resume"}}
+        paused = app.invoke({}, cfg)
+        self.assertIn("__interrupt__", paused)
+        self.assertEqual(paused["__interrupt__"][0].value, {"got": 5})
+        self.assertEqual(app.invoke(langgraph_rs.Command(resume=9), cfg)["value"], 9)
+
+class CacheProtocolTest(unittest.TestCase):
+    """`InMemoryCache` implements LangGraph's BaseCache protocol and drives the engine cache."""
+
+    def test_cache_protocol_round_trip(self) -> None:
+        from langgraph_rs.cache.base import BaseCache
+
+        cache = langgraph_rs.InMemoryCache()
+        self.assertIsInstance(cache, BaseCache)
+        key = (("scope",), "one")
+        cache.set({key: ({"value": 1}, None)})
+        self.assertEqual(cache.get([key]), {key: {"value": 1}})
+        self.assertEqual(cache.get([(("scope",), "missing")]), {})
+        cache.clear([("scope",)])
+        self.assertEqual(cache.get([key]), {})
+
+    def test_engine_hits_the_python_cache(self) -> None:
+        from langgraph_rs.types import CachePolicy
+
+        calls = []
+
+        def node(state):
+            calls.append(1)
+            return {"value": state.get("value", 0) + 1}
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("node", node, cache_policy=CachePolicy(ttl=60))
+        graph.set_entry_point("node")
+        graph.set_finish_point("node")
+        cache = langgraph_rs.InMemoryCache()
+        app = graph.compile(cache=cache)
+        self.assertEqual(app.invoke({})["value"], 1)
+        self.assertEqual(app.invoke({})["value"], 1)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(cache), 1)
+
+class AttachCompiledGraphTest(unittest.TestCase):
+    """LangGraph's `attach_*` methods recompile the declaration in place."""
+
+    def test_attach_node_and_edges(self) -> None:
+        from langgraph_rs.graph.state import StateNodeSpec, _NodeRunnable
+
+        def a(state):
+            return {"value": state.get("value", 0) + 1}
+
+        def b(state):
+            return {"value": state["value"] + 10}
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        graph.add_node("a", a)
+        graph.set_entry_point("a")
+        graph.set_finish_point("a")
+        app = graph.compile()
+        app.attach_node("b", StateNodeSpec(runnable=_NodeRunnable("b", b)))
+        app.attach_edge("a", "b")
+        app.attach_edge("b", langgraph_rs.END)
+        self.assertEqual(app.invoke({})["value"], 11)
+        self.assertEqual(
+            list(app.stream({}, stream_mode="updates"))[-1],
+            {"b": {"value": 11}},
+        )
+
+    def test_attach_branch(self) -> None:
+        import types
+
+        def a(state):
+            return {"value": 1}
+
+        def b(state):
+            return {"value": 2}
+
+        def c(state):
+            return {"value": 3}
+
+        graph = langgraph_rs.StateGraph({"value": "last_value"})
+        for name, action in (("a", a), ("b", b), ("c", c)):
+            graph.add_node(name, action)
+        graph.set_entry_point("a")
+        graph.set_finish_point("b")
+        graph.set_finish_point("c")
+        app = graph.compile()
+        app.attach_branch(
+            "a",
+            "route",
+            types.SimpleNamespace(
+                path=lambda state: "yes",
+                path_map={"yes": "b", "no": "c"},
+            ),
+        )
+        self.assertEqual(app.invoke({})["value"], 2)
+
+class DeltaChannelProtocolTest(unittest.TestCase):
+    """`DeltaChannel`'s Python protocol matches LangGraph's channel surface."""
+
+    def test_delta_channel_protocol(self) -> None:
+        from langgraph_rs.channels import DeltaChannel
+
+        channel = DeltaChannel(lambda state, writes: state + writes, list)
+        self.assertFalse(channel.is_available())
+        self.assertTrue(channel.update([[1, 2]]))
+        self.assertEqual(channel.get(), [[1, 2]])
+        channel.update([[3]])
+        self.assertEqual(channel.get(), [[1, 2], [3]])
