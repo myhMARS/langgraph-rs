@@ -23,7 +23,10 @@ class _FakeChatModel:
         return self
 
     def invoke(self, messages):
-        self.seen.append([message["content"] for message in messages])
+        self.seen.append([
+            message["content"] if isinstance(message, dict) else message.content
+            for message in messages
+        ])
 
         class _Result:
             def model_dump(self):

@@ -2,13 +2,14 @@
 
 LangGraph lets state be declared as a mapping of channel instances; the extension maps those onto
 its own channel kinds so names and reduction semantics stay identical to the equivalent TypedDict
-form. Barrier channels are rejected loudly because the engine has no equivalent.
+form. `NamedBarrierValue` is engine-backed; `NamedBarrierValueAfterFinish` is rejected loudly.
 """
 
 from __future__ import annotations
 
 import operator
 import unittest
+from typing import Annotated, TypedDict
 
 import langgraph_rs as lg
 from langgraph_rs.channels import (
@@ -60,13 +61,80 @@ class ChannelSchemaTest(unittest.TestCase):
             self.assertEqual(_run(schema, lambda s: {"v": 5}, {"v": 0}), {"v": 5}, type(channel).__name__)
 
     def test_delta_channel_reduces(self):
-        schema = {"items": DeltaChannel(lambda current, delta: list(current or []) + list(delta))}
+        # LangGraph's `DeltaChannel` reducer receives `(state, list[writes])` once per superstep.
+        def reducer(current, writes):
+            return list(current or []) + [item for batch in writes for item in batch]
+
+        schema = {"items": DeltaChannel(reducer)}
         self.assertEqual(_run(schema, lambda s: {"items": ["x"]}, {"items": []}), {"items": ["x"]})
 
-    def test_barrier_channels_raise(self):
-        for channel in (NamedBarrierValue(int, {"a"}), NamedBarrierValueAfterFinish(int, {"a"})):
-            with self.assertRaises(NotImplementedError):
-                lg.StateGraph({"v": channel})
+    def test_delta_channel_reducer_receives_a_batch(self):
+        seen = []
+
+        def reducer(current, writes):
+            seen.append((list(current or []), [list(write) for write in writes]))
+            return list(current or []) + [item for batch in writes for item in batch]
+
+        schema = {"items": DeltaChannel(reducer)}
+        _run(schema, lambda s: {"items": ["x", "y"]})
+        self.assertEqual(seen, [([], [["x", "y"]])])
+
+    def test_barrier_after_finish_raises(self):
+        with self.assertRaises(NotImplementedError):
+            lg.StateGraph({"v": NamedBarrierValueAfterFinish(int, {"a"})})
+
+    def test_named_barrier_channel_opens_and_reports_none(self):
+        schema = {"gate": NamedBarrierValue(str, {"a", "b"}), "log": operator.add}
+        graph = lg.StateGraph(schema)
+        graph.add_node("a", lambda state: {"gate": "a", "log": ["a"]})
+        graph.add_node("b", lambda state: {"gate": "b", "log": ["b"]})
+        graph.add_node("join", lambda state: {"log": ["join"]})
+        graph.add_edge(lg.START, "a")
+        graph.add_edge(lg.START, "b")
+        graph.add_edge("a", "join")
+        graph.add_edge("b", "join")
+        graph.add_edge("join", lg.END)
+        app = graph.compile(checkpointer=lg.InMemorySaver())
+        cfg = {"configurable": {"thread_id": "barrier"}}
+        result = app.invoke({"log": []}, cfg)
+        self.assertIsNone(result["gate"])
+        self.assertEqual(result["log"], ["a", "b", "join"])
+        self.assertIsNone(app.get_state(cfg).values["gate"])
+
+    def test_delta_channel_writes_snapshot_counters(self):
+        class DeltaState(TypedDict, total=False):
+            items: Annotated[
+                list, DeltaChannel(operator.add, snapshot_frequency=2)
+            ]
+
+        graph = lg.StateGraph(DeltaState)
+        graph.add_node("a", lambda state: {"items": [1]})
+        graph.add_node("b", lambda state: {"items": [2]})
+        graph.add_node("c", lambda state: {"items": [3]})
+        graph.add_node("d", lambda state: {"items": [4]})
+        graph.add_edge(lg.START, "a")
+        graph.add_edge("a", "b")
+        graph.add_edge("b", "c")
+        graph.add_edge("c", "d")
+        graph.add_edge("d", lg.END)
+        app = graph.compile(checkpointer=lg.InMemorySaver())
+        cfg = {"configurable": {"thread_id": "delta-counters"}}
+        app.invoke({"items": []}, cfg)
+        rows = list(app.get_state_history(cfg))
+        counters = [
+            row.metadata.get("counters_since_delta_snapshot") for row in rows
+        ]
+        self.assertEqual(
+            counters,
+            [
+                {"items": [1, 1]},
+                None,
+                {"items": [1, 1]},
+                None,
+                {"items": [1, 2]},
+                {"items": [0, 1]},
+            ],
+        )
 
     def test_channel_attributes_match_langgraph(self):
         self.assertEqual(LastValue(int).typ, int)

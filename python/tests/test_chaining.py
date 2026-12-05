@@ -90,7 +90,7 @@ class MessagesStateTests(unittest.TestCase):
             "recursion_limit": 5,
         }
         self.assertTrue(compiled.stream({"value": 0}, config))
-        history = compiled.get_state_history(config)
+        history = list(compiled.get_state_history(config))
         self.assertEqual(history[0]["values"]["value"], 1)
         compiled.update_state(config, {"value": 7})
         self.assertEqual(compiled.get_state(config)["values"]["value"], 7)

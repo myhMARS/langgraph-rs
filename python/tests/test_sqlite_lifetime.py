@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import os
 import shutil
+import sqlite3
 import tempfile
 import unittest
 
@@ -38,8 +39,11 @@ class SqliteCloseOnExitTest(unittest.TestCase):
         after = sorted(os.listdir(directory))
         self.assertEqual(after, ["saver.db"])
         os.unlink(path)
-        with self.assertRaises(RuntimeError):
+        with self.assertRaises(sqlite3.ProgrammingError) as caught:
             app.invoke({"value": 0}, {"configurable": {"thread_id": "t2"}})
+        self.assertEqual(
+            str(caught.exception), "Cannot operate on a closed database."
+        )
 
     def test_explicit_close_is_idempotent(self):
         directory = tempfile.mkdtemp()

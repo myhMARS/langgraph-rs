@@ -182,7 +182,7 @@ pub use adapters::postgres::PostgresStore;
 
 pub use _internal::cache::{CachePolicy, CachedOutput, NodeCache};
 pub use _internal::command::Command;
-pub use _internal::error::{Error, Interrupt, NodeFailure, Result};
+pub use _internal::error::{ConcurrentUpdateKind, Error, Interrupt, NodeFailure, Result};
 #[cfg(feature = "postgres")]
 /// Postgres-backed node cache.
 pub use adapters::postgres::PostgresCache;

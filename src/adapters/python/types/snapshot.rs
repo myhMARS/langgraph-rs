@@ -84,6 +84,13 @@ impl PyStateSnapshot {
     #[getter]
     fn config(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
         let dict = self.data.bind(py);
+        // `snapshot_to_py` stores the engine's config, which carries extras such as
+        // `checkpoint_map`; only fall back to rebuilding it when it is absent.
+        if let Some(existing) = dict.get_item("config")?
+            && !existing.is_none()
+        {
+            return Ok(existing.unbind());
+        }
         let thread_id = dict.get_item("thread_id")?.map(|value| value.unbind());
         let checkpoint_id = dict.get_item("checkpoint_id")?.map(|value| value.unbind());
         let checkpoint_ns = dict.get_item("checkpoint_ns")?.map(|value| value.unbind());

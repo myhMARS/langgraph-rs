@@ -192,6 +192,33 @@ fn run_superstep_pooled<S: State>(
     )
 }
 
+/// Keep only the channels declared by a node's `input_schema`.
+///
+/// The schema is either the JSON schema the Python builder derives from a TypedDict (only its
+/// `properties` count) or an explicit array of channel names. `None` means the schema is not a
+/// shape this function understands, so the caller keeps the full state.
+fn filter_node_input(
+    values: &serde_json::Map<String, Value>,
+    schema: &Value,
+) -> Option<serde_json::Map<String, Value>> {
+    let allowed: Vec<&str> = match schema {
+        Value::Array(items) => items.iter().filter_map(Value::as_str).collect(),
+        Value::Object(object) => object
+            .get("properties")
+            .and_then(Value::as_object)
+            .map(|properties| properties.keys().map(String::as_str).collect())
+            .unwrap_or_default(),
+        _ => return None,
+    };
+    Some(
+        values
+            .iter()
+            .filter(|(channel, _)| allowed.contains(&channel.as_str()))
+            .map(|(channel, value)| (channel.clone(), value.clone()))
+            .collect(),
+    )
+}
+
 fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskOutcome {
     let Some(node) = graph.node(&task.node) else {
         return failed(
@@ -203,21 +230,44 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
         );
     };
 
-    // Borrow the run state when the task carries no custom input instead of cloning it:
-    // a node only needs `&S`, and the clone is the dominant per-node cost for large states.
-    let owned_state;
-    let node_state: &S = match &task.input {
-        Some(input) => match values_to_state::<S>(input) {
-            Ok(state) => {
-                owned_state = state;
-                &owned_state
+    // Executor threads do not inherit the run loop's thread-local; the task carries the checkpoint
+    // id so a subgraph executed here can record its parent.
+    let _checkpoint_guard =
+        crate::runtime::context::enter_checkpoint_id(task.checkpoint_id.clone());
+    // LangGraph gives a node only the channels of its `input_schema` (a `Send` payload is the
+    // node input already, so it is filtered the same way). Without one the run state is borrowed.
+    let node_schema = graph.node_input_schema(&task.node);
+    let filtered_state: Option<S> = match (&task.input, node_schema) {
+        (Some(input), schema) => {
+            let values = match schema {
+                Some(schema) => filter_node_input(input, schema).unwrap_or_else(|| input.clone()),
+                None => input.clone(),
+            };
+            match values_to_state::<S>(&values) {
+                Ok(state) => Some(state),
+                Err(error) => {
+                    return failed(task, error.to_string(), 1, Vec::new(), Instant::now());
+                }
             }
-            Err(error) => {
-                return failed(task, error.to_string(), 1, Vec::new(), Instant::now());
+        }
+        (None, Some(schema)) => {
+            let values = match state_to_values(state) {
+                Ok(values) => values,
+                Err(error) => {
+                    return failed(task, error.to_string(), 1, Vec::new(), Instant::now());
+                }
+            };
+            let values = filter_node_input(&values, schema).unwrap_or(values);
+            match values_to_state::<S>(&values) {
+                Ok(state) => Some(state),
+                Err(error) => {
+                    return failed(task, error.to_string(), 1, Vec::new(), Instant::now());
+                }
             }
-        },
-        None => state,
+        }
+        (None, None) => None,
     };
+    let node_state: &S = filtered_state.as_ref().unwrap_or(state);
 
     let cache = graph.cache().cloned();
     let cache_policy = graph.cache_policy(&task.node).cloned();
@@ -248,6 +298,7 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
                     custom: Vec::new(),
                     tools: Vec::new(),
                     messages: Vec::new(),
+                    message_metadata: serde_json::Map::new(),
                     usage,
                     duration_millis: 0,
                     attempts: 0,
@@ -274,15 +325,24 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
     let mut usage: Vec<Usage> = Vec::new();
     let mut last_error: Option<String> = None;
     let mut attempts_used = 0u32;
+    let first_attempt_time = Some(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_secs_f64())
+            .unwrap_or(0.0),
+    );
 
     for attempt in 1..=max_attempts {
         attempts_used = attempt as u32;
+        let _attempt_guard =
+            crate::runtime::context::enter_attempt(attempt as u64, first_attempt_time);
         let timeout = task.timeout_millis.map(Duration::from_millis).or_else(|| {
             graph
                 .timeout_of(&task.node)
                 .and_then(|policy| policy.effective_timeout())
         });
-        let (result, custom, tools, messages, _writes, mut reported) = match timeout {
+        crate::runtime::context::reset_node_messages();
+        let (result, custom, tools, mut messages, _writes, mut reported) = match timeout {
             Some(timeout) => run_node_timed(node.clone(), (*node_state).clone(), task, timeout),
             None => {
                 let context = TaskContext::new(task.node.clone(), task.resume_history.clone())
@@ -322,6 +382,27 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
                         );
                     }
                 }
+                if messages.is_empty() && !crate::runtime::context::node_messages_emitted() {
+                    // LangGraph forwards messages a node writes to an `add_messages` channel as
+                    // `stream_mode="messages"` chunks, not only tokens streamed by a model.
+                    for channel in graph.schema().messages_channel_names() {
+                        let Some(value) = output.updates_map().get(&channel) else {
+                            continue;
+                        };
+                        let items: Vec<&Value> = match value {
+                            Value::Array(items) => items.iter().collect(),
+                            other => vec![other],
+                        };
+                        for item in items {
+                            messages.push(item.clone());
+                        }
+                    }
+                }
+                let message_metadata = crate::runtime::context::message_metadata(
+                    &task.node,
+                    Some(&task.id),
+                    &task.triggers,
+                );
                 return TaskOutcome::Ok(Box::new(TaskResult {
                     id: task.id.clone(),
                     node: task.node.clone(),
@@ -329,6 +410,7 @@ fn run_task<S: State>(graph: &CompiledGraph<S>, state: &S, task: &Task) -> TaskO
                     custom,
                     tools,
                     messages,
+                    message_metadata,
                     usage,
                     duration_millis: started.elapsed().as_millis() as u64,
                     attempts: attempt as u32,

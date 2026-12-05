@@ -60,6 +60,14 @@ where
             for (name, value) in backend.schema().default_values() {
                 carried.entry(name).or_insert(value);
             }
+            // LangGraph's `__start__` task result is the raw input. Record it before the checkpoint is
+            // written so the input row (and its child) can replay it for `PregelTask.result`.
+            if let Some(start) = start_tasks.first() {
+                crate::runtime::context::record_task_write(
+                    start.id.clone(),
+                    Value::Object(raw.clone()),
+                );
+            }
             save_checkpoint_via(
                 backend,
                 thread_id,
@@ -219,6 +227,9 @@ where
     F: FnMut(StreamChunk),
 {
     crate::runtime::context::clear_task_results();
+    // Per-task writes are scoped to a superstep; a fresh run starts from an empty map so the
+    // previous run's last superstep cannot leak into this run's input checkpoint.
+    crate::runtime::context::clear_task_writes();
     let (step, persisted) = save_fresh_start(
         backend,
         thread_id,

@@ -16,6 +16,53 @@ from .._compat import _native, module_getattr, re_export
 from ..channels import BaseChannel, BinaryOperatorAggregate
 from ..types import All, CachePolicy
 
+
+@dataclasses.dataclass
+class StateNodeSpec:
+    """LangGraph's builder node entry (`StateGraph.nodes[name]`)."""
+
+    runnable: Any
+    metadata: Any = None
+    input_schema: Any = None
+    retry_policy: Any = None
+    cache_policy: Any = None
+    is_error_handler: bool = False
+    error_handler_node: Any = None
+    ends: Any = ()
+    defer: bool = False
+    timeout: Any = None
+    trace_policy: Any = None
+
+
+class _NodeRunnable:
+    """Small repr-compatible stand-in for LangGraph's wrapped node callable."""
+
+    def __init__(self, name: str, action: Any) -> None:
+        self.name = name
+        self.action = action
+
+    def __repr__(self) -> str:
+        return (
+            f"{self.name}(tags=None, recurse=True, explode_args=False, "
+            "func_accepts={})"
+        )
+
+
+@dataclasses.dataclass
+class PregelNode:
+    """LangGraph's compiled `PregelNode` surface (the fields users introspect)."""
+
+    bound: Any = None
+    channels: Any = ()
+    triggers: Any = ()
+    metadata: Any = None
+    tags: Any = None
+    retry_policy: Any = None
+    cache_policy: Any = None
+    timeout: Any = None
+    is_error_handler: bool = False
+    node: Any = None
+
 __all__ = [
     "All",
     "AsyncStateGraph",
@@ -33,9 +80,10 @@ __all__ = [
 
 
 try:  # LangChain's renderable graph, when available
-    from langchain_core.runnables.graph import Graph as _LcGraph
+    from langchain_core.runnables.graph import Graph as _LcGraph, Node as _LcNode
 except Exception:  # pragma: no cover - langchain-core is optional
     _LcGraph = None  # type: ignore[assignment,misc]
+    _LcNode = None  # type: ignore[assignment,misc]
 
 
 if _LcGraph is not None:
@@ -169,9 +217,17 @@ def _coerce_context(schema: Any, context: Any) -> Any:
     """
     if context is None or schema is None or not isinstance(context, dict):
         return context
-    if not dataclasses.is_dataclass(schema):
-        return context
-    return schema(**context)  # type: ignore[operator]  # a dataclass is callable
+    if dataclasses.is_dataclass(schema):
+        return schema(**context)  # type: ignore[operator]  # a dataclass is callable
+    if isinstance(schema, type):
+        try:
+            from pydantic import BaseModel
+
+            if issubclass(schema, BaseModel):
+                return schema(**context)
+        except Exception:  # pragma: no cover - pydantic ships with langchain-core
+            pass
+    return context
 
 
 def _thread_id_of(config: Any) -> str | None:
@@ -236,6 +292,18 @@ def _dispatch_lifecycle(graph: Any, config: Any) -> None:
                 pass
 
 
+def _is_compiled_action(action: Any) -> bool:
+    """Whether a node argument is a compiled graph (it handles its own state conversion)."""
+    compiled = globals().get("CompiledStateGraph")
+    if compiled is not None and isinstance(action, compiled):
+        return True
+    for name in ("CompiledGraph", "CompiledStateGraph"):
+        cls = getattr(_native, name, None)
+        if isinstance(cls, type) and isinstance(action, cls):
+            return True
+    return False
+
+
 class StateGraph(_native.StateGraph):
     """Rust builder whose ``compile()`` returns the ``Runnable`` facade.
 
@@ -256,26 +324,60 @@ class StateGraph(_native.StateGraph):
         # The native constructor is `tp_new`, so normalisation has to happen here (before the
         # engine sees the schema); a subclass `__init__` would run too late.
         from ._root import ROOT as _ROOT
-        from ._schema import normalize_schema
+        from ._schema import channel_names, normalize_schema
+        from ._state_model import is_model_schema
 
         # LangGraph's `StateGraph(dict)` is one `__root__` channel holding the whole state; the
         # adapter in `_root` wraps inputs/outputs so nodes still see a plain dict.
         root_state = state_schema is dict
+        input_channels = channel_names(input_schema)
+        output_channels = channel_names(output_schema)
+        private_channels = channel_names(private_schema)
+        normalized = {_ROOT: "last_value"} if root_state else normalize_schema(state_schema)
+        # LangGraph turns `RemainingSteps` / `IsLastStep` annotations on automatically; there is no
+        # separate build flag, so declaring either channel is the trigger.
+        manages_values = managed_values or any(
+            spec in ("remaining_steps", "is_last_step") for spec in normalized.values()
+        )
         instance = super().__new__(
             cls,
-            {_ROOT: "last_value"} if root_state else normalize_schema(state_schema),
-            input_schema,
-            output_schema,
-            private_schema,
-            managed_values,
+            normalized,
+            input_channels,
+            output_channels,
+            private_channels,
+            manages_values,
         )
         instance._builder_root_state = root_state
         # Kept for the compiled graph's introspection surface (`schema_to_mapper`, ...).
         instance._builder_schema = state_schema
-        instance._builder_outputs = list(output_schema) if output_schema else None
+        # LangGraph nodes (and routers) receive a dataclass/Pydantic instance for these schemas.
+        instance._builder_state_model = state_schema if is_model_schema(state_schema) else None
+        instance._builder_outputs = output_channels
         instance._builder_handlers = {}
+        # Introspection structures LangGraph keeps on the builder.
+        from ._schema import channel_objects as _channel_objects
+
+        _channels = _channel_objects(state_schema)
+        instance._builder_nodes = {}
+        instance._builder_plain_edges = set()
+        instance._builder_branches = {}
+        instance._builder_channels = _channels
+        try:
+            instance._builder_schemas = (
+                {state_schema: _channels} if state_schema is not None else {}
+            )
+        except TypeError:
+            # Mapping/list schemas are not hashable; they have no LG `schemas` key.
+            instance._builder_schemas = {}
+        instance._builder_compiled = False
         # LangGraph takes the runtime context schema on the builder and carries it into `compile`.
         instance._builder_context_schema = context_schema
+        # LangGraph keeps the raw schemas on the builder for introspection (`graph.input_schema`).
+        instance._builder_input_schema = input_schema if input_schema is not None else state_schema
+        instance._builder_output_schema = (
+            output_schema if output_schema is not None else state_schema
+        )
+        instance._builder_managed = manages_values
         # `add_messages` (and its channel-spec marker) identifies a chat-message channel.
         instance._builder_messages_keys = [
             key
@@ -284,6 +386,87 @@ class StateGraph(_native.StateGraph):
             or getattr(spec, "__channel_spec__", None) == "messages"
         ]
         return instance
+
+    @property
+    def nodes(self) -> dict[str, Any]:
+        """Node name to `StateNodeSpec`, like LangGraph's builder."""
+        return getattr(self, "_builder_nodes", {})
+
+    @property
+    def edges(self) -> set[Any]:
+        """Plain edges as `(start, end)` pairs."""
+        return {
+            (start, end)
+            for start, end, conditional in getattr(self, "_edge_order", [])
+            if not conditional
+        }
+
+    @property
+    def branches(self) -> dict[str, Any]:
+        """Conditional-edge declarations, keyed by source node."""
+        return getattr(self, "_builder_branches", {})
+
+    @property
+    def channels(self) -> dict[str, Any]:
+        """Channel instances declared by the state schema."""
+        return getattr(self, "_builder_channels", {})
+
+    @property
+    def schemas(self) -> dict[Any, Any]:
+        """Schema class to its channel mapping."""
+        return getattr(self, "_builder_schemas", {})
+
+    @property
+    def waiting_edges(self) -> set[Any]:
+        """Edges whose target node has not been added yet."""
+        nodes = set(self.nodes)
+        return {
+            edge
+            for edge in self.edges
+            if edge[1] not in nodes and edge[1] not in ("__start__", "__end__")
+        }
+
+    @property
+    def compiled(self) -> bool:
+        """Whether `compile()` has already been called on this builder."""
+        return getattr(self, "_builder_compiled", False)
+
+    @property
+    def state_schema(self) -> Any:
+        """The state schema passed to the builder (LangGraph exposes it for introspection)."""
+        return getattr(self, "_builder_schema", None)
+
+    @property
+    def input_schema(self) -> Any:
+        """The input schema, defaulting to the state schema like LangGraph."""
+        return getattr(self, "_builder_input_schema", self.state_schema)
+
+    @property
+    def output_schema(self) -> Any:
+        """The output schema, defaulting to the state schema like LangGraph."""
+        return getattr(self, "_builder_output_schema", self.state_schema)
+
+    @property
+    def context_schema(self) -> Any:
+        """The runtime context schema carried into `compile()`."""
+        return getattr(self, "_builder_context_schema", None)
+
+    def _record_node(self, name: Any, action: Any, kwargs: dict[str, Any], *, hidden: bool = False) -> None:
+        nodes = getattr(self, "_builder_nodes", None)
+        if nodes is None:
+            return
+        nodes[str(name)] = StateNodeSpec(
+            runnable=_NodeRunnable(str(name), action),
+            metadata=kwargs.get("metadata"),
+            input_schema=kwargs.get("input_schema") or self.state_schema,
+            retry_policy=kwargs.get("retry_policy"),
+            cache_policy=kwargs.get("cache_policy"),
+            is_error_handler=hidden,
+            ends=kwargs.get("ends") or (),
+            defer=bool(kwargs.get("defer", False)),
+            timeout=kwargs.get("timeout"),
+            trace_policy=kwargs.get("trace_policy"),
+        )
 
     def add_node(  # type: ignore[override]  # accepts a callable error_handler
         self, name: Any, action: Any = None, **kwargs: Any
@@ -299,9 +482,17 @@ class StateGraph(_native.StateGraph):
         if key in names:
             raise ValueError(f"Node `{key}` already present.")
         names.add(key)
+        self.__dict__.setdefault("_node_order", []).append(key)
         action = _with_runtime(action)
+        if _is_compiled_action(action):
+            self.__dict__.setdefault("_child_facades", {})[key] = action
+        schema_model = getattr(self, "_builder_state_model", None)
+        if schema_model is not None and not _is_compiled_action(action):
+            from ._state_model import wrap_action as wrap_state_action
+
+            action = wrap_state_action(action, schema_model)
         messages_keys = getattr(self, "_builder_messages_keys", None)
-        if messages_keys:
+        if messages_keys and not _is_compiled_action(action):
             action = _coerce_message_writes(action, messages_keys)
         if getattr(self, "_builder_root_state", False):
             from ._root import wrap_action
@@ -335,13 +526,25 @@ class StateGraph(_native.StateGraph):
         handlers = getattr(self, "_builder_handlers", None)
         if handler is not None and not isinstance(handler, str) and callable(handler):
             hidden = f"__error_handler__{name}"
+            if schema_model is not None and not _is_compiled_action(handler):
+                from ._state_model import wrap_action as wrap_state_action
+
+                handler = wrap_state_action(handler, schema_model)
             super().add_node(hidden, handler)
+            self._record_node(hidden, handler, kwargs, hidden=True)
             if handlers is not None:
                 handlers[str(name)] = handler
             return super().add_node(name, action, **{**kwargs, "error_handler": hidden})
         if handlers is not None and handler is not None:
             handlers[str(name)] = handler
+        self._record_node(name, action, kwargs)
         return super().add_node(name, action, **kwargs)
+
+    def add_subgraph(self, name: Any, graph: Any) -> Any:
+        """Embed a compiled subgraph (extension helper) and keep its facade for introspection."""
+        result = super().add_subgraph(name, graph)
+        self.__dict__.setdefault("_child_facades", {})[str(name)] = graph
+        return result
 
     def add_edge(self, start_key: Any, end_key: Any) -> Any:
         """Record edge declaration order so `get_graph()` matches LangGraph's ordering."""
@@ -355,7 +558,17 @@ class StateGraph(_native.StateGraph):
             from ._root import wrap_router
 
             path = wrap_router(path)
+        schema_model = getattr(self, "_builder_state_model", None)
+        if schema_model is not None and callable(path) and not _is_compiled_action(path):
+            from ._state_model import wrap_router as wrap_state_router
+
+            path = wrap_state_router(path, schema_model)
         result = super().add_conditional_edges(source, path, path_map)
+        branches = getattr(self, "_builder_branches", None)
+        if branches is not None:
+            branches.setdefault(str(source), {})["path"] = path
+            if path_map is not None:
+                branches[str(source)]["path_map"] = path_map
         targets: list[Any] = []
         if isinstance(path_map, dict):
             for value in path_map.values():
@@ -368,6 +581,15 @@ class StateGraph(_native.StateGraph):
         else:
             self.__dict__.setdefault("_edge_order", []).append((source, None, True))
         return result
+
+    def set_conditional_entry_point(self, router: Any) -> Any:
+        """A conditional entry router sees the same state object a node does."""
+        schema_model = getattr(self, "_builder_state_model", None)
+        if schema_model is not None and callable(router) and not _is_compiled_action(router):
+            from ._state_model import wrap_router as wrap_state_router
+
+            router = wrap_state_router(router, schema_model)
+        return super().set_conditional_entry_point(router)
 
     def add_sequence(self, nodes: Any) -> Any:
         """Add a chain of nodes, each wired to the next, like LangGraph's `add_sequence`."""
@@ -459,9 +681,15 @@ class StateGraph(_native.StateGraph):
             edge_order=getattr(self, "_edge_order", None),
             messages_keys=getattr(self, "_builder_messages_keys", None),
             root_state=getattr(self, "_builder_root_state", False),
+            child_facades=getattr(self, "_child_facades", None),
+            node_names=getattr(self, "_node_order", None),
+            input_schema=getattr(self, "_builder_input_schema", None),
+            output_schema=getattr(self, "_builder_output_schema", None),
+            node_specs=getattr(self, "_builder_nodes", None),
         )
         # `invoke(context={...})` builds the declared schema from a mapping, like LangGraph.
         compiled._context_schema = context_schema
+        self._builder_compiled = True
         return compiled
 
 
@@ -570,22 +798,83 @@ def _normalize_supersteps(supersteps: Any) -> Any:
 
 
 
-def _accepts_runtime(action: Any) -> bool:
-    """Does this node declare a `runtime` parameter (LangGraph `Runtime` injection)?"""
+_INJECTED_PARAMETERS = ("runtime", "config", "store", "writer")
+
+
+def _injected_parameters(action: Any) -> list[str]:
+    """Parameters LangGraph injects into a node by name (`runtime`, `config`, `store`, `writer`)."""
     if not callable(action) or inspect.isclass(action):
-        return False
-    if getattr(action, "_langgraph_runtime_wrapped", False):
-        return False
+        return []
+    if getattr(action, "_langgraph_injected_wrapped", False):
+        return []
     try:
         parameters = inspect.signature(action).parameters
     except (TypeError, ValueError):
-        return False
-    if "runtime" not in parameters:
-        return False
-    return parameters["runtime"].kind in (
-        inspect.Parameter.POSITIONAL_OR_KEYWORD,
-        inspect.Parameter.KEYWORD_ONLY,
-    )
+        return []
+    return [
+        name
+        for name in _INJECTED_PARAMETERS
+        if name in parameters
+        and parameters[name].kind
+        in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+    ]
+
+
+def _with_runtime(action: Any) -> Any:
+    """Wrap a node that declares LangGraph's injected parameters.
+
+    The engine always calls nodes with the state, so the wrapper supplies the requested keywords
+    from the running task's context (`runtime`, `config`, `store`, `writer`).
+    """
+    injected = _injected_parameters(action)
+    if not injected:
+        return action
+
+    def injected_values() -> dict[str, Any]:
+        values: dict[str, Any] = {}
+        if "runtime" in injected:
+            values["runtime"] = _current_runtime()
+        if "config" in injected:
+            values["config"] = _native.get_config()
+        if "store" in injected:
+            store = _native.get_store()
+            if store is None:
+                values["store"] = None
+            else:
+                from ..store.base import BaseStore
+
+                if isinstance(store, BaseStore):
+                    values["store"] = store
+                else:
+                    from ..runtime import _StoreBridge
+
+                    values["store"] = _StoreBridge(store)
+        if "writer" in injected:
+            values["writer"] = _native.get_stream_writer()
+        return values
+
+    if inspect.iscoroutinefunction(action):
+
+        async def wrapper(  # type: ignore[misc]  # the sync twin below shares the name
+            state: Any, *args: Any, **kwargs: Any
+        ) -> Any:
+            for key, value in injected_values().items():
+                kwargs.setdefault(key, value)
+            return await action(state, *args, **kwargs)
+
+    else:
+
+        def wrapper(  # type: ignore[misc]  # the async twin above shares the name
+            state: Any, *args: Any, **kwargs: Any
+        ) -> Any:
+            for key, value in injected_values().items():
+                kwargs.setdefault(key, value)
+            return action(state, *args, **kwargs)
+
+    wrapper._langgraph_injected_wrapped = True  # type: ignore[attr-defined]
+    wrapper.__name__ = getattr(action, "__name__", "node")
+    wrapper.__doc__ = getattr(action, "__doc__", None)
+    return wrapper
 
 
 def _current_runtime() -> Any:
@@ -605,10 +894,32 @@ def _current_runtime() -> Any:
         writer = _native.get_stream_writer()
     except Exception:  # pragma: no cover - no stream writer
         writer = None
-    from ..runtime import _StoreBridge
+    from ..runtime import _StoreBridge, ExecutionInfo, _native_heartbeat
 
-    bridged = _StoreBridge(store) if store is not None else None
-    return Runtime(context=context, store=bridged, stream_writer=writer)
+    if store is None:
+        bridged = None
+    else:
+        from ..store.base import BaseStore
+
+        bridged = store if isinstance(store, BaseStore) else _StoreBridge(store)
+    try:
+        execution_info = ExecutionInfo(
+            checkpoint_ns=_native.current_checkpoint_ns(),
+            task_id=_native.current_task_id(),  # type: ignore[attr-defined]
+            thread_id=_native.current_thread_id(),
+            node_attempt=_native.current_attempt(),  # type: ignore[attr-defined]
+            node_first_attempt_time=_native.current_first_attempt_time(),  # type: ignore[attr-defined]
+        )
+    except Exception:  # pragma: no cover - no active task
+        execution_info = None
+    return Runtime(
+        context=context,
+        store=bridged,
+        stream_writer=writer,
+        heartbeat=_native_heartbeat,
+        execution_info=execution_info,
+        namespace=_native.current_namespace(),
+    )
 
 
 def _call_native_compile(target: Any, values: dict[str, Any]) -> Any:
@@ -623,32 +934,6 @@ def _call_native_compile(target: Any, values: dict[str, Any]) -> Any:
         accepted = set(values)
     call = {key: value for key, value in values.items() if key in accepted and value is not None}
     return target(**call)
-
-
-def _with_runtime(action: Any) -> Any:
-    """Wrap a node that asked for a `Runtime` so the engine can keep calling it with the state."""
-    if not _accepts_runtime(action):
-        return action
-    if inspect.iscoroutinefunction(action):
-
-        async def wrapper(  # type: ignore[misc]  # the sync twin below shares the name
-            state: Any, *args: Any, **kwargs: Any
-        ) -> Any:
-            kwargs.setdefault("runtime", _current_runtime())
-            return await action(state, *args, **kwargs)
-
-    else:
-
-        def wrapper(  # type: ignore[misc]  # the async twin above shares the name
-            state: Any, *args: Any, **kwargs: Any
-        ) -> Any:
-            kwargs.setdefault("runtime", _current_runtime())
-            return action(state, *args, **kwargs)
-
-    wrapper._langgraph_runtime_wrapped = True  # type: ignore[attr-defined]
-    wrapper.__name__ = getattr(action, "__name__", "node")
-    wrapper.__doc__ = getattr(action, "__doc__", None)
-    return wrapper
 
 
 def _coerce_message_writes(action: Any, keys: list[str]) -> Any:
@@ -712,6 +997,143 @@ def _coerce_message_writes(action: Any, keys: list[str]) -> Any:
     wrapper.__name__ = getattr(action, "__name__", "node")
     wrapper.__doc__ = getattr(action, "__doc__", None)
     return wrapper
+
+
+def _drawable_description(graph: Any) -> dict[str, Any]:
+    drawable = graph.get_graph()
+    return drawable.to_dict() if hasattr(drawable, "to_dict") else drawable
+
+
+def _flatten_subgraphs(
+    description: dict[str, Any],
+    subgraphs: dict[str, Any],
+    prefix: str = "",
+    depth: int | None = None,
+) -> tuple[list[Any], list[Any], list[Any]]:
+    """Expand compiled subgraphs into the parent description (LangGraph's `xray`)."""
+    nodes: list[Any] = []
+    edges: list[Any] = []
+    conditionals: list[Any] = []
+    for item in description.get("nodes", ()):
+        node_id = item["id"]
+        if node_id in subgraphs:
+            continue
+        expanded = dict(item, id=prefix + node_id)
+        if prefix:
+            expanded["name"] = item.get("name") or node_id
+        nodes.append(expanded)
+
+    entries: dict[str, list[str]] = {}
+    exits: dict[str, list[str]] = {}
+    for name, child in subgraphs.items():
+        child_description = _drawable_description(child)
+        child_subgraphs = {}
+        getter = getattr(child, "get_subgraphs", None)
+        if getter is not None:
+            try:
+                child_subgraphs = dict(getter())
+            except Exception:  # pragma: no cover - defensive
+                child_subgraphs = {}
+        child_prefix = prefix + name + ":"
+        if depth is not None and depth <= 1:
+            child_subgraphs = {}
+        child_nodes, child_edges, child_conditionals = _flatten_subgraphs(
+            child_description,
+            child_subgraphs,
+            child_prefix,
+            None if depth is None else depth - 1,
+        )
+        child_start = child_prefix + "__start__"
+        child_end = child_prefix + "__end__"
+        entries[name] = [
+            item["target"] for item in child_edges if item["source"] == child_start
+        ]
+        entries[name].extend(
+            item["target"]
+            for item in child_conditionals
+            if item["source"] == child_start and item.get("target")
+        )
+        exits[name] = [
+            item["source"] for item in child_edges if item["target"] == child_end
+        ]
+        exits[name].extend(
+            item["source"]
+            for item in child_conditionals
+            if item.get("target") == child_end
+        )
+        # A single entry/exit is inlined; multiple ones keep the pseudo boundaries.
+        keep_start = len(entries[name]) > 1
+        keep_end = len(exits[name]) > 1
+
+        def visible(node_id: Any) -> bool:
+            if node_id == child_start and not keep_start:
+                return False
+            if node_id == child_end and not keep_end:
+                return False
+            return True
+
+        nodes.extend(item for item in child_nodes if visible(item["id"]))
+        edges.extend(
+            item
+            for item in child_edges
+            if visible(item["source"]) and visible(item["target"])
+        )
+        conditionals.extend(
+            item
+            for item in child_conditionals
+            if visible(item["source"])
+            and not (item.get("target") is not None and not visible(item["target"]))
+        )
+
+    def entry_targets(name: str) -> list[str]:
+        values = entries.get(name) or []
+        if len(values) > 1:
+            return [prefix + name + ":__start__"]
+        return values
+
+    def exit_sources(name: str) -> list[str]:
+        values = exits.get(name) or []
+        if len(values) > 1:
+            return [prefix + name + ":__end__"]
+        return values
+
+    for item in description.get("edges", ()):
+        source, target = item["source"], item["target"]
+        if target in entries:
+            for entry in entry_targets(target):
+                edges.append(dict(item, source=prefix + source, target=entry))
+        elif source in exits:
+            for exit_node in exit_sources(source):
+                edges.append(dict(item, source=exit_node, target=prefix + target))
+        elif source in subgraphs or target in subgraphs:
+            continue
+        else:
+            edges.append(dict(item, source=prefix + source, target=prefix + target))
+
+    for item in description.get("conditional_edges", ()):
+        source, target = item["source"], item.get("target")
+        if target is not None and target in entries:
+            for entry in entry_targets(target):
+                conditionals.append(dict(item, source=prefix + source, target=entry))
+        elif source in exits:
+            if target is None:
+                conditionals.append(dict(item, source=prefix + source, target=None))
+            else:
+                for exit_node in exit_sources(source):
+                    conditionals.append(
+                        dict(item, source=exit_node, target=prefix + target)
+                    )
+        elif target is not None and (source in subgraphs or target in subgraphs):
+            continue
+        else:
+            conditionals.append(
+                dict(
+                    item,
+                    source=prefix + source,
+                    target=None if target is None else prefix + target,
+                )
+            )
+    return nodes, edges, conditionals
 
 
 def _state_snapshot(raw: Any, requested: Any = None) -> Any:
@@ -834,6 +1256,78 @@ def _is_namespaced(part: Any) -> bool:
         and len(part) == 2
         and isinstance(part[0], tuple)
     )
+
+
+def _strip_v2_metadata_part(chunk: Any) -> Any:
+    """Drop this extension's extra v2 bookkeeping fields, matching LangGraph's part shapes."""
+    if isinstance(chunk, tuple) and len(chunk) == 2 and isinstance(chunk[1], dict):
+        stripped = _strip_v2_metadata_part(chunk[1])
+        return chunk if stripped is chunk[1] else (chunk[0], stripped)
+    if (
+        isinstance(chunk, dict)
+        and chunk.get("type") == "updates"
+        and ("step" in chunk or "task_id" in chunk)
+    ):
+        return {key: value for key, value in chunk.items() if key not in ("step", "task_id")}
+    return chunk
+
+
+def _strip_v2_metadata(chunks: Any) -> "_StrippedStream":
+    return _StrippedStream(chunks)
+
+
+class _StrippedStream:
+    """Lazily strips v2 bookkeeping fields, retaining chunks like `_LiveIterator` does."""
+
+    def __init__(self, chunks: Any) -> None:
+        self._source = chunks
+        self._chunks: list[Any] = []
+        self._cursor = 0
+        self._done = False
+
+    def __iter__(self) -> "_StrippedStream":
+        self._cursor = 0
+        return self
+
+    def __next__(self) -> Any:
+        while self._cursor >= len(self._chunks):
+            if self._done:
+                raise StopIteration
+            try:
+                chunk = next(self._source)
+            except StopIteration:
+                self._done = True
+                raise
+            self._chunks.append(_strip_v2_metadata_part(chunk))
+        chunk = self._chunks[self._cursor]
+        self._cursor += 1
+        return chunk
+
+    def __len__(self) -> int:
+        cursor, done = self._cursor, self._done
+        try:
+            for _ in self:
+                pass
+            return len(self._chunks)
+        finally:
+            # `list(obj)` asks for a length hint *after* taking the iterator; draining must not
+            # leave that iterator exhausted.
+            self._cursor, self._done = cursor, done
+
+    def __getitem__(self, index: Any) -> Any:
+        cursor, done = self._cursor, self._done
+        try:
+            for _ in self:
+                pass
+            return self._chunks[index]
+        finally:
+            self._cursor, self._done = cursor, done
+
+    def close(self) -> None:
+        self._done = True
+        close = getattr(self._source, "close", None)
+        if close is not None:
+            close()
 
 
 class _LiveIterator:
@@ -966,11 +1460,26 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         edge_order: list[Any] | None = None,
         messages_keys: list[str] | None = None,
         root_state: bool = False,
+        child_facades: dict[str, Any] | None = None,
+        node_names: list[str] | None = None,
+        input_schema: Any = None,
+        output_schema: Any = None,
+        node_specs: dict[str, Any] | None = None,
     ) -> None:
         self._inner = inner
+        self._child_facades = dict(child_facades or {})
+        self._node_names = list(node_names or ())
+        self._node_specs = dict(node_specs or {})
+        self._input_schema = input_schema
+        self._output_schema = output_schema
         # `StateGraph(dict)`: the state is one `__root__` channel (LangGraph's root schema).
         self._root_state = bool(root_state)
         self._schema_class = schema_class
+        from ._state_model import is_model_schema
+
+        # Dataclass/Pydantic schemas: inputs are instances and nodes see instances (wrapped at
+        # `add_node`); every run entry point coerces an instance into channel writes here.
+        self._state_model = schema_class if is_model_schema(schema_class) else None
         self._output_names = output_names
         self._error_handlers = dict(error_handlers or {})
         # Declaration order of the builder's edges, used by `get_graph()`.
@@ -994,6 +1503,41 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
     @property
     def output_channels(self) -> list[str]:
         return list(self._output_names) if self._output_names else self._channel_names()
+
+    @property
+    def nodes(self) -> dict[str, Any]:
+        """LangGraph's `nodes`: `__start__` plus one `PregelNode` per node."""
+        nodes: dict[str, Any] = {"__start__": PregelNode()}
+        for name in self._node_names or list(self._node_specs):
+            spec = self._node_specs.get(name)
+            nodes[name] = PregelNode(
+                bound=getattr(getattr(spec, "runnable", None), "action", None),
+                metadata=getattr(spec, "metadata", None),
+                tags=getattr(spec, "metadata", None),
+                retry_policy=getattr(spec, "retry_policy", None),
+                cache_policy=getattr(spec, "cache_policy", None),
+                timeout=getattr(spec, "timeout", None),
+                is_error_handler=getattr(spec, "is_error_handler", False),
+                node=name,
+            )
+        return nodes
+
+    @property
+    def channels(self) -> dict[str, Any]:
+        """LangGraph's channel map, including the engine's internal channels."""
+        from ..channels import EphemeralValue, Topic
+        from ._schema import channel_objects
+
+        channels = (
+            channel_objects(self._schema_class)
+            if self._schema_class is not None
+            else {}
+        )
+        channels.setdefault("__start__", EphemeralValue())
+        channels.setdefault("__pregel_tasks", Topic(list, accumulate=True))
+        for name in self._node_names:
+            channels.setdefault(f"branch:to:{name}", EphemeralValue())
+        return channels
 
     @property
     def stream_channels(self) -> list[str]:
@@ -1051,27 +1595,103 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
     def name(self) -> str:  # type: ignore[override]  # read-only on the native graph
         return self.get_name()
 
-    @property
-    def input_schema(self) -> dict[str, Any]:  # type: ignore[override]  # writeable on Runnable
-        channels = sorted(getattr(self._inner, "channels", {}) or {})
-        return {"title": self.get_name(), "type": "object", "properties": {name: {} for name in channels}}
+    def _schema_model(self, title: str, schema: Any, root: bool = False) -> Any:
+        """Build the pydantic schema class LangGraph exposes for input/output/config."""
+        cache = self.__dict__.setdefault("_schema_models", {})
+        if title in cache:
+            return cache[title]
+        model: Any = {}
+        if schema is not None:
+            try:
+                import typing
+
+                from pydantic import RootModel, create_model
+
+                if root:
+                    model = type(title, (RootModel[schema],), {})
+                else:
+                    hints = typing.get_type_hints(schema, include_extras=False)
+                    # LangGraph's output schema makes every field optional with a `None` default.
+                    fields = {name: (annotation, None) for name, annotation in hints.items()}
+                    model = create_model(title, **fields)  # type: ignore[call-overload]
+            except Exception:  # pragma: no cover - unusual schema objects
+                model = {}
+        cache[title] = model
+        return model
 
     @property
-    def output_schema(self) -> dict[str, Any]:  # type: ignore[override]  # writeable on Runnable
-        return self.input_schema
+    def input_schema(self) -> Any:  # type: ignore[override]  # writeable on Runnable
+        schema = self._input_schema or self._schema_class
+        return self._schema_model("LangGraphInput", schema, root=True)
 
     @property
-    def config_schema(self) -> dict[str, Any]:  # type: ignore[override]  # writeable on Runnable
-        return {
-            "title": f"{self.get_name()}Config",
-            "type": "object",
-            "properties": {
-                "configurable": {"type": "object", "properties": {"thread_id": {"type": "string"}}},
-            },
-        }
+    def output_schema(self) -> Any:  # type: ignore[override]  # writeable on Runnable
+        schema = self._output_schema or self._schema_class
+        return self._schema_model("LangGraphOutput", schema)
+
+    def get_input_schema(self, config: Any = None) -> Any:
+        """Pydantic input model built from the declared input/state schema."""
+        schema = self.input_schema
+        if isinstance(schema, type):
+            return schema
+        return super().get_input_schema(config)
+
+    def get_output_schema(self, config: Any = None) -> Any:
+        """Pydantic output model built from the declared output/state schema."""
+        schema = self.output_schema
+        if isinstance(schema, type):
+            return schema
+        return super().get_output_schema(config)
+
+    def _declared_schema_json(self, schema: Any, name: str) -> Any:
+        if schema is None:
+            return {}
+        try:
+            import typing
+
+            from pydantic import BaseModel, TypeAdapter
+
+            if isinstance(schema, type) and issubclass(schema, BaseModel):
+                return schema.model_json_schema()
+            if typing.is_typeddict(schema):
+                return TypeAdapter(schema).json_schema()
+            data = TypeAdapter(schema).json_schema()
+            data["title"] = name
+            if schema is dict:
+                data.setdefault("default", None)
+            return data
+        except Exception:  # pragma: no cover - unusual schema objects
+            return {}
+
+    def get_input_jsonschema(self, config: Any = None) -> Any:
+        return self._declared_schema_json(
+            self._input_schema or self._schema_class, "LangGraphInput"
+        )
+
+    def get_output_jsonschema(self, config: Any = None) -> Any:
+        return self._declared_schema_json(
+            self._output_schema or self._schema_class, "LangGraphOutput"
+        )
+
+    def config_schema(self, *args: Any, **kwargs: Any) -> Any:
+        """LangGraph's deprecated config schema model."""
+        try:
+            from pydantic import create_model
+
+            return self._schema_model("LangGraphConfig", None) or create_model(
+                "LangGraphConfig"
+            )
+        except Exception:  # pragma: no cover - pydantic always ships with langchain-core
+            return {}
 
     def get_state(self, thread_id: Any = None, checkpoint_ns: Any = None, subgraphs: bool = False, config: Any = None) -> Any:
         """LangGraph's `get_state`, returning a `StateSnapshot` named tuple."""
+        if checkpoint_ns is None:
+            source = thread_id if isinstance(thread_id, dict) else config
+            if isinstance(source, dict):
+                configurable = source.get("configurable") or {}
+                if isinstance(configurable, dict):
+                    checkpoint_ns = configurable.get("checkpoint_ns")
         snapshot = _state_snapshot(
             self._inner.get_state(
                 thread_id, checkpoint_ns=checkpoint_ns, subgraphs=subgraphs
@@ -1085,20 +1705,29 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         return snapshot
 
     def get_state_history(self, thread_id: Any, before: Any = None, limit: Any = None, checkpoint_ns: Any = None, filter: Any = None) -> Any:
-        """LangGraph's `get_state_history`, newest first."""
-        # LangGraph returns an iterator; a list keeps it iterable and indexable for callers that
-        # relied on the extension's earlier behaviour.
-        try:
-            entries = self._inner.get_state_history(
-                thread_id, before=before, limit=limit, checkpoint_ns=checkpoint_ns, filter=filter
-            )
-        except TypeError:
-            # Async graphs have no server-side filter; apply it here.
-            entries = self._inner.get_state_history(
-                thread_id, before=before, limit=limit, checkpoint_ns=checkpoint_ns
-            )
-        snapshots = [_state_snapshot(entry) for entry in entries]
-        if self._root_state:
+        """LangGraph's `get_state_history`, newest first.
+
+        LangGraph 1.2 returns a generator, so the shim yields the rows lazily as well.
+        """
+        snapshots = None
+        if isinstance(thread_id, dict) and before is None:
+            configurable = thread_id.get("configurable") or {}
+            if isinstance(configurable, dict) and configurable.get("checkpoint_id"):
+                # A config addressed at one checkpoint yields that entry only, like LangGraph's
+                # checkpointer.list(config).
+                snapshots = [self.get_state(thread_id)]
+        if snapshots is None:
+            try:
+                entries = self._inner.get_state_history(
+                    thread_id, before=before, limit=limit, checkpoint_ns=checkpoint_ns, filter=filter
+                )
+            except TypeError:
+                # Async graphs have no server-side filter; apply it here.
+                entries = self._inner.get_state_history(
+                    thread_id, before=before, limit=limit, checkpoint_ns=checkpoint_ns
+                )
+            snapshots = [_state_snapshot(entry) for entry in entries]
+        if self._root_state and snapshots:
             from ._root import unwrap_values
 
             snapshots = [
@@ -1115,7 +1744,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                     for key, value in wanted.items()
                 )
             ]
-        return snapshots
+        yield from snapshots
 
     async def aget_state(
         self,
@@ -1146,21 +1775,25 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         checkpoint_ns: Any = None,
         filter: Any = None,
     ) -> Any:
+        """Async generator over the history, matching LangGraph's async iterator shape."""
         if getattr(self._inner, "_native_async", False):
-            return await self._inner.aget_state_history(
+            entries = await self._inner.aget_state_history(
                 thread_id, before=before, limit=limit, checkpoint_ns=checkpoint_ns, filter=filter
             )
-        return await asyncio.to_thread(
-            lambda: list(
-                self._inner.get_state_history(
-                    thread_id,
-                    before=before,
-                    limit=limit,
-                    checkpoint_ns=checkpoint_ns,
-                    filter=filter,
+        else:
+            entries = await asyncio.to_thread(
+                lambda: list(
+                    self._inner.get_state_history(
+                        thread_id,
+                        before=before,
+                        limit=limit,
+                        checkpoint_ns=checkpoint_ns,
+                        filter=filter,
+                    )
                 )
             )
-        )
+        for entry in entries:
+            yield entry
 
     def update_state(
         self,
@@ -1170,6 +1803,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         task_id: Any = None,
     ) -> Any:
         """Write values to a thread, returning the new checkpoint's config (LangGraph shape)."""
+        values = self._coerce_state_input(values)
         if self._root_state:
             from ._root import wrap_values
 
@@ -1186,6 +1820,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         as_node: Any = None,
         task_id: Any = None,
     ) -> Any:
+        values = self._coerce_state_input(values)
         if getattr(self._inner, "_native_async", False):
             snapshot = await self._inner.aupdate_state(
                 thread_id, values, as_node=as_node, task_id=task_id
@@ -1238,8 +1873,82 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
     async def aget_graph(self, config: Any = None, *, xray: Any = False) -> Any:
         return self._inner.get_graph(config, xray=xray)
 
-    async def aget_subgraphs(self, *, namespace: Any = None, recurse: bool = False) -> Any:
-        return list(self._inner.get_subgraphs(namespace=namespace, recurse=recurse))
+    @property
+    def stream_mode(self) -> str:
+        """Default stream mode of this graph (`updates`, as in LangGraph)."""
+        return "updates"
+
+    @property
+    def config(self) -> Any:
+        """Graph-level config defaults (LangGraph reports `None`)."""
+        return None
+
+    @property
+    def trigger_to_nodes(self) -> dict[str, list[str]]:
+        """Channels that trigger each node (LangGraph's telemetry view)."""
+        mapping: dict[str, list[str]] = {"__start__": ["__start__"]}
+        names = self._node_names
+        if not names:
+            names = [
+                name
+                for name in self._inner.trigger_to_nodes
+                if name not in ("__start__", "__end__")
+            ]
+        for name in names:
+            if name in ("__start__", "__end__"):
+                continue
+            mapping[f"branch:to:{name}"] = [name]
+        return mapping
+
+    def get_subgraphs(
+        self, *, namespace: Any = None, recurse: bool = False
+    ) -> Any:
+        """Nested compiled graphs, with LangGraph's namespace/recurse semantics."""
+        for name, facade in self._child_facades.items():
+            if namespace is not None and namespace != name and not namespace.startswith(
+                name + "|"
+            ):
+                continue
+            if name == namespace:
+                yield name, facade
+                return
+            if namespace is None:
+                yield name, facade
+            if recurse:
+                child_namespace = (
+                    None if namespace is None else namespace[len(name) + 1 :]
+                )
+                getter = getattr(facade, "get_subgraphs", None)
+                if getter is not None:
+                    for child_name, child in getter(
+                        namespace=child_namespace, recurse=recurse
+                    ):
+                        yield f"{name}|{child_name}", child
+
+    async def aget_subgraphs(
+        self, *, namespace: Any = None, recurse: bool = False
+    ) -> Any:
+        """Async iterator over the nested compiled graphs."""
+        for name, facade in self._child_facades.items():
+            if namespace is not None and namespace != name and not namespace.startswith(
+                name + "|"
+            ):
+                continue
+            if name == namespace:
+                yield name, facade
+                return
+            if namespace is None:
+                yield name, facade
+            if recurse:
+                child_namespace = (
+                    None if namespace is None else namespace[len(name) + 1 :]
+                )
+                getter = getattr(facade, "aget_subgraphs", None)
+                if getter is not None:
+                    async for child_name, child in getter(
+                        namespace=child_namespace, recurse=recurse
+                    ):
+                        yield f"{name}|{child_name}", child
 
     def get_graph(self, config: Any = None, *, xray: Any = False) -> "Graph":
         """Return the renderable graph.
@@ -1248,16 +1957,39 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         installed the native description is rebuilt into one so `nodes`, `edges` and the drawing
         helpers behave exactly as they do there. Without it the native graph object is returned.
         """
-        native = self._inner.get_graph(config, xray=xray)
+        native = self._inner.get_graph(config, xray=bool(xray))
         if _LcGraph is None:  # pragma: no cover - langchain-core is optional
             return native  # type: ignore[return-value]  # the native graph, same helpers
         description = native.to_dict()
+        if xray:
+            depth = None if xray is True else int(xray)
+            try:
+                subgraphs = dict(self._inner.get_subgraphs())
+            except Exception:  # pragma: no cover - defensive
+                subgraphs = {}
+            if subgraphs:
+                flat_nodes, edges, conditionals = _flatten_subgraphs(
+                    description, subgraphs, depth=depth
+                )
+                description = {
+                    "nodes": flat_nodes,
+                    "edges": edges,
+                    "conditional_edges": conditionals,
+                    "name": description.get("name"),
+                }
         graph = Graph()
         graph._description = description
         nodes: dict[str, Any] = {}
         for item in description.get("nodes", ()):
             node_id = item["id"]
-            nodes[node_id] = graph.add_node(None, id=node_id, metadata=item.get("metadata"))
+            node = _LcNode(
+                id=node_id,
+                name=item.get("name") or node_id,
+                data=None,
+                metadata=item.get("metadata"),
+            )
+            graph.nodes[node_id] = node
+            nodes[node_id] = node
         declared: list[tuple[Any, Any, bool]] = []
         for item in description.get("edges", ()):
             declared.append((item["source"], item["target"], bool(item.get("conditional"))))
@@ -1292,8 +2024,18 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             if not self._inner.has_checkpointer():
                 raise RuntimeError("Cannot use Command(resume=...) without checkpointer")
 
+    def _coerce_state_input(self, value: Any) -> Any:
+        """Turn a dataclass/Pydantic state instance into channel writes (LangGraph does this in
+        `map_input` through the schema's `__start__` channel)."""
+        if self._state_model is None:
+            return value
+        from ._state_model import coerce_input
+
+        return coerce_input(value, self._state_model)
+
     def invoke(self, input: Any, config: Any = None, *, durability: Any = None, **kwargs: Any) -> Any:
         self._reject_resume_without_checkpointer(input)
+        input = self._coerce_state_input(input)
         input = _coerce_messages_input(input, getattr(self, "_messages_keys", []))
         call = _call_kwargs(config, durability, kwargs, _INVOKE_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
         if self._root_state:
@@ -1309,6 +2051,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         return result
 
     async def ainvoke(self, input: Any, config: Any = None, *, durability: Any = None, **kwargs: Any) -> Any:
+        input = self._coerce_state_input(input)
         if getattr(self._inner, "_native_async", False):
             call = _call_kwargs(config, durability, kwargs, _INVOKE_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
             result = await self._inner.ainvoke(input, **call)
@@ -1335,7 +2078,10 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
 
     def stream(self, input: Any, config: Any = None, *, durability: Any = None, **kwargs: Any) -> Iterator[Any]:
         self._reject_resume_without_checkpointer(input)
+        keep_v2_metadata = bool(kwargs.pop("_keep_v2_metadata", False))
+        input = self._coerce_state_input(input)
         call = _call_kwargs(config, durability, kwargs, _STREAM_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
+        strip_v2 = call.get("version") == "v2" and not keep_v2_metadata
         # LangGraph yields each chunk as its superstep finishes. The engine already calls a sink per
         # superstep, so a single-mode, non-subgraph stream can be driven live instead of collected.
         # Multi-mode, subgraph and v2 streams keep the eager path, whose shapes are covered by tests.
@@ -1386,7 +2132,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             if live is not None and self._root_state:
                 from ._root import map_chunks
 
-                return map_chunks(
+                chunks = map_chunks(
                     _LiveIterator(
                         live,
                         lambda: _dispatch_lifecycle(self._inner, config),
@@ -1394,6 +2140,7 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                     ),
                     modes,
                 )
+                return _strip_v2_metadata(chunks) if strip_v2 else chunks
             if live is not None:
                 iterator = _LiveIterator(
                     live,
@@ -1404,8 +2151,10 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                 if "tools" in mode_list or modes == "tools":
                     from ._tool_events import map_chunks as _tool_chunks
 
-                    return _tool_chunks(iterator, modes)
-                return iterator
+                    chunks = _tool_chunks(iterator, modes)
+                else:
+                    chunks = iterator
+                return _strip_v2_metadata(chunks) if strip_v2 else chunks
         if self._root_state:
             from ._root import wrap_input
 
@@ -1426,14 +2175,17 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         if "tools" in mode_list or modes == "tools":
             from ._tool_events import map_chunks as _tool_chunks
 
-            return _tool_chunks(chunks, modes)
-        return chunks
+            chunks = _tool_chunks(chunks, modes)
+        return _strip_v2_metadata(chunks) if strip_v2 else chunks
 
     async def astream(
         self, input: Any, config: Any = None, *, durability: Any = None, **kwargs: Any
     ) -> AsyncIterator[Any]:
+        keep_v2_metadata = bool(kwargs.pop("_keep_v2_metadata", False))
+        input = self._coerce_state_input(input)
         if getattr(self._inner, "_native_async", False):
             call = _call_kwargs(config, durability, kwargs, _STREAM_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
+            strip_v2 = call.get("version") == "v2" and not keep_v2_metadata
             try:
                 stream = self._inner.astream(input, **call)
             except TypeError as error:
@@ -1452,7 +2204,8 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
             from ._tool_events import _maybe_convert
 
             async for chunk in AsyncStream(stream):
-                yield _maybe_convert(chunk, multi) if wants_tools else chunk
+                chunk = _maybe_convert(chunk, multi) if wants_tools else chunk
+                yield _strip_v2_metadata_part(chunk) if strip_v2 else chunk
             return
         # Async generator over the synchronous stream. Every `next()` hops to a worker thread:
         # iterating the live stream on the loop thread would freeze the process and make the
@@ -1483,7 +2236,8 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         **kwargs: Any,
     ) -> list[Any]:
         call = _call_kwargs(config, None, kwargs, _BATCH_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
-        return self._inner.batch(inputs, return_exceptions=return_exceptions, **call)
+        coerced = [self._coerce_state_input(item) for item in inputs]
+        return self._inner.batch(coerced, return_exceptions=return_exceptions, **call)
 
     async def abatch(
         self,
@@ -1495,8 +2249,9 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
     ) -> list[Any]:
         if getattr(self._inner, "_native_async", False):
             call = _call_kwargs(config, None, kwargs, _BATCH_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
+            coerced = [self._coerce_state_input(item) for item in inputs]
             return await self._inner.abatch(
-                inputs, return_exceptions=return_exceptions, **call
+                coerced, return_exceptions=return_exceptions, **call
             )
         return await asyncio.to_thread(
             self.batch, inputs, config, return_exceptions=return_exceptions, **kwargs
@@ -1564,6 +2319,134 @@ try:  # pragma: no cover - import cycle during startup
     PregelProtocol.register(CompiledStateGraph)
 except Exception:  # pragma: no cover
     pass
+
+def _run_signature(*, streaming: bool) -> inspect.Signature:
+    """LangGraph's public `invoke` / `stream` parameter list.
+
+    The extension accepts the same keywords through `**kwargs`; this signature makes
+    `inspect.signature` report them the way LangGraph does.
+    """
+    parameters = [
+        inspect.Parameter("self", inspect.Parameter.POSITIONAL_OR_KEYWORD),
+        inspect.Parameter(
+            "input",
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            annotation="InputT | Command | None",
+        ),
+        inspect.Parameter(
+            "config",
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            default=None,
+            annotation="RunnableConfig | None",
+        ),
+        inspect.Parameter(
+            "context",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=None,
+            annotation="ContextT | None",
+        ),
+        inspect.Parameter(
+            "stream_mode",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=(None if streaming else "values"),
+            annotation=(
+                "StreamMode | Sequence[StreamMode] | None"
+                if streaming
+                else "StreamMode"
+            ),
+        ),
+        inspect.Parameter(
+            "print_mode",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=(),
+            annotation="StreamMode | Sequence[StreamMode]",
+        ),
+        inspect.Parameter(
+            "output_keys",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=None,
+            annotation="str | Sequence[str] | None",
+        ),
+        inspect.Parameter(
+            "interrupt_before",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=None,
+            annotation="All | Sequence[str] | None",
+        ),
+        inspect.Parameter(
+            "interrupt_after",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=None,
+            annotation="All | Sequence[str] | None",
+        ),
+        inspect.Parameter(
+            "durability",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=None,
+            annotation="Durability | None",
+        ),
+        inspect.Parameter(
+            "control",
+            inspect.Parameter.KEYWORD_ONLY,
+            default=None,
+            annotation="RunControl | None",
+        ),
+    ]
+    if streaming:
+        parameters.extend(
+            [
+                inspect.Parameter(
+                    "subgraphs",
+                    inspect.Parameter.KEYWORD_ONLY,
+                    default=False,
+                    annotation="bool",
+                ),
+                inspect.Parameter(
+                    "debug",
+                    inspect.Parameter.KEYWORD_ONLY,
+                    default=None,
+                    annotation="bool | None",
+                ),
+            ]
+        )
+    parameters.extend(
+        [
+            inspect.Parameter(
+                "version",
+                inspect.Parameter.KEYWORD_ONLY,
+                default="v1",
+                annotation="Literal['v1', 'v2']",
+            ),
+            inspect.Parameter(
+                "kwargs",
+                inspect.Parameter.VAR_KEYWORD,
+                annotation=(
+                    "Unpack[DeprecatedKwargs]" if streaming else "Any"
+                ),
+            ),
+        ]
+    )
+    return inspect.Signature(
+        parameters,
+        return_annotation=(
+            "Iterator[dict[str, Any] | Any]"
+            if streaming
+            else "dict[str, Any] | Any"
+        ),
+    )
+
+
+for _method in (CompiledStateGraph.invoke, CompiledStateGraph.ainvoke):
+    setattr(_method, "__signature__", _run_signature(streaming=False))
+for _method in (CompiledStateGraph.stream, CompiledStateGraph.astream):
+    setattr(_method, "__signature__", _run_signature(streaming=True))
+setattr(
+    CompiledStateGraph.astream,
+    "__signature__",
+    _run_signature(streaming=True).replace(
+        return_annotation="AsyncIterator[dict[str, Any] | Any]"
+    ),
+)
 
 __getattr__ = module_getattr(__name__, globals(), _MISSING)
 

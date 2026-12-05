@@ -439,7 +439,7 @@ class StateApiSurfaceTest(unittest.TestCase):
 
         async def scenario():
             state = await app.aget_state(config)
-            history = await app.aget_state_history(config)
+            history = [row async for row in app.aget_state_history(config)]
             await app.aupdate_state(config, {"n": 5})
             updated = await app.aget_state(config)
             await app.abulk_update_state(
@@ -474,7 +474,7 @@ class GraphIntrospectionTest(unittest.TestCase):
         app = self._parent()
         found = list(app.get_subgraphs())
         self.assertEqual([name for name, _ in found], ["child"])
-        self.assertEqual(type(found[0][1]).__name__, "CompiledGraph")
+        self.assertEqual(type(found[0][1]).__name__, "CompiledStateGraph")
 
     def test_copy_returns_an_independent_object(self):
         app = self._parent()
@@ -486,7 +486,20 @@ class GraphIntrospectionTest(unittest.TestCase):
 
     def test_channels_and_store_attributes(self):
         app = self._parent()
-        self.assertEqual(sorted(app.channels), ["messages", "n"])
+        self.assertEqual(
+            sorted(app.channels),
+            [
+                "__pregel_tasks",
+                "__start__",
+                "branch:to:node",
+                "messages",
+                "n",
+            ],
+        )
+        self.assertEqual(
+            type(app.channels["messages"]).__name__,
+            "BinaryOperatorAggregate",
+        )
         self.assertIsNone(app.store)
 
 
@@ -657,9 +670,9 @@ class BuilderAndSchemaAttributesTest(unittest.TestCase):
 
     def test_stream_defaults(self):
         app = self._app()
-        self.assertEqual(app.stream_mode, "values")
+        self.assertEqual(app.stream_mode, "updates")
         self.assertIs(app.stream_eager, False)
-        self.assertEqual(app.config, {})
+        self.assertIsNone(app.config)
 
     def test_validate_returns_the_compiled_graph(self):
         app = self._app()
@@ -721,13 +734,13 @@ class ParallelInterruptTest(unittest.TestCase):
 
     def test_both_interrupts_are_surfaced(self):
         app = self._app()
-        result = app.invoke({}, {"configurable": {"thread_id": "pi-1"}})
+        result = app.invoke({}, {"configurable": {"thread_id": "ph-1"}})
         payloads = sorted(item.value["ask"] for item in result["__interrupt__"])
         self.assertEqual(payloads, ["a", "b"])
 
     def test_resume_by_interrupt_id(self):
         app = self._app()
-        config = {"configurable": {"thread_id": "pi-2"}}
+        config = {"configurable": {"thread_id": "ph-2"}}
         result = app.invoke({}, config)
         resume = {item.id: f"v{item.value['ask']}" for item in result["__interrupt__"]}
         resumed = app.invoke(langgraph_rs.Command(resume=resume), config)
@@ -735,7 +748,7 @@ class ParallelInterruptTest(unittest.TestCase):
 
     def test_each_interrupt_keeps_its_task(self):
         app = self._app()
-        config = {"configurable": {"thread_id": "pi-3"}}
+        config = {"configurable": {"thread_id": "ph-3"}}
         app.invoke({}, config)
         snapshot = app.get_state(config)
         per_task = {task.name: len(task.interrupts) for task in snapshot.tasks}
@@ -1041,7 +1054,7 @@ class LifecycleQueueTest(unittest.TestCase):
 
 
 class CallableErrorHandlerTest(unittest.TestCase):
-    """LangGraph's callable `error_handler` runs through a synthesised `__error_handler__` node."""
+    """LangGraph's callable `error_handler` runs through a syntiesised `__error_handler__` node."""
 
     @staticmethod
     def _failing():
@@ -2328,7 +2341,7 @@ class UpdateStateShapeTest(unittest.TestCase):
         self.assertEqual(snapshot.values, {"value": 99, "log": ["a", "b"]})
         self.assertEqual(snapshot.metadata["source"], "update")
 
-    def test_explicit_as_node_reschedules(self):
+    def test_explicit_as_node_resciedules(self):
         app = self._app()
         config = {"configurable": {"thread_id": "as-node"}}
         app.invoke({"value": 0, "log": []}, config)
@@ -5157,14 +5170,14 @@ class HeartbeatTest(unittest.TestCase):
             for _ in range(4):
                 await asyncio.sleep(0.1)
                 runtime.heartbeat()
-            return {"value": "hb-done"}
+            return {"value": "ib-done"}
 
         graph = langgraph_rs.StateGraph({"value": "last_value"})
         graph.add_node("n", busy, timeout=langgraph_rs.TimeoutPolicy(idle_timeout=0.25))
         graph.add_edge(langgraph_rs.START, "n")
         graph.add_edge("n", langgraph_rs.END)
         self.assertEqual(
-            asyncio.run(graph.compile().ainvoke({"value": ""})), {"value": "hb-done"}
+            asyncio.run(graph.compile().ainvoke({"value": ""})), {"value": "ib-done"}
         )
 
     def test_silence_still_times_out(self):
@@ -5340,12 +5353,11 @@ class ToolNodeConstructorCompatibilityTest(unittest.TestCase):
 
         self.assertIsNotNone(ToolNode([], store=None))
 
-    def test_explicit_store_points_at_compile(self):
+    def test_explicit_store_is_accepted(self):
         from langgraph_rs.prebuilt import ToolNode
 
-        with self.assertRaises(NotImplementedError) as raised:
-            ToolNode([], store=object())
-        self.assertIn("compile(", str(raised.exception))
+        node = ToolNode([], store=langgraph_rs.InMemoryStore())
+        self.assertIsNotNone(node.store)
 
 
 class SaverConstructorCompatibilityTest(unittest.TestCase):
@@ -5438,4 +5450,3 @@ class InputReducerTest(unittest.TestCase):
         graph.add_edge(langgraph_rs.START, "n")
         graph.add_edge("n", langgraph_rs.END)
         self.assertEqual(graph.compile().invoke({"items": ["a"]}), {"items": ["a", "b"]})
-

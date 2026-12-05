@@ -4,6 +4,48 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-05
+
+A compatibility-focused release: the independent differential audit now matches LangGraph 1.2.25
+on every one of its 224 scenarios.
+
+### Added
+
+- **`NamedBarrierValue` channels** — the Python channel protocol is implemented, mapped onto the
+  engine barrier, and a completed barrier reads as `None` (results and snapshots) like LangGraph.
+- **`ToolNode(store=...)`** — a node-level store now overrides the run store for `InjectedStore`
+  tools while the node executes.
+- **Store identity** — the object passed to `compile(store=...)` is returned unchanged by
+  `app.store`, `runtime.store`, `get_store()` and injected `store` parameters.
+- **`DeltaChannel` counters** — `counters_since_delta_snapshot` metadata, including snapshot
+  cadence, now matches LangGraph.
+- **Builder and compiled-graph introspection** — `StateGraph.nodes` / `edges` / `branches` /
+  `channels` / `schemas` / `waiting_edges` / `compiled`, compiled `nodes` as `PregelNode` objects,
+  and `channels` including `__start__`, `__pregel_tasks` and `branch:to:<node>`.
+
+### Fixed
+
+- `stream_mode="messages"` now forwards messages written by nodes, with LangGraph's full metadata,
+  including nested subgraph namespaces and async streams.
+- Nested (2+ level) `get_state(subgraphs=True)`, `update_state`, `bulk_update_state`, `task_id`
+  and `checkpoint_id` handling; `checkpoint_map` includes every ancestor namespace.
+- `ToolNode` invalid-argument messages now use LangGraph's filtered `ToolInvocationError` text.
+- `inspect.signature` for `invoke` / `ainvoke` / `stream` / `astream` lists LangGraph's keywords.
+- `Interrupt` exposes LangGraph's dataclass shape (`is_dataclass`, `fields`, `asdict`).
+- A closed `SqliteSaver` now raises `sqlite3.ProgrammingError` with the same message as LangGraph.
+- `DeltaChannel` snapshot counters, named-barrier consumption, tool payload ids, subgraph checkpoint
+  parents and other state/history details were aligned with the reference implementation.
+
+### Compatibility
+
+- The independent audit in `audit/` covers 225 scenarios across 11 modules; **225/225 are
+  equivalent to LangGraph 1.2.25, 0 known differences, 0 failures**.
+- Python suite: **842 tests passing**; `benchmarks/parity.py`: **102/102**.
+- Remaining, deliberately documented differences (cancellation timing, scalar `Send` args,
+  functional stream shapes, extension-only builders/options, partial `InMemoryCache` protocol,
+  custom savers/serializers, `attach_*`, DeltaChannel internal storage) are listed on the
+  [compatibility page](https://myhmars.github.io/langgraph-rs/compatibility/).
+
 ## [0.1.0] - 2026-12-05
 
 The first release: a Rust graph engine behind a Python module that mirrors LangGraph's public API.

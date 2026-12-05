@@ -369,7 +369,7 @@ fn matches_type(value: &Value, kind: &str) -> bool {
 
 /// LangGraph-style config of the current run (`configurable.thread_id` / `checkpoint_ns`).
 pub fn get_config() -> Value {
-    let (tags, mut metadata) = crate::runtime::context::user_config();
+    let (tags, mut metadata, user_configurable) = crate::runtime::context::user_config();
     // LangGraph merges the run metadata with the task's own `langgraph_*` keys.
     if let Some(thread_id) = current_thread_id() {
         metadata.insert("thread_id".into(), Value::String(thread_id));
@@ -413,13 +413,24 @@ pub fn get_config() -> Value {
             Value::String(checkpoint_ns),
         );
     }
+    // User keys first, then the engine's own resolution of thread/namespace/task.
+    let mut configurable = user_configurable;
+    configurable.insert(
+        "thread_id".into(),
+        current_thread_id()
+            .map(Value::String)
+            .unwrap_or(Value::Null),
+    );
+    configurable.insert("checkpoint_ns".into(), Value::String(current_namespace()));
+    configurable.insert(
+        "__pregel_task_id".into(),
+        crate::runtime::context::current_task_id()
+            .map(Value::String)
+            .unwrap_or(Value::Null),
+    );
     let mut config = serde_json::json!({
         "callbacks": [],
-        "configurable": {
-            "thread_id": current_thread_id(),
-            "checkpoint_ns": current_namespace(),
-            "__pregel_task_id": crate::runtime::context::current_task_id(),
-        },
+        "configurable": configurable,
         "metadata": metadata,
     });
     // LangGraph only reports `tags` when the run actually carries some.
@@ -547,9 +558,17 @@ pub fn message(value: impl Serialize) -> Result<()> {
 
 /// Emit an already serialized message into the graph stream.
 pub fn push_message(value: Value) -> Result<()> {
+    crate::runtime::context::bump_node_messages();
+    let node = crate::runtime::context::current_node().unwrap_or_default();
+    let metadata = crate::runtime::context::message_metadata(
+        &node,
+        crate::runtime::context::current_task_id().as_deref(),
+        &crate::runtime::context::current_triggers(),
+    );
     if push_live(StreamChunk::Message {
-        node: crate::runtime::context::current_node().unwrap_or_default(),
+        node: node.clone(),
         message: value.clone(),
+        metadata: metadata.clone(),
     }) {
         return Ok(());
     }

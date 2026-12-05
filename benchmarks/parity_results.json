@@ -11,13 +11,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 68999.0,
-        "ops_per_sec": 14493.0
+        "ns_per_op": 157095.0,
+        "ops_per_sec": 6365.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1935317.0,
-        "ops_per_sec": 516.7
+        "ns_per_op": 2852601.0,
+        "ops_per_sec": 350.6
       }
     }
   },
@@ -33,13 +33,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 20541.0,
-        "ops_per_sec": 48683.1
+        "ns_per_op": 30246.0,
+        "ops_per_sec": 33062.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 692873.0,
-        "ops_per_sec": 1443.3
+        "ns_per_op": 934537.0,
+        "ops_per_sec": 1070.0
       }
     }
   },
@@ -55,13 +55,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 39131.0,
-        "ops_per_sec": 25555.2
+        "ns_per_op": 58478.0,
+        "ops_per_sec": 17100.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1297374.0,
-        "ops_per_sec": 770.8
+        "ns_per_op": 2002906.0,
+        "ops_per_sec": 499.3
       }
     }
   },
@@ -87,13 +87,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 116569.0,
-        "ops_per_sec": 8578.6
+        "ns_per_op": 164646.0,
+        "ops_per_sec": 6073.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4268961.0,
-        "ops_per_sec": 234.2
+        "ns_per_op": 8450059.0,
+        "ops_per_sec": 118.3
       }
     }
   },
@@ -109,13 +109,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 16460.0,
-        "ops_per_sec": 60753.3
+        "ns_per_op": 20296.0,
+        "ops_per_sec": 49270.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 469375.0,
-        "ops_per_sec": 2130.5
+        "ns_per_op": 528406.0,
+        "ops_per_sec": 1892.5
       }
     }
   },
@@ -131,13 +131,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 29629.0,
-        "ops_per_sec": 33750.7
+        "ns_per_op": 42175.0,
+        "ops_per_sec": 23710.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1905612.0,
-        "ops_per_sec": 524.8
+        "ns_per_op": 3687615.0,
+        "ops_per_sec": 271.2
       }
     }
   },
@@ -153,13 +153,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 14069.0,
-        "ops_per_sec": 71078.3
+        "ns_per_op": 41940.0,
+        "ops_per_sec": 23843.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 444978.0,
-        "ops_per_sec": 2247.3
+        "ns_per_op": 1076863.0,
+        "ops_per_sec": 928.6
       }
     }
   },
@@ -177,13 +177,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 96760.0,
-        "ops_per_sec": 10334.8
+        "ns_per_op": 278393.0,
+        "ops_per_sec": 3592.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1648317.0,
-        "ops_per_sec": 606.7
+        "ns_per_op": 2878313.0,
+        "ops_per_sec": 347.4
       }
     }
   },
@@ -205,12 +205,12 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1965103.0,
-        "ops_per_sec": 508.9
+        "ns_per_op": 2199368.0,
+        "ops_per_sec": 454.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 977018119.0,
+        "ns_per_op": 953087692.0,
         "ops_per_sec": 1.0
       }
     }
@@ -227,13 +227,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 19661.0,
-        "ops_per_sec": 50862.1
+        "ns_per_op": 29867.0,
+        "ops_per_sec": 33481.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 928956.0,
-        "ops_per_sec": 1076.5
+        "ns_per_op": 1246327.0,
+        "ops_per_sec": 802.4
       }
     }
   },
@@ -251,13 +251,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 247455.0,
-        "ops_per_sec": 4041.1
+        "ns_per_op": 325573.0,
+        "ops_per_sec": 3071.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 660840.0,
-        "ops_per_sec": 1513.2
+        "ns_per_op": 886997.0,
+        "ops_per_sec": 1127.4
       }
     }
   },
@@ -276,13 +276,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 30778088.0,
-        "ops_per_sec": 32.5
+        "ns_per_op": 31003710.0,
+        "ops_per_sec": 32.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 30129431.0,
-        "ops_per_sec": 33.2
+        "ns_per_op": 30785979.0,
+        "ops_per_sec": 32.5
       }
     }
   },
@@ -304,13 +304,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 12980.0,
-        "ops_per_sec": 77041.6
+        "ns_per_op": 26334.0,
+        "ops_per_sec": 37973.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 367605.0,
-        "ops_per_sec": 2720.3
+        "ns_per_op": 650414.0,
+        "ops_per_sec": 1537.5
       }
     }
   },
@@ -326,13 +326,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 36219243.0,
-        "ops_per_sec": 27.6
+        "ns_per_op": 41952597.0,
+        "ops_per_sec": 23.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 41831248.0,
-        "ops_per_sec": 23.9
+        "ns_per_op": 49012596.0,
+        "ops_per_sec": 20.4
       }
     }
   },
@@ -349,13 +349,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 78926.0,
-        "ops_per_sec": 12670.1
+        "ns_per_op": 236239.0,
+        "ops_per_sec": 4233.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1581768.0,
-        "ops_per_sec": 632.2
+        "ns_per_op": 2440528.0,
+        "ops_per_sec": 409.7
       }
     }
   },
@@ -367,13 +367,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1308485.0,
-        "ops_per_sec": 764.2
+        "ns_per_op": 2106374.0,
+        "ops_per_sec": 474.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1914073.0,
-        "ops_per_sec": 522.4
+        "ns_per_op": 2287065.0,
+        "ops_per_sec": 437.2
       }
     }
   },
@@ -407,13 +407,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 272448.0,
-        "ops_per_sec": 3670.4
+        "ns_per_op": 300089.0,
+        "ops_per_sec": 3332.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 517930.0,
-        "ops_per_sec": 1930.8
+        "ns_per_op": 592230.0,
+        "ops_per_sec": 1688.5
       }
     }
   },
@@ -429,13 +429,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 520063.0,
-        "ops_per_sec": 1922.8
+        "ns_per_op": 501009.0,
+        "ops_per_sec": 1996.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4122961.0,
-        "ops_per_sec": 242.5
+        "ns_per_op": 5054181.0,
+        "ops_per_sec": 197.9
       }
     }
   },
@@ -453,12 +453,12 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 61233862.0,
+        "ns_per_op": 61266634.0,
         "ops_per_sec": 16.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 61796970.0,
+        "ns_per_op": 61881799.0,
         "ops_per_sec": 16.2
       }
     }
@@ -475,13 +475,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 351519.0,
-        "ops_per_sec": 2844.8
+        "ns_per_op": 476521.0,
+        "ops_per_sec": 2098.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3562056.0,
-        "ops_per_sec": 280.7
+        "ns_per_op": 4108626.0,
+        "ops_per_sec": 243.4
       }
     }
   },
@@ -502,13 +502,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 351706.0,
-        "ops_per_sec": 2843.3
+        "ns_per_op": 399155.0,
+        "ops_per_sec": 2505.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3167017.0,
-        "ops_per_sec": 315.8
+        "ns_per_op": 3497276.0,
+        "ops_per_sec": 285.9
       }
     }
   },
@@ -532,13 +532,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 783123.0,
-        "ops_per_sec": 1276.9
+        "ns_per_op": 685099.0,
+        "ops_per_sec": 1459.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3743227.0,
-        "ops_per_sec": 267.1
+        "ns_per_op": 3825253.0,
+        "ops_per_sec": 261.4
       }
     }
   },
@@ -564,13 +564,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 134105.0,
-        "ops_per_sec": 7456.8
+        "ns_per_op": 139140.0,
+        "ops_per_sec": 7187.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1529861.0,
-        "ops_per_sec": 653.7
+        "ns_per_op": 1726089.0,
+        "ops_per_sec": 579.3
       }
     }
   },
@@ -592,13 +592,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 21267.0,
-        "ops_per_sec": 47021.2
+        "ns_per_op": 35200.0,
+        "ops_per_sec": 28409.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 643517.0,
-        "ops_per_sec": 1554.0
+        "ns_per_op": 721316.0,
+        "ops_per_sec": 1386.4
       }
     }
   },
@@ -614,13 +614,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 19117.0,
-        "ops_per_sec": 52309.5
+        "ns_per_op": 32854.0,
+        "ops_per_sec": 30437.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1742158.0,
-        "ops_per_sec": 574.0
+        "ns_per_op": 2260867.0,
+        "ops_per_sec": 442.3
       }
     }
   },
@@ -636,13 +636,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 289057.0,
-        "ops_per_sec": 3459.5
+        "ns_per_op": 342852.0,
+        "ops_per_sec": 2916.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 813190.0,
-        "ops_per_sec": 1229.7
+        "ns_per_op": 895950.0,
+        "ops_per_sec": 1116.1
       }
     }
   },
@@ -664,13 +664,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 348288.0,
-        "ops_per_sec": 2871.2
+        "ns_per_op": 474100.0,
+        "ops_per_sec": 2109.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2140561.0,
-        "ops_per_sec": 467.2
+        "ns_per_op": 2563116.0,
+        "ops_per_sec": 390.2
       }
     }
   },
@@ -686,13 +686,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 31972218.0,
-        "ops_per_sec": 31.3
+        "ns_per_op": 34192645.0,
+        "ops_per_sec": 29.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 146523953.0,
-        "ops_per_sec": 6.8
+        "ns_per_op": 157964618.0,
+        "ops_per_sec": 6.3
       }
     }
   },
@@ -708,13 +708,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 878296.0,
-        "ops_per_sec": 1138.6
+        "ns_per_op": 904693.0,
+        "ops_per_sec": 1105.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 17891385.0,
-        "ops_per_sec": 55.9
+        "ns_per_op": 19099924.0,
+        "ops_per_sec": 52.4
       }
     }
   },
@@ -730,13 +730,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 194585.0,
-        "ops_per_sec": 5139.1
+        "ns_per_op": 200810.0,
+        "ops_per_sec": 4979.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2235478.0,
-        "ops_per_sec": 447.3
+        "ns_per_op": 2482018.0,
+        "ops_per_sec": 402.9
       }
     }
   },
@@ -766,13 +766,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 141407.0,
-        "ops_per_sec": 7071.8
+        "ns_per_op": 159944.0,
+        "ops_per_sec": 6252.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1949364.0,
-        "ops_per_sec": 513.0
+        "ns_per_op": 2174648.0,
+        "ops_per_sec": 459.8
       }
     }
   },
@@ -892,13 +892,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 32712.0,
-        "ops_per_sec": 30569.8
+        "ns_per_op": 42534.0,
+        "ops_per_sec": 23510.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1177333.0,
-        "ops_per_sec": 849.4
+        "ns_per_op": 1517088.0,
+        "ops_per_sec": 659.2
       }
     }
   },
@@ -968,13 +968,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 19420.0,
-        "ops_per_sec": 51493.3
+        "ns_per_op": 32873.0,
+        "ops_per_sec": 30420.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 615919.0,
-        "ops_per_sec": 1623.6
+        "ns_per_op": 800280.0,
+        "ops_per_sec": 1249.6
       }
     }
   },
@@ -1010,13 +1010,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 387762.0,
-        "ops_per_sec": 2578.9
+        "ns_per_op": 422912.0,
+        "ops_per_sec": 2364.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2272696.0,
-        "ops_per_sec": 440.0
+        "ns_per_op": 2412603.0,
+        "ops_per_sec": 414.5
       }
     }
   },
@@ -1070,13 +1070,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 314039.0,
-        "ops_per_sec": 3184.3
+        "ns_per_op": 381188.0,
+        "ops_per_sec": 2623.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2945981.0,
-        "ops_per_sec": 339.4
+        "ns_per_op": 2807036.0,
+        "ops_per_sec": 356.2
       }
     }
   },
@@ -1116,13 +1116,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1204990.0,
-        "ops_per_sec": 829.9
+        "ns_per_op": 1556183.0,
+        "ops_per_sec": 642.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2280731.0,
-        "ops_per_sec": 438.5
+        "ns_per_op": 2828055.0,
+        "ops_per_sec": 353.6
       }
     }
   },
@@ -1194,13 +1194,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 355509.0,
-        "ops_per_sec": 2812.9
+        "ns_per_op": 482012.0,
+        "ops_per_sec": 2074.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2211152.0,
-        "ops_per_sec": 452.3
+        "ns_per_op": 2900487.0,
+        "ops_per_sec": 344.8
       }
     }
   },
@@ -1486,13 +1486,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 309651.0,
-        "ops_per_sec": 3229.4
+        "ns_per_op": 555236.0,
+        "ops_per_sec": 1801.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1070416.0,
-        "ops_per_sec": 934.2
+        "ns_per_op": 1782369.0,
+        "ops_per_sec": 561.1
       }
     }
   },
@@ -1528,13 +1528,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 280444.0,
-        "ops_per_sec": 3565.8
+        "ns_per_op": 565319.0,
+        "ops_per_sec": 1768.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1746546.0,
-        "ops_per_sec": 572.6
+        "ns_per_op": 2492828.0,
+        "ops_per_sec": 401.2
       }
     }
   },
@@ -1598,13 +1598,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 273354.0,
-        "ops_per_sec": 3658.3
+        "ns_per_op": 384867.0,
+        "ops_per_sec": 2598.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 609561.0,
-        "ops_per_sec": 1640.5
+        "ns_per_op": 709883.0,
+        "ops_per_sec": 1408.7
       }
     }
   },
@@ -1622,13 +1622,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 285785.0,
-        "ops_per_sec": 3499.1
+        "ns_per_op": 577053.0,
+        "ops_per_sec": 1732.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 730510.0,
-        "ops_per_sec": 1368.9
+        "ns_per_op": 1009276.0,
+        "ops_per_sec": 990.8
       }
     }
   },
@@ -1748,13 +1748,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 328863.0,
-        "ops_per_sec": 3040.8
+        "ns_per_op": 489969.0,
+        "ops_per_sec": 2040.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1914802.0,
-        "ops_per_sec": 522.2
+        "ns_per_op": 2125172.0,
+        "ops_per_sec": 470.6
       }
     }
   },
@@ -1810,13 +1810,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 467142.0,
-        "ops_per_sec": 2140.7
+        "ns_per_op": 544687.0,
+        "ops_per_sec": 1835.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2450400.0,
-        "ops_per_sec": 408.1
+        "ns_per_op": 2754440.0,
+        "ops_per_sec": 363.1
       }
     }
   },
@@ -1916,13 +1916,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 3022092.0,
-        "ops_per_sec": 330.9
+        "ns_per_op": 3795045.0,
+        "ops_per_sec": 263.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2651482.0,
-        "ops_per_sec": 377.1
+        "ns_per_op": 4196112.0,
+        "ops_per_sec": 238.3
       }
     }
   },
@@ -1948,13 +1948,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 508400.0,
-        "ops_per_sec": 1967.0
+        "ns_per_op": 661562.0,
+        "ops_per_sec": 1511.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1741894.0,
-        "ops_per_sec": 574.1
+        "ns_per_op": 1941288.0,
+        "ops_per_sec": 515.1
       }
     }
   },
@@ -2028,13 +2028,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 675419.0,
-        "ops_per_sec": 1480.6
+        "ns_per_op": 862178.0,
+        "ops_per_sec": 1159.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3452124.0,
-        "ops_per_sec": 289.7
+        "ns_per_op": 3787122.0,
+        "ops_per_sec": 264.1
       }
     }
   },
@@ -2078,13 +2078,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1105079.0,
-        "ops_per_sec": 904.9
+        "ns_per_op": 1338368.0,
+        "ops_per_sec": 747.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4220267.0,
-        "ops_per_sec": 237.0
+        "ns_per_op": 6501519.0,
+        "ops_per_sec": 153.8
       }
     }
   },
@@ -2114,13 +2114,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 701619.0,
-        "ops_per_sec": 1425.3
+        "ns_per_op": 786691.0,
+        "ops_per_sec": 1271.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3543718.0,
-        "ops_per_sec": 282.2
+        "ns_per_op": 5629629.0,
+        "ops_per_sec": 177.6
       }
     }
   },
@@ -2242,13 +2242,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 298874.0,
-        "ops_per_sec": 3345.9
+        "ns_per_op": 434303.0,
+        "ops_per_sec": 2302.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 968344.0,
-        "ops_per_sec": 1032.7
+        "ns_per_op": 1397508.0,
+        "ops_per_sec": 715.6
       }
     }
   },
@@ -2390,13 +2390,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1394433.0,
-        "ops_per_sec": 717.1
+        "ns_per_op": 1673716.0,
+        "ops_per_sec": 597.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3112801.0,
-        "ops_per_sec": 321.3
+        "ns_per_op": 3088447.0,
+        "ops_per_sec": 323.8
       }
     }
   },
@@ -2488,13 +2488,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1274490.0,
-        "ops_per_sec": 784.6
+        "ns_per_op": 1293288.0,
+        "ops_per_sec": 773.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2119334.0,
-        "ops_per_sec": 471.8
+        "ns_per_op": 2385386.0,
+        "ops_per_sec": 419.2
       }
     }
   },
@@ -2552,13 +2552,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 2829703.0,
-        "ops_per_sec": 353.4
+        "ns_per_op": 3911738.0,
+        "ops_per_sec": 255.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7712035.0,
-        "ops_per_sec": 129.7
+        "ns_per_op": 8625044.0,
+        "ops_per_sec": 115.9
       }
     }
   },
@@ -2580,13 +2580,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 314530.0,
-        "ops_per_sec": 3179.3
+        "ns_per_op": 401802.0,
+        "ops_per_sec": 2488.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1680520.0,
-        "ops_per_sec": 595.1
+        "ns_per_op": 2562596.0,
+        "ops_per_sec": 390.2
       }
     }
   },
@@ -2616,13 +2616,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 336618.0,
-        "ops_per_sec": 2970.7
+        "ns_per_op": 571830.0,
+        "ops_per_sec": 1748.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1721177.0,
-        "ops_per_sec": 581.0
+        "ns_per_op": 2463678.0,
+        "ops_per_sec": 405.9
       }
     }
   },
@@ -2648,13 +2648,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 834.0,
-        "ops_per_sec": 1199040.4
+        "ns_per_op": 1853.0,
+        "ops_per_sec": 539665.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 288.0,
-        "ops_per_sec": 3472223.9
+        "ns_per_op": 432.0,
+        "ops_per_sec": 2314814.3
       }
     }
   },
@@ -2714,13 +2714,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1132341.0,
-        "ops_per_sec": 883.1
+        "ns_per_op": 861499.0,
+        "ops_per_sec": 1160.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1066515.0,
-        "ops_per_sec": 937.6
+        "ns_per_op": 570700.0,
+        "ops_per_sec": 1752.2
       }
     }
   },
@@ -2756,13 +2756,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 217.0,
-        "ops_per_sec": 4608290.7
+        "ns_per_op": 227.0,
+        "ops_per_sec": 4405286.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1104.0,
-        "ops_per_sec": 905797.1
+        "ns_per_op": 1146.0,
+        "ops_per_sec": 872600.4
       }
     }
   },
@@ -2790,13 +2790,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 816.0,
-        "ops_per_sec": 1225490.5
+        "ns_per_op": 1490.0,
+        "ops_per_sec": 671140.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 282.0,
-        "ops_per_sec": 3546101.6
+        "ns_per_op": 393.0,
+        "ops_per_sec": 2544528.7
       }
     }
   },
@@ -2858,13 +2858,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 537288.0,
-        "ops_per_sec": 1861.2
+        "ns_per_op": 634753.0,
+        "ops_per_sec": 1575.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2286720.0,
-        "ops_per_sec": 437.3
+        "ns_per_op": 3554964.0,
+        "ops_per_sec": 281.3
       }
     }
   },
@@ -2886,13 +2886,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 2577708.0,
-        "ops_per_sec": 387.9
+        "ns_per_op": 3286971.0,
+        "ops_per_sec": 304.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 8800653.0,
-        "ops_per_sec": 113.6
+        "ns_per_op": 9706192.0,
+        "ops_per_sec": 103.0
       }
     }
   },
@@ -2946,13 +2946,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 748955.0,
-        "ops_per_sec": 1335.2
+        "ns_per_op": 781188.0,
+        "ops_per_sec": 1280.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 165061.0,
-        "ops_per_sec": 6058.4
+        "ns_per_op": 185013.0,
+        "ops_per_sec": 5405.0
       }
     }
   },
@@ -2990,13 +2990,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1269600.0,
-        "ops_per_sec": 787.6
+        "ns_per_op": 1234786.0,
+        "ops_per_sec": 809.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1307757.0,
-        "ops_per_sec": 764.7
+        "ns_per_op": 1477415.0,
+        "ops_per_sec": 676.9
       }
     }
   },
@@ -3054,13 +3054,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 324795.0,
-        "ops_per_sec": 3078.9
+        "ns_per_op": 438527.0,
+        "ops_per_sec": 2280.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 776737.0,
-        "ops_per_sec": 1287.4
+        "ns_per_op": 933725.0,
+        "ops_per_sec": 1071.0
       }
     }
   },
@@ -3110,13 +3110,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 515641.0,
-        "ops_per_sec": 1939.3
+        "ns_per_op": 566087.0,
+        "ops_per_sec": 1766.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 802827.0,
-        "ops_per_sec": 1245.6
+        "ns_per_op": 829040.0,
+        "ops_per_sec": 1206.2
       }
     }
   },
@@ -3164,13 +3164,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1014883.0,
-        "ops_per_sec": 985.3
+        "ns_per_op": 1134616.0,
+        "ops_per_sec": 881.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1556497.0,
-        "ops_per_sec": 642.5
+        "ns_per_op": 1977408.0,
+        "ops_per_sec": 505.7
       }
     }
   },
@@ -3204,13 +3204,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 568797.0,
-        "ops_per_sec": 1758.1
+        "ns_per_op": 698588.0,
+        "ops_per_sec": 1431.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1435108.0,
-        "ops_per_sec": 696.8
+        "ns_per_op": 1258491.0,
+        "ops_per_sec": 794.6
       }
     }
   },
@@ -3230,13 +3230,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 343466.0,
-        "ops_per_sec": 2911.5
+        "ns_per_op": 437040.0,
+        "ops_per_sec": 2288.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1032093.0,
-        "ops_per_sec": 968.9
+        "ns_per_op": 1096190.0,
+        "ops_per_sec": 912.3
       }
     }
   },
@@ -3288,13 +3288,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 17112.0,
-        "ops_per_sec": 58438.5
+        "ns_per_op": 20471.0,
+        "ops_per_sec": 48849.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 9166.0,
-        "ops_per_sec": 109098.8
+        "ns_per_op": 10150.0,
+        "ops_per_sec": 98522.2
       }
     }
   },
@@ -3334,13 +3334,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 342755.0,
-        "ops_per_sec": 2917.5
+        "ns_per_op": 406845.0,
+        "ops_per_sec": 2457.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2310990.0,
-        "ops_per_sec": 432.7
+        "ns_per_op": 2868635.0,
+        "ops_per_sec": 348.6
       }
     }
   },
@@ -3378,13 +3378,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1412392.0,
-        "ops_per_sec": 708.0
+        "ns_per_op": 2192094.0,
+        "ops_per_sec": 456.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1414977.0,
-        "ops_per_sec": 706.7
+        "ns_per_op": 2117206.0,
+        "ops_per_sec": 472.3
       }
     }
   },
@@ -3408,13 +3408,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 464941.0,
-        "ops_per_sec": 2150.8
+        "ns_per_op": 553814.0,
+        "ops_per_sec": 1805.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 985051.0,
-        "ops_per_sec": 1015.2
+        "ns_per_op": 1075017.0,
+        "ops_per_sec": 930.2
       }
     }
   },
@@ -3438,12 +3438,12 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 302470957.0,
+        "ns_per_op": 302619420.0,
         "ops_per_sec": 3.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 302474345.0,
+        "ns_per_op": 302848857.0,
         "ops_per_sec": 3.3
       }
     }
@@ -3482,13 +3482,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 534404.0,
-        "ops_per_sec": 1871.2
+        "ns_per_op": 666667.0,
+        "ops_per_sec": 1500.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2871944.0,
-        "ops_per_sec": 348.2
+        "ns_per_op": 3354500.0,
+        "ops_per_sec": 298.1
       }
     }
   },
@@ -3536,13 +3536,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1092712.0,
-        "ops_per_sec": 915.2
+        "ns_per_op": 1236494.0,
+        "ops_per_sec": 808.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1108325.0,
-        "ops_per_sec": 902.3
+        "ns_per_op": 1305326.0,
+        "ops_per_sec": 766.1
       }
     }
   },
@@ -3570,13 +3570,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 842943.0,
-        "ops_per_sec": 1186.3
+        "ns_per_op": 1035008.0,
+        "ops_per_sec": 966.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2077399.0,
-        "ops_per_sec": 481.4
+        "ns_per_op": 2347845.0,
+        "ops_per_sec": 425.9
       }
     }
   },
@@ -3634,13 +3634,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1321538.0,
-        "ops_per_sec": 756.7
+        "ns_per_op": 1629677.0,
+        "ops_per_sec": 613.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2657253.0,
-        "ops_per_sec": 376.3
+        "ns_per_op": 3061547.0,
+        "ops_per_sec": 326.6
       }
     }
   },
@@ -3726,13 +3726,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 576713.0,
-        "ops_per_sec": 1734.0
+        "ns_per_op": 821024.0,
+        "ops_per_sec": 1218.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1342527.0,
-        "ops_per_sec": 744.9
+        "ns_per_op": 1845833.0,
+        "ops_per_sec": 541.8
       }
     }
   },
@@ -3778,13 +3778,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 2123609.0,
-        "ops_per_sec": 470.9
+        "ns_per_op": 2702622.0,
+        "ops_per_sec": 370.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7997427.0,
-        "ops_per_sec": 125.0
+        "ns_per_op": 9742495.0,
+        "ops_per_sec": 102.6
       }
     }
   },
@@ -3824,13 +3824,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 2001277.0,
-        "ops_per_sec": 499.7
+        "ns_per_op": 3615548.0,
+        "ops_per_sec": 276.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7674839.0,
-        "ops_per_sec": 130.3
+        "ns_per_op": 8277366.0,
+        "ops_per_sec": 120.8
       }
     }
   },
@@ -3854,13 +3854,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 518606.0,
-        "ops_per_sec": 1928.2
+        "ns_per_op": 598437.0,
+        "ops_per_sec": 1671.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2566934.0,
-        "ops_per_sec": 389.6
+        "ns_per_op": 2829698.0,
+        "ops_per_sec": 353.4
       }
     }
   },
@@ -3986,13 +3986,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 472418.0,
-        "ops_per_sec": 2116.8
+        "ns_per_op": 551865.0,
+        "ops_per_sec": 1812.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3556311.0,
-        "ops_per_sec": 281.2
+        "ns_per_op": 4035225.0,
+        "ops_per_sec": 247.8
       }
     }
   },
@@ -4196,13 +4196,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 3529558.0,
-        "ops_per_sec": 283.3
+        "ns_per_op": 3819007.0,
+        "ops_per_sec": 261.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4491917.0,
-        "ops_per_sec": 222.6
+        "ns_per_op": 5345753.0,
+        "ops_per_sec": 187.1
       }
     }
   },
@@ -4414,13 +4414,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 4078206.0,
-        "ops_per_sec": 245.2
+        "ns_per_op": 4808597.0,
+        "ops_per_sec": 208.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4292479.0,
-        "ops_per_sec": 233.0
+        "ns_per_op": 5105943.0,
+        "ops_per_sec": 195.9
       }
     }
   },
@@ -4444,13 +4444,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 761063.0,
-        "ops_per_sec": 1314.0
+        "ns_per_op": 939488.0,
+        "ops_per_sec": 1064.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3232675.0,
-        "ops_per_sec": 309.3
+        "ns_per_op": 3824992.0,
+        "ops_per_sec": 261.4
       }
     }
   },
@@ -4536,13 +4536,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 408175.0,
-        "ops_per_sec": 2449.9
+        "ns_per_op": 611264.0,
+        "ops_per_sec": 1636.0
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2583631.0,
-        "ops_per_sec": 387.1
+        "ns_per_op": 3938520.0,
+        "ops_per_sec": 253.9
       }
     }
   },
@@ -4564,13 +4564,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 440119.0,
-        "ops_per_sec": 2272.1
+        "ns_per_op": 395998.0,
+        "ops_per_sec": 2525.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1264089.0,
-        "ops_per_sec": 791.1
+        "ns_per_op": 1665586.0,
+        "ops_per_sec": 600.4
       }
     }
   },
@@ -4602,13 +4602,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 3199290.0,
-        "ops_per_sec": 312.6
+        "ns_per_op": 4578100.0,
+        "ops_per_sec": 218.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7773861.0,
-        "ops_per_sec": 128.6
+        "ns_per_op": 8220519.0,
+        "ops_per_sec": 121.6
       }
     }
   },
@@ -4626,13 +4626,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 265517.0,
-        "ops_per_sec": 3766.2
+        "ns_per_op": 310531.0,
+        "ops_per_sec": 3220.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 738450.0,
-        "ops_per_sec": 1354.2
+        "ns_per_op": 779890.0,
+        "ops_per_sec": 1282.2
       }
     }
   },
@@ -4680,13 +4680,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 438318.0,
-        "ops_per_sec": 2281.4
+        "ns_per_op": 659028.0,
+        "ops_per_sec": 1517.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 2489811.0,
-        "ops_per_sec": 401.6
+        "ns_per_op": 4008121.0,
+        "ops_per_sec": 249.5
       }
     }
   },
@@ -4748,13 +4748,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 351540.0,
-        "ops_per_sec": 2844.6
+        "ns_per_op": 432952.0,
+        "ops_per_sec": 2309.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1581186.0,
-        "ops_per_sec": 632.4
+        "ns_per_op": 1873312.0,
+        "ops_per_sec": 533.8
       }
     }
   },
@@ -4788,13 +4788,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 4600113.0,
-        "ops_per_sec": 217.4
+        "ns_per_op": 5661413.0,
+        "ops_per_sec": 176.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 7767858.0,
-        "ops_per_sec": 128.7
+        "ns_per_op": 8643272.0,
+        "ops_per_sec": 115.7
       }
     }
   },
@@ -4832,13 +4832,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 448905.0,
-        "ops_per_sec": 2227.6
+        "ns_per_op": 559817.0,
+        "ops_per_sec": 1786.3
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 999162.0,
-        "ops_per_sec": 1000.8
+        "ns_per_op": 1072170.0,
+        "ops_per_sec": 932.7
       }
     }
   },
@@ -4874,13 +4874,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 191.0,
-        "ops_per_sec": 5235602.1
+        "ns_per_op": 314.0,
+        "ops_per_sec": 3184715.7
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1412.0,
-        "ops_per_sec": 708215.3
+        "ns_per_op": 1198.0,
+        "ops_per_sec": 834724.7
       }
     }
   },
@@ -4902,13 +4902,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 110533.0,
-        "ops_per_sec": 9047.1
+        "ns_per_op": 140496.0,
+        "ops_per_sec": 7117.6
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4496522.0,
-        "ops_per_sec": 222.4
+        "ns_per_op": 6204976.0,
+        "ops_per_sec": 161.2
       }
     }
   },
@@ -4940,13 +4940,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 67076.0,
-        "ops_per_sec": 14908.5
+        "ns_per_op": 67556.0,
+        "ops_per_sec": 14802.5
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1236889.0,
-        "ops_per_sec": 808.5
+        "ns_per_op": 1470294.0,
+        "ops_per_sec": 680.1
       }
     }
   },
@@ -4966,13 +4966,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 1432973.0,
-        "ops_per_sec": 697.8
+        "ns_per_op": 1307053.0,
+        "ops_per_sec": 765.1
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3812167.0,
-        "ops_per_sec": 262.3
+        "ns_per_op": 3606558.0,
+        "ops_per_sec": 277.3
       }
     }
   },
@@ -4994,13 +4994,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 66028.0,
-        "ops_per_sec": 15145.1
+        "ns_per_op": 80135.0,
+        "ops_per_sec": 12478.9
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 3028519.0,
-        "ops_per_sec": 330.2
+        "ns_per_op": 2474479.0,
+        "ops_per_sec": 404.1
       }
     }
   },
@@ -5026,13 +5026,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 48733.0,
-        "ops_per_sec": 20520.0
+        "ns_per_op": 50847.0,
+        "ops_per_sec": 19666.8
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1673611.0,
-        "ops_per_sec": 597.5
+        "ns_per_op": 1712305.0,
+        "ops_per_sec": 584.0
       }
     }
   },
@@ -5045,13 +5045,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 2541335.0,
-        "ops_per_sec": 393.5
+        "ns_per_op": 46371.0,
+        "ops_per_sec": 21565.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 9823304.0,
-        "ops_per_sec": 101.8
+        "ns_per_op": 9622117.0,
+        "ops_per_sec": 103.9
       }
     }
   },
@@ -5067,13 +5067,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 25800.0,
-        "ops_per_sec": 38759.7
+        "ns_per_op": 39764.0,
+        "ops_per_sec": 25148.4
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1048609.0,
-        "ops_per_sec": 953.6
+        "ns_per_op": 1173817.0,
+        "ops_per_sec": 851.9
       }
     }
   },
@@ -5095,13 +5095,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 101437.0,
-        "ops_per_sec": 9858.3
+        "ns_per_op": 142609.0,
+        "ops_per_sec": 7012.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 4471750.0,
-        "ops_per_sec": 223.6
+        "ns_per_op": 4598052.0,
+        "ops_per_sec": 217.5
       }
     }
   },
@@ -5117,13 +5117,13 @@
     "bench": {
       "rs": {
         "iterations": 100,
-        "ns_per_op": 32585.0,
-        "ops_per_sec": 30689.0
+        "ns_per_op": 33439.0,
+        "ops_per_sec": 29905.2
       },
       "lg": {
         "iterations": 100,
-        "ns_per_op": 1216813.0,
-        "ops_per_sec": 821.8
+        "ns_per_op": 1291194.0,
+        "ops_per_sec": 774.5
       }
     }
   }

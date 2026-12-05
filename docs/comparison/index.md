@@ -488,9 +488,12 @@ print(sorted(graph.compile().invoke({"count": 1}).items()))
 
 
 
-Behaviour that still differs — cancellation, `AsyncStateGraph`, empty list defaults, `Interrupt`
-dataclass-ness, three-mode chunk order — is listed with measurements in
-[Compatibility](../compatibility.md). This page only shows what is identical, and CI proves it.
+Behaviour that still differs — cancellation and early stream close, `Send` with scalar
+arguments, the functional API's stream shapes, `AsyncStateGraph`, the partial
+`InMemoryCache` protocol, a node-level `ToolNode(store=...)`, custom
+`InMemorySaver(serde=...)`, and a few extension-only affordances — is listed with
+measurements in [Compatibility](../compatibility.md). This page only shows what is
+identical, and CI proves it.
 
 ## Next steps
 

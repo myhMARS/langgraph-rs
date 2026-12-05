@@ -9,7 +9,7 @@ use pyo3::types::{PyAny, PyDict, PyTuple};
 use super::*;
 use crate::_internal::cache::NodeCache;
 use crate::InMemoryStore;
-use crate::adapters::python::convert::{py_to_value, value_to_py};
+use crate::adapters::python::convert::{py_to_value, to_pyerr, value_to_py};
 use crate::store::BaseStore;
 
 #[pyclass(name = "Store", from_py_object)]
@@ -221,7 +221,7 @@ pub(crate) fn store_search(
     };
     let hits = store
         .search_with(&namespace_prefix, &options)
-        .map_err(|error| PyTypeError::new_err(error.to_string()))?;
+        .map_err(|error| to_pyerr(py, error))?;
     hits.into_iter()
         .map(|hit| {
             let entry = Py::new(
@@ -762,5 +762,54 @@ impl PySqliteCache {
 }
 
 #[path = "store_backends.rs"]
-mod store_backends;
+pub(crate) mod store_backends;
+
+/// Python store objects keyed by their native store allocation, so the object a caller passed to
+/// `compile(store=...)` can be handed back (identity preserved) instead of a bridge.
+static STORE_ORIGINALS: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashMap<usize, Py<PyAny>>>,
+> = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+
+fn store_identity(store: &Arc<dyn BaseStore>) -> usize {
+    Arc::as_ptr(store) as *const () as usize
+}
+
+/// Remember the Python object behind a native store.
+pub(crate) fn remember_store_original(store: &Arc<dyn BaseStore>, original: &Bound<'_, PyAny>) {
+    if let Ok(mut originals) = STORE_ORIGINALS.lock() {
+        originals.insert(store_identity(store), original.clone().unbind());
+    }
+}
+
+/// The Python object originally passed for this native store, when still alive.
+pub(crate) fn store_original(
+    py: pyo3::Python<'_>,
+    store: &Arc<dyn BaseStore>,
+) -> Option<Py<PyAny>> {
+    STORE_ORIGINALS.lock().ok().and_then(|originals| {
+        originals
+            .get(&store_identity(store))
+            .map(|obj| obj.clone_ref(py))
+    })
+}
+
+/// Return the original Python store when known, otherwise a bridge around the native store.
+pub(crate) fn store_to_py(
+    py: pyo3::Python<'_>,
+    store: &Arc<dyn BaseStore>,
+) -> pyo3::PyResult<Py<PyAny>> {
+    if let Some(original) = store_original(py, store) {
+        // Only `BaseStore` objects keep their identity; a duck-typed custom store is wrapped in
+        // the native bridge so its results still use LangGraph's `Item` protocol.
+        let is_base_store = py
+            .import("langgraph_rs.store.base")
+            .and_then(|module| module.getattr("BaseStore"))
+            .ok()
+            .is_some_and(|base| original.bind(py).is_instance(&base).unwrap_or(false));
+        if is_base_store {
+            return Ok(original);
+        }
+    }
+    pyo3::IntoPyObjectExt::into_py_any(PyStore::new(store.clone()), py)
+}
 pub(crate) use store_backends::*;

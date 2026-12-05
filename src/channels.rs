@@ -21,9 +21,18 @@ pub enum Channel {
     /// Keep the most recent write and allow concurrent writes (last one wins).
     AnyValue,
     /// Keep the write for the current superstep only; cleared before the next step.
-    EphemeralValue,
+    ///
+    /// `guard` mirrors LangGraph's `EphemeralValue(guard=...)`: with the guard on, more than one
+    /// write in a superstep is an `InvalidUpdateError`; with it off the last write wins.
+    EphemeralValue {
+        /// Reject concurrent writes (`true`) or keep the last one (`false`).
+        guard: bool,
+    },
     /// Like [`Channel::LastValue`] but the value is never written to checkpoints.
-    UntrackedValue,
+    UntrackedValue {
+        /// Reject concurrent writes (`true`) or keep the last one (`false`).
+        guard: bool,
+    },
     /// Accumulate writer names until every expected name arrived, then become `true`.
     NamedBarrierValue {
         /// Names that must write before the barrier opens.
@@ -52,8 +61,8 @@ impl fmt::Debug for Channel {
         match self {
             Channel::LastValue => f.write_str("LastValue"),
             Channel::AnyValue => f.write_str("AnyValue"),
-            Channel::EphemeralValue => f.write_str("EphemeralValue"),
-            Channel::UntrackedValue => f.write_str("UntrackedValue"),
+            Channel::EphemeralValue { guard } => write!(f, "EphemeralValue(guard={guard})"),
+            Channel::UntrackedValue { guard } => write!(f, "UntrackedValue(guard={guard})"),
             Channel::NamedBarrierValue { names } => write!(f, "NamedBarrierValue({names:?})"),
             Channel::Delta {
                 snapshot_frequency, ..
@@ -95,12 +104,22 @@ impl Channel {
 
     /// Value is visible for one superstep and then cleared (`EphemeralValue`).
     pub fn ephemeral_value() -> Self {
-        Channel::EphemeralValue
+        Channel::EphemeralValue { guard: true }
+    }
+
+    /// `EphemeralValue` with LangGraph's `guard` flag spelled out.
+    pub fn ephemeral_value_guarded(guard: bool) -> Self {
+        Channel::EphemeralValue { guard }
     }
 
     /// Value is never persisted to checkpoints (`UntrackedValue`).
     pub fn untracked_value() -> Self {
-        Channel::UntrackedValue
+        Channel::UntrackedValue { guard: true }
+    }
+
+    /// `UntrackedValue` with LangGraph's `guard` flag spelled out.
+    pub fn untracked_value_guarded(guard: bool) -> Self {
+        Channel::UntrackedValue { guard }
     }
 
     /// Open after every name in `names` wrote to the channel (`NamedBarrierValue`).
@@ -123,19 +142,39 @@ impl Channel {
             Channel::Reducer(reducer) | Channel::Delta { reducer, .. } => {
                 reducer.default_value().cloned()
             }
-            Channel::Topic { .. } => Some(Value::Array(Vec::new())),
+            // LangGraph's `Topic.get()` raises while the topic is empty: an unwritten topic is
+            // absent from snapshots, even though its internal accumulator starts as `[]`.
+            Channel::Topic { .. } => None,
             _ => None,
         }
     }
 
     /// Whether the channel value is dropped before the next superstep.
     pub(crate) fn is_ephemeral(&self) -> bool {
-        matches!(self, Channel::EphemeralValue)
+        matches!(self, Channel::EphemeralValue { .. })
     }
 
     /// Whether the channel value is excluded from checkpoints.
     pub(crate) fn is_untracked(&self) -> bool {
-        matches!(self, Channel::UntrackedValue)
+        matches!(self, Channel::UntrackedValue { .. })
+    }
+
+    /// Whether concurrent writes in one superstep are rejected.
+    pub(crate) fn rejects_concurrent_writes(&self) -> bool {
+        match self {
+            Channel::LastValue => true,
+            Channel::EphemeralValue { guard } | Channel::UntrackedValue { guard } => *guard,
+            _ => false,
+        }
+    }
+
+    /// Channel kind reported in a concurrent-write error.
+    pub(crate) fn concurrent_update_kind(&self) -> crate::ConcurrentUpdateKind {
+        match self {
+            Channel::EphemeralValue { .. } => crate::ConcurrentUpdateKind::EphemeralValue,
+            Channel::UntrackedValue { .. } => crate::ConcurrentUpdateKind::UntrackedValue,
+            _ => crate::ConcurrentUpdateKind::LastValue,
+        }
     }
 
     /// Delta-accumulating channel: writes are folded by `reducer`.
@@ -173,8 +212,12 @@ impl Channel {
     }
 
     /// Whether the channel value belongs in a checkpoint.
+    ///
+    /// LangGraph's `EphemeralValue.checkpoint()` returns the current value, so ephemeral values
+    /// appear in snapshots for the step they were written and disappear on the next one. Only
+    /// `UntrackedValue.checkpoint()` raises, so only untracked values are excluded.
     pub fn persists(&self) -> bool {
-        !self.is_ephemeral() && !self.is_untracked()
+        !self.is_untracked()
     }
 
     /// Merge `incoming` writes into `current`.
@@ -190,8 +233,8 @@ impl Channel {
         match self {
             Channel::LastValue
             | Channel::AnyValue
-            | Channel::EphemeralValue
-            | Channel::UntrackedValue => Ok(incoming.pop().or_else(|| current.cloned())),
+            | Channel::EphemeralValue { .. }
+            | Channel::UntrackedValue { .. } => Ok(incoming.pop().or_else(|| current.cloned())),
             _ => self.apply(current, &incoming),
         }
     }
@@ -204,8 +247,10 @@ impl Channel {
         match self {
             Channel::LastValue
             | Channel::AnyValue
-            | Channel::EphemeralValue
-            | Channel::UntrackedValue => Ok(incoming.last().cloned().or_else(|| current.cloned())),
+            | Channel::EphemeralValue { .. }
+            | Channel::UntrackedValue { .. } => {
+                Ok(incoming.last().cloned().or_else(|| current.cloned()))
+            }
             Channel::NamedBarrierValue { names } => {
                 let mut seen: Vec<String> = match current {
                     None | Some(Value::Null) | Some(Value::Bool(false)) => Vec::new(),
@@ -269,12 +314,31 @@ impl Channel {
                         other => accumulated.push(other.clone()),
                     }
                 }
+                // LangGraph's `Topic.update` returns `False` (and keeps the channel empty) when
+                // the written values flatten to nothing; an empty topic is not a value.
+                if accumulated.is_empty() {
+                    return Ok(None);
+                }
                 Ok(Some(Value::Array(accumulated)))
             }
             Channel::LastValueAfterFinish => {
                 Ok(incoming.last().cloned().or_else(|| current.cloned()))
             }
-            Channel::Delta { reducer, .. } | Channel::Reducer(reducer) => {
+            Channel::Delta { reducer, .. } => {
+                let Some(first) = incoming.first() else {
+                    return Ok(current.cloned());
+                };
+                // LangGraph's `DeltaChannel.update` calls `reducer(state, list(writes))` once per
+                // superstep: the reducer sees the batch, not one write at a time.
+                let base = current
+                    .cloned()
+                    .or_else(|| reducer.default_value().cloned())
+                    .unwrap_or_else(|| Value::Array(Vec::new()));
+                let _ = first;
+                let batch = Value::Array(incoming.to_vec());
+                Ok(Some((reducer.0.as_ref())(&base, &batch)?))
+            }
+            Channel::Reducer(reducer) => {
                 let Some(first) = incoming.first() else {
                     return Ok(current.cloned());
                 };
@@ -444,6 +508,41 @@ pub mod reducers {
                 other => {
                     return Err(Error::other(format!(
                         "reducer `append` expected an array write, found `{other}`"
+                    )));
+                }
+            }
+            Ok(Value::Array(accumulated))
+        })
+        .with_default(Value::Array(Vec::new()))
+    }
+
+    /// Concatenate a superstep's writes into the accumulated array (`DeltaChannel`).
+    ///
+    /// LangGraph's `DeltaChannel.reducer` is called as `reducer(state, list[writes])` once per
+    /// superstep, so a delta reducer has to flatten the batch it receives.
+    pub fn append_batch() -> Reducer {
+        Reducer::new(|current, batch| {
+            let mut accumulated = match current {
+                Value::Array(values) => values.clone(),
+                Value::Null => Vec::new(),
+                other => {
+                    return Err(Error::other(format!(
+                        "reducer `append_batch` expected an array, found `{other}`"
+                    )));
+                }
+            };
+            match batch {
+                Value::Array(writes) => {
+                    for write in writes {
+                        match write {
+                            Value::Array(values) => accumulated.extend(values.iter().cloned()),
+                            other => accumulated.push(other.clone()),
+                        }
+                    }
+                }
+                other => {
+                    return Err(Error::other(format!(
+                        "reducer `append_batch` expected an array of writes, found `{other}`"
                     )));
                 }
             }

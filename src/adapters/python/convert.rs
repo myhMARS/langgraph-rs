@@ -148,7 +148,8 @@ fn ensure_message_id(py: Python<'_>, obj: &Bound<'_, PyAny>) -> PyResult<()> {
         return Ok(());
     }
     let uuid = py.import("uuid")?;
-    let value = uuid.getattr("uuid4")?.call0()?.getattr("hex")?;
+    // LangGraph assigns `str(uuid4())` (with dashes); callers can rely on the UUID form.
+    let value = uuid.getattr("uuid4")?.call0()?.str()?;
     let _ = obj.setattr("id", value);
     Ok(())
 }
@@ -227,6 +228,8 @@ static NEXT_STASHED_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::Atomic
 
 /// Marker stored in place of a value that has no JSON form.
 const STASHED_KEY: &str = "__langgraph_rs_object__";
+/// JSON preview carried with a stashed context so the engine can still validate it.
+pub(crate) const STASHED_PREVIEW_KEY: &str = "__langgraph_rs_preview__";
 
 /// How many referenced objects are kept before the oldest are dropped.
 const STASH_LIMIT: usize = 4096;
@@ -290,19 +293,50 @@ fn stashed_from_value(py: Python<'_>, value: &Value) -> Option<Py<PyAny>> {
     stashed_object(py, id)
 }
 
+/// A JSON view of a context object for `context_schema` validation.
+///
+/// Pydantic models and dataclasses need `model_dump` / `__dict__`; generic objects fall back to
+/// the regular converter, which may have no JSON form at all.
+fn context_preview(value: &Bound<'_, PyAny>) -> Option<Value> {
+    if let Ok(dumped) = value.call_method0("model_dump")
+        && let Ok(converted) = py_to_value(&dumped)
+        && converted.is_object()
+    {
+        return Some(converted);
+    }
+    if let Ok(attributes) = value.getattr("__dict__")
+        && let Ok(converted) = py_to_value(&attributes)
+        && converted
+            .as_object()
+            .is_some_and(|object| !object.is_empty())
+    {
+        return Some(converted);
+    }
+    py_to_value(value).ok()
+}
+
 /// Convert a run `context` into the engine's JSON form, keeping Python objects by reference.
 ///
 /// LangGraph hands the very object passed to `invoke(context=...)` to `Runtime.context`; the engine
 /// travels as JSON, so anything without a JSON form is stashed and referenced by id.
-pub(crate) fn context_to_value(py: Python<'_>, value: &Bound<'_, PyAny>) -> PyResult<Value> {
-    match py_to_value(value) {
-        Ok(converted) => Ok(converted),
-        Err(_) => {
-            let _ = py;
-            let id = stash_object(value);
-            Ok(serde_json::json!({ STASHED_KEY: id }))
-        }
+pub(crate) fn context_to_value(_py: Python<'_>, value: &Bound<'_, PyAny>) -> PyResult<Value> {
+    // LangGraph hands the *same* object to every `Runtime.context`. Anything that is not a JSON
+    // scalar (dict, list, pydantic model, dataclass, ...) keeps its identity by being stashed; a
+    // JSON preview of it still lets the engine validate `context_schema`.
+    let converted = py_to_value(value);
+    if let Ok(converted @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_))) =
+        converted
+    {
+        return Ok(converted);
     }
+    let preview = context_preview(value);
+    let id = stash_object(value);
+    let mut marker = serde_json::Map::new();
+    marker.insert(STASHED_KEY.to_string(), serde_json::json!(id));
+    if let Some(preview) = preview {
+        marker.insert(STASHED_PREVIEW_KEY.to_string(), preview);
+    }
+    Ok(Value::Object(marker))
 }
 
 /// Exception classes the Python shim hands over at import time.
@@ -399,6 +433,19 @@ pub(crate) fn value_to_py(py: Python<'_>, value: &Value) -> PyResult<Py<PyAny>> 
 
 /// Convert one channel value, turning message lists into LangChain message objects.
 fn channel_value_to_py(py: Python<'_>, name: &str, value: &Value) -> PyResult<Py<PyAny>> {
+    if crate::runtime::context::is_named_barrier_channel(name) {
+        // LangGraph's barrier `get()` returns `None` once every name has written. After the
+        // barrier is consumed the engine clears it; snapshots of that run still report `None`.
+        if value == &Value::Bool(true) {
+            crate::runtime::context::mark_named_barrier_completed(name);
+            return Ok(py.None());
+        }
+        if matches!(value, Value::Bool(false) | Value::Null)
+            && crate::runtime::context::named_barrier_completed(name)
+        {
+            return Ok(py.None());
+        }
+    }
     if crate::runtime::context::messages_as_objects()
         && crate::runtime::context::is_messages_channel(name)
         && let Value::Array(items) = value
@@ -423,11 +470,45 @@ fn messages_to_py_objects(py: Python<'_>, value: &Value) -> Option<Py<PyAny>> {
     }
 }
 
+/// Message dictionaries look like `{"role"/"type": ..., "content": ...}`.
+fn message_array(value: &Value) -> bool {
+    matches!(value, Value::Array(items) if !items.is_empty() && items.iter().all(|item| {
+        item.as_object().is_some_and(|object| {
+            (object.contains_key("role") || object.contains_key("type"))
+                && object.contains_key("content")
+        })
+    }))
+}
+
+/// Build a state mapping, forcing message-like arrays into LangChain message objects.
+pub(super) fn state_with_messages(py: Python<'_>, state: &JsonState) -> PyResult<Py<PyAny>> {
+    let converted = json_state_to_py(py, state)?;
+    if let Ok(dict) = converted.bind(py).cast::<PyDict>() {
+        for (key, value) in &state.0 {
+            if message_array(value)
+                && let Some(messages) = messages_to_py_objects(py, value)
+            {
+                dict.set_item(key, messages)?;
+            }
+        }
+    }
+    Ok(converted)
+}
+
 pub(super) fn json_state_to_py(py: Python<'_>, state: &JsonState) -> PyResult<Py<PyAny>> {
     // Build the dict straight from the borrowed map: wrapping it in `Value::Object` used to
     // deep-clone every channel value on each node call and snapshot conversion.
     let dict = PyDict::new(py);
     for (key, value) in &state.0 {
+        // An incomplete named barrier is unavailable in LangGraph, so the channel is absent
+        // from the state a node receives.
+        if crate::runtime::context::is_named_barrier_channel(key)
+            && (matches!(value, Value::Array(_))
+                || (matches!(value, Value::Bool(false) | Value::Null)
+                    && !crate::runtime::context::named_barrier_completed(key)))
+        {
+            continue;
+        }
         dict.set_item(key, channel_value_to_py(py, key, value)?)?;
     }
     Ok(dict.into_any().unbind())
@@ -506,6 +587,14 @@ fn timeout_millis(node: &str, message: &str) -> Option<u64> {
 
 pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
     match error {
+        // LangGraph's SQLite savers surface a closed connection as the `sqlite3` error Python
+        // would raise, so reuse after `with SqliteSaver.from_conn_string(...)` matches.
+        Error::Checkpoint(message) if message.contains("sqlite: database is closed") => py
+            .import("sqlite3")
+            .and_then(|module| module.getattr("ProgrammingError"))
+            .and_then(|class| class.call1(("Cannot operate on a closed database.",)))
+            .map(PyErr::from_value)
+            .unwrap_or_else(|_| PyRuntimeError::new_err(message)),
         Error::Interrupt(interrupt) => {
             let payload = value_to_py(py, &interrupt.value).unwrap_or_else(|_| py.None());
             let schema = match &interrupt.response_schema {
@@ -556,13 +645,24 @@ pub(super) fn to_pyerr(py: Python<'_>, error: Error) -> PyErr {
                 Err(error) => error,
             }
         }
-        // LangGraph reports conflicting writes to a plain channel as `InvalidUpdateError`.
-        Error::ConcurrentUpdate { channel, .. } => {
-            let message = format!(
-                "At key '{channel}': Can receive only one value per step. Use an Annotated key to \
-                 handle multiple values.\nFor troubleshooting, visit: \
-                 https://docs.langchain.com/oss/python/langgraph/errors/INVALID_CONCURRENT_GRAPH_UPDATE"
-            );
+        // LangGraph reports conflicting writes to a plain channel as `InvalidUpdateError`, with
+        // channel-specific text for ephemeral/untracked guarded channels.
+        Error::ConcurrentUpdate { channel, kind, .. } => {
+            let message = match kind {
+                crate::ConcurrentUpdateKind::EphemeralValue => format!(
+                    "At key '{channel}': EphemeralValue(guard=True) can receive only one value per \
+                     step. Use guard=False if you want to store any one of multiple values."
+                ),
+                crate::ConcurrentUpdateKind::UntrackedValue => format!(
+                    "At key '{channel}': UntrackedValue(guard=True) can receive only one value per \
+                     step. Use guard=False if you want to store any one of multiple values."
+                ),
+                crate::ConcurrentUpdateKind::LastValue => format!(
+                    "At key '{channel}': Can receive only one value per step. Use an Annotated key to \
+                     handle multiple values.\nFor troubleshooting, visit: \
+                     https://docs.langchain.com/oss/python/langgraph/errors/INVALID_CONCURRENT_GRAPH_UPDATE"
+                ),
+            };
             match error_class(py, "InvalidUpdateError")
                 .ok_or_else(|| PyRuntimeError::new_err(message.clone()))
                 .and_then(|class| class.bind(py).call1((message.clone(),)))
@@ -684,7 +784,7 @@ pub(super) fn stash_python_error(py: Python<'_>, error: &PyErr) -> u64 {
 }
 
 /// Look up a stashed exception without consuming it (used when building snapshots).
-pub(super) fn peek_python_error(py: Python<'_>, id: u64) -> Option<Py<PyAny>> {
+pub(crate) fn peek_python_error(py: Python<'_>, id: u64) -> Option<Py<PyAny>> {
     PY_ERRORS
         .lock()
         .ok()
@@ -979,6 +1079,36 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
             .ok()
             .and_then(|dict| dict.get_item("__custom_channel__").ok().flatten());
         if let Some(channel) = custom_channel {
+            // LangGraph's `NamedBarrierValue` has dedicated engine semantics; its Python
+            // `get()` returns `None` until every expected name has written.
+            let channel_type = channel
+                .get_type()
+                .name()
+                .ok()
+                .and_then(|name| name.extract::<String>().ok())
+                .unwrap_or_default();
+            if channel_type == "NamedBarrierValueAfterFinish" {
+                return Err(pyo3::exceptions::PyNotImplementedError::new_err(format!(
+                    "channel `{name}` uses NamedBarrierValueAfterFinish, which the langgraph_rs extension does not implement"
+                )));
+            }
+            if channel_type == "NamedBarrierValue" {
+                let names: Vec<String> = channel
+                    .getattr("names")
+                    .ok()
+                    .and_then(|names| names.try_iter().ok())
+                    .map(|names| {
+                        names
+                            .flatten()
+                            .filter_map(|name| name.extract::<String>().ok())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                if !names.is_empty() {
+                    out = out.with_channel(name, Channel::named_barrier(names));
+                    continue;
+                }
+            }
             let channel = channel.unbind();
             out = out.with_channel(
                 name,
@@ -1013,6 +1143,16 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
                 .flatten()
                 .filter(|reducer| reducer.is_callable());
             if let Some(reducer) = reducer {
+                // A callable reducer may still name the engine channel (`add_messages`).
+                if reducer
+                    .getattr("__channel_spec__")
+                    .ok()
+                    .and_then(|value| value.extract::<String>().ok())
+                    .as_deref()
+                    == Some("messages")
+                {
+                    out = out.with_messages_channel(name.clone());
+                }
                 let reducer = reducer.unbind();
                 let default = match dict_spec.get_item("__default__").ok().flatten() {
                     Some(value) => Some(py_to_value(&value).map_err(|error| {
@@ -1041,7 +1181,18 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
             }
         }
         // LangGraph's channel objects (`LastValue`, `Topic`, ...) carry their reducer spec.
-        if let Ok(channel_spec) = spec.getattr("__channel_spec__") {
+        // The Python builder normalises a parameterised channel to a plain dict marker
+        // (`{"__channel__": ..., ...}`), so accept that spelling as well as an object attribute.
+        let structured_spec = spec
+            .cast::<PyDict>()
+            .ok()
+            .filter(|dict_spec| dict_spec.get_item("__channel__").ok().flatten().is_some())
+            .map(|_| spec.clone());
+        let channel_spec = match structured_spec {
+            Some(spec) => Ok(spec),
+            None => spec.getattr("__channel_spec__"),
+        };
+        if let Ok(channel_spec) = channel_spec {
             if channel_spec.is_none() {
                 return Err(pyo3::exceptions::PyNotImplementedError::new_err(format!(
                     "channel `{name}` uses {}, which the langgraph_rs extension does not implement",
@@ -1050,6 +1201,96 @@ pub(super) fn schema_from_py(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Stat
                         .map(|n| n.to_string())
                         .unwrap_or_default()
                 )));
+            }
+            // A parameterised channel (`EphemeralValue(guard=False)`, a named barrier, ...) arrives
+            // as `{"__channel__": kind, ...}`; the plain kinds stay strings.
+            if let Ok(spec_dict) = channel_spec.cast::<PyDict>()
+                && let Ok(Some(kind)) = spec_dict.get_item("__channel__")
+                && let Ok(kind) = kind.extract::<String>()
+            {
+                let channel = match kind.as_str() {
+                    "ephemeral_value" | "untracked_value" => {
+                        let guard = spec_dict
+                            .get_item("guard")
+                            .ok()
+                            .flatten()
+                            .and_then(|value| value.extract::<bool>().ok())
+                            .unwrap_or(true);
+                        if kind == "ephemeral_value" {
+                            Channel::ephemeral_value_guarded(guard)
+                        } else {
+                            Channel::untracked_value_guarded(guard)
+                        }
+                    }
+                    "named_barrier" => {
+                        let names: Vec<String> = spec_dict
+                            .get_item("names")
+                            .ok()
+                            .flatten()
+                            .and_then(|value| value.extract::<Vec<String>>().ok())
+                            .unwrap_or_default();
+                        Channel::named_barrier(names)
+                    }
+                    // LangGraph's `DeltaChannel(reducer)`: the reducer is called once per
+                    // superstep with `(state, list[writes])`, and starts from the annotation's
+                    // empty value.
+                    "delta" => {
+                        let reducer = spec_dict
+                            .get_item("reducer")
+                            .ok()
+                            .flatten()
+                            .filter(|reducer| reducer.is_callable())
+                            .ok_or_else(|| {
+                                PyValueError::new_err(format!(
+                                    "delta channel `{name}` needs a callable reducer"
+                                ))
+                            })?
+                            .unbind();
+                        let frequency = spec_dict
+                            .get_item("snapshot_frequency")
+                            .ok()
+                            .flatten()
+                            .and_then(|value| value.extract::<usize>().ok())
+                            .unwrap_or(100);
+                        let type_name = spec_dict
+                            .get_item("typ")
+                            .ok()
+                            .flatten()
+                            .and_then(|typ| typ.getattr("__name__").ok())
+                            .and_then(|name| name.extract::<String>().ok())
+                            .unwrap_or_default();
+                        let default = match type_name.as_str() {
+                            "dict" => Value::Object(Map::new()),
+                            "int" => Value::from(0),
+                            "float" => Value::from(0.0),
+                            "str" => Value::from(""),
+                            _ => Value::Array(Vec::new()),
+                        };
+                        let folded =
+                            crate::Reducer::new(move |current: &Value, incoming: &Value| {
+                                Python::attach(|py| -> Result<Value> {
+                                    let base = value_to_py(py, current)
+                                        .map_err(|error| crate::Error::other(error.to_string()))?;
+                                    let writes = value_to_py(py, incoming)
+                                        .map_err(|error| crate::Error::other(error.to_string()))?;
+                                    let result = reducer
+                                        .call1(py, (base, writes))
+                                        .map_err(|error| crate::Error::other(error.to_string()))?;
+                                    py_to_value(result.bind(py))
+                                        .map_err(|error| crate::Error::other(error.to_string()))
+                                })
+                            })
+                            .with_default(default);
+                        Channel::delta(folded).with_snapshot_frequency(frequency)
+                    }
+                    other => kernel.resolve_channel(other).ok_or_else(|| {
+                        PyValueError::new_err(format!(
+                            "unknown channel spec `{other}` for `{name}`"
+                        ))
+                    })?,
+                };
+                out = out.with_channel(name, channel);
+                continue;
             }
             if let Ok(text) = channel_spec.extract::<String>() {
                 let channel = kernel.resolve_channel(&text).ok_or_else(|| {
@@ -1520,6 +1761,15 @@ pub(crate) fn config_from_py(
     let mut thread = None;
     if let Some(configurable) = object.get_item("configurable")? {
         if let Ok(configurable) = configurable.cast::<PyDict>() {
+            // Keep the caller's own keys: `get_config()` exposes them inside a node, as
+            // LangGraph's RunnableConfig does.
+            for (key, value) in configurable.iter() {
+                if let Ok(key) = key.extract::<String>()
+                    && let Ok(value) = py_to_value(&value)
+                {
+                    config.configurable.insert(key, value);
+                }
+            }
             if let Some(item) = configurable.get_item("thread_id")? {
                 thread = item.extract::<String>().ok();
             }

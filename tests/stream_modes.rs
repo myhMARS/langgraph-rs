@@ -63,7 +63,7 @@ fn stream_all_contains_writer_and_lifecycle_chunks() {
             .iter()
             .any(|chunk| matches!(chunk, StreamChunk::Custom { .. }))
     );
-    assert!(chunks.iter().any(|chunk| matches!(chunk, StreamChunk::Message { node, message } if node == "emit" && message == &json!({ "token": "hello" }))));
+    assert!(chunks.iter().any(|chunk| matches!(chunk, StreamChunk::Message { node, message, .. } if node == "emit" && message == &json!({ "token": "hello" }))));
     assert!(chunks.iter().any(
         |chunk| matches!(chunk, StreamChunk::Task { node, result: Some(_), .. } if node == "emit")
     ));

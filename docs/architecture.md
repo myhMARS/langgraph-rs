@@ -4,7 +4,7 @@
 
 How `langgraph-rs` executes a graph: modules, the superstep loop, channel merging,
 scheduling, checkpoints, interrupts and streaming. It describes the code in `src/` (crate
-version 0.1.0) for contributors who need to reason about execution semantics.
+version 0.2.0) for contributors who need to reason about execution semantics.
 
 ## Module map
 

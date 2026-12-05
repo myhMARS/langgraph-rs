@@ -602,6 +602,9 @@ pub struct Task {
     /// `true` when the task came from a `Send` (LangGraph `PUSH` task).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub push: bool,
+    /// Checkpoint the superstep started from, used only while the task executes (not persisted).
+    #[serde(default, skip_serializing, skip_deserializing)]
+    pub checkpoint_id: Option<String>,
 }
 
 impl Task {
@@ -621,6 +624,7 @@ impl Task {
             push_index: None,
             schedule_index: None,
             push: false,
+            checkpoint_id: None,
         }
     }
 
@@ -640,6 +644,7 @@ impl Task {
             push_index: None,
             schedule_index: None,
             push: false,
+            checkpoint_id: None,
         }
     }
 }

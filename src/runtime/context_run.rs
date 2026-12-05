@@ -19,6 +19,11 @@ thread_local! {
 /// names live in a process-wide registry instead of the run context.
 static LAST_MESSAGES_CHANNELS: std::sync::LazyLock<std::sync::Mutex<Vec<String>>> =
     std::sync::LazyLock::new(|| std::sync::Mutex::new(Vec::new()));
+static LAST_NAMED_BARRIERS: std::sync::LazyLock<std::sync::Mutex<Vec<String>>> =
+    std::sync::LazyLock::new(|| std::sync::Mutex::new(Vec::new()));
+static COMPLETED_NAMED_BARRIERS: std::sync::LazyLock<
+    std::sync::Mutex<std::collections::HashSet<String>>,
+> = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashSet::new()));
 
 /// Install `sink` for the next run started on this thread.
 /// Only the Python binding installs a live sink.
@@ -56,6 +61,8 @@ pub(crate) struct RunContext {
     pub(crate) tags: Vec<String>,
     /// `RunnableConfig["metadata"]` of the current run.
     pub(crate) metadata: serde_json::Map<String, serde_json::Value>,
+    /// Extra `configurable` keys the caller supplied (visible through `get_config`).
+    pub(crate) configurable: serde_json::Map<String, serde_json::Value>,
     /// Channels holding LangChain message lists (`add_messages`).
     pub(crate) messages_channels: Vec<String>,
     /// Run control of the current run, so node code can reach `runtime.control`.
@@ -127,27 +134,255 @@ pub(crate) fn is_messages_channel(name: &str) -> bool {
             .is_ok_and(|known| known.iter().any(|item| item == name))
 }
 
-/// Tags and metadata of the active run.
-pub(crate) fn user_config() -> (Vec<String>, serde_json::Map<String, serde_json::Value>) {
+/// Record which channels are named barriers.
+pub(crate) fn set_named_barriers(names: Vec<String>) {
+    if let Ok(mut known) = LAST_NAMED_BARRIERS.lock() {
+        *known = names;
+    }
+    if let Ok(mut completed) = COMPLETED_NAMED_BARRIERS.lock() {
+        completed.clear();
+    }
+}
+
+/// Remember that a named barrier opened during this run.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) fn mark_named_barrier_completed(name: &str) {
+    if let Ok(mut completed) = COMPLETED_NAMED_BARRIERS.lock() {
+        completed.insert(name.to_string());
+    }
+}
+
+/// Whether a named barrier opened at some point during this run.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) fn named_barrier_completed(name: &str) -> bool {
+    COMPLETED_NAMED_BARRIERS
+        .lock()
+        .is_ok_and(|completed| completed.contains(name))
+}
+
+/// Whether `name` is a named-barrier channel of the running graph.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) fn is_named_barrier_channel(name: &str) -> bool {
+    LAST_NAMED_BARRIERS
+        .lock()
+        .is_ok_and(|known| known.iter().any(|item| item == name))
+}
+
+/// Tags, metadata and extra configurable keys of the active run.
+pub(crate) fn user_config() -> (
+    Vec<String>,
+    serde_json::Map<String, serde_json::Value>,
+    serde_json::Map<String, serde_json::Value>,
+) {
     CURRENT_RUN.with(|slot| {
         slot.borrow()
             .as_ref()
-            .map(|run| (run.tags.clone(), run.metadata.clone()))
+            .map(|run| {
+                (
+                    run.tags.clone(),
+                    run.metadata.clone(),
+                    run.configurable.clone(),
+                )
+            })
             .unwrap_or_default()
     })
 }
 
-/// Record the caller's `tags` / `metadata` on the active run (used by `get_config()`).
+/// Record the caller's `configurable` / `tags` / `metadata` on the active run (`get_config()`).
 pub(crate) fn set_user_config(
     tags: Vec<String>,
     metadata: serde_json::Map<String, serde_json::Value>,
+    configurable: serde_json::Map<String, serde_json::Value>,
 ) {
     CURRENT_RUN.with(|slot| {
         if let Some(run) = slot.borrow_mut().as_mut() {
             run.tags = tags;
             run.metadata = metadata;
+            run.configurable = configurable;
         }
     });
+}
+
+thread_local! {
+    /// Checkpoint the running superstep started from (used by nested subgraph checkpoints).
+    static CURRENT_CHECKPOINT_ID: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
+    /// `(namespace, checkpoint id)` of the graph that invoked the running subgraph.
+    static PARENT_CHECKPOINT: std::cell::RefCell<Option<(String, String)>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Record the checkpoint the current superstep starts from.
+pub(crate) fn set_current_checkpoint_id(id: Option<String>) {
+    CURRENT_CHECKPOINT_ID.with(|slot| *slot.borrow_mut() = id);
+}
+
+/// Checkpoint the current superstep starts from.
+pub(crate) fn current_checkpoint_id() -> Option<String> {
+    CURRENT_CHECKPOINT_ID.with(|slot| slot.borrow().clone())
+}
+
+/// The invoking graph's `(namespace, checkpoint id)`, when inside a subgraph run.
+pub(crate) fn parent_checkpoint() -> Option<(String, String)> {
+    PARENT_CHECKPOINT.with(|slot| slot.borrow().clone())
+}
+
+/// Install the invoking graph's checkpoint and return the previous value.
+pub(crate) fn set_parent_checkpoint(value: Option<(String, String)>) -> Option<(String, String)> {
+    PARENT_CHECKPOINT.with(|slot| std::mem::replace(&mut *slot.borrow_mut(), value))
+}
+
+/// Restores the thread's current checkpoint id after a node finishes.
+pub(crate) struct CheckpointIdGuard(Option<String>);
+
+impl Drop for CheckpointIdGuard {
+    fn drop(&mut self) {
+        set_current_checkpoint_id(self.0.take());
+    }
+}
+
+/// Scope a node execution to the checkpoint its superstep started from.
+pub(crate) fn enter_checkpoint_id(id: Option<String>) -> CheckpointIdGuard {
+    let previous =
+        CURRENT_CHECKPOINT_ID.with(|slot| std::mem::replace(&mut *slot.borrow_mut(), id));
+    CheckpointIdGuard(previous)
+}
+
+/// Restores the parent checkpoint when a subgraph run finishes.
+pub(crate) struct ParentCheckpointGuard(Option<(String, String)>);
+
+impl Drop for ParentCheckpointGuard {
+    fn drop(&mut self) {
+        set_parent_checkpoint(self.0.take());
+    }
+}
+
+/// Mark the current graph checkpoint as the parent of a subgraph run about to start.
+pub(crate) fn enter_subgraph() -> ParentCheckpointGuard {
+    let current = current_checkpoint_id().map(|id| (current_namespace(), id));
+    ParentCheckpointGuard(set_parent_checkpoint(current))
+}
+
+thread_local! {
+    static CURRENT_ATTEMPT: std::cell::Cell<u64> = const { std::cell::Cell::new(1) };
+    static FIRST_ATTEMPT_TIME: std::cell::Cell<Option<f64>> = const { std::cell::Cell::new(None) };
+    static CURRENT_TOOL_CALL_ID: std::cell::RefCell<Option<String>> = const {
+        std::cell::RefCell::new(None)
+    };
+    static NODE_MESSAGES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// Reset the per-node `message()` counter before a node attempt.
+pub(crate) fn reset_node_messages() {
+    NODE_MESSAGES.with(|slot| slot.set(0));
+}
+
+/// Whether the current node has already emitted `message()` chunks.
+pub(crate) fn node_messages_emitted() -> bool {
+    NODE_MESSAGES.with(std::cell::Cell::get) > 0
+}
+
+/// Count a `message()` call for the current node attempt.
+pub(crate) fn bump_node_messages() {
+    NODE_MESSAGES.with(|slot| slot.set(slot.get() + 1));
+}
+
+/// Metadata LangGraph attaches to `stream_mode="messages"` chunks.
+pub(crate) fn message_metadata(
+    node: &str,
+    task_id: Option<&str>,
+    triggers: &[String],
+) -> serde_json::Map<String, serde_json::Value> {
+    use serde_json::Value;
+    let mut metadata = serde_json::Map::new();
+    metadata.insert("ls_integration".into(), Value::String("langgraph".into()));
+    metadata.insert(
+        "langgraph_step".into(),
+        Value::from(
+            crate::runtime::context::current_step()
+                .map(|step| step + 1)
+                .unwrap_or(1) as u64,
+        ),
+    );
+    metadata.insert("langgraph_node".into(), Value::String(node.to_string()));
+    metadata.insert(
+        "langgraph_triggers".into(),
+        Value::Array(triggers.iter().cloned().map(Value::String).collect()),
+    );
+    let namespace = current_namespace();
+    let mut path = vec![
+        Value::String("__pregel_pull".into()),
+        Value::String(node.to_string()),
+    ];
+    metadata.insert(
+        "langgraph_path".into(),
+        Value::Array(std::mem::take(&mut path)),
+    );
+    let checkpoint_ns = match task_id {
+        Some(id) if namespace.is_empty() => format!("{node}:{id}"),
+        Some(id) => format!("{namespace}|{node}:{id}"),
+        None => namespace.clone(),
+    };
+    if !checkpoint_ns.is_empty() {
+        metadata.insert(
+            "langgraph_checkpoint_ns".into(),
+            Value::String(checkpoint_ns),
+        );
+    }
+    if !namespace.is_empty()
+        && let Some(parent) = namespace.split('|').next()
+    {
+        metadata.insert("checkpoint_ns".into(), Value::String(parent.to_string()));
+    }
+    metadata
+}
+
+/// Id of the tool call currently executing inside `ToolNode` (LangGraph's
+/// `ToolRuntime.tool_call_id`).
+pub(crate) fn current_tool_call_id() -> Option<String> {
+    CURRENT_TOOL_CALL_ID.with(|slot| slot.borrow().clone())
+}
+
+/// Set (or clear) the current tool call id around a tool invocation.
+pub(crate) fn set_current_tool_call_id(id: Option<String>) {
+    CURRENT_TOOL_CALL_ID.with(|slot| *slot.borrow_mut() = id);
+}
+
+/// Attempt number of the currently executing node run (1-based).
+pub(crate) fn current_attempt() -> u64 {
+    CURRENT_ATTEMPT.with(std::cell::Cell::get)
+}
+
+/// Wall-clock seconds of the node's first attempt, stable across retries.
+pub(crate) fn current_first_attempt_time() -> Option<f64> {
+    FIRST_ATTEMPT_TIME.with(std::cell::Cell::get)
+}
+
+/// Restores the previous attempt metadata after a node run.
+pub(crate) struct AttemptGuard {
+    attempt: u64,
+    first: Option<f64>,
+}
+
+impl Drop for AttemptGuard {
+    fn drop(&mut self) {
+        CURRENT_ATTEMPT.with(|slot| slot.set(self.attempt));
+        FIRST_ATTEMPT_TIME.with(|slot| slot.set(self.first));
+    }
+}
+
+/// Scope a node execution to one attempt (LangGraph `ExecutionInfo.node_attempt`).
+pub(crate) fn enter_attempt(attempt: u64, first: Option<f64>) -> AttemptGuard {
+    let previous = (
+        CURRENT_ATTEMPT.with(std::cell::Cell::get),
+        FIRST_ATTEMPT_TIME.with(std::cell::Cell::get),
+    );
+    CURRENT_ATTEMPT.with(|slot| slot.set(attempt));
+    FIRST_ATTEMPT_TIME.with(|slot| slot.set(first));
+    AttemptGuard {
+        attempt: previous.0,
+        first: previous.1,
+    }
 }
 
 pub(crate) fn install_run(
@@ -165,6 +400,7 @@ pub(crate) fn install_run(
         slot.borrow_mut().replace(RunContext {
             tags: Vec::new(),
             metadata: serde_json::Map::new(),
+            configurable: serde_json::Map::new(),
             messages_channels: Vec::new(),
             thread_id,
             namespace,
@@ -192,6 +428,7 @@ pub(crate) fn run_context(
     RunContext {
         tags: Vec::new(),
         metadata: serde_json::Map::new(),
+        configurable: serde_json::Map::new(),
         messages_channels: Vec::new(),
         thread_id,
         namespace,
@@ -240,8 +477,36 @@ pub(crate) fn current_run() -> Option<RunContext> {
     CURRENT_RUN.with(|slot| slot.borrow().clone())
 }
 
-/// Long-term memory store of the current run, when the graph was compiled with one.
+// Store injected by a node-level `ToolNode(store=...)`, overriding the run's store.
+thread_local! {
+    static TOOL_STORE_OVERRIDE: std::cell::RefCell<Option<std::sync::Arc<dyn crate::BaseStore>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Run `f` with a temporary store override (used by `ToolNode(store=...)`).
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) fn with_store_override<T>(
+    store: Option<std::sync::Arc<dyn crate::BaseStore>>,
+    f: impl FnOnce() -> T,
+) -> T {
+    struct Restore(Option<std::sync::Arc<dyn crate::BaseStore>>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            let _ = TOOL_STORE_OVERRIDE.try_with(|slot| {
+                slot.replace(self.0.take());
+            });
+        }
+    }
+    let previous = TOOL_STORE_OVERRIDE.with(|slot| slot.replace(store));
+    let _guard = Restore(previous);
+    f()
+}
+
+/// The current run's long-term store, or a node-level override.
 pub fn get_store() -> Option<std::sync::Arc<dyn BaseStore>> {
+    if let Ok(Some(store)) = TOOL_STORE_OVERRIDE.try_with(|slot| slot.borrow().clone()) {
+        return Some(store);
+    }
     current_run().and_then(|run| run.store.clone())
 }
 

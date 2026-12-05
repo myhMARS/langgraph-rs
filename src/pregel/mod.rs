@@ -43,6 +43,12 @@ pub(crate) enum StartInput {
     },
     /// Partial writes applied over the default state.
     Updates(Map<String, Value>),
+    /// Channel values already merged over a checkpoint (LangGraph `invoke(dict)` on an existing
+    /// thread). `raw` is the submitted input, kept for the input checkpoint's `__start__` result.
+    MergedValues {
+        values: Map<String, Value>,
+        raw: Map<String, Value>,
+    },
     /// Continue a checkpointed thread.
     Resume {
         thread_id: String,

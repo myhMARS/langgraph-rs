@@ -487,9 +487,10 @@ print(sorted(graph.compile().invoke({"count": 1}).items()))
 
 
 
-仍然存在差异的行为 —— 取消语义、`AsyncStateGraph`、空列表默认值、`Interrupt` 是否为 dataclass、
-三模式块顺序 —— 都在[兼容性](../compatibility.md)里带实测数据列出。本页只展示完全一致的部分，
-并由 CI 证明。
+仍然存在差异的行为 —— 取消与提前关闭流、`Send` 的标量参数、函数式 API 的流形状、`AsyncStateGraph`、
+仅部分实现的 `InMemoryCache` 协议、`ToolNode(store=...)` 节点级 store、自定义
+`InMemorySaver(serde=...)`，以及少量仅本扩展支持的便利功能 —— 都在[兼容性](../compatibility.md)里带实测数据列出。
+本页只展示完全一致的部分，并由 CI 证明。
 
 ## 下一步
 

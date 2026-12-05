@@ -135,6 +135,7 @@ def _live_parts(
                     stream_mode=modes,
                     version="v2",
                     subgraphs=subgraphs,
+                    _keep_v2_metadata=True,
                     **kwargs,
                 )
             if hasattr(iterator, "poll"):
@@ -275,6 +276,7 @@ def stream_events(
             stream_mode=modes,
             version="v2",
             subgraphs=subgraphs,
+            _keep_v2_metadata=True,
             **kwargs,
         )
 
@@ -370,6 +372,7 @@ async def _live_aparts(
             stream_mode=modes,
             version="v2",
             subgraphs=subgraphs,
+            _keep_v2_metadata=True,
             **kwargs,
         )
         # A `Command` resume runs on the eager path: the live sink would re-run the paused node
@@ -517,6 +520,7 @@ async def _astream_events_v3(
             stream_mode=modes,
             version="v2",
             subgraphs=subgraphs,
+            _keep_v2_metadata=True,
             **kwargs,
         ):
             yield part
@@ -567,6 +571,7 @@ async def astream_events_v2(
                 stream_mode=["updates", "values"],
                 version="v2",
                 subgraphs=True,
+                _keep_v2_metadata=True,
                 **kwargs,
             ):
                 collected["last"] = part

@@ -260,6 +260,8 @@ pub struct RunConfig {
     pub tags: Vec<String>,
     /// Metadata of this run (LangGraph's `RunnableConfig["metadata"]`).
     pub metadata: serde_json::Map<String, Value>,
+    /// Extra user keys of `config["configurable"]` (LangGraph exposes them through `get_config`).
+    pub configurable: serde_json::Map<String, Value>,
 }
 
 impl RunConfig {

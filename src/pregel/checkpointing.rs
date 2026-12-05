@@ -85,6 +85,8 @@ pub(crate) struct CheckpointDraft<'a> {
     pub(crate) previous: Option<&'a Checkpoint>,
     pub(crate) task_results: Map<String, Value>,
     pub(crate) task_writes: Map<String, Value>,
+    /// Delta channels and their snapshot cadence.
+    pub(crate) delta_channels: Vec<(String, usize)>,
 }
 
 /// Build a checkpoint with the version metadata used by both runtimes.
@@ -96,6 +98,65 @@ pub(crate) fn build_checkpoint(draft: CheckpointDraft<'_>) -> Checkpoint {
         draft.executed,
         draft.writes_by_node,
     );
+    let mut metadata = Map::from_iter([(
+        "source".to_string(),
+        Value::String(draft.source.to_string()),
+    )]);
+    // A subgraph checkpoint records the invoking graph's checkpoint, keyed by its namespace.
+    if !draft.namespace.is_empty()
+        && let Some((namespace, checkpoint_id)) = crate::runtime::context::parent_checkpoint()
+    {
+        let mut parents = Map::new();
+        parents.insert(namespace, Value::String(checkpoint_id));
+        metadata.insert("parents".to_string(), Value::Object(parents));
+    }
+    if !draft.delta_channels.is_empty() {
+        // LangGraph records `counters_since_delta_snapshot` on checkpoints that did not write a
+        // full snapshot: `[updates_since_snapshot, supersteps_since_snapshot]`. A checkpoint that
+        // reaches `snapshot_frequency` stores the value instead and omits the counter.
+        let previous = draft
+            .previous
+            .and_then(|checkpoint| checkpoint.metadata.get("counters_since_delta_snapshot"))
+            .and_then(Value::as_object);
+        let mut counters = Map::new();
+        for (name, frequency) in &draft.delta_channels {
+            if draft.source == "input" {
+                counters.insert(
+                    name.clone(),
+                    Value::Array(vec![Value::from(0), Value::from(1)]),
+                );
+                continue;
+            }
+            let (mut updates, supersteps) = previous
+                .and_then(|counters| counters.get(name))
+                .and_then(Value::as_array)
+                .filter(|values| values.len() == 2)
+                .map(|values| {
+                    (
+                        values[0].as_u64().unwrap_or(0),
+                        values[1].as_u64().unwrap_or(0),
+                    )
+                })
+                .unwrap_or((0, 0));
+            if updated_channels.contains(name) {
+                updates += 1;
+            }
+            let supersteps = supersteps + 1;
+            if updates >= *frequency as u64 || supersteps >= 5000 {
+                continue;
+            }
+            counters.insert(
+                name.clone(),
+                Value::Array(vec![Value::from(updates), Value::from(supersteps)]),
+            );
+        }
+        if !counters.is_empty() {
+            metadata.insert(
+                "counters_since_delta_snapshot".to_string(),
+                Value::Object(counters),
+            );
+        }
+    }
     Checkpoint {
         id: draft.id,
         thread_id: draft.thread_id.to_string(),
@@ -111,10 +172,7 @@ pub(crate) fn build_checkpoint(draft: CheckpointDraft<'_>) -> Checkpoint {
         parent_id: draft.parent,
         created_at_millis: now_millis(),
         interrupts: draft.interrupts,
-        metadata: Map::from_iter([(
-            "source".to_string(),
-            Value::String(draft.source.to_string()),
-        )]),
+        metadata,
         namespace: draft.namespace.to_string(),
         task_results: draft.task_results,
         task_writes: draft.task_writes,
@@ -146,10 +204,9 @@ pub(crate) fn prepare_resume_tasks(
             || (key.len() >= 32 && key.chars().all(|ch| ch.is_ascii_hexdigit() || ch == '-'))
     };
     let interrupt_map = match resume {
-        Some(Value::Object(map)) if !map.is_empty() && map.keys().all(|key| looks_like_id(key)) => {
-            Some(map.clone())
-        }
-
+        // LangGraph treats a dict whose keys all look like interrupt ids as an id -> resume-value
+        // map, including the empty map (which resumes nothing and leaves the thread paused).
+        Some(Value::Object(map)) if map.keys().all(|key| looks_like_id(key)) => Some(map.clone()),
         _ => None,
     };
     if let Some(map) = &interrupt_map {
@@ -343,6 +400,7 @@ pub(crate) async fn save_checkpoint_via<
         previous: previous.as_deref(),
         task_results: crate::runtime::context::snapshot_task_results(),
         task_writes: crate::runtime::context::snapshot_task_writes(),
+        delta_channels: backend.schema().delta_channels(),
     });
     let checkpoint = std::sync::Arc::new(checkpoint);
     backend

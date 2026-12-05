@@ -8,7 +8,7 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::_internal::error::Result;
+use crate::_internal::error::{Error, Result};
 use crate::checkpoint::now_millis;
 
 /// Hierarchical namespace of a stored item (`("users", "42")`).
@@ -141,64 +141,196 @@ impl std::fmt::Debug for IndexConfig {
 /// `$` means "the whole value". Wildcards (`*`) are not supported.
 pub fn indexed_texts(value: &Value, path: &str) -> Vec<String> {
     if path == "$" || path.is_empty() {
-        return vec![match value {
-            Value::String(text) => text.clone(),
-            other => other.to_string(),
-        }];
+        // LangGraph's `get_text_at_path(obj, "$")` always returns `json.dumps(obj,
+        // sort_keys=True, ensure_ascii=False)`, even for scalar values.
+        return vec![python_json(value)];
     }
-    let mut current = value;
-    for segment in tokenize_field_path(path) {
-        match segment {
-            FieldSegment::Key(key) => {
-                let Some(next) = current.get(&key) else {
-                    return Vec::new();
-                };
-                current = next;
+    let tokens = tokenize_field_path(path);
+    extract_texts(value, &tokens, 0)
+}
+
+fn extract_texts(value: &Value, tokens: &[FieldToken], position: usize) -> Vec<String> {
+    if position >= tokens.len() {
+        return leaf_texts(value);
+    }
+    match &tokens[position] {
+        FieldToken::Key(key) => value
+            .get(key)
+            .map(|next| extract_texts(next, tokens, position + 1))
+            .unwrap_or_default(),
+        FieldToken::Index(index) => {
+            let Some(items) = value.as_array() else {
+                return Vec::new();
+            };
+            let resolved = if *index < 0 {
+                items.len() as i64 + index
+            } else {
+                *index
+            };
+            if resolved < 0 || resolved as usize >= items.len() {
+                return Vec::new();
             }
-            FieldSegment::Index(index) => {
-                let Some(next) = current.get(index) else {
-                    return Vec::new();
-                };
-                current = next;
+            extract_texts(&items[resolved as usize], tokens, position + 1)
+        }
+        FieldToken::All => match value {
+            Value::Array(items) => items
+                .iter()
+                .flat_map(|item| extract_texts(item, tokens, position + 1))
+                .collect(),
+            Value::Object(map) => map
+                .values()
+                .flat_map(|item| extract_texts(item, tokens, position + 1))
+                .collect(),
+            _ => Vec::new(),
+        },
+        FieldToken::Multi(fields) => {
+            if !value.is_object() {
+                return Vec::new();
             }
+            let mut texts = Vec::new();
+            for field in fields {
+                let nested = tokenize_field_path(field);
+                texts.extend(extract_texts(value, &nested, 0));
+            }
+            texts
         }
     }
-    match current {
+}
+
+fn leaf_texts(value: &Value) -> Vec<String> {
+    match value {
         Value::String(text) => vec![text.clone()],
-        Value::Array(items) => items
-            .iter()
-            .map(|item| match item {
-                Value::String(text) => text.clone(),
-                other => other.to_string(),
-            })
-            .collect(),
+        Value::Number(number) => vec![number.to_string()],
+        Value::Bool(flag) => vec![if *flag { "True" } else { "False" }.to_string()],
         Value::Null => Vec::new(),
-        other => vec![other.to_string()],
+        other => vec![python_json(other)],
     }
 }
 
-enum FieldSegment {
-    Key(String),
-    Index(usize),
-}
-
-fn tokenize_field_path(path: &str) -> Vec<FieldSegment> {
-    let mut segments = Vec::new();
-    for part in path.split('.') {
-        if let Some((name, rest)) = part.split_once('[') {
-            if !name.is_empty() {
-                segments.push(FieldSegment::Key(name.to_string()));
-            }
-            for index in rest.trim_end_matches(']').split(',') {
-                if let Ok(index) = index.trim().parse::<usize>() {
-                    segments.push(FieldSegment::Index(index));
-                }
-            }
-        } else {
-            segments.push(FieldSegment::Key(part.to_string()));
+/// `json.dumps(value, sort_keys=True, ensure_ascii=False)`, the text LangGraph embeds.
+///
+/// Python's default separators (`", "` / `": "`) and `str`-style booleans/scalars are part of
+/// the embedded text, so the formatting has to match exactly for scores to line up.
+pub fn python_json(value: &Value) -> String {
+    match value {
+        Value::Null => "null".to_string(),
+        Value::Bool(flag) => flag.to_string(),
+        Value::Number(number) => python_number(number),
+        Value::String(text) => python_string(text),
+        Value::Array(items) => {
+            let rendered = items.iter().map(python_json).collect::<Vec<_>>();
+            format!("[{}]", rendered.join(", "))
+        }
+        Value::Object(map) => {
+            let mut keys = map.keys().collect::<Vec<_>>();
+            keys.sort();
+            let rendered = keys
+                .into_iter()
+                .map(|key| format!("{}: {}", python_string(key), python_json(&map[key])))
+                .collect::<Vec<_>>();
+            format!("{{{}}}", rendered.join(", "))
         }
     }
-    segments
+}
+
+fn python_number(number: &serde_json::Number) -> String {
+    // Python prints floats with a trailing `.0`; serde already does for whole floats, and its
+    // exponent form matches for the common range.
+    number.to_string()
+}
+
+fn python_string(text: &str) -> String {
+    let mut rendered = String::with_capacity(text.len() + 2);
+    rendered.push('"');
+    for ch in text.chars() {
+        match ch {
+            '"' => rendered.push_str("\\\""),
+            '\\' => rendered.push_str("\\\\"),
+            '\n' => rendered.push_str("\\n"),
+            '\r' => rendered.push_str("\\r"),
+            '\t' => rendered.push_str("\\t"),
+            '\u{08}' => rendered.push_str("\\b"),
+            '\u{0c}' => rendered.push_str("\\f"),
+            ch if (ch as u32) < 0x20 => {
+                rendered.push_str(&format!("\\u{:04x}", ch as u32));
+            }
+            ch => rendered.push(ch),
+        }
+    }
+    rendered.push('"');
+    rendered
+}
+
+enum FieldToken {
+    Key(String),
+    Index(i64),
+    All,
+    Multi(Vec<String>),
+}
+
+/// Split on `separator` while ignoring separators inside `[...]` / `{...}` groups.
+fn split_path(text: &str, separator: char) -> Vec<String> {
+    let mut parts = Vec::new();
+    let mut current = String::new();
+    let mut depth = 0usize;
+    for ch in text.chars() {
+        match ch {
+            '[' | '{' => {
+                depth += 1;
+                current.push(ch);
+            }
+            ']' | '}' => {
+                depth = depth.saturating_sub(1);
+                current.push(ch);
+            }
+            ch if ch == separator && depth == 0 => {
+                parts.push(std::mem::take(&mut current));
+            }
+            ch => current.push(ch),
+        }
+    }
+    parts.push(current);
+    parts
+}
+
+fn tokenize_field_path(path: &str) -> Vec<FieldToken> {
+    let mut tokens = Vec::new();
+    for part in split_path(path, '.') {
+        if part.is_empty() {
+            continue;
+        }
+        if part.starts_with('{') && part.ends_with('}') {
+            tokens.push(FieldToken::Multi(split_path(&part[1..part.len() - 1], ',')));
+            continue;
+        }
+        let mut rest = part.as_str();
+        if let Some(position) = rest.find('[') {
+            let key = &rest[..position];
+            if !key.is_empty() {
+                tokens.push(FieldToken::Key(key.to_string()));
+            }
+            rest = &rest[position..];
+        } else {
+            tokens.push(FieldToken::Key(part));
+            continue;
+        }
+        while let Some(stripped) = rest.strip_prefix('[') {
+            let Some(end) = stripped.find(']') else {
+                break;
+            };
+            let inside = &stripped[..end];
+            if inside == "*" {
+                tokens.push(FieldToken::All);
+            } else if let Ok(index) = inside.trim().parse::<i64>() {
+                tokens.push(FieldToken::Index(index));
+            }
+            rest = &stripped[end + 1..];
+        }
+        if !rest.is_empty() {
+            tokens.push(FieldToken::Key(rest.to_string()));
+        }
+    }
+    tokens
 }
 
 /// Cosine similarity, mirroring LangGraph's `_cosine_similarity`.
@@ -227,6 +359,9 @@ pub fn default_search_with(
     namespace_prefix: &[String],
     options: &SearchOptions,
 ) -> Result<Vec<SearchHit>> {
+    if let Some(filter) = &options.filter {
+        validate_filter(filter)?;
+    }
     let items = store.search(namespace_prefix, options.query.as_deref(), None)?;
     Ok(items
         .into_iter()
@@ -290,6 +425,9 @@ pub trait BaseStore: Send + Sync {
         namespace_prefix: &[String],
         options: &SearchOptions,
     ) -> Result<Vec<SearchHit>> {
+        if let Some(filter) = &options.filter {
+            validate_filter(filter)?;
+        }
         // Text search -> drop expired -> filter -> `[offset:offset+limit]`, like LangGraph.
         let items = self.search(namespace_prefix, options.query.as_deref(), None)?;
         Ok(items
@@ -385,6 +523,46 @@ pub(crate) fn item_matches_filter(value: &Value, filter: &serde_json::Map<String
     filter
         .iter()
         .all(|(key, expected)| compare_values(value.get(key), expected))
+}
+
+const FILTER_OPERATORS: [&str; 6] = ["$eq", "$ne", "$gt", "$gte", "$lt", "$lte"];
+
+/// LangGraph raises `ValueError("Unsupported operator: ...")` for unknown `$` operators.
+pub(crate) fn validate_filter(filter: &serde_json::Map<String, Value>) -> Result<()> {
+    for expected in filter.values() {
+        validate_filter_value(expected)?;
+    }
+    Ok(())
+}
+
+fn validate_filter_value(expected: &Value) -> Result<()> {
+    match expected {
+        Value::Object(map) => {
+            let has_operator = map.keys().any(|key| key.starts_with('$'));
+            if has_operator {
+                for operator in map.keys() {
+                    if !FILTER_OPERATORS.contains(&operator.as_str()) {
+                        return Err(Error::validation(format!(
+                            "Unsupported operator: {operator}"
+                        )));
+                    }
+                }
+            }
+            for value in map.values() {
+                if !has_operator {
+                    validate_filter_value(value)?;
+                }
+            }
+            Ok(())
+        }
+        Value::Array(items) => {
+            for item in items {
+                validate_filter_value(item)?;
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
 }
 
 fn compare_values(value: Option<&Value>, expected: &Value) -> bool {

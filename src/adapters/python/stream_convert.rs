@@ -1,7 +1,7 @@
 //! Snapshot and stream-chunk conversion helpers.
 
 use pyo3::exceptions::PyTypeError;
-use pyo3::types::{PyAny, PyDict, PyList, PyString, PyTuple};
+use pyo3::types::{PyAny, PyDict, PyString, PyTuple};
 
 use super::*;
 use crate::_internal::stream::StreamChunk;
@@ -47,8 +47,11 @@ pub(crate) fn snapshot_to_py_raw(
         metadata.set_item(key, value_to_py(py, value)?)?;
     }
     metadata.set_item("step", snapshot.step)?;
-    // LangGraph always reports the parent checkpoint map (empty at the top level).
-    metadata.set_item("parents", PyDict::new(py))?;
+    // LangGraph always reports the parent checkpoint map; subgraph checkpoints carry their
+    // invoking graph's checkpoint, top-level ones are empty.
+    if !metadata.contains("parents")? {
+        metadata.set_item("parents", PyDict::new(py))?;
+    }
     dict.set_item("metadata", metadata)?;
     let interrupts = snapshot
         .interrupts
@@ -412,7 +415,8 @@ fn convert_stream_chunks_inner(
     {
         let key = if v2 { "interrupts" } else { "__interrupt__" };
         if !interrupt_payloads.is_empty() {
-            dict.set_item(key, PyList::new(py, interrupt_payloads)?)?;
+            // LangGraph exposes the marker as a tuple of `Interrupt` objects.
+            dict.set_item(key, PyTuple::new(py, interrupt_payloads)?)?;
         }
     } else {
         // Updates/other modes without a values payload surface interrupts as their own chunk.
@@ -482,9 +486,15 @@ fn interrupt_payload(py: Python<'_>, chunk: &StreamChunk, v2: bool) -> PyResult<
     } else {
         dict.get_item(key)?
     };
-    payload
-        .map(|value| value.unbind())
-        .ok_or_else(|| PyTypeError::new_err("interrupt chunk has no payload"))
+    let value = payload.ok_or_else(|| PyTypeError::new_err("interrupt chunk has no payload"))?;
+    // The per-chunk conversion wraps the interrupt in a one-element sequence; the values payload
+    // carries the individual `Interrupt` objects.
+    if let Ok(items) = value.cast::<PyTuple>()
+        && items.len() == 1
+    {
+        return Ok(items.get_item(0)?.unbind());
+    }
+    Ok(value.unbind())
 }
 
 #[path = "stream_parts.rs"]

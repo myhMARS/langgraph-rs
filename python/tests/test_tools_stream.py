@@ -59,7 +59,7 @@ class ToolsStreamTest(unittest.TestCase):
             """Add two numbers."""
             raise RuntimeError("tool exploded")
 
-        return rs.ToolNode([add])
+        return rs.ToolNode([add], handle_tool_errors=True)
 
     def test_stream_mode_tools_parts(self):
         app = _agent_graph(self._tool_node())

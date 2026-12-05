@@ -84,6 +84,14 @@ pub struct PyLiveStream {
     pending_interrupts: std::sync::Mutex<Vec<StreamChunk>>,
     /// Step and payload of the last `values` chunk, so a duplicate for one step is not repeated.
     last_values: std::sync::Mutex<Option<(Option<usize>, String)>>,
+    /// The last `values` chunk, held until the next chunk or the end of the run.
+    ///
+    /// LangGraph attaches a pause's interrupts to the `values` payload (`__interrupt__` / the v2
+    /// `interrupts` field). The engine emits the interrupt chunks after that payload, so the live
+    /// path has to keep it back until it knows whether the run paused.
+    held_values: std::sync::Mutex<Option<Box<crate::StreamChunk>>>,
+    /// Converted chunks waiting to be handed out (a flush can produce more than one).
+    ready: std::sync::Mutex<std::collections::VecDeque<Py<PyAny>>>,
 }
 
 impl PyLiveStream {
@@ -102,6 +110,8 @@ impl PyLiveStream {
             wrap_namespaces,
             pending_interrupts: std::sync::Mutex::new(Vec::new()),
             last_values: std::sync::Mutex::new(None),
+            held_values: std::sync::Mutex::new(None),
+            ready: std::sync::Mutex::new(std::collections::VecDeque::new()),
         }
     }
 }
@@ -129,7 +139,24 @@ impl PyLiveStream {
     /// Waiting happens on the Python side (`time.sleep`), which releases the GIL; blocking here
     /// would stall the worker thread that needs it to run Python nodes.
     fn poll(&self, py: Python<'_>) -> PyResult<Option<Py<PyAny>>> {
+        let convert = |chunks: &[crate::StreamChunk]| {
+            crate::adapters::python::convert::stream_convert::convert_stream_chunks_with(
+                py,
+                chunks,
+                self.v2,
+                &self.requested,
+                self.wrap_namespaces,
+            )
+        };
         loop {
+            if let Some(item) = self
+                .ready
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .pop_front()
+            {
+                return Ok(Some(item));
+            }
             let item = {
                 let receiver = self
                     .receiver
@@ -140,7 +167,17 @@ impl PyLiveStream {
             match item {
                 Err(std::sync::mpsc::TryRecvError::Empty) => return Ok(None),
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                    // Report the run's interrupts together, then stop (LangGraph aggregates them).
+                    // Report the run's final values and interrupts together, so a pause's payload
+                    // carries `__interrupt__` / `interrupts` exactly like the eager conversion.
+                    let mut chunks: Vec<crate::StreamChunk> = Vec::new();
+                    if let Some(held) = self
+                        .held_values
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner())
+                        .take()
+                    {
+                        chunks.push(*held);
+                    }
                     let pending = {
                         let mut guard = self
                             .pending_interrupts
@@ -148,18 +185,21 @@ impl PyLiveStream {
                             .unwrap_or_else(|poisoned| poisoned.into_inner());
                         std::mem::take(&mut *guard)
                     };
-                    if !pending.is_empty() {
-                        let converted =
-                            crate::adapters::python::convert::stream_convert::convert_stream_chunks_with(
-                                py,
-                                &pending,
-                                self.v2,
-                                &self.requested,
-                                self.wrap_namespaces,
-                            )?;
-                        if let Some(item) = converted.into_iter().next() {
-                            return Ok(Some(item));
-                        }
+                    chunks.extend(pending);
+                    if !chunks.is_empty() {
+                        let converted = convert(&chunks)?;
+                        self.ready
+                            .lock()
+                            .unwrap_or_else(|poisoned| poisoned.into_inner())
+                            .extend(converted);
+                    }
+                    if let Some(item) = self
+                        .ready
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner())
+                        .pop_front()
+                    {
+                        return Ok(Some(item));
                     }
                     return Err(pyo3::exceptions::PyStopIteration::new_err(()));
                 }
@@ -167,6 +207,42 @@ impl PyLiveStream {
                     return Err(PyRuntimeError::new_err(message));
                 }
                 Ok(LiveItem::Chunk(chunk)) => {
+                    if matches!(chunk.as_ref(), crate::StreamChunk::Values { .. }) {
+                        if !self.requested.contains(&crate::StreamMode::Values) {
+                            continue;
+                        }
+                        // The eager conversion runs over the whole list and collapses a repeated
+                        // `values` payload; do the same so chunk sequences match.
+                        if let crate::StreamChunk::Values { step, values } = chunk.as_ref() {
+                            let key = (
+                                Some(*step),
+                                serde_json::to_string(values).unwrap_or_default(),
+                            );
+                            let mut last = self
+                                .last_values
+                                .lock()
+                                .unwrap_or_else(|poisoned| poisoned.into_inner());
+                            if last.as_ref() == Some(&key) {
+                                continue;
+                            }
+                            *last = Some(key);
+                        }
+                        // Hold the payload until the next chunk or the end of the run: a pause
+                        // attaches its interrupts to this chunk.
+                        let previous = self
+                            .held_values
+                            .lock()
+                            .unwrap_or_else(|poisoned| poisoned.into_inner())
+                            .replace(chunk);
+                        if let Some(previous) = previous {
+                            let converted = convert(std::slice::from_ref(&*previous))?;
+                            self.ready
+                                .lock()
+                                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                                .extend(converted);
+                        }
+                        continue;
+                    }
                     if chunk.is_interrupt() && !self.wrap_namespaces {
                         // Held until the run ends so the payload is one `__interrupt__` entry.
                         // Namespaced streams report one entry per namespace, so they keep order.
@@ -181,37 +257,24 @@ impl PyLiveStream {
                     if !chunk.is_interrupt() && !chunk.matches_modes_strict(&self.requested) {
                         continue;
                     }
-                    // The eager conversion runs over the whole list and collapses a repeated
-                    // `values` payload; do the same so chunk sequences match.
-                    if let crate::StreamChunk::Values { step, values } = chunk.as_ref() {
-                        // Only a repeated payload for the *same* step is a duplicate; two supersteps
-                        // may legitimately produce identical values.
-                        let key = (
-                            Some(*step),
-                            serde_json::to_string(values).unwrap_or_default(),
-                        );
-                        let mut last = self
-                            .last_values
+                    // A chunk after a held payload: hand the payload out first.
+                    if let Some(held) = self
+                        .held_values
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner())
+                        .take()
+                    {
+                        let converted = convert(std::slice::from_ref(&*held))?;
+                        self.ready
                             .lock()
-                            .unwrap_or_else(|poisoned| poisoned.into_inner());
-                        if last.as_ref() == Some(&key) {
-                            continue;
-                        }
-                        *last = Some(key);
+                            .unwrap_or_else(|poisoned| poisoned.into_inner())
+                            .extend(converted);
                     }
-                    // Match the eager `stream()` conversion exactly (no subgraph re-wrapping; the event
-                    // pipeline already handles namespaces).
-                    let converted =
-                        crate::adapters::python::convert::stream_convert::convert_stream_chunks_with(
-                            py,
-                            &[*chunk],
-                            self.v2,
-                            &self.requested,
-                            self.wrap_namespaces,
-                        )?;
-                    if let Some(item) = converted.into_iter().next() {
-                        return Ok(Some(item));
-                    }
+                    let converted = convert(std::slice::from_ref(chunk.as_ref()))?;
+                    self.ready
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner())
+                        .extend(converted);
                     continue;
                 }
             }
@@ -769,7 +832,8 @@ impl PyCompiledGraph {
         supersteps: Option<&Bound<'_, PyAny>>,
         thread_id: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<Py<PyAny>> {
-        let (parsed_thread, _) = config_from_py(py, config.or(thread_id))?;
+        let (parsed_thread, parsed) = config_from_py(py, config.or(thread_id))?;
+        let namespace = parsed.checkpoint_ns.clone().unwrap_or_default();
         let thread_id = parsed_thread
             .ok_or_else(|| PyTypeError::new_err("bulk_update_state requires a thread id"))?;
         let supersteps = supersteps.ok_or_else(|| {
@@ -839,7 +903,14 @@ impl PyCompiledGraph {
                 });
             }
             let snapshot = py
-                .detach(|| self.graph.bulk_update_superstep(&thread_id, groups))
+                .detach(|| {
+                    if namespace.is_empty() {
+                        self.graph.bulk_update_superstep(&thread_id, groups)
+                    } else {
+                        self.graph
+                            .bulk_update_superstep_in(&thread_id, &namespace, groups)
+                    }
+                })
                 .map_err(|error| to_pyerr(py, error))?;
             latest = Some(snapshot_to_py(py, &snapshot)?);
         }
@@ -861,10 +932,7 @@ impl PyCompiledGraph {
     #[getter]
     fn store(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
         match self.graph.store() {
-            Some(store) => Ok(crate::adapters::python::types::PyStore::new(store.clone())
-                .into_pyobject(py)?
-                .into_any()
-                .unbind()),
+            Some(store) => crate::adapters::python::types::store_to_py(py, store),
             None => Ok(py.None()),
         }
     }
@@ -1328,7 +1396,7 @@ impl PyCompiledGraph {
         if subgraphs {
             let states = self
                 .graph
-                .get_state_subgraphs(&thread_id)
+                .get_state_subgraphs_in(&thread_id, checkpoint_ns.as_deref().unwrap_or(""))
                 .map_err(|error| to_pyerr(py, error))?;
             let Some((root, subgraphs)) = states else {
                 return Ok(py.None());
@@ -1363,9 +1431,9 @@ impl PyCompiledGraph {
         as_node: Option<String>,
         task_id: Option<String>,
     ) -> PyResult<Py<PyAny>> {
-        let thread_id = config_from_py(py, Some(thread_id))?
-            .0
-            .ok_or_else(|| PyTypeError::new_err("update_state requires a thread id"))?;
+        let (thread_id, parsed) = config_from_py(py, Some(thread_id))?;
+        let thread_id =
+            thread_id.ok_or_else(|| PyTypeError::new_err("update_state requires a thread id"))?;
         let value = py_to_value(values)?;
         let map = value
             .as_object()
@@ -1374,14 +1442,45 @@ impl PyCompiledGraph {
             .iter()
             .map(|(channel, value)| (channel.clone(), value.clone()))
             .collect();
+        let namespace = parsed.checkpoint_ns.as_deref().unwrap_or("");
         let snapshot = py
-            .detach(|| {
-                self.graph.update_state_with_task(
+            .detach(|| match parsed.checkpoint_id.as_deref() {
+                Some(checkpoint_id) if task_id.is_none() && !namespace.is_empty() => {
+                    self.graph.update_state_at_in(
+                        &thread_id,
+                        namespace,
+                        checkpoint_id,
+                        updates,
+                        as_node.as_deref(),
+                    )
+                }
+                Some(checkpoint_id) if task_id.is_none() => self.graph.update_state_at(
+                    &thread_id,
+                    checkpoint_id,
+                    updates,
+                    as_node.as_deref(),
+                ),
+                _ if !namespace.is_empty() => match task_id.as_deref() {
+                    Some(task_id) => self.graph.update_state_with_task_in(
+                        &thread_id,
+                        namespace,
+                        updates,
+                        as_node.as_deref(),
+                        Some(task_id),
+                    ),
+                    None => self.graph.update_state_in(
+                        &thread_id,
+                        namespace,
+                        updates,
+                        as_node.as_deref(),
+                    ),
+                },
+                _ => self.graph.update_state_with_task(
                     &thread_id,
                     updates,
                     as_node.as_deref(),
                     task_id.as_deref(),
-                )
+                ),
             })
             .map_err(|error| to_pyerr(py, error))?;
         snapshot_to_py(py, &snapshot)

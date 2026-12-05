@@ -18,7 +18,7 @@ struct DeltaState {
 impl State for DeltaState {
     fn schema() -> StateSchema {
         StateSchema::new()
-            .delta("tokens", reducers::append())
+            .delta("tokens", reducers::append_batch())
             .last_value_after_finish("final_answer")
             .with_reducer("observed", reducers::append())
     }

@@ -126,6 +126,10 @@ class EphemeralValue(BaseChannel[Value]):
         super().__init__(typ)
         self.guard = guard
 
+    @property  # type: ignore[no-redef]  # the class value above is replaced by this property
+    def __channel_spec__(self) -> dict[str, Any]:  # type: ignore[override]
+        return {"__channel__": "ephemeral_value", "guard": self.guard}
+
 
 class UntrackedValue(BaseChannel[Value]):
     """Value that is never checkpointed."""
@@ -135,6 +139,10 @@ class UntrackedValue(BaseChannel[Value]):
     def __init__(self, typ: Any = None, guard: bool = True) -> None:
         super().__init__(typ)
         self.guard = guard
+
+    @property  # type: ignore[no-redef]
+    def __channel_spec__(self) -> dict[str, Any]:  # type: ignore[override]
+        return {"__channel__": "untracked_value", "guard": self.guard}
 
 
 class Topic(BaseChannel[list[Value]]):
@@ -185,15 +193,56 @@ class DeltaChannel(BaseChannel[Value]):
         self.reducer = reducer
         self.snapshot_frequency = snapshot_frequency
 
+    @property  # type: ignore[no-redef]  # the class value above is replaced by this property
+    def __channel_spec__(self) -> dict[str, Any]:  # type: ignore[override]
+        # The reducer receives `(state, list[writes])`, exactly like LangGraph's DeltaChannel.
+        return {
+            "__channel__": "delta",
+            "reducer": self.reducer,
+            "snapshot_frequency": self.snapshot_frequency,
+            "typ": self.typ,
+        }
+
 
 class NamedBarrierValue(BaseChannel[Value]):
     """Waits until every named node has written the channel."""
 
-    __channel_spec__ = None  # not supported by the extension
+    __channel_spec__ = None  # engine-backed, but not a plain reducer string
 
     def __init__(self, typ: type[Value], names: set[Value]) -> None:
         super().__init__(typ)
         self.names = set(names)
+        self.seen: set[Value] = set()
+
+    def update(self, values: Sequence[Value]) -> bool:
+        from ..errors import InvalidUpdateError
+
+        updated = False
+        for value in values:
+            if value not in self.names:
+                raise InvalidUpdateError(
+                    f"At key '{self.key}': Value {value} not in {self.names}"
+                )
+            if value not in self.seen:
+                self.seen.add(value)
+                updated = True
+        return updated
+
+    def get(self) -> Value:
+        from ..errors import EmptyChannelError
+
+        if self.seen != self.names:
+            raise EmptyChannelError()
+        return None  # type: ignore[return-value]
+
+    def is_available(self) -> bool:
+        return self.seen == self.names
+
+    def consume(self) -> bool:
+        if self.seen == self.names:
+            self.seen = set()
+            return True
+        return False
 
 
 class NamedBarrierValueAfterFinish(NamedBarrierValue[Value]):

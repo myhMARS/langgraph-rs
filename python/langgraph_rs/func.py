@@ -9,9 +9,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import contextvars
 import dataclasses
 import functools
 import inspect
+import time
 import warnings
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
@@ -202,15 +204,32 @@ class _Resolved:
 class _TaskProxy:
     """LangGraph hands back a future for every task call; the engine may resolve eagerly."""
 
-    __slots__ = ("_handle",)
+    __slots__ = ("_handle", "_cache_policy")
 
-    def __init__(self, handle: Any) -> None:
+    def __init__(self, handle: Any, cache_policy: Any = None) -> None:
         self._handle = handle
+        self._cache_policy = cache_policy
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        active = _CURRENT_CACHE.get()
+        policy = self._cache_policy
+        key = None
+        if active is not None and policy is not None:
+            name = getattr(self._handle, "name", None) or getattr(
+                self._handle, "__name__", "task"
+            )
+            key = ("task", name, _cache_key(policy, args, kwargs))
+            hit = _cache_lookup(active, key)
+            if hit is not _CACHE_MISS:
+                return _Resolved(hit)
         outcome = self._handle(*args, **kwargs)
         if hasattr(outcome, "result") or hasattr(outcome, "aresult"):
+            value = outcome.result() if hasattr(outcome, "result") else outcome
+            if active is not None and policy is not None and key is not None:
+                _cache_store(active, key, value, policy)
             return outcome
+        if active is not None and policy is not None and key is not None:
+            _cache_store(active, key, outcome, policy)
         return _Resolved(outcome)
 
     def __getattr__(self, item: str) -> Any:
@@ -227,10 +246,9 @@ def task(
     **kwargs: Any,
 ) -> Any:
     """LangGraph's ``task`` decorator (usable bare or with options)."""
-    del retry_policy, cache_policy, timeout, kwargs  # the engine applies these at the call site
 
     def decorate(function: Any) -> Any:
-        return _TaskProxy(_NATIVE_TASK(function, name))
+        return _TaskProxy(_NATIVE_TASK(function, name), cache_policy)
 
     if __func_or_none__ is None:
         return decorate
@@ -256,6 +274,81 @@ def _resolve_value(value: Any) -> Any:
 
 
 _ENTRYPOINT_VALUE = "__entrypoint_value__"
+_ENTRYPOINT_INPUT = "__entrypoint_input__"
+_ENTRYPOINT_SAVE = "__entrypoint_save__"
+
+# Functional-API caches: LangGraph stores task/entrypoint results in the `BaseCache` passed to
+# `entrypoint(cache=...)`. The extension's cache object is engine-facing, so the shim keeps the
+# Python-visible task entries in a side table keyed by the cache instance.
+_FUNCTIONAL_CACHES: dict[int, dict[Any, tuple[Any, float | None]]] = {}
+_CURRENT_CACHE: contextvars.ContextVar = contextvars.ContextVar("langgraph_rs_cache", default=None)
+_CACHE_MISS = object()
+
+
+def _stable(value: Any) -> Any:
+    if isinstance(value, dict):
+        return tuple(sorted((key, _stable(item)) for key, item in value.items()))
+    if isinstance(value, (list, tuple)):
+        return tuple(_stable(item) for item in value)
+    try:
+        hash(value)
+    except TypeError:
+        return repr(value)
+    return value
+
+
+def _cache_key(policy: Any, args: tuple, kwargs: dict) -> Any:
+    key_func = getattr(policy, "key_func", None)
+    if callable(key_func):
+        try:
+            return ("custom", _stable(key_func(*args, **kwargs)))
+        except TypeError:
+            try:
+                return ("custom", _stable(key_func(args)))
+            except Exception:  # noqa: BLE001 - fall back to the default key
+                pass
+        except Exception:  # noqa: BLE001
+            pass
+    return ("args", _stable(args), _stable(kwargs))
+
+
+def _cache_lookup(cache: dict, key: Any) -> Any:
+    entry = cache.get(key)
+    if entry is None:
+        return _CACHE_MISS
+    value, expires = entry
+    if expires is not None and time.time() >= expires:
+        cache.pop(key, None)
+        return _CACHE_MISS
+    return value
+
+
+def _cache_store(
+    cache: dict[Any, Any] | None, key: Any, value: Any, policy: Any
+) -> None:
+    if cache is None:
+        return
+    ttl = getattr(policy, "ttl", None)
+    expires = time.time() + ttl if isinstance(ttl, (int, float)) else None
+    cache[key] = (value, expires)
+
+
+class _EntrypointFinal:
+    """LangGraph's `entrypoint.final(value, save)` primitive."""
+
+    __slots__ = ("value", "save")
+
+    def __init__(self, value: Any = None, save: Any = None) -> None:
+        self.value = value
+        self.save = save
+
+    def __repr__(self) -> str:
+        return f"entrypoint.final(value={self.value!r}, save={self.save!r})"
+
+
+def _entrypoint_final(value: Any = None, save: Any = None) -> _EntrypointFinal:
+    """Return a value to the caller while checkpointing a different `save` value."""
+    return _EntrypointFinal(value=value, save=save)
 
 
 class _EntrypointValue:
@@ -276,16 +369,19 @@ class _EntrypointValue:
         if isinstance(value, Command):
             # A resumed run keeps its command untouched.
             return value
-        return {_ENTRYPOINT_VALUE: value}
+        return {_ENTRYPOINT_INPUT: value}
+
+    def _visible(self, values: Any) -> Any:
+        if isinstance(values, dict):
+            if "__interrupt__" in values:
+                return {"__interrupt__": values["__interrupt__"]}
+            return values.get(_ENTRYPOINT_VALUE)
+        return values
 
     def _from_state(self, state: Any) -> Any:
         if not isinstance(state, dict):
             return state
-        if "__interrupt__" in state:
-            # LangGraph's paused entrypoint reports only the interrupts; the internal value
-            # channel must not leak into the caller's payload.
-            return {"__interrupt__": state["__interrupt__"]}
-        return state.get(_ENTRYPOINT_VALUE)
+        return self._visible(state)
 
     def _from_chunk(self, chunk: Any) -> Any:
         return self._from_state(chunk)
@@ -315,13 +411,24 @@ class _EntrypointValue:
     def get_state(self, config: Any) -> Any:
         snapshot = self._compiled.get_state(config)
         values = getattr(snapshot, "values", None)
-        if isinstance(values, dict) and _ENTRYPOINT_VALUE in values:
+        if isinstance(values, dict) and (
+            _ENTRYPOINT_VALUE in values or _ENTRYPOINT_INPUT in values
+        ):
             # `StateSnapshot` is a namedtuple: rebuild it instead of assigning.
-            snapshot = snapshot._replace(values=values[_ENTRYPOINT_VALUE])
+            snapshot = snapshot._replace(values=self._visible(values))
         return snapshot
 
     def get_state_history(self, config: Any, **kwargs: Any) -> Any:
-        return self._compiled.get_state_history(config, **kwargs)
+        snapshots = self._compiled.get_state_history(config, **kwargs)
+        mapped = []
+        for snapshot in snapshots:
+            values = getattr(snapshot, "values", None)
+            if isinstance(values, dict) and (
+                _ENTRYPOINT_VALUE in values or _ENTRYPOINT_INPUT in values
+            ):
+                snapshot = snapshot._replace(values=self._visible(values))
+            mapped.append(snapshot)
+        return mapped
 
     def update_state(self, config: Any, values: Any, **kwargs: Any) -> Any:
         return self._compiled.update_state(config, self._to_state(values), **kwargs)
@@ -348,7 +455,7 @@ def entrypoint(
     **kwargs: Any,
 ) -> Any:
     """LangGraph's ``entrypoint`` decorator (bare, or with compiler options)."""
-    del cache, cache_policy, retry_policy, timeout, kwargs
+    del retry_policy, timeout, kwargs
     function = None
     if args:
         candidate = args[0]
@@ -360,11 +467,60 @@ def entrypoint(
     def decorate(function: Any) -> Any:
         from .graph.state import StateGraph
 
-        graph = StateGraph({_ENTRYPOINT_VALUE: "last_value"})
+        # `entrypoint.final(value, save)` keeps the caller-visible result and the checkpointed
+        # `previous` value in separate channels.
+        graph = StateGraph(
+            {
+                _ENTRYPOINT_INPUT: "last_value",
+                _ENTRYPOINT_SAVE: "last_value",
+                _ENTRYPOINT_VALUE: "last_value",
+            },
+            input_schema=[_ENTRYPOINT_INPUT],
+            output_schema=[_ENTRYPOINT_VALUE],
+        )
+
+        try:
+            import inspect as _inspect
+
+            accepts_previous = "previous" in _inspect.signature(function).parameters
+        except (TypeError, ValueError):  # pragma: no cover - C callables
+            accepts_previous = False
+
+        active_cache = (
+            _FUNCTIONAL_CACHES.setdefault(id(cache), {}) if cache is not None else None
+        )
 
         def node(state: Any) -> Any:
-            value = state.get(_ENTRYPOINT_VALUE) if isinstance(state, dict) else state
-            return {_ENTRYPOINT_VALUE: _resolve_value(function(value))}
+            current = state.get(_ENTRYPOINT_INPUT) if isinstance(state, dict) else state
+            previous = state.get(_ENTRYPOINT_SAVE) if isinstance(state, dict) else None
+            entry_key = None
+            if active_cache is not None and cache_policy is not None:
+                entry_key = (
+                    "entrypoint",
+                    id(function),
+                    _cache_key(cache_policy, (current,), {}),
+                )
+                hit = _cache_lookup(active_cache, entry_key)
+                if hit is not _CACHE_MISS:
+                    value, save = hit
+                    return {_ENTRYPOINT_VALUE: value, _ENTRYPOINT_SAVE: save}
+            token = _CURRENT_CACHE.set(active_cache) if active_cache is not None else None
+            try:
+                if accepts_previous:
+                    result = function(current, previous=previous)
+                else:
+                    result = function(current)
+            finally:
+                if token is not None:
+                    _CURRENT_CACHE.reset(token)
+            result = _resolve_value(result)
+            if isinstance(result, _EntrypointFinal):
+                value, save = result.value, result.save
+            else:
+                value = save = result
+            if entry_key is not None:
+                _cache_store(active_cache, entry_key, (value, save), cache_policy)
+            return {_ENTRYPOINT_VALUE: value, _ENTRYPOINT_SAVE: save}
 
         graph.add_node("entrypoint", node)
         graph.set_entry_point("entrypoint")
@@ -378,3 +534,6 @@ def entrypoint(
         # Used as `@entrypoint` / `entrypoint(fn, ...)`.
         return decorate(function)
     return decorate
+
+
+entrypoint.final = _entrypoint_final  # type: ignore[attr-defined]  # LangGraph's primitive

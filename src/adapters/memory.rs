@@ -464,7 +464,9 @@ type StoreEntry = (Value, u64, u64, Option<u64>);
 /// In-memory long-term memory store (LangGraph `BaseStore` adapter).
 #[derive(Debug, Default)]
 pub struct InMemoryStore {
-    items: Mutex<HashMap<StoreKey, StoreEntry>>,
+    /// Insertion-ordered like LangGraph's `dict[namespace][key]`: search results come back in
+    /// namespace insertion order, then key insertion order, not sorted alphabetically.
+    items: Mutex<indexmap::IndexMap<StoreKey, StoreEntry>>,
     /// `(namespace, key, field path)` -> embedding vector.
     vectors: Mutex<HashMap<(StoreKey, String), Vec<f32>>>,
     index: Option<crate::store::IndexConfig>,
@@ -527,13 +529,15 @@ impl InMemoryStore {
         let mut texts = Vec::new();
         let mut slots = Vec::new();
         for path in &paths {
-            for (position, text) in crate::store::indexed_texts(&value, path).iter().enumerate() {
-                let slot = if paths.len() == 1 && position == 0 {
+            let path_texts = crate::store::indexed_texts(&value, path);
+            let single = path_texts.len() == 1;
+            for (position, text) in path_texts.into_iter().enumerate() {
+                let slot = if single {
                     path.clone()
                 } else {
                     format!("{path}.{position}")
                 };
-                texts.push(text.clone());
+                texts.push(text);
                 slots.push(slot);
             }
         }
@@ -636,7 +640,7 @@ impl BaseStore for InMemoryStore {
         self.items
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .remove(&(namespace.to_vec(), key.to_string()));
+            .shift_remove(&(namespace.to_vec(), key.to_string()));
         Ok(())
     }
 
@@ -645,6 +649,9 @@ impl BaseStore for InMemoryStore {
         namespace_prefix: &[String],
         options: &crate::store::SearchOptions,
     ) -> Result<Vec<crate::store::SearchHit>> {
+        if let Some(filter) = &options.filter {
+            crate::store::validate_filter(filter)?;
+        }
         let Some(config) = &self.index else {
             // Without a vector index LangGraph ignores `query` entirely (it only ranks items that
             // have embeddings), so the text query becomes a no-op here as well.
@@ -751,10 +758,20 @@ impl BaseStore for InMemoryStore {
             )
             .filter(|item| item_matches(item, query))
             .collect();
-        results.sort_by(|left, right| {
-            left.namespace
-                .cmp(&right.namespace)
-                .then_with(|| left.key.cmp(&right.key))
+        // LangGraph keeps `dict[namespace][key]` and iterates namespaces in first-insertion order,
+        // then each namespace's keys in insertion order. Reproduce that grouping with a stable
+        // sort by the namespace's first appearance.
+        let mut order: Vec<Vec<String>> = Vec::new();
+        for ((namespace, _), _) in items.iter() {
+            if !order.iter().any(|seen| seen == namespace) {
+                order.push(namespace.clone());
+            }
+        }
+        results.sort_by_key(|item| {
+            order
+                .iter()
+                .position(|namespace| namespace == &item.namespace)
+                .unwrap_or(usize::MAX)
         });
         if let Some(limit) = limit {
             results.truncate(limit);

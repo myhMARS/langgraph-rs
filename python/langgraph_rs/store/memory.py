@@ -101,13 +101,17 @@ class InMemoryStore(_NativeStore):
     def put(  # type: ignore[override]  # accepts `ttl`, and rejects it with an error
         self, namespace: Any, key: str, value: Any, index: Any = None, *, ttl: Any = None
     ) -> None:
-        """Store a value; LangGraph's in-memory store rejects a TTL."""
+        """Store a value; LangGraph's in-memory store rejects an explicit per-put TTL.
+
+A constructor-level `ttl` is an extension that supplies the default value.
+        """
         if ttl is not None and not self.supports_ttl:
             raise NotImplementedError(
                 "TTL is not supported by InMemoryStore. Use a store implementation that supports "
                 "TTL or set ttl=None."
             )
-        super().put(tuple(namespace), key, value, index=index)
+        effective = ttl if ttl is not None else self.ttl
+        super().put(tuple(namespace), key, value, index=index, ttl=effective)
 
     def batch(self, ops: Sequence[Any]) -> list[Any]:
         """Run a list of ops, mirroring LangGraph's dispatch.
@@ -118,9 +122,11 @@ class InMemoryStore(_NativeStore):
         """
         results: list[Any] = [None] * len(ops)
         writes: list[Any] = []
+        touched_namespaces: set[tuple[str, ...]] = set()
         for index, op in enumerate(ops):
             name = type(op).__name__
             if name == "GetOp":
+                touched_namespaces.add(tuple(op.namespace))
                 results[index] = self.get(tuple(op.namespace), op.key)
             elif name == "PutOp":
                 writes.append(op)
@@ -133,14 +139,55 @@ class InMemoryStore(_NativeStore):
                     query=op.query,
                 )
             elif name == "ListNamespacesOp":
-                results[index] = self.list_namespaces(
-                    max_depth=op.max_depth, limit=op.limit, offset=op.offset
-                )
+                # LangGraph applies match conditions and also sees namespaces introduced by
+                # pending PutOps in the same batch, so collect and post-filter here.
+                prefix = suffix = None
+                for condition in getattr(op, "match_conditions", None) or ():
+                    kind = getattr(condition, "match_type", None)
+                    path = tuple(getattr(condition, "path", ()) or ())
+                    if kind == "prefix":
+                        prefix = path
+                    elif kind == "suffix":
+                        suffix = path
+                namespaces = {
+                    tuple(item)
+                    for item in self.list_namespaces(
+                        prefix=prefix,
+                        suffix=suffix,
+                        max_depth=op.max_depth,
+                        limit=1_000_000,
+                    )
+                }
+                # LangGraph's `GetOp` indexes its in-memory dict, which materialises the
+                # namespace even when the item is missing; `ListNamespacesOp` sees it.
+                for namespace in touched_namespaces:
+                    if op.max_depth is not None:
+                        namespace = namespace[: op.max_depth]
+                    if prefix and namespace[: len(prefix)] != prefix:
+                        continue
+                    if suffix and namespace[-len(suffix) :] != suffix:
+                        continue
+                    namespaces.add(namespace)
+                ordered = sorted(namespaces)
+                results[index] = ordered[op.offset : op.offset + op.limit]
             else:
                 # LangGraph rejects anything that is not an op object.
                 raise ValueError(f"Unknown operation type: {type(op)}")
         for op in writes:
-            self.put(tuple(op.namespace), op.key, op.value, ttl=op.ttl)
+            # LangGraph's `PutOp(value=None)` in a batch deletes the item.
+            if op.value is None:
+                self.delete(tuple(op.namespace), op.key)
+                continue
+            # LangGraph's batch ignores `PutOp.ttl` (only a direct `put` validates it), so
+            # unsupported TTLs are silently dropped here as well.
+            ttl = op.ttl if self.supports_ttl else None
+            self.put(
+                tuple(op.namespace),
+                op.key,
+                op.value,
+                index=getattr(op, "index", None),
+                ttl=ttl,
+            )
         return results
 
     async def abatch(self, ops: Sequence[Any]) -> list[Any]:

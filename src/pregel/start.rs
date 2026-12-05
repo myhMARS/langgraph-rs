@@ -40,7 +40,8 @@ pub(crate) fn resolve_fresh_start<S: State>(
             for (channel, value) in schema.filter_input(values.clone()) {
                 match schema.resolve(&channel)? {
                     Some(crate::channels::Channel::Reducer(_))
-                    | Some(crate::channels::Channel::Delta { .. }) => {
+                    | Some(crate::channels::Channel::Delta { .. })
+                    | Some(crate::channels::Channel::Topic { .. }) => {
                         reduced.push(ChannelUpdate {
                             channel,
                             value,
@@ -56,6 +57,17 @@ pub(crate) fn resolve_fresh_start<S: State>(
             // Channels with a declared default hold it before the first write, exactly as
             // LangGraph's aggregating channels do (`[]` for a list reducer, a schema literal such as
             // `{"count": 0}`), and nodes see it from the first superstep.
+            for (name, value) in schema.default_values() {
+                channel_values.entry(name).or_insert(value);
+            }
+            let state = values_to_state::<S>(&channel_values)?;
+            let tasks = entry_tasks(&state)?;
+            Ok(Some((channel_values, state, tasks)))
+        }
+        StartInput::MergedValues { values, .. } => {
+            // `run_on_thread` already merged the (filtered) submitted input over the checkpoint,
+            // so the graph input schema must not filter the carried channels again.
+            let mut channel_values = values.clone();
             for (name, value) in schema.default_values() {
                 channel_values.entry(name).or_insert(value);
             }

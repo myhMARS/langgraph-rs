@@ -77,6 +77,8 @@ pub enum StreamChunk {
         node: String,
         /// Message payload (typically a token or a message fragment).
         message: Value,
+        /// LangGraph's message metadata (`langgraph_step`, triggers, path, ...).
+        metadata: serde_json::Map<String, Value>,
     },
     /// Task lifecycle record (`stream_mode="tasks"`).
     Task {

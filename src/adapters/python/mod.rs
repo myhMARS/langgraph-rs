@@ -80,8 +80,13 @@ create_exception!(
 
 /// Long-term memory store attached to the current run, if any.
 #[pyfunction]
-fn get_store() -> Option<PyStore> {
-    crate::get_store().map(PyStore::new)
+fn get_store(py: Python<'_>) -> PyResult<Option<Py<PyAny>>> {
+    match crate::get_store() {
+        Some(store) => Ok(Some(crate::adapters::python::types::store_to_py(
+            py, &store,
+        )?)),
+        None => Ok(None),
+    }
 }
 
 /// User context passed to `invoke`/`run`/`stream` via `context=`.
@@ -109,6 +114,24 @@ fn current_node() -> Option<String> {
 #[pyfunction]
 fn current_triggers() -> Vec<String> {
     crate::runtime::context::current_triggers()
+}
+
+/// Id of the task currently executing (LangGraph `ExecutionInfo.task_id`).
+#[pyfunction]
+fn current_task_id() -> Option<String> {
+    crate::runtime::context::current_task_id()
+}
+
+/// 1-based attempt of the node currently executing.
+#[pyfunction]
+fn current_attempt() -> u64 {
+    crate::runtime::context::current_attempt()
+}
+
+/// Wall-clock seconds of the current node's first attempt.
+#[pyfunction]
+fn current_first_attempt_time() -> Option<f64> {
+    crate::runtime::context::current_first_attempt_time()
 }
 
 /// Superstep currently executing, when called from a node or callback.
@@ -487,6 +510,9 @@ fn langgraph_rs(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(current_namespace, module)?)?;
     module.add_function(wrap_pyfunction!(current_node, module)?)?;
     module.add_function(wrap_pyfunction!(current_triggers, module)?)?;
+    module.add_function(wrap_pyfunction!(current_task_id, module)?)?;
+    module.add_function(wrap_pyfunction!(current_attempt, module)?)?;
+    module.add_function(wrap_pyfunction!(current_first_attempt_time, module)?)?;
     module.add_function(wrap_pyfunction!(current_step, module)?)?;
     module.add_function(wrap_pyfunction!(_progress_counter, module)?)?;
     // Keep a reference so the async wrappers can call it without importing the shim package.

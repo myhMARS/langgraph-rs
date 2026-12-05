@@ -90,14 +90,26 @@ impl ToolDefinition {
     }
 }
 
+struct ToolCallGuard;
+
+impl Drop for ToolCallGuard {
+    fn drop(&mut self) {
+        crate::runtime::context::set_current_tool_call_id(None);
+    }
+}
+
 /// Executes the `tool_calls` of the last message and appends tool result messages.
 #[derive(Clone)]
 pub struct ToolNode {
     tools: Arc<HashMap<String, ToolDefinition>>,
+    /// Tool names in construction order, used by LangGraph's "not a valid tool" message.
+    names: Arc<Vec<String>>,
     messages_key: String,
     /// Maps a tool failure message to the `ToolMessage` content; `None` propagates the error
     /// (LangGraph's `handle_tool_errors`).
     error_policy: Option<ToolErrorPolicy>,
+    /// Node-level store for `InjectedStore` tools (LangGraph `ToolNode(store=...)`).
+    store: Option<Arc<dyn crate::BaseStore>>,
 }
 
 /// Maps a tool failure message to the `ToolMessage` content (`None` propagates the error).
@@ -105,12 +117,54 @@ pub type ToolErrorPolicy = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
 
 /// LangGraph's default error message for a failed tool call.
 pub fn default_tool_error_policy() -> ToolErrorPolicy {
+    Arc::new(|message: &str| Some(format_tool_error(message)))
+}
+
+/// Format a tool failure the way LangGraph's default `handle_tool_errors` does.
+///
+/// Argument-validation failures arrive already formatted with LangGraph's invocation template;
+/// other failures use the generic "Error: ..." template.
+fn format_tool_error(message: &str) -> String {
+    let cleaned = crate::_internal::error::strip_hidden_marker(message);
+    if cleaned.starts_with("Error invoking tool '") || cleaned.starts_with("Error executing tool '")
+    {
+        return cleaned.to_string();
+    }
+    format!("Error: {cleaned}\n Please fix your mistakes.")
+}
+
+/// LangGraph's *default* `handle_tool_errors` policy: only argument-validation failures become
+/// `ToolMessage`s; an exception raised by the tool itself propagates and fails the node.
+pub fn validation_only_tool_error_policy() -> ToolErrorPolicy {
     Arc::new(|message: &str| {
-        // `is_hidden` strips the invisible Python-exception marker some adapters append.
-        Some(format!(
-            "Error: {}\n Please fix your mistakes.",
-            crate::_internal::error::strip_hidden_marker(message)
-        ))
+        #[cfg(feature = "python")]
+        {
+            use pyo3::prelude::*;
+            let validation = pyo3::Python::attach(|py| {
+                let Some(exception) = crate::adapters::python::convert::python_error_id(message)
+                    .and_then(|id| crate::adapters::python::convert::peek_python_error(py, id))
+                else {
+                    return false;
+                };
+                let name = exception
+                    .bind(py)
+                    .get_type()
+                    .name()
+                    .ok()
+                    .and_then(|name| name.extract::<String>().ok())
+                    .unwrap_or_default();
+                matches!(name.as_str(), "ValidationError" | "ToolInvocationError")
+            });
+            if validation {
+                return Some(format_tool_error(message));
+            }
+            None
+        }
+        #[cfg(not(feature = "python"))]
+        {
+            let _ = message;
+            None
+        }
     })
 }
 
@@ -142,14 +196,21 @@ fn new_message_id(seed: &str) -> String {
     millis.hash(&mut hasher);
     sequence.hash(&mut hasher);
     let tail = hasher.finish();
-    // 32 hex digits in the UUID grouping: 8-4-4-4-12.
-    let hex = format!(
+    // 32 hex digits in the UUID grouping: 8-4-4-4-12. The version/variant nibbles are set so the id
+    // is a valid UUID, like the ones `langchain_core` generates.
+    let mut hex = format!(
         "{:08x}{:08x}{:08x}{:08x}",
         millis & 0xffff_ffff,
         (sequence as u32) ^ (std::process::id() << 8),
         (tail >> 32) & 0xffff_ffff,
         tail & 0xffff_ffff
-    );
+    )
+    .into_bytes();
+    if hex.len() == 32 {
+        hex[12] = b'4';
+        hex[16] = b'8';
+    }
+    let hex = String::from_utf8_lossy(&hex);
     format!(
         "{}-{}-{}-{}-{}",
         &hex[0..8],
@@ -166,14 +227,18 @@ impl ToolNode {
     where
         I: IntoIterator<Item = ToolDefinition>,
     {
+        let tools: Vec<ToolDefinition> = tools.into_iter().collect();
+        let names = Arc::new(tools.iter().map(|tool| tool.name().to_string()).collect());
         let tools = tools
             .into_iter()
             .map(|tool| (tool.name().to_string(), tool))
             .collect();
         Self {
             tools: Arc::new(tools),
+            names,
             messages_key: "messages".to_string(),
-            error_policy: Some(default_tool_error_policy()),
+            error_policy: Some(validation_only_tool_error_policy()),
+            store: None,
         }
     }
 
@@ -194,6 +259,12 @@ impl ToolNode {
     /// error `ToolMessage`.
     pub fn error_policy(mut self, policy: Option<ToolErrorPolicy>) -> Self {
         self.error_policy = policy;
+        self
+    }
+
+    /// Node-level store used for `InjectedStore` parameters.
+    pub fn store(mut self, store: Option<Arc<dyn crate::BaseStore>>) -> Self {
+        self.store = store;
         self
     }
 
@@ -229,42 +300,52 @@ impl ToolNode {
                 "tool_name": name,
                 "input": args,
             }));
-            let (content, failed) = match self.tools.get(&name) {
-                Some(tool) => match (tool.run)(args.clone(), state) {
-                    Ok(value) => (
-                        match value {
-                            Value::String(text) => text,
-                            other => other.to_string(),
-                        },
-                        None,
-                    ),
-                    Err(error) => {
-                        // Interrupts (and other control-flow errors) are not tool failures: they
-                        // must reach the engine so the graph can pause.
-                        if matches!(error, crate::_internal::error::Error::Interrupt(_)) {
-                            return Err(error);
-                        }
-                        let detail = error.to_string();
-                        // A rejected `interrupt(response_schema=...)` resume is not a tool failure:
-                        // LangGraph re-raises it so the graph stays paused.
-                        #[cfg(feature = "python")]
-                        if crate::adapters::python::convert::is_invalid_resume_error(&detail) {
-                            return Err(error);
-                        }
-                        match &self.error_policy {
-                            Some(policy) => match policy(&detail) {
-                                Some(content) => (content, Some(detail)),
-                                // The policy declined this error, so it propagates.
-                                None => return Err(error),
+            let (content, failed) = {
+                crate::runtime::context::set_current_tool_call_id(Some(id.clone()));
+                let _guard = ToolCallGuard;
+                match self.tools.get(&name) {
+                    Some(tool) => match crate::runtime::context::with_store_override(
+                        self.store.clone(),
+                        || (tool.run)(args.clone(), state),
+                    ) {
+                        Ok(value) => (
+                            match value {
+                                Value::String(text) => text,
+                                other => other.to_string(),
                             },
-                            None => return Err(error),
+                            None,
+                        ),
+                        Err(error) => {
+                            // Interrupts (and other control-flow errors) are not tool failures: they
+                            // must reach the engine so the graph can pause.
+                            if matches!(error, crate::_internal::error::Error::Interrupt(_)) {
+                                return Err(error);
+                            }
+                            let detail = error.to_string();
+                            // A rejected `interrupt(response_schema=...)` resume is not a tool failure:
+                            // LangGraph re-raises it so the graph stays paused.
+                            #[cfg(feature = "python")]
+                            if crate::adapters::python::convert::is_invalid_resume_error(&detail) {
+                                return Err(error);
+                            }
+                            match &self.error_policy {
+                                Some(policy) => match policy(&detail) {
+                                    Some(content) => (content, Some(detail)),
+                                    // The policy declined this error, so it propagates.
+                                    None => return Err(error),
+                                },
+                                None => return Err(error),
+                            }
                         }
-                    }
-                },
-                None => (
-                    format!("unknown tool `{name}`"),
-                    Some(format!("unknown tool `{name}`")),
-                ),
+                    },
+                    None => (
+                        format!(
+                            "Error: {name} is not a valid tool, try one of [{}].",
+                            self.names.join(", ")
+                        ),
+                        Some(format!("unknown tool `{name}`")),
+                    ),
+                }
             };
             let errored = failed.is_some();
             let mut message = json!({

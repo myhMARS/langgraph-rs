@@ -47,7 +47,7 @@ class AsyncStreamTests(unittest.TestCase):
             await compiled.ainvoke({"value": 0}, thread_id="async-state")
             snapshot = await compiled.aget_state(config)
             self.assertEqual(snapshot["values"]["value"], 1)
-            history = await compiled.aget_state_history(config)
+            history = [row async for row in compiled.aget_state_history(config)]
             self.assertTrue(history)
 
         asyncio.run(scenario())

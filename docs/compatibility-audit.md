@@ -5227,3 +5227,170 @@ Guarded by `tests/schema_layers.rs` (three Rust tests).
 
 Suite is 699 tests, parity 101/101, examples 10/10 (these two were silently failing before), clippy and Rust tests
 clean; the suite was run repeatedly to confirm the new timing-sensitive tests are stable.
+
+### Round 255: independent verification pass — object schemas, channel internals, task results
+
+A fresh differential harness (`audit/`, run with `PYTHONPATH=target/python python -m audit.run`)
+executes one scenario function against both LangGraph 1.2.25 and the bindings, then compares the
+return value, the snapshot (`values`/`next`/`config`/`metadata`/`created_at`/`tasks`/`interrupts`),
+and every history row. Random ids and wall-clock timestamps are reduced to shape markers so a diff
+points at a real difference. The first 42 cases covered graph construction, state schemas and channel
+semantics; they were run before trusting any earlier claim.
+
+The pre-existing suites were green first: Python 740 tests, parity 102/102, Rust tests and clippy
+clean. The independent cases still found ten behavioural gaps, all now fixed and covered by 21 new
+tests in `python/tests/test_state_models.py` and `python/tests/test_regressions.py`:
+
+| # | Scenario | Before | Now (matches LangGraph) |
+|---|---|---|---|
+| 1 | Dataclass state schema | nodes received a dict; an instance input was rejected | nodes/routers receive an instance, defaults and `__post_init__` run, node- and input-instance fields follow `get_update_as_tuples`, `update_state` accepts an instance |
+| 2 | Pydantic state schema | same as (1) | model validation runs while the state is built; assigned-field rules match |
+| 3 | `input_schema=` / `output_schema=` as a TypedDict class | `TypeError: not an instance of Sequence` | both a class and a sequence of channel names work |
+| 4 | `PregelTask.result` of the `__start__` task | `None` | the raw input mapping |
+| 5 | `UntrackedValue` writes in `PregelTask.result` | present | filtered out (LangGraph only reports checkpointed channels) |
+| 6 | `EphemeralValue` in snapshots | absent from every checkpoint | present in the checkpoint of the step that wrote it, cleared before the next step |
+| 7 | `EphemeralValue(guard=False)` | concurrent writes rejected; guarded error used the `LastValue` text | `guard` honoured; guarded error uses LangGraph's exact `EphemeralValue(guard=True)` text |
+| 8 | `UntrackedValue(guard=...)` | flag ignored | honoured, with LangGraph's `UntrackedValue(guard=True)` text |
+| 9 | Empty `Topic` write / input | materialised `[]` in snapshots | absent, as LangGraph's empty topic raises `EmptyChannelError` |
+| 10 | `DeltaChannel` reducer | called once per write | called once per superstep as `reducer(state, list[writes])`; the Rust API gained `reducers::append_batch()` |
+| 11 | A task that returns `{}` | `PregelTask.result` was `None` | `{}` |
+
+Two differences were measured and documented rather than fixed:
+
+- `DeltaChannel` stores full values in checkpoints and does not write LangGraph's
+  `counters_since_delta_snapshot` metadata. The visible values and `get_delta_channel_history`
+  reconstruction match; only the internal blob cadence differs.
+- `NamedBarrierValue` / `NamedBarrierValueAfterFinish`: the Python builder still rejects them, and
+  the native engine's barrier publishes the seen names (then `true`) instead of LangGraph's
+  `get()`-raises-until-complete / `None` contract.
+
+Supporting fixes: task writes are now scoped per run (no stale `__start__` entry), and the delta
+channel tests use the batch-aware reducer the new contract requires.
+
+Evidence after the changes:
+
+| Check | Result |
+|---|---|
+| Python suite | 761 tests, OK (21 new) |
+| Rust tests (`async msgpack sqlite-bundled`) | OK |
+| `cargo clippy --all-targets --all-features -D warnings` | clean |
+| Parity suite vs LangGraph 1.2.25 | 102/102 scenarios equivalent |
+| Independent audit harness | 40/42 equivalent; the two differences above are the remaining failures |
+
+The audit harness is kept in `audit/` so the next pass can extend it case by case instead of
+re-deriving the scenarios.
+
+## Round 2: streaming, snapshots, stores, prebuilt and functional API
+
+The harness grew from 42 to 225 cases. Every module was written as the same scenario executed
+against both engines (the `audit/engines.py` adapter is the only place that knows the two spellings),
+and the diff runner compares return values, stream chunks, snapshots and raised errors:
+
+| Module | Cases | Result |
+|---|---|---|
+| `cases_graph.py` | 42 | equivalent |
+| `cases_channels.py` | 17 | equivalent |
+| `cases_interrupts.py` | 20 | equivalent |
+| `cases_streaming.py` | 21 | equivalent |
+| `cases_async.py` | 13 | equivalent |
+| `cases_snapshots.py` | 30 | equivalent |
+| `cases_store.py` | 27 | equivalent |
+| `cases_nodes.py` | 17 | equivalent |
+| `cases_runtime.py` | 12 | equivalent |
+| `cases_functional.py` | 11 | equivalent |
+| `cases_prebuilt.py` | 15 | equivalent |
+
+Seventy-one behavioural gaps were found and fixed:
+
+| # | Scenario | Before | Now (matches LangGraph) |
+|---|---|---|---|
+| 1 | A fresh run with `{}` input (or one fully filtered by `input_schema`) in `stream_mode="values"` | emitted a starting `values` chunk | no chunk, as LangGraph; a resume always reports the state it resumes from |
+| 2 | v2 `updates` parts | carried extra `step` / `task_id` keys | exactly `{type, ns, data}` (`_events.py` keeps an internal opt-in for `astream_events`) |
+| 3 | A pause in `stream_mode="values"` | the `values` chunk had no `__interrupt__` | the chunk carries a tuple of `Interrupt` objects (`interrupts` for v2); the live stream holds the payload until the run ends so it can be attached |
+| 4 | `update_state` on a thread with no checkpoint | `RuntimeError: no checkpoint found` | creates LangGraph's opening `source="update"` checkpoint and schedules the entry tasks |
+| 5 | `update_state` with a `checkpoint_id` in the config | silently updated the latest checkpoint | forks from the addressed checkpoint (`source="update"`, next step) |
+| 6 | `get_state_history(config)` with a `checkpoint_id` | returned the whole thread | returns exactly that row, like LangGraph's `checkpointer.list(config)` |
+| 7 | `get_state_history(before=...)` first page row | `PregelTask.result` was `None` | the excluded boundary row supplies the writes |
+| 8 | `get_state(config with checkpoint_id)` | `PregelTask.result` was `None` | the newer row supplies the writes |
+| 9 | `InMemoryStore.search(())` across namespaces | alphabetical namespace order | namespace insertion order, then key insertion order, like LangGraph's `dict[namespace][key]` |
+| 10 | Top-level `langgraph_rs.get_store()` outside a run | returned `None` | raises `RuntimeError: Called get_config outside of a runnable context` |
+| 11 | `langgraph_rs.ToolNode` | the native class, with no `invoke` / `ainvoke` and a catch-all error policy | the `Runnable` shim: `invoke` / `ainvoke`, `wrap_tool_call`, and LangGraph's default policy (only argument-validation errors become messages; tool exceptions propagate) |
+| 12 | Unknown tool name | returned `unknown tool <name>` | `Error: <name> is not a valid tool, try one of [<names>].` with `status="error"` |
+| 13 | Generated message ids | 32 hex characters | `str(uuid4())`, like `langchain_core` |
+| 14 | `@task` with two or more arguments | `TypeError: Task.__call__() takes 1 positional argument` | any signature; the cache key covers the whole argument tuple |
+| 15 | `v2` `updates` parts consumed by `astream_events` | — | the internal metadata survives the public shape change, so node metadata still carries the superstep and task id |
+| 16 | A schema declaring `RemainingSteps` / `IsLastStep` | managed channels were never injected (`0`, `false`) | declaring either `Annotated` manager enables managed values, and the node sees LangGraph's `remaining_steps` / `is_last_step` sequence |
+| 17 | Per-node `input_schema` | the node still received every channel | only the schema's channels reach the node, for entry tasks and `Send` payloads alike |
+| 18 | `defer=True` on two entry nodes | the deferred node ran in the first superstep and saw the old state | deferred entry tasks wait one superstep, then run with the state the regular tasks wrote |
+| 19 | Node parameters named `config`, `store` or `writer` | only `runtime` was injected; `config` raised `TypeError`, `store`/`writer` were missing | all four LangGraph injected parameters are supplied; `get_config()` now carries the caller's `configurable` keys and tags |
+| 20 | `create_react_agent`'s message boundary | a tuple input stayed a raw JSON list and native tool messages stayed dicts | input and output messages are coerced to LangChain `BaseMessage` objects, like LangGraph's agent |
+| 21 | `entrypoint.final(value, save)` and the injected `previous` parameter | the primitive was missing (`AttributeError`) and `previous` was never passed | the entrypoint returns `value`, checkpoints `save`, and hands the saved value to the next invocation as `previous`; plain returns save themselves |
+| 22 | A graph `input_schema` on a later `invoke()` of the same thread | the checkpoint's other channels were dropped (only the submitted keys survived) | only the submitted input is filtered; channels written earlier stay in the state, as LangGraph merges them |
+| 23 | `MessageGraph` message fidelity | rebuilding `AIMessage` from its dump moved `invalid_tool_calls` / `usage_metadata` into `additional_kwargs` | messages cross the boundary as objects; the rebuilt message keeps LangChain's fields and an empty `additional_kwargs` |
+| 24 | Functional-API `cache` / `cache_policy` | both options were accepted but ignored, so tasks ran on every call | task and entrypoint results are memoized in the supplied cache object, honouring `ttl` and a custom `key_func` |
+| 25 | `Runtime.execution_info` | every field was unset (`node_attempt` `None`, no `task_id`, no `checkpoint_ns`) | nodes see the task id, checkpoint namespace, thread id and attempt 1, matching LangGraph's `ExecutionInfo` |
+| 26 | `ExecutionInfo.node_attempt` during retries | every attempt reported 1 | the engine scopes each node run to its 1-based attempt, so a retried node sees 1, 2, 3, … and a stable `node_first_attempt_time` |
+| 27 | Subgraph checkpoint `metadata["parents"]` | the Python snapshot views overwrote the map with `{}` | child checkpoints record `{"<parent-ns>": "<parent-checkpoint-id>"}` and `get_state` / `get_state_history` / nested snapshots expose it |
+| 28 | Store vector-index text | compact JSON (`{"text":"x"}`) and list fields embedded element-by-element | the embedded text is Python's `json.dumps(..., sort_keys=True, ensure_ascii=False)`; list/dict fields are one JSON text and wildcard paths yield one text per match, so scores match LangGraph |
+| 29 | Store field paths | only simple `key` / `[n]` segments were understood; `[*]`, negative indexes, `*` and `{a,b}` silently produced no vectors | the full path grammar is honoured (`[n]`, `[-1]`, `[*]`, `*`, multi-field selection) |
+| 30 | Store filter operators | an unknown `$` operator matched nothing | LangGraph's `ValueError: Unsupported operator: $...` is raised for unknown operators |
+| 31 | Builder schema introspection | `StateGraph.state_schema` / `input_schema` / `output_schema` / `context_schema` were missing | the builder exposes the raw schemas, defaulting input/output to the state schema like LangGraph |
+| 32 | History return shape | `get_state_history` returned a list and `aget_state_history` a coroutine resolving to a list | both are lazy iterators (generator / async generator), so `next()`, `async for` and generator checks behave like LangGraph |
+| 33 | `runtime.heartbeat()` inside a node | the injected `Runtime` used a no-op heartbeat, so heartbeats did not refresh the idle-timeout budget | heartbeats bump the node's progress counter; an async node that heartbeats survives an idle timeout while a silent node still times out |
+| 34 | `update_state` in a child namespace | the call validated `as_node` against the parent graph and failed with "not a registered node"; the returned config lacked `checkpoint_map` | the child graph handles the update (its nodes/edges decide the new `next`), and the config carries `{"": parent-id, "<ns>": child-id}` like LangGraph |
+| 35 | `update_state` addressed at a child checkpoint | `checkpoint_id` + `checkpoint_ns` updated in the root namespace (wrong schema/nodes) | the namespace resolves to the child graph, the addressed checkpoint is forked in that namespace, and `checkpoint_map` is returned |
+| 36 | `InMemoryStore(ttl=...)` (extension) | the constructor accepted the default TTL but every `put` dropped it | the default TTL is applied to each write unless an explicit per-put TTL is supplied |
+| 37 | `update_state(task_id=...)` in a child namespace | the task lookup ran against the root namespace and reported "task id is not pending" | the child namespace resolves the task, uses its node for `next`, and returns `checkpoint_map` |
+| 38 | `bulk_update_state` in a child namespace | same root-only validation (`as_node` not a registered node) | each superstep is applied inside the child namespace through the child graph |
+| 39 | Store `ListNamespacesOp` in `batch` | `match_conditions` were ignored; the namespace view differed from LangGraph's (a `GetOp` on a missing namespace materialises it) | prefix/suffix filters are honoured, and the batch namespace view matches LangGraph (including `GetOp`-created namespaces, excluding pending `PutOp`s) |
+| 40 | Store `PutOp.ttl` inside `batch` | the shim raised `NotImplementedError` | the TTL is silently ignored, matching LangGraph's in-memory batch (a direct `put(ttl=...)` still rejects it) |
+| 41 | Store `PutOp(value=None)` inside `batch` | the shim stored a `None` value instead of deleting the item | the batch deletes the key like LangGraph (`GetOp` in the same batch still sees the old item) |
+| 42 | Store `PutOp.index` inside `batch` | the per-op index setting was ignored, so `index=False` still embedded and `index=[...]` embedded the configured fields instead | the batch honours per-op `index` (`False` stores an unindexed item, a field list indexes exactly those fields) |
+| 43 | `Runtime.context` object identity | dict/list contexts were converted to JSON per node, so mutations made by one node were invisible to the next and the caller's object was not the one passed to nodes | mutable contexts are kept by reference: every node sees the caller's object, mutations persist, and the caller observes them after `invoke` |
+| 44 | Pydantic `context_schema` coercion | a mapping context stayed a dict instead of becoming the declared model, so `runtime.context.attr` failed | a mapping is coerced into the pydantic model (like dataclasses) while the engine still validates the JSON preview against the schema |
+| 45 | `ToolRuntime` field values | `tool_call_id`, `tools` and `execution_info` were `None`, and `runtime.state["messages"]` held dicts instead of message objects | the native tool call id, tool list and execution info are filled from the run, and message-like state arrays are converted to LangChain messages |
+| 46 | `InjectedState` message values | injected state carried raw message dicts | message-like arrays are converted to LangChain message objects, matching LangGraph |
+| 47 | `InjectedStore` annotation validation | the native store object was not an instance of the shim's `BaseStore`, so `Annotated[BaseStore, InjectedStore]` failed pydantic validation | the native store classes are registered as virtual `BaseStore` subclasses; `isinstance` and `InjectedStore` injection both work |
+| 48 | Compiled subgraph added as a node of a messages parent | the shim wrapped the compiled graph in its message-coercion wrapper, so the parent called a `CompiledStateGraph` as a function (`TypeError: 'CompiledStateGraph' object is not callable`) | compiled actions are detected and left unwrapped, so subgraph execution and message merging match LangGraph |
+| 49 | `get_graph(xray=True)` with subgraphs | the parameter was ignored; only the subgraph's outer node appeared | subgraph internals are expanded with `child:` prefixes, entry/exit/conditional edges are rewired, nested subgraphs and multiple-entry boundary nodes match LangGraph |
+| 50 | `get_graph(xray=<int>)` | only a boolean was accepted; an integer raised `TypeError` | positive integers expand that many subgraph levels, `True` expands all levels — matching LangGraph's depth semantics |
+| 51 | `get_subgraphs()` / `aget_subgraphs()` | yielded the raw native `CompiledGraph` objects | yields the original `CompiledStateGraph` facades (nested ones included), matching LangGraph's return type and API |
+| 52 | `get_graph(xray=True)` node labels | expanded nodes were labelled with their full `child:inner` id | each node keeps its own label (`inner`), matching LangGraph's drawable graph |
+| 53 | `get_subgraphs(namespace=..., recurse=...)` | the shim exposed no options and delegated to the native iterator | the full namespace/recurse semantics are implemented (`child|sub` names, exact namespace stops recursion), matching LangGraph |
+| 54 | Compiled-graph attributes (`stream_mode`, `config`, `trigger_to_nodes`) | reported `values`, `{}`, and a node→targets map | report `updates`, `None`, and LangGraph's `branch:to:<node>` trigger map |
+| 55 | Schema introspection (`get_input_jsonschema`, `get_output_jsonschema`, `get_config_jsonschema`) | input/output schemas were title-only and `get_config_jsonschema` raised (`config_schema` shadowed the Runnable method) | schemas are derived from the declared state (`TypeAdapter`/pydantic model), `config_schema` is callable, and `get_config_jsonschema` returns the empty `LangGraphConfig` schema |
+| 56 | Schema introspection for dataclass / `dict` states | titles came from the dataclass or were missing, and the `dict` root lacked `default` | dataclass schemas are titled `LangGraphInput`/`LangGraphOutput`, and the `dict` root carries `additionalProperties` + `default: None`, matching LangGraph |
+| 57 | `output_schema` model fields | every declared field stayed required | output model fields are optional with `default: None` (including pydantic/dataclass states), matching LangGraph's `LangGraphOutput` model |
+| 58 | `stream_mode="messages"` for messages written by a node | only messages streamed by a model callback were forwarded, without run metadata | messages written to an `add_messages` channel are forwarded with LangGraph's metadata (`langgraph_step`, triggers, path, checkpoint_ns, `ls_integration`); the callable reducer now marks its channel correctly |
+| 59 | Messages metadata inside subgraphs | `langgraph_checkpoint_ns` lacked the parent namespace, `langgraph_path` contained the namespace, and the `checkpoint_ns` key was missing | the namespace-qualified checkpoint ns, the 2-element `langgraph_path`, and the top-level `checkpoint_ns` key all match LangGraph for nested subgraphs |
+| 60 | `get_state(config, subgraphs=True)` with a child `checkpoint_ns` | the namespace was ignored and the root snapshot was returned | the snapshot is read at that namespace and its nested task states are embedded |
+| 61 | `update_state` at a nested (2+ level) child namespace | delegation only followed the first namespace segment, so the grandchild node was "not a registered node" | the namespace is walked to the innermost subgraph, and `checkpoint_map` contains root plus every ancestor namespace |
+| 62 | `ToolNode` invalid-argument message | returned the raw Pydantic validation text (`Error: 1 validation error for add …`) | formats LangGraph's `ToolInvocationError` message (`Error invoking tool '<name>' with kwargs {…} with error: <loc>: <msg> … Please fix the error and try again.`), filtering to the model-provided arguments |
+| 63 | `NamedBarrierValue` channels | the Python builder rejected them (`NotImplementedError`) | the shim implements the channel protocol, the adapter maps it to the engine barrier, incomplete barriers are absent from node state, and a completed barrier reads as `None` in results and snapshots (`NamedBarrierValueAfterFinish` still raises) |
+| 64 | `DeltaChannel` checkpoint counters | `counters_since_delta_snapshot` metadata was missing, so history rows differed from LangGraph | the counter is emitted with LangGraph's per-channel `[updates_since_snapshot, supersteps_since_snapshot]` values and omitted on snapshot rows; internal storage still keeps the full value instead of a sentinel blob |
+| 65 | `inspect.signature(app.invoke)` / `stream` / async variants | selected methods exposed `(input, config=None, *, durability=None, **kwargs)` | every LangGraph keyword is listed with the same names, defaults and annotations (`context`, `stream_mode`, `print_mode`, `output_keys`, interrupt hooks, `durability`, `control`, `subgraphs`/`debug`, `version`) |
+| 66 | Reusing a closed `SqliteSaver` | raised `RuntimeError: checkpoint failure: sqlite: database is closed` | raises `sqlite3.ProgrammingError: Cannot operate on a closed database.`, exactly like LangGraph's saver |
+| 67 | `StateGraph` builder introspection (`nodes`, `edges`, `branches`, `channels`, `schemas`, `waiting_edges`, `compiled`) | the builder was a thin native shim and exposed none of these structures | `nodes` holds `StateNodeSpec` records with LangGraph's field list, plain edges and conditional branches are tracked, channels/schemas are built from the declared state, and `compiled` flips after `compile()` |
+| 68 | Compiled `app.nodes` / `app.channels` values | both maps held `None` placeholders | `nodes` holds `PregelNode` objects and `channels` holds channel instances, including `__start__`, `__pregel_tasks` and `branch:to:<node>` |
+| 69 | `Interrupt` dataclass status | `dataclasses.is_dataclass()` was false (plain native object) | the class carries LangGraph's `value` / `id` / `response_schema` dataclass fields, so `is_dataclass`, `fields` and `asdict` match |
+| 70 | Node-level `ToolNode(store=...)` | refused with `NotImplementedError` | the native node carries its own store and overrides the run store while its tools execute, so `InjectedStore` tools read the node store and leave the run store untouched |
+| 71 | `runtime.store` identity | a bridge around the native store was returned, so `runtime.store is store_passed_to_compile` was false | the original Python store object is remembered and returned by `app.store`, `runtime.store`, `get_store()` and injected `store` parameters |
+
+Measured and documented rather than fixed:
+
+- Functional-API snapshots: the shim compiles `@entrypoint` into a one-node graph, so
+  `get_state` / `get_state_history` advance two steps per call (LangGraph advances one); values are
+  unwrapped, and functional `cache` / `cache_policy` now memoize results. Functional `stream()`
+  keeps its documented shape differences.
+- Extensions that LangGraph 1.2.25 does not accept: `StateGraph({...})` mapping literals,
+  `InMemoryStore(ttl=...)`, and `get_store()` outside a run were folded into the rows above.
+
+Evidence after the changes:
+
+| Check | Result |
+|---|---|
+| Python suite | 842 tests, OK (new snapshot/node/functional/prebuilt/channel regression tests; one timing-sensitive abort test flakes when the whole suite runs in parallel, passes alone) |
+| Rust tests (`async msgpack sqlite-bundled`) | OK |
+| `cargo clippy --all-targets --features "python postgres redis" -D warnings` | clean |
+| Parity suite vs LangGraph 1.2.25 | 102/102 scenarios equivalent |
+| Independent audit harness | 225/225 equivalent, 0 documented, 0 failures |

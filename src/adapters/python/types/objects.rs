@@ -73,6 +73,12 @@ fn checkpoint_tuple_to_py(
     dict.set_item("checkpoint", body)?;
 
     let metadata = PyDict::new(py);
+    for (key, value) in &checkpoint.metadata {
+        if key == "source" || key == "parents" {
+            continue;
+        }
+        metadata.set_item(key, value_to_py(py, value)?)?;
+    }
     metadata.set_item(
         "source",
         checkpoint
@@ -83,7 +89,12 @@ fn checkpoint_tuple_to_py(
     )?;
     metadata.set_item("step", checkpoint.step as i64 - 1)?;
     metadata.set_item("writes", py.None())?;
-    metadata.set_item("parents", PyDict::new(py))?;
+    let parents = checkpoint
+        .metadata
+        .get("parents")
+        .cloned()
+        .unwrap_or_else(|| serde_json::json!({}));
+    metadata.set_item("parents", value_to_py(py, &parents)?)?;
     dict.set_item("metadata", metadata)?;
 
     match &checkpoint.parent_id {
@@ -445,10 +456,33 @@ impl PyTask {
     }
 
     /// Call the task; results are cached in the checkpoint task cache / run store.
-    fn __call__(&self, py: Python<'_>, input: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
-        let value = py_to_value(input)?;
+    ///
+    /// LangGraph tasks accept any call signature; the cache key covers the whole argument tuple
+    /// (and keyword arguments) so `task(a, b)` and `task(a)` never share an entry.
+    #[pyo3(signature = (*args, **kwargs))]
+    fn __call__(
+        &self,
+        py: Python<'_>,
+        args: &Bound<'_, pyo3::types::PyTuple>,
+        kwargs: Option<&Bound<'_, pyo3::types::PyDict>>,
+    ) -> PyResult<Py<PyAny>> {
+        let has_kwargs = kwargs.is_some_and(|kwargs| !kwargs.is_empty());
+        let key_value = if args.len() == 1 && !has_kwargs {
+            py_to_value(&args.get_item(0)?)?
+        } else {
+            let mut items = Vec::with_capacity(args.len() + usize::from(has_kwargs));
+            for argument in args.iter() {
+                items.push(py_to_value(&argument)?);
+            }
+            if let Some(kwargs) = kwargs
+                && !kwargs.is_empty()
+            {
+                items.push(py_to_value(kwargs.as_any())?);
+            }
+            serde_json::Value::Array(items)
+        };
         let mut hasher = DefaultHasher::new();
-        value.to_string().hash(&mut hasher);
+        key_value.to_string().hash(&mut hasher);
         let key = format!("{:x}", hasher.finish());
         let cache_key = format!("{}:{}", self.name, key);
         if let Some(cached) = crate::runtime::context::task_result_get(&cache_key) {
@@ -463,7 +497,7 @@ impl PyTask {
         {
             return value_to_py(py, &cached);
         }
-        let result = self.function.call1(py, (input,))?;
+        let result = self.function.call(py, args, kwargs)?;
         let stored = py_to_value(result.bind(py))?;
         crate::runtime::context::task_result_put(cache_key, stored.clone());
         if let Some(store) = store {
@@ -584,5 +618,5 @@ impl PyPostgresSaver {
 
 /// Python wrapper around a long-term memory store (`BaseStore`).
 #[path = "store_objects.rs"]
-mod store_objects;
+pub(crate) mod store_objects;
 pub(crate) use store_objects::*;

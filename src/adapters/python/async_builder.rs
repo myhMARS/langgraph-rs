@@ -7,7 +7,7 @@ use pyo3::types::PyAny;
 use super::*;
 use crate::_internal::state::StateSchema;
 use crate::Route;
-use crate::adapters::python::types::{PyCachePolicy, PyRetryPolicy};
+use crate::adapters::python::types::{PyCachePolicy, PyRetryPolicy, remember_store_original};
 use crate::runtime::context::TaskContext;
 use crate::tokio_runtime::AsyncStateGraph;
 
@@ -450,7 +450,10 @@ impl PyAsyncStateGraph {
         if cache == Some(true) {
             builder = builder.with_cache(Arc::new(crate::InMemoryCache::new()));
         }
-        if let Some(store) = store_from_py(store)? {
+        if let Some(store_object) = store
+            && let Some(store) = store_from_py(Some(store_object))?
+        {
+            remember_store_original(&store, store_object);
             builder = builder.with_store(store);
         }
         if let Some(nodes) = interrupt_before {

@@ -92,6 +92,44 @@ _MISSING = re_export(globals(), ["create_react_agent"])
 _native_create_react_agent = globals()["create_react_agent"]
 
 
+def _coerce_agent_messages(value: Any) -> Any:
+    """Turn message-like entries of the `messages` channel into LangChain message objects.
+
+    The native agent writes JSON tool messages and accepts tuple/dict inputs; LangGraph's
+    `create_react_agent` graph stores real `BaseMessage` objects on both sides.
+    """
+    if not isinstance(value, dict) or "messages" not in value:
+        return value
+    messages = value.get("messages")
+    if not isinstance(messages, (list, tuple)) or not messages:
+        return value
+    try:
+        from langchain_core.messages import BaseMessage, convert_to_messages
+    except Exception:  # pragma: no cover - langchain-core is required at import time
+        return value
+    if all(isinstance(message, BaseMessage) for message in messages):
+        return value
+    try:
+        converted = convert_to_messages(list(messages))
+    except Exception:
+        return value
+    return {**value, "messages": converted}
+
+
+def _coerce_agent_chunk(chunk: Any) -> Any:
+    """Coerce message lists inside stream chunks (values/updates/v2 parts and tuples)."""
+    if isinstance(chunk, tuple) and len(chunk) == 2:
+        mode, payload = chunk
+        return (mode, _coerce_agent_chunk(payload))
+    if isinstance(chunk, dict):
+        if "messages" in chunk:
+            return _coerce_agent_messages(chunk)
+        if "data" in chunk and isinstance(chunk["data"], dict):
+            return {**chunk, "data": _coerce_agent_chunk(chunk["data"])}
+        return {key: _coerce_agent_chunk(value) for key, value in chunk.items()}
+    return chunk
+
+
 def create_react_agent(
     model: Any,
     tools: Any,
@@ -117,10 +155,35 @@ def create_react_agent(
     from ..graph._schema import normalize_schema
     from ..graph.state import CompiledStateGraph
 
+    class _ReactAgentGraph(CompiledStateGraph):
+        """Compiled graph with LangGraph's message coercion on the boundary."""
+
+        def invoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+            return _coerce_agent_messages(
+                super().invoke(_coerce_agent_messages(input), config, **kwargs)
+            )
+
+        async def ainvoke(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+            return _coerce_agent_messages(
+                await super().ainvoke(_coerce_agent_messages(input), config, **kwargs)
+            )
+
+        def stream(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+            for chunk in super().stream(
+                _coerce_agent_messages(input), config, **kwargs
+            ):
+                yield _coerce_agent_chunk(chunk)
+
+        async def astream(self, input: Any, config: Any = None, **kwargs: Any) -> Any:
+            async for chunk in super().astream(
+                _coerce_agent_messages(input), config, **kwargs
+            ):
+                yield _coerce_agent_chunk(chunk)
+
     # The extension only accepts a normalised schema dict; class schemas are expanded here.
     if state_schema is not None:
         state_schema = normalize_schema(state_schema)
-    return CompiledStateGraph(
+    return _ReactAgentGraph(
         _native_create_react_agent(
             model,
             tools,

@@ -14,6 +14,8 @@ pub(crate) mod history;
 pub(crate) mod store_embedder;
 
 pub(crate) use history::PyStateHistory;
+pub(crate) use objects::store_objects::store_backends::store_from_py;
+pub(crate) use objects::store_objects::{remember_store_original, store_to_py};
 
 use super::convert::{normalize_node, py_to_value, to_pyerr};
 use crate::_internal::node::{NodeOutput, Send};

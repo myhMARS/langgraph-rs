@@ -231,11 +231,11 @@ def _as_update(result: Any) -> Any:
         if not result:
             return {}
         if "messages" in result:
-            return {"messages": _dump_messages(result["messages"])}
-        return {"messages": [_dump_message(result)]}
+            return {"messages": result["messages"]}
+        return {"messages": [result]}
     if isinstance(result, (list, tuple)):
-        return {"messages": _dump_messages(list(result))}
-    return {"messages": [_dump_message(result)]}
+        return {"messages": list(result)}
+    return {"messages": [result]}
 
 
 def _wrap_node(function: Any) -> Any:
@@ -257,11 +257,12 @@ def _coerce_input(value: Any) -> Any:
     if value is None or isinstance(value, dict):
         return value
     if isinstance(value, (list, tuple)):
-        return {"messages": _dump_messages(list(value))}
+        # Keep BaseMessage objects; the engine's message channel dumps them in LangChain's
+        # serialized shape. Dumping here first makes `convert_to_messages` put the extra
+        # `invalid_tool_calls` / `usage_metadata` fields into `additional_kwargs`.
+        return {"messages": list(value)}
     if _is_message(value):
-        return {"messages": [_dump_message(value)]}
-    if isinstance(value, dict) and "messages" in value:
-        return {**value, "messages": _dump_messages(value["messages"])}
+        return {"messages": [value]}
     return value
 
 

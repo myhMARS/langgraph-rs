@@ -414,6 +414,7 @@ fn checkpoint_from_langgraph_tuple(
             push_index: None,
             schedule_index: None,
             push: false,
+            checkpoint_id: None,
         });
     }
     for (index, interrupt) in interrupts.iter_mut().enumerate() {

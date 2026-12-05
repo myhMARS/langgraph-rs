@@ -5908,7 +5908,7 @@ def run_checkpoint_scenarios() -> list[dict]:
     rs_graph.invoke({"value": 0}, thread_id="parity-rs-history")
     rs_graph.invoke({"value": 0}, thread_id="parity-rs-history")
     lg_history = list(lg_graph.get_state_history(lg_thread))
-    rs_history = rs_graph.get_state_history("parity-rs-history")
+    rs_history = list(rs_graph.get_state_history("parity-rs-history"))
     results.append(
         {
             "scenario": "checkpoint_history",

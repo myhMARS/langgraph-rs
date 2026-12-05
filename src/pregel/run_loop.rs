@@ -61,9 +61,14 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         config.control.clone().map(std::sync::Arc::new),
     )?;
     // `get_config()` surfaces the caller's tags and metadata, like LangGraph.
-    crate::runtime::context::set_user_config(config.tags.clone(), config.metadata.clone());
+    crate::runtime::context::set_user_config(
+        config.tags.clone(),
+        config.metadata.clone(),
+        config.configurable.clone(),
+    );
     // Message channels are returned to Python as LangChain message objects.
     crate::runtime::context::set_messages_channels(backend.schema().messages_channel_names());
+    crate::runtime::context::set_named_barriers(backend.schema().named_barrier_names());
 
     // LangGraph only complains when the run genuinely needs stored state: a plain run ignores
     // `configurable.thread_id` when the graph has no checkpointer, while `Command(resume=...)`
@@ -82,7 +87,10 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
 
     let fresh = matches!(
         &start,
-        StartInput::Values(_) | StartInput::Updates(_) | StartInput::Gateways { .. }
+        StartInput::Values(_)
+            | StartInput::Updates(_)
+            | StartInput::MergedValues { .. }
+            | StartInput::Gateways { .. }
     );
     let mut parent: Option<String> = None;
     let mut previous_checkpoint: Option<crate::checkpoint::SharedCheckpoint> = None;
@@ -96,9 +104,16 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         StartInput::Values(map) => Some(map.clone()),
         // LangGraph writes an input checkpoint for an update-start run too.
         StartInput::Updates(map) => Some(map.clone()),
+        StartInput::MergedValues { raw, .. } => Some(raw.clone()),
         StartInput::Gateways { values, .. } => Some(values.clone()),
         StartInput::Resume { .. } => None,
     };
+    // LangGraph emits a starting `values` chunk only when the input produced writes: a fresh run
+    // with an empty input (or one whose keys are all filtered out by `input_schema`) starts
+    // silently, while a resume reports the state it is resuming from.
+    let input_has_writes = raw_input
+        .as_ref()
+        .is_some_and(|map| !backend.schema().filter_input(map.clone()).is_empty());
     let (
         mut values,
         mut state,
@@ -313,8 +328,9 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         .into_iter()
         .map(|write| (write.channel, write.value))
         .collect();
-    if emit && values_enabled {
-        // LangGraph emits the run's starting state before the first superstep.
+    if emit && values_enabled && (!fresh || input_has_writes) {
+        // LangGraph emits the run's starting state before the first superstep (resumes always,
+        // fresh runs only when the submitted input actually wrote something).
         sink(values_chunk(0, &values));
     }
     let mut iteration = 0usize;
@@ -357,6 +373,12 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         let _step_guard = prepared.guard;
         let paused = prepared.paused;
         skip_interrupt_before = false;
+        // Subgraphs record their parent checkpoint in `metadata.parents`.
+        crate::runtime::context::set_current_checkpoint_id(
+            previous_checkpoint
+                .as_ref()
+                .map(|checkpoint| checkpoint.id.clone()),
+        );
         if let Some(interrupted) = paused {
             let pause_context = crate::pregel::pause::PauseContext {
                 thread_id: thread_id.as_deref(),
@@ -392,6 +414,26 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
                 &[crate::START.to_string()],
                 |node| backend.edges_of(node),
             );
+            // Executor threads need the checkpoint a subgraph records as its parent.
+            let checkpoint_id = previous_checkpoint
+                .as_ref()
+                .map(|checkpoint| checkpoint.id.clone());
+            for task in &mut tasks {
+                task.checkpoint_id = checkpoint_id.clone();
+            }
+            // LangGraph `defer=True`: a deferred entry task waits until the regular tasks of this
+            // superstep have written their updates. Deferred tasks that are already alone run now.
+            if tasks.iter().any(|task| backend.is_deferred(&task.node)) {
+                let (deferred, regular): (Vec<Task>, Vec<Task>) = tasks
+                    .drain(..)
+                    .partition(|task| backend.is_deferred(&task.node));
+                if regular.is_empty() {
+                    tasks = deferred;
+                } else {
+                    pending_deferred.extend(deferred);
+                    tasks = regular;
+                }
+            }
         }
         if emit {
             let task_values = values_to_state::<S>(&values)
@@ -439,15 +481,20 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
         crate::runtime::context::clear_task_writes();
         for outcome in &outcomes {
             if let crate::pregel::outcome::TaskOutcome::Ok(result) = outcome {
-                let writes = result.output.updates_map();
-                if !writes.is_empty() {
-                    crate::runtime::context::record_task_write(
-                        result.id.clone(),
-                        serde_json::Value::Object(
-                            writes.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
-                        ),
-                    );
-                }
+                // LangGraph's `PregelTask.result` only reports channels that survive checkpointing:
+                // an untracked write reaches the node but not the task's recorded result. A task
+                // that produced no writes still records `{}`, as LangGraph does.
+                let writes = result
+                    .output
+                    .updates_map()
+                    .into_iter()
+                    .filter(|(channel, _)| backend.schema().persists(channel))
+                    .map(|(channel, value)| (channel.clone(), value.clone()));
+                let mapped: serde_json::Map<String, serde_json::Value> = writes.collect();
+                crate::runtime::context::record_task_write(
+                    result.id.clone(),
+                    serde_json::Value::Object(mapped),
+                );
             }
         }
 
@@ -605,6 +652,11 @@ pub(crate) async fn run_loop<S: State, B: PregelBackend<S>, F: FnMut(StreamChunk
             true,
         )?; // `goto`/`Send` targets chosen by the paused tick's successful siblings run after
         // the resumed tasks complete.
+        // Deferred tasks wait exactly one superstep, then run alongside that superstep's regular
+        // tasks (LangGraph `defer=True`).
+        if !pending_deferred.is_empty() {
+            next_tasks.append(&mut pending_deferred);
+        }
         for task in resume_pending.drain(..) {
             if task.node == crate::END {
                 continue;

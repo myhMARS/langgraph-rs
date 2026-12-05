@@ -496,29 +496,33 @@ class ToolNode(_Runnable):
         awrap_tool_call: Callable[..., Any] | None = None,
         store: Any = None,
     ) -> None:
-        # LangGraph accepts a node-level store for tools annotated with `InjectedStore`. The engine
-        # injects the store from the run context instead, so a caller-supplied one is refused rather
-        # than silently dropped: tools would read a different store than the caller thinks.
-        if store is not None:
-            raise NotImplementedError(
-                "a node-level `store=` is not supported: pass `store=` to `compile()` instead, "
-                "where the run context picks it up for `InjectedStore` tools"
-            )
+        # LangGraph accepts a node-level store for tools annotated with `InjectedStore`; the native
+        # node forwards it to the run context while its tools execute.
         self.tools = list(tools)
         self.tools_by_name: dict[str, Any] = {}
-        for tool in self.tools:
-            key = getattr(tool, "name", None) or getattr(tool, "__name__", None)
-            if key:
-                self.tools_by_name[key] = tool
+        if isinstance(tools, dict):
+            # The extension accepts LangGraph's list of tools and a `{name: callable}` mapping;
+            # keep the mapping for the name lookup and hand it to the native node unchanged.
+            self.tools_by_name = dict(tools)
+            native_tools: Any = tools
+        else:
+            for tool in self.tools:
+                key = getattr(tool, "name", None) or getattr(tool, "__name__", None)
+                if key:
+                    self.tools_by_name[key] = tool
+            native_tools = self.tools
         self.name = name
         self.tags = list(tags or [])
         self.messages_key = messages_key
+        self.store = store
         self._wrap = wrap_tool_call
         self._awrap = awrap_tool_call
         kwargs: dict[str, Any] = {"messages_key": messages_key}
         if handle_tool_errors is not None:
             kwargs["handle_tool_errors"] = handle_tool_errors
-        self._inner = _NativeToolNode(self.tools, **kwargs)
+        if store is not None:
+            kwargs["store"] = store
+        self._inner = _NativeToolNode(native_tools, **kwargs)
 
     def get_name(self, suffix: str | None = None, *, name: str | None = None) -> str:
         """`Runnable.get_name`, with LangGraph's node name as the base."""

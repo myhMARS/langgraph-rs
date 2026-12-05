@@ -74,7 +74,14 @@ pub fn checkpoint_to_langgraph(checkpoint: &Checkpoint) -> Value {
     // LangGraph's `metadata["step"]` is one less than our internal counter: the input
     // checkpoint is -1 there and 0 here, so the first superstep is 0 vs 1.
     metadata.insert("step".to_string(), json!(checkpoint.step as i64 - 1));
-    metadata.insert("parents".to_string(), json!({}));
+    metadata.insert(
+        "parents".to_string(),
+        checkpoint
+            .metadata
+            .get("parents")
+            .cloned()
+            .unwrap_or_else(|| json!({})),
+    );
     metadata.insert("thread_id".to_string(), json!(checkpoint.thread_id));
     metadata.insert("checkpoint_ns".to_string(), json!(checkpoint.namespace));
     metadata.insert("created_at".to_string(), json!(ts));
@@ -676,7 +683,12 @@ pub const STASHED_OBJECT_KEY: &str = "__langgraph_rs_object__";
 pub fn is_stashed_object(value: &Value) -> bool {
     value
         .as_object()
-        .map(|object| object.len() == 1 && object.contains_key(STASHED_OBJECT_KEY))
+        .map(|object| {
+            object.contains_key(STASHED_OBJECT_KEY)
+                && object
+                    .keys()
+                    .all(|key| key == STASHED_OBJECT_KEY || key == "__langgraph_rs_preview__")
+        })
         .unwrap_or(false)
 }
 

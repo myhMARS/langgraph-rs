@@ -149,6 +149,18 @@ impl std::fmt::Display for NodeFailure {
     }
 }
 
+/// The channel kind that rejected concurrent writes, so bindings can reproduce LangGraph's
+/// channel-specific error text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConcurrentUpdateKind {
+    /// A plain `LastValue` channel.
+    LastValue,
+    /// An `EphemeralValue(guard=True)` channel.
+    EphemeralValue,
+    /// An `UntrackedValue(guard=True)` channel.
+    UntrackedValue,
+}
+
 /// Errors returned while building or executing a graph.
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -180,7 +192,14 @@ pub enum Error {
     #[error(
         "conflicting concurrent writes to channel `{channel}` (nodes: {nodes}); declare a reducer for this channel"
     )]
-    ConcurrentUpdate { channel: String, nodes: String },
+    ConcurrentUpdate {
+        /// Channel that received the writes.
+        channel: String,
+        /// Nodes that wrote to it, in scheduling order.
+        nodes: String,
+        /// Channel kind, for LangGraph-compatible error text in the bindings.
+        kind: ConcurrentUpdateKind,
+    },
     /// A node requested human input.
     #[error(transparent)]
     Interrupt(#[from] Interrupt),

@@ -186,9 +186,9 @@ class HumanInTheLoopTests(unittest.TestCase):
         continued = compiled.continue_thread("patch")
         self.assertEqual(continued["value"], 11)
 
-        limited = compiled.get_state_history("patch", limit=1)
+        limited = list(compiled.get_state_history("patch", limit=1))
         self.assertEqual(len(limited), 1)
-        full = compiled.get_state_history("patch")
+        full = list(compiled.get_state_history("patch"))
         before = full[1]["checkpoint_id"]
         filtered = compiled.get_state_history("patch", before=before)
         self.assertNotIn(before, [item["checkpoint_id"] for item in filtered])
@@ -241,7 +241,7 @@ class HumanInTheLoopTests(unittest.TestCase):
         graph.set_finish_point("b")
         compiled = graph.compile(checkpointer=True)
         compiled.invoke({"value": 0}, thread_id="history")
-        history = compiled.get_state_history("history")
+        history = list(compiled.get_state_history("history"))
         self.assertGreaterEqual(len(history), 3)
         self.assertEqual(history[0]["values"]["value"], 2)
         self.assertTrue(compiled.has_checkpointer())
@@ -559,9 +559,9 @@ class PythonParityRound2Tests(unittest.TestCase):
                 for snapshot in compiled.get_state_history("py-sub")
             )
         )
-        child_history = compiled.get_state_history(
+        child_history = list(compiled.get_state_history(
             "py-sub", checkpoint_ns=child_ns
-        )
+        ))
         self.assertGreater(len(child_history), 0)
 
     def test_store_long_term_memory(self):
@@ -1427,10 +1427,10 @@ class AsyncPythonTests(unittest.TestCase):
         compiled = pr.compile(checkpointer=lg.InMemorySaver())
         for _ in range(3):
             compiled.invoke({"value": 0}, thread_id="py-prune")
-        self.assertGreaterEqual(len(compiled.get_state_history("py-prune")), 3)
+        self.assertGreaterEqual(len(list(compiled.get_state_history("py-prune"))), 3)
         latest = compiled.get_state("py-prune")["config"]["configurable"]["checkpoint_id"]
         compiled.prune_thread("py-prune", 1)
-        history = compiled.get_state_history("py-prune")
+        history = list(compiled.get_state_history("py-prune"))
         self.assertEqual(len(history), 1)
         self.assertEqual(
             history[0]["config"]["configurable"]["checkpoint_id"], latest
@@ -1826,7 +1826,7 @@ class AsyncPythonTests(unittest.TestCase):
             await compiled.ainvoke({"value": 0}, thread_id="py-async-update")
             config = await compiled.aupdate_state("py-async-update", {"value": 42})
             snapshot = compiled.get_state(config)
-            history = compiled.get_state_history("py-async-update")
+            history = list(compiled.get_state_history("py-async-update"))
             document = compiled.export_checkpoint("py-async-update")
             compiled.import_checkpoint("py-async-imported", document)
             return snapshot, history, compiled.get_state("py-async-imported")

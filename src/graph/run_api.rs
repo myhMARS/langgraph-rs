@@ -47,14 +47,20 @@ impl<S: State> CompiledGraph<S> {
             }
             None => Default::default(),
         };
+        let mut raw: serde_json::Map<String, Value> = updates
+            .into_iter()
+            .map(|(channel, value)| (channel.into(), value))
+            .collect();
+        // LangGraph filters only the *submitted* input through `input_schema`; the checkpoint's
+        // existing channels stay in the state.
+        raw = self.schema.filter_input(raw);
         apply_updates(
             &self.schema,
             &mut values,
-            updates
-                .into_iter()
+            raw.iter()
                 .map(|(channel, value)| ChannelUpdate {
-                    channel: channel.into(),
-                    value,
+                    channel: channel.clone(),
+                    value: value.clone(),
                     node: "<input>".to_string(),
                 })
                 .collect(),
@@ -62,7 +68,12 @@ impl<S: State> CompiledGraph<S> {
         let mut config = config.clone();
         config.thread_id = Some(thread_id.to_string());
         let mut sink = |_chunk: StreamChunk| {};
-        pregel::execute_quiet(self, StartInput::Values(values), &config, &mut sink)
+        pregel::execute_quiet(
+            self,
+            StartInput::MergedValues { values, raw },
+            &config,
+            &mut sink,
+        )
     }
 
     /// Continue a thread and additionally schedule explicit `goto` targets.

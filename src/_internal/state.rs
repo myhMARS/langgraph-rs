@@ -184,6 +184,30 @@ impl StateSchema {
         self.messages_channels.contains(name)
     }
 
+    /// Every channel declared as a named barrier.
+    #[must_use]
+    pub fn named_barrier_names(&self) -> Vec<String> {
+        self.channels
+            .iter()
+            .filter(|(_, channel)| channel.is_named_barrier())
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+
+    /// Delta channels and their snapshot cadence.
+    #[must_use]
+    pub fn delta_channels(&self) -> Vec<(String, usize)> {
+        self.channels
+            .iter()
+            .filter_map(|(name, channel)| match channel {
+                Channel::Delta {
+                    snapshot_frequency, ..
+                } => Some((name.clone(), *snapshot_frequency)),
+                _ => None,
+            })
+            .collect()
+    }
+
     pub fn with_channel(mut self, name: impl Into<String>, channel: Channel) -> Self {
         self.channels.insert(name.into(), channel);
         self
@@ -211,15 +235,29 @@ impl StateSchema {
 
     /// Declare a channel whose value is cleared before the next superstep.
     pub fn ephemeral_value(self, name: impl Into<String>) -> Self {
-        self.with_channel(name, Channel::EphemeralValue)
+        self.with_channel(name, Channel::ephemeral_value())
+    }
+
+    /// Declare an ephemeral channel with LangGraph's `guard` flag.
+    pub fn ephemeral_value_guarded(self, name: impl Into<String>, guard: bool) -> Self {
+        self.with_channel(name, Channel::ephemeral_value_guarded(guard))
     }
 
     /// Declare a channel that is never written to checkpoints.
     pub fn untracked_value(self, name: impl Into<String>) -> Self {
-        self.with_channel(name, Channel::UntrackedValue)
+        self.with_channel(name, Channel::untracked_value())
+    }
+
+    /// Declare an untracked channel with LangGraph's `guard` flag.
+    pub fn untracked_value_guarded(self, name: impl Into<String>, guard: bool) -> Self {
+        self.with_channel(name, Channel::untracked_value_guarded(guard))
     }
 
     /// Declare a delta-accumulating channel folded by `reducer`.
+    ///
+    /// As in LangGraph's `DeltaChannel`, `reducer` is called once per superstep as
+    /// `reducer(state, list[writes])`; use [`reducers::append_batch`](crate::reducers::append_batch)
+    /// (or a similarly batch-aware function) when the writes themselves are lists.
     pub fn delta(self, name: impl Into<String>, reducer: crate::Reducer) -> Self {
         self.with_channel(name, Channel::delta(reducer))
     }
@@ -552,12 +590,23 @@ pub(crate) fn apply_updates(
                 Value::Array(items) => accumulated.extend(items),
                 other => accumulated.push(other),
             }
-            values.insert(update.channel, Value::Array(accumulated));
+            // An update that flattens to nothing leaves the topic empty (LangGraph's `get()`
+            // raises for an empty topic), so do not materialise `[]`.
+            if !accumulated.is_empty() {
+                values.insert(update.channel, Value::Array(accumulated));
+            }
             return Ok(());
         }
         let current = values.get(&update.channel);
-        if let Some(merged) = definition.apply_owned(current, vec![update.value])? {
-            values.insert(update.channel, merged);
+        let merged = definition.apply_owned(current, vec![update.value])?;
+        match merged {
+            Some(value) => {
+                values.insert(update.channel, value);
+            }
+            // A channel can clear itself (an empty `Topic` write); drop the old value then.
+            None => {
+                values.remove(&update.channel);
+            }
         }
         return Ok(());
     }
@@ -586,22 +635,31 @@ pub(crate) fn apply_updates(
                             other => accumulated.push(other),
                         }
                     }
+                    // An update that flattens to nothing leaves the topic empty, and LangGraph's
+                    // `get()` raises for an empty topic; do not materialise `[]`.
+                    if accumulated.is_empty() {
+                        continue;
+                    }
                     values.insert(channel, Value::Array(accumulated));
                     continue;
                 }
-                if matches!(
-                    definition,
-                    Channel::LastValue | Channel::EphemeralValue | Channel::UntrackedValue
-                ) && incoming.len() > 1
-                {
+                if definition.rejects_concurrent_writes() && incoming.len() > 1 {
                     return Err(Error::ConcurrentUpdate {
                         channel,
                         nodes: nodes.join(", "),
+                        kind: definition.concurrent_update_kind(),
                     });
                 }
                 let current = values.get(&channel);
-                if let Some(merged) = definition.apply_owned(current, incoming)? {
-                    values.insert(channel, merged);
+                let merged = definition.apply_owned(current, incoming)?;
+                match merged {
+                    Some(value) => {
+                        values.insert(channel, value);
+                    }
+                    // A channel can clear itself (an empty `Topic` write); drop the old value then.
+                    None => {
+                        values.remove(&channel);
+                    }
                 }
             }
             None => {
@@ -609,6 +667,7 @@ pub(crate) fn apply_updates(
                     return Err(Error::ConcurrentUpdate {
                         channel,
                         nodes: nodes.join(", "),
+                        kind: crate::ConcurrentUpdateKind::LastValue,
                     });
                 }
                 if let Some(value) = incoming.into_iter().next() {

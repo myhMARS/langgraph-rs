@@ -18,3 +18,5 @@ __pycache__/
 
 # Local demo environment (uv venv + scratch scripts)
 /.playground
+
+audit/report.json

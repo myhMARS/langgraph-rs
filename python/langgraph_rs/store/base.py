@@ -577,4 +577,15 @@ _sys.modules[embed.__name__] = embed
 
 __all__.append("embed")
 
+try:
+    from ..langgraph_rs import InMemoryStore as _NativeInMemoryStore
+    from ..langgraph_rs import Store as _NativeStore
+
+    # The extension's store objects implement the protocol in Rust; register them so
+    # `isinstance(store, BaseStore)` (and pydantic's validation of `InjectedStore`) succeeds.
+    BaseStore.register(_NativeStore)
+    BaseStore.register(_NativeInMemoryStore)
+except Exception:  # pragma: no cover - the extension is always present at runtime
+    pass
+
 __getattr__ = module_getattr(__name__, globals(), [])

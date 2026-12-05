@@ -13,7 +13,7 @@ Switching an existing LangGraph program therefore only requires rewriting its
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 try:  # the shim is built on LangChain's message, config and callback types
     import langchain_core as _langchain_core  # noqa: F401
@@ -39,7 +39,23 @@ except ImportError as _native_error:  # pragma: no cover - environment problem, 
         "Remove `python/` from PYTHONPATH: it shadows the installed package."
     ) from _native_error
 from .langgraph_rs import *  # noqa: F401,F403
-from . import channels, pregel
+
+# LangGraph's `Interrupt` is a dataclass. The native class carries the same attributes and
+# equality; these field descriptors make `dataclasses.is_dataclass` / `dataclasses.fields`
+# / `dataclasses.asdict` work as well.
+import dataclasses as _dataclasses  # noqa: E402
+
+if (Interrupt := globals().get("Interrupt")) is not None:  # type: ignore[assignment]
+    _fields: dict[str, Any] = {}
+    for _name in ("value", "id", "response_schema"):
+        _field = cast(Any, _dataclasses.field(default=None))
+        _field.name = _name
+        _field.type = Any
+        _field._field_type = _dataclasses._FIELD  # type: ignore[attr-defined]
+        _fields[_name] = _field
+    Interrupt.__dataclass_fields__ = _fields  # type: ignore[attr-defined]
+
+from . import channels, pregel  # noqa: E402
 from .graph._schema import MessagesState, _schema_from_class
 from .graph.state import AsyncStateGraph, CompiledGraph, CompiledStateGraph, StateGraph
 from .stream._stream import AsyncStream
@@ -57,8 +73,10 @@ from .prebuilt.tool_node import (
     InjectedState,
     InjectedStore,
     ToolCallTransformer,
+    ToolNode,
     ToolRuntime,
     ValidationNode,
+    tools_condition,
 )
 
 __all__ = [
@@ -74,6 +92,8 @@ __all__ = [
     "MessageGraph",
     "channels",
     "ToolRuntime",
+    "ToolNode",
+    "tools_condition",
     "ValidationNode",
 ]
 
@@ -91,6 +111,17 @@ def __getattr__(name: str) -> Any:
         ) from None
 
 
+def get_store() -> Any:
+    """The store of the current run (LangGraph's `langgraph.config.get_store`).
+
+    The star import above copies the native helper, which returns `None` outside a run;
+    LangGraph raises there, so route callers through the configured wrapper.
+    """
+    from .config import get_store as _configured_store
+
+    return _configured_store()
+
+
 def __dir__() -> list[str]:
     return sorted(set(globals()) | set(dir(_native)))
 
@@ -99,6 +130,7 @@ def _register_native_hooks() -> None:
     """Hand helpers to the extension so it never has to import this package."""
     try:
         from . import _compat, langgraph_rs as _native
+        from .runtime import ExecutionInfo
         from .types import PregelTask
     except Exception:  # pragma: no cover - the extension is always present at runtime
         return
@@ -115,6 +147,7 @@ def _register_native_hooks() -> None:
     for name, value in (
         ("message_chunk", _compat.message_chunk),
         ("pregel_task", PregelTask),
+        ("ExecutionInfo", ExecutionInfo),
         ("callback_handler", callback_handler),
     ):
         try:

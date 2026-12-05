@@ -263,11 +263,18 @@ def get_runtime(context: Any = None) -> Runtime:
     context_value = context if context is not None else (raw or {}).get("context")
     thread_id = (raw or {}).get("thread_id")
     namespace = (raw or {}).get("namespace") or ""
-    store = None
+    store: Any = None
     if (raw or {}).get("has_store"):
         try:
+            from .store.base import BaseStore
+
             native_store = NATIVE.get_store()
-            store = _StoreBridge(native_store) if native_store is not None else None
+            if native_store is None:
+                store = None
+            elif isinstance(native_store, BaseStore):
+                store = native_store
+            else:
+                store = _StoreBridge(native_store)
         except Exception:  # pragma: no cover - store unavailable mid-teardown
             store = None
     control = None
@@ -282,7 +289,13 @@ def get_runtime(context: Any = None) -> Runtime:
         control=control,
         stream_writer=_native_stream_writer(),
         heartbeat=_native_heartbeat,
-        execution_info=ExecutionInfo(thread_id=thread_id, checkpoint_ns=namespace),
+        execution_info=ExecutionInfo(
+            thread_id=thread_id,
+            checkpoint_ns=NATIVE.current_checkpoint_ns(),
+            task_id=NATIVE.current_task_id(),  # type: ignore[attr-defined]
+            node_attempt=NATIVE.current_attempt(),  # type: ignore[attr-defined]
+            node_first_attempt_time=NATIVE.current_first_attempt_time(),  # type: ignore[attr-defined]
+        ),
         namespace=namespace,
     )
 

@@ -519,6 +519,8 @@ fn child_namespace(parent: &str, name: &str) -> String {
 fn run_subgraph<Sub: State>(subgraph: &CompiledGraph<Sub>, input: &Sub, name: &str) -> Result<Sub> {
     let thread = crate::runtime::context::current_thread_id();
     let namespace = child_namespace(&crate::runtime::context::current_namespace(), name);
+    // Child checkpoints record the invoking graph's checkpoint in `metadata.parents`.
+    let _parent_checkpoint = crate::runtime::context::enter_subgraph();
     // Only resume the child when it actually has a paused checkpoint in its namespace;
     // otherwise a parent resume value would make a sibling subgraph reload stale state.
     // The child namespace carries a task id (`sub:<task id>`) that changes on every parent

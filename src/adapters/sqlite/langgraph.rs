@@ -484,6 +484,7 @@ pub(crate) fn enrich_with(connection: &Connection, checkpoint: &mut Checkpoint) 
             push_index: None,
             schedule_index: None,
             push: false,
+            checkpoint_id: None,
         });
     }
     // Attach node/task identity to interrupts decoded from `__interrupt__` payloads so

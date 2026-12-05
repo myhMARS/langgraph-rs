@@ -8,7 +8,8 @@ use pyo3::types::PyAny;
 
 use super::convert::*;
 use super::types::{
-    PyCachePolicy, PyCommand, PyRetryPolicy, PyTimeoutPolicy, checkpointer_from_py, store_from_py,
+    PyCachePolicy, PyCommand, PyRetryPolicy, PyTimeoutPolicy, checkpointer_from_py,
+    remember_store_original, store_from_py,
 };
 use crate::*;
 
@@ -240,7 +241,10 @@ impl PyStateGraph {
                 return Err(PyTypeError::new_err("cache must be True or a cache object"));
             }
         }
-        if let Some(store) = store_from_py(store)? {
+        if let Some(store_object) = store
+            && let Some(store) = store_from_py(Some(store_object))?
+        {
+            remember_store_original(&store, store_object);
             options = options.with_store(store);
         }
         if let Some(limit) = recursion_limit {

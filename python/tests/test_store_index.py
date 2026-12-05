@@ -131,5 +131,187 @@ class StoreIndexParityTest(unittest.TestCase):
                         self.assertAlmostEqual(ours_hit.score, theirs_hit.score, places=6)
 
 
+    def test_whole_value_scores_match_langgraph(self):
+        ours = rs.InMemoryStore(index={"dims": 3, "embed": fake_embed})
+        theirs = LgInMemoryStore(index={"dims": 3, "embed": fake_embed})
+        for store in (ours, theirs):
+            store.put(("docs",), "a", {"text": "apple"})
+            store.put(("docs",), "b", {"text": "banana"})
+        ours_hits = ours.search(("docs",), query="apple")
+        theirs_hits = theirs.search(("docs",), query="apple")
+        self.assertEqual(
+            [hit.key for hit in ours_hits], [hit.key for hit in theirs_hits]
+        )
+        for ours_hit, theirs_hit in zip(ours_hits, theirs_hits, strict=True):
+            self.assertAlmostEqual(ours_hit.score, theirs_hit.score, places=6)
+
+    def test_list_field_is_embedded_as_one_json_text(self):
+        calls = []
+
+        def embed(texts):
+            calls.append(list(texts))
+            return fake_embed(texts)
+
+        store = rs.InMemoryStore(index={"dims": 3, "embed": embed, "fields": ["tags"]})
+        store.put(("docs",), "a", {"tags": ["apple", "red"]})
+        self.assertEqual(calls, [['["apple", "red"]']])
+
+    def test_wildcard_and_multi_field_paths(self):
+        calls = []
+
+        def embed(texts):
+            calls.append(list(texts))
+            return fake_embed(texts)
+
+        store = rs.InMemoryStore(
+            index={
+                "dims": 3,
+                "embed": embed,
+                "fields": ["items[*].text", "{title,body}"],
+            }
+        )
+        store.put(
+            ("docs",),
+            "a",
+            {
+                "items": [{"text": "apple"}, {"text": "banana"}],
+                "title": "red",
+                "body": "green fruit",
+            },
+        )
+        self.assertEqual(calls, [["apple", "banana", "red", "green fruit"]])
+
+    def test_filter_operators_and_unsupported_operator(self):
+        store = rs.InMemoryStore()
+        store.put(("u",), "a", {"age": 5})
+        store.put(("u",), "b", {"age": 15})
+        self.assertEqual(
+            [item.key for item in store.search(("u",), filter={"age": {"$gt": 10}})],
+            ["b"],
+        )
+        self.assertEqual(
+            [item.key for item in store.search(("u",), filter={"age": {"$lte": 10}})],
+            ["a"],
+        )
+        with self.assertRaisesRegex(ValueError, r"Unsupported operator: \$in"):
+            store.search(("u",), filter={"age": {"$in": [5]}})
+
+    def test_ttl_expires_indexed_items(self):
+        import time
+
+        store = rs.InMemoryStore(index={"dims": 3, "embed": fake_embed}, ttl=0.0005)
+        store.put(("docs",), "a", {"text": "apple"})
+        time.sleep(0.05)
+        self.assertIsNone(store.get(("docs",), "a"))
+        self.assertEqual(store.search(("docs",), query="apple"), [])
+
+    def test_default_ttl_applies_to_batch_puts(self):
+        import time
+        from langgraph_rs.store.base import PutOp
+
+        store = rs.InMemoryStore(index={"dims": 3, "embed": fake_embed}, ttl=0.0005)
+        store.batch([PutOp(("docs",), "a", {"text": "apple"})])
+        time.sleep(0.05)
+        self.assertEqual(store.search(("docs",), query="apple"), [])
+
+    def test_list_namespaces_match_conditions_and_batch_side_effects(self):
+        from langgraph_rs.store.base import (
+            GetOp,
+            ListNamespacesOp,
+            MatchCondition,
+            PutOp,
+        )
+
+        store = rs.InMemoryStore()
+        for namespace in (("a", "x"), ("a", "y"), ("b", "z")):
+            store.put(namespace, "k", {"v": 1})
+        prefix = store.batch(
+            [ListNamespacesOp(match_conditions=(MatchCondition("prefix", ("a",)),))]
+        )[0]
+        suffix = store.batch(
+            [ListNamespacesOp(match_conditions=(MatchCondition("suffix", ("x",)),))]
+        )[0]
+        self.assertEqual([tuple(item) for item in prefix], [("a", "x"), ("a", "y")])
+        self.assertEqual([tuple(item) for item in suffix], [("a", "x")])
+        pending = store.batch(
+            [PutOp(("new",), "k", {"v": 2}), ListNamespacesOp()]
+        )[1]
+        self.assertNotIn(("new",), [tuple(item) for item in pending])
+        ghost = store.batch([GetOp(("ghost",), "missing"), ListNamespacesOp()])[1]
+        self.assertIn(("ghost",), [tuple(item) for item in ghost])
+
+
+
+    def test_batch_ignores_putop_ttl_and_search_sees_only_old_items(self):
+        from langgraph_rs.store.base import PutOp, SearchOp
+
+        store = rs.InMemoryStore(index={"dims": 3, "embed": fake_embed})
+        store.put(("docs",), "a", {"text": "apple"})
+        results = store.batch(
+            [
+                PutOp(("docs",), "b", {"text": "banana"}, ttl=1.0),
+                SearchOp(("docs",), query="banana"),
+            ]
+        )
+        self.assertIsNotNone(store.get(("docs",), "b"))
+        self.assertEqual(
+            [hit.key for hit in results[1]],
+            ["a"],
+        )
+        self.assertEqual(
+            sorted(hit.key for hit in store.search(("docs",))), ["a", "b"]
+        )
+
+
+    def test_batch_putop_with_none_deletes(self):
+        from langgraph_rs.store.base import PutOp
+
+        store = rs.InMemoryStore()
+        store.put(("u",), "a", {"x": 1})
+        store.put(("u",), "b", {"x": 2})
+        store.batch([PutOp(("u",), "a", None)])
+        self.assertIsNone(store.get(("u",), "a"))
+        self.assertEqual(
+            sorted(item.key for item in store.search(("u",))), ["b"]
+        )
+
+
+    def test_batch_putop_index_settings(self):
+        from langgraph_rs.store.base import PutOp
+
+        store = rs.InMemoryStore(index={"dims": 3, "embed": fake_embed, "fields": ["text"]})
+        store.batch(
+            [
+                PutOp(("docs",), "a", {"text": "apple"}, index=False),
+                PutOp(("docs",), "b", {"text": "apple", "note": "banana"}, index=["note"]),
+            ]
+        )
+        unindexed = {hit.key: hit.score for hit in store.search(("docs",), query="apple")}
+        noted = {hit.key: hit.score for hit in store.search(("docs",), query="banana")}
+        self.assertIsNone(unindexed["a"])
+        self.assertIsNotNone(noted["b"])
+
+
+    def test_async_vector_search_filter_and_paging(self):
+        import asyncio
+
+        store = rs.InMemoryStore(index={"dims": 3, "embed": fake_embed})
+        for key, text, kind in (
+            ("a", "apple", "fruit"),
+            ("b", "apricot", "fruit"),
+            ("c", "banana", "fruit"),
+            ("d", "apple", "other"),
+        ):
+            store.put(("docs",), key, {"text": text, "kind": kind})
+
+        async def run():
+            return await store.asearch(
+                ("docs",), query="apple", filter={"kind": "fruit"}, limit=1
+            )
+
+        hits = asyncio.run(run())
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].value["kind"], "fruit")
+
 if __name__ == "__main__":
     unittest.main()

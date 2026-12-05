@@ -14,6 +14,21 @@ use serde_json::{Map, Value};
 use std::collections::HashSet;
 
 impl<S: State> CompiledGraph<S> {
+    /// Walk a `parent:task|child:task|...` namespace to the innermost child graph.
+    fn deepest_subgraph(&self, namespace: &str) -> Option<&CompiledGraph<S>> {
+        let mut graph = self;
+        let mut rest = namespace;
+        loop {
+            let segment = rest.split('|').next()?;
+            let (name, _) = segment.split_once(':')?;
+            graph = graph.subgraphs.get(name)?.as_ref();
+            rest = rest.split_once('|').map(|(_, tail)| tail).unwrap_or("");
+            if rest.is_empty() {
+                return Some(graph);
+            }
+        }
+    }
+
     /// `true` when the thread has at least one checkpoint.
     ///
     /// Bindings use this instead of building a full snapshot just to branch on existence.
@@ -69,7 +84,7 @@ impl<S: State> CompiledGraph<S> {
     pub fn get_state_in_at(
         &self,
         thread_id: &str,
-        _namespace: &str,
+        namespace: &str,
         checkpoint_id: &str,
     ) -> Result<Option<StateSnapshot<S>>> {
         let checkpointer = self
@@ -80,17 +95,63 @@ impl<S: State> CompiledGraph<S> {
         };
         let mut snapshot = StateSnapshot::from_checkpoint(checkpoint)?;
         snapshot.step = snapshot.step.saturating_sub(1);
+        // `PregelTask.result` lives in the row written after this one; addressed reads need that
+        // neighbour too (history streams merge it inside their page).
+        if snapshot.tasks.iter().any(|task| task.result.is_none())
+            && let Some(child) = self.checkpoint_after(thread_id, namespace, checkpoint_id)?
+        {
+            for task in &mut snapshot.tasks {
+                if task.result.is_none() {
+                    task.result = child.task_writes.get(&task.id).cloned();
+                }
+            }
+        }
         Ok(Some(snapshot))
+    }
+
+    /// The checkpoint written immediately after `checkpoint_id` (its "child" in history order).
+    pub(crate) fn checkpoint_after(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        checkpoint_id: &str,
+    ) -> Result<Option<std::sync::Arc<Checkpoint>>> {
+        let checkpointer = self
+            .checkpointer()
+            .ok_or(Error::MissingCheckpointer("checkpoint_after"))?;
+        let rows = checkpointer.history_page_in_shared(thread_id, namespace, None, None)?;
+        let mut newer = None;
+        for row in rows {
+            if row.id == checkpoint_id {
+                return Ok(newer);
+            }
+            newer = Some(row);
+        }
+        Ok(None)
     }
 
     /// Latest state of every subgraph namespace of a thread (LangGraph `subgraphs=True`).
     pub fn subgraph_states(&self, thread_id: &str) -> Result<Vec<StateSnapshot<S>>> {
+        self.subgraph_states_in(thread_id, "")
+    }
+
+    /// Latest state of every namespace nested under `namespace`.
+    pub fn subgraph_states_in(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+    ) -> Result<Vec<StateSnapshot<S>>> {
         let checkpointer = self
             .checkpointer()
             .ok_or(Error::MissingCheckpointer("subgraph_states"))?;
         let mut namespaces = std::collections::BTreeSet::new();
         for checkpoint in checkpointer.history(thread_id)? {
-            if !checkpoint.namespace.is_empty() {
+            if !checkpoint.namespace.is_empty()
+                && (namespace.is_empty()
+                    || checkpoint.namespace == namespace
+                    || checkpoint.namespace.starts_with(&format!("{namespace}|")))
+                && checkpoint.namespace != namespace
+            {
                 namespaces.insert(checkpoint.namespace);
             }
         }
@@ -112,10 +173,25 @@ impl<S: State> CompiledGraph<S> {
         &self,
         thread_id: &str,
     ) -> Result<Option<(StateSnapshot<S>, Vec<StateSnapshot<S>>)>> {
-        let Some(root) = self.get_state(thread_id)? else {
+        self.get_state_subgraphs_in(thread_id, "")
+    }
+
+    /// Root-at-namespace state plus the states of its nested subgraphs.
+    #[allow(clippy::type_complexity)]
+    pub fn get_state_subgraphs_in(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+    ) -> Result<Option<(StateSnapshot<S>, Vec<StateSnapshot<S>>)>> {
+        let root = if namespace.is_empty() {
+            self.get_state(thread_id)?
+        } else {
+            self.get_state_in(thread_id, namespace)?
+        };
+        let Some(root) = root else {
             return Ok(None);
         };
-        Ok(Some((root, self.subgraph_states(thread_id)?)))
+        Ok(Some((root, self.subgraph_states_in(thread_id, namespace)?)))
     }
 
     /// Read the full checkpoint history of a thread, newest first.
@@ -283,7 +359,55 @@ impl<S: State> CompiledGraph<S> {
             updates,
             as_node.as_deref(),
             task_id.is_some(),
+            None,
         )
+    }
+
+    /// Apply updates addressed by a pending task inside a child namespace.
+    pub fn update_state_with_task_in<I, K>(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        updates: I,
+        as_node: Option<&str>,
+        task_id: Option<&str>,
+    ) -> Result<StateSnapshot<S>>
+    where
+        I: IntoIterator<Item = (K, Value)>,
+        K: Into<String>,
+    {
+        if let Some(child) = self.deepest_subgraph(namespace) {
+            return child
+                .update_state_with_task_in(thread_id, namespace, updates, as_node, task_id);
+        }
+        let resolved = self.resolve_task_node(thread_id, namespace, task_id)?;
+        let as_node = as_node.map(str::to_owned).or(resolved);
+        let mut snapshot = self.update_state_inner(
+            thread_id,
+            namespace,
+            updates,
+            as_node.as_deref(),
+            task_id.is_some(),
+            None,
+        )?;
+        self.annotate_namespace_config(thread_id, namespace, &mut snapshot);
+        Ok(snapshot)
+    }
+
+    /// Apply an update on top of a specific checkpoint (LangGraph's time-travel `update_state`
+    /// with a `checkpoint_id` in the config).
+    pub fn update_state_at<I, K>(
+        &self,
+        thread_id: &str,
+        checkpoint_id: &str,
+        updates: I,
+        as_node: Option<&str>,
+    ) -> Result<StateSnapshot<S>>
+    where
+        I: IntoIterator<Item = (K, Value)>,
+        K: Into<String>,
+    {
+        self.update_state_inner(thread_id, "", updates, as_node, false, Some(checkpoint_id))
     }
 
     fn resolve_task_node(
@@ -330,7 +454,103 @@ impl<S: State> CompiledGraph<S> {
         I: IntoIterator<Item = (K, Value)>,
         K: Into<String>,
     {
-        self.update_state_inner(thread_id, namespace, updates, as_node, false)
+        // LangGraph addresses child state through `checkpoint_ns`; the child graph owns the node
+        // names and edges that determine the updated checkpoint's `next` tasks.
+        if let Some(child) = self.deepest_subgraph(namespace) {
+            return child.update_state_in(thread_id, namespace, updates, as_node);
+        }
+        let mut snapshot =
+            self.update_state_inner(thread_id, namespace, updates, as_node, false, None)?;
+        self.annotate_namespace_config(thread_id, namespace, &mut snapshot);
+        Ok(snapshot)
+    }
+
+    /// Apply updates addressed at one checkpoint of a child namespace.
+    pub fn update_state_at_in<I, K>(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        checkpoint_id: &str,
+        updates: I,
+        as_node: Option<&str>,
+    ) -> Result<StateSnapshot<S>>
+    where
+        I: IntoIterator<Item = (K, Value)>,
+        K: Into<String>,
+    {
+        if let Some(child) = self.deepest_subgraph(namespace) {
+            return child.update_state_at_in(thread_id, namespace, checkpoint_id, updates, as_node);
+        }
+        let mut snapshot = self.update_state_inner(
+            thread_id,
+            namespace,
+            updates,
+            as_node,
+            false,
+            Some(checkpoint_id),
+        )?;
+        self.annotate_namespace_config(thread_id, namespace, &mut snapshot);
+        Ok(snapshot)
+    }
+
+    /// LangGraph returns a `checkpoint_map` (parent namespace -> checkpoint id) when the update
+    /// targets a child namespace.
+    fn annotate_namespace_config(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        snapshot: &mut StateSnapshot<S>,
+    ) {
+        if namespace.is_empty() {
+            return;
+        }
+        let Some(checkpointer) = self.checkpointer() else {
+            return;
+        };
+        let Ok(Some(parent)) = checkpointer.latest_in_shared(thread_id, "") else {
+            return;
+        };
+        let Some(child_id) = snapshot
+            .config
+            .pointer("/configurable/checkpoint_id")
+            .cloned()
+        else {
+            return;
+        };
+        let mut configurable = Map::new();
+        configurable.insert(
+            "thread_id".to_string(),
+            Value::String(thread_id.to_string()),
+        );
+        configurable.insert(
+            "checkpoint_ns".to_string(),
+            Value::String(namespace.to_string()),
+        );
+        configurable.insert("checkpoint_id".to_string(), child_id.clone());
+        let mut checkpoint_map = Map::new();
+        checkpoint_map.insert("".to_string(), Value::String(parent.id.clone()));
+        let mut prefix = String::new();
+        for segment in namespace.split('|').filter(|segment| !segment.is_empty()) {
+            if prefix.is_empty() {
+                prefix = segment.to_string();
+            } else {
+                prefix = format!("{prefix}|{segment}");
+            }
+            let id = if prefix == namespace {
+                child_id.clone()
+            } else {
+                match checkpointer.latest_in_shared(thread_id, &prefix) {
+                    Ok(Some(row)) => Value::String(row.id.clone()),
+                    _ => continue,
+                }
+            };
+            checkpoint_map.insert(prefix.clone(), id);
+        }
+        configurable.insert("checkpoint_map".to_string(), Value::Object(checkpoint_map));
+        snapshot.config = Value::Object(Map::from_iter([(
+            "configurable".to_string(),
+            Value::Object(configurable),
+        )]));
     }
 
     fn update_state_inner<I, K>(
@@ -340,6 +560,7 @@ impl<S: State> CompiledGraph<S> {
         updates: I,
         as_node: Option<&str>,
         preserve_next: bool,
+        from_checkpoint: Option<&str>,
     ) -> Result<StateSnapshot<S>>
     where
         I: IntoIterator<Item = (K, Value)>,
@@ -348,13 +569,18 @@ impl<S: State> CompiledGraph<S> {
         let checkpointer = self
             .checkpointer()
             .ok_or(Error::MissingCheckpointer("update_state"))?;
+        let existing = match from_checkpoint {
+            Some(checkpoint_id) => checkpointer
+                .get(thread_id, checkpoint_id)?
+                .map(std::sync::Arc::new),
+            None => checkpointer.latest_in_shared(thread_id, namespace)?,
+        };
         // Share the stored checkpoint instead of deep-copying it: only the value map is
         // mutated by the update, everything else is carried over by reference/clone-on-write.
-        let checkpoint = checkpointer
-            .latest_in_shared(thread_id, namespace)?
-            .ok_or_else(|| {
-                Error::Checkpoint(format!("no checkpoint found for thread `{thread_id}`"))
-            })?;
+        let Some(checkpoint) = existing else {
+            // LangGraph lets the first update of a thread create its opening checkpoint.
+            return self.update_state_fresh(thread_id, namespace, updates, as_node);
+        };
         let checkpoint = checkpoint.as_ref();
 
         let mut values = checkpoint.values.clone();
@@ -507,6 +733,118 @@ pub struct StateUpdateGroup {
 }
 
 impl<S: State> CompiledGraph<S> {
+    /// First `update_state` of a thread: create LangGraph's `source="update"` checkpoint.
+    ///
+    /// LangGraph does not require an existing checkpoint here. The update becomes the opening
+    /// state; with no `as_node` the graph's entry tasks are scheduled, otherwise the named node's
+    /// outgoing routes are (and `END` is rejected because it is not a registered node).
+    fn update_state_fresh<I, K>(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        updates: I,
+        as_node: Option<&str>,
+    ) -> Result<StateSnapshot<S>>
+    where
+        I: IntoIterator<Item = (K, Value)>,
+        K: Into<String>,
+    {
+        let checkpointer = self
+            .checkpointer()
+            .ok_or(Error::MissingCheckpointer("update_state"))?;
+        let mut values: Map<String, Value> = self.schema.default_values().collect();
+        let updates: Vec<ChannelUpdate> = updates
+            .into_iter()
+            .map(|(channel, value)| ChannelUpdate {
+                channel: channel.into(),
+                value,
+                node: "<update>".to_string(),
+            })
+            .collect();
+        apply_updates(&self.schema, &mut values, updates)?;
+        let values = if self.schema.persists_all(&values) {
+            values
+        } else {
+            self.schema.persisted_values(&values)
+        };
+        let state = values_to_state::<S>(&values)?;
+
+        let mut next = match as_node {
+            None | Some(crate::START) | Some("__input__") => self.entry_tasks(&state)?,
+            // LangGraph treats `END` like any other name here and rejects it on a fresh thread.
+            Some(crate::END) => {
+                return Err(Error::validation("Node __end__ does not exist".to_string()));
+            }
+            Some(node) => {
+                if !self.nodes.contains_key(node) {
+                    return Err(Error::validation(format!(
+                        "update_state: `{node}` is not a registered node"
+                    )));
+                }
+                if self.edges_of(node).is_none_or(<[_]>::is_empty)
+                    && self.conditional_of(node).is_none()
+                    && self.destinations_of(node).is_none_or(<[_]>::is_empty)
+                {
+                    Vec::new()
+                } else {
+                    let executed = vec![node.to_string()];
+                    let (targets, router_sends) = collect_next_nodes(
+                        &state,
+                        &executed,
+                        &HashSet::new(),
+                        &[],
+                        |candidate| self.edges_of(candidate),
+                        |candidate| self.conditional_of(candidate),
+                        |candidate| self.nodes.contains_key(candidate),
+                        |candidate| self.destinations_of(candidate),
+                    )?;
+                    let mut tasks: Vec<Task> = dedupe(targets).into_iter().map(Task::new).collect();
+                    for (source, send) in router_sends {
+                        tasks.push(send_task(&source, send)?);
+                    }
+                    tasks
+                }
+            }
+        };
+
+        // The update checkpoint is the thread's first one; readers report `step - 1`, so the
+        // internal counter starts at 1 to surface LangGraph's `step: 0`.
+        let step = 1usize;
+        let (channel_versions, versions_seen, updated_channels) =
+            versions_for(None, &values, step, &[], &std::collections::HashMap::new());
+        let id = new_checkpoint_id(thread_id, step);
+        crate::pregel::scheduling::assign_v4_ids(&mut next, Some(&id), namespace, step);
+        let updated = Checkpoint {
+            id,
+            thread_id: thread_id.to_string(),
+            step,
+            values,
+            next,
+            deferred_routes: Vec::new(),
+            resume_tasks: Vec::new(),
+            goto_sources: Vec::new(),
+            completed_tasks: Vec::new(),
+            interrupted: false,
+            paused_before: false,
+            parent_id: None,
+            created_at_millis: now_millis(),
+            interrupts: Vec::new(),
+            metadata: Map::from_iter([("source".to_string(), Value::String("update".to_string()))]),
+            namespace: namespace.to_string(),
+            task_results: Map::new(),
+            task_writes: Map::new(),
+            channel_versions,
+            versions_seen,
+            updated_channels,
+            pending_writes: Vec::new(),
+            deferred: Vec::new(),
+        };
+        let mut snapshot = StateSnapshot::from_parts(&updated, state)?;
+        snapshot.step = snapshot.step.saturating_sub(1);
+        checkpointer.put(updated)?;
+        Ok(snapshot)
+    }
+
     /// Apply every update of one superstep in a single checkpoint.
     ///
     /// LangGraph's `bulk_update_state` writes one checkpoint per superstep and derives `next`
@@ -517,11 +855,24 @@ impl<S: State> CompiledGraph<S> {
         thread_id: &str,
         groups: Vec<StateUpdateGroup>,
     ) -> Result<StateSnapshot<S>> {
+        self.bulk_update_superstep_in(thread_id, "", groups)
+    }
+
+    /// `bulk_update_state` inside a child namespace.
+    pub fn bulk_update_superstep_in(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        groups: Vec<StateUpdateGroup>,
+    ) -> Result<StateSnapshot<S>> {
+        if let Some(child) = self.deepest_subgraph(namespace) {
+            return child.bulk_update_superstep_in(thread_id, namespace, groups);
+        }
         let checkpointer = self
             .checkpointer()
             .ok_or(Error::MissingCheckpointer("bulk_update_state"))?;
         let checkpoint = checkpointer
-            .latest_in_shared(thread_id, "")?
+            .latest_in_shared(thread_id, namespace)?
             .ok_or_else(|| {
                 Error::Checkpoint(format!("no checkpoint found for thread `{thread_id}`"))
             })?;
@@ -614,7 +965,7 @@ impl<S: State> CompiledGraph<S> {
             &std::collections::HashMap::new(),
         );
         let id = new_checkpoint_id(thread_id, step);
-        crate::pregel::scheduling::assign_v4_ids(&mut next, Some(&id), "", step);
+        crate::pregel::scheduling::assign_v4_ids(&mut next, Some(&id), namespace, step);
         let updated = Checkpoint {
             id,
             thread_id: thread_id.to_string(),
@@ -631,7 +982,7 @@ impl<S: State> CompiledGraph<S> {
             created_at_millis: now_millis(),
             interrupts: Vec::new(),
             metadata: Map::from_iter([("source".to_string(), Value::String("update".to_string()))]),
-            namespace: String::new(),
+            namespace: namespace.to_string(),
             task_results: checkpoint.task_results.clone(),
             task_writes: checkpoint.task_writes.clone(),
             channel_versions,
@@ -642,6 +993,7 @@ impl<S: State> CompiledGraph<S> {
         };
         let mut snapshot = StateSnapshot::from_parts(&updated, state)?;
         snapshot.step = snapshot.step.saturating_sub(1);
+        self.annotate_namespace_config(thread_id, namespace, &mut snapshot);
         checkpointer.put(updated)?;
         Ok(snapshot)
     }

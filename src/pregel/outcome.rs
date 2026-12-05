@@ -45,6 +45,8 @@ pub(crate) struct TaskResult {
     pub(crate) custom: Vec<Value>,
     pub(crate) tools: Vec<Value>,
     pub(crate) messages: Vec<Value>,
+    /// Metadata for automatically forwarded node messages.
+    pub(crate) message_metadata: serde_json::Map<String, Value>,
     pub(crate) usage: Vec<Usage>,
     pub(crate) duration_millis: u64,
     pub(crate) attempts: u32,
@@ -160,6 +162,7 @@ pub(crate) fn process_outcomes<G: OutcomeGraph + ?Sized>(
                             push_index: None,
                             schedule_index: None,
                             push: false,
+                            checkpoint_id: None,
                         });
                     }
                     Some(_) => {}
@@ -182,6 +185,7 @@ pub(crate) fn process_outcomes<G: OutcomeGraph + ?Sized>(
                     custom,
                     tools,
                     messages,
+                    message_metadata,
                     usage,
                     duration_millis,
                     attempts,
@@ -206,6 +210,7 @@ pub(crate) fn process_outcomes<G: OutcomeGraph + ?Sized>(
                         sink(StreamChunk::Message {
                             node: node.clone(),
                             message,
+                            metadata: message_metadata.clone(),
                         });
                     }
                 }
@@ -340,6 +345,7 @@ pub(crate) fn process_outcomes<G: OutcomeGraph + ?Sized>(
                         push_index: None,
                         schedule_index: None,
                         push: true,
+                        checkpoint_id: None,
                     });
                 }
             }

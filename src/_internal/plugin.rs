@@ -233,9 +233,32 @@ impl Plugin for BuiltinChannels {
             )
         });
         kernel.register_channel("any_value", || Channel::AnyValue);
-        kernel.register_channel("ephemeral_value", || Channel::EphemeralValue);
-        kernel.register_channel("untracked_value", || Channel::UntrackedValue);
-        kernel.register_channel("delta", || Channel::delta(reducers::append()));
+        kernel.register_channel("ephemeral_value", Channel::ephemeral_value);
+        kernel.register_channel("untracked_value", Channel::untracked_value);
+        kernel.register_channel("delta", || {
+            // The string form is the extension's own spelling of a delta channel; its reducer
+            // concatenates the superstep's writes into the accumulated list.
+            Channel::delta(
+                crate::Reducer::new(|current, batch| {
+                    let mut merged = match current {
+                        serde_json::Value::Array(items) => items.clone(),
+                        _ => Vec::new(),
+                    };
+                    if let serde_json::Value::Array(writes) = batch {
+                        for write in writes {
+                            match write {
+                                serde_json::Value::Array(items) => {
+                                    merged.extend(items.iter().cloned())
+                                }
+                                other => merged.push(other.clone()),
+                            }
+                        }
+                    }
+                    Ok(serde_json::Value::Array(merged))
+                })
+                .with_default(serde_json::Value::Array(Vec::new())),
+            )
+        });
         kernel.register_channel("last_value_after_finish", || Channel::LastValueAfterFinish);
         Ok(())
     }

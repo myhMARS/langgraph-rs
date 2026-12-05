@@ -44,9 +44,10 @@ pub(crate) fn consume_named_barriers(
             continue;
         }
         if values.get(name) == Some(&Value::Bool(true)) {
-            // LangGraph raises `EmptyChannelError` after consume; dropping the key makes
-            // typed state fall back to its default, which is the closest analogue.
-            values.remove(name);
+            // LangGraph's `get()` raises after consume; keeping `false` preserves the typed
+            // channel default while Python conversion still reports `None` for a barrier that
+            // opened during the run.
+            values.insert(name.clone(), Value::Bool(false));
             changed = true;
         }
     }
@@ -137,9 +138,19 @@ pub(crate) fn begin_run(
         .as_ref()
         .map(crate::interop::is_stashed_object)
         .unwrap_or(false);
-    if let (Some(schema), Some(context)) = (context_schema, context.as_ref())
-        && !stashed
-    {
+    #[cfg(feature = "python")]
+    let candidate = if stashed {
+        context
+            .as_ref()
+            .and_then(|value| value.get(crate::adapters::python::convert::STASHED_PREVIEW_KEY))
+    } else {
+        context.as_ref()
+    };
+    #[cfg(not(feature = "python"))]
+    let candidate = context.as_ref();
+    #[cfg(not(feature = "python"))]
+    let _ = stashed;
+    if let (Some(schema), Some(context)) = (context_schema, candidate) {
         crate::runtime::context::validate_response(context, Some(schema)).map_err(|error| {
             Error::validation(format!("context does not match context_schema: {error}"))
         })?;

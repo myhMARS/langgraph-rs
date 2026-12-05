@@ -100,7 +100,7 @@ class CustomSaverTest(unittest.TestCase):
         self.assertEqual(graph.invoke({"v": 0}, thread_id="t1")["v"], 1)
         self.assertEqual(graph.get_state("t1")["values"]["v"], 1)
         self.assertEqual(graph.invoke({"v": 5}, thread_id="t1")["v"], 6)
-        self.assertGreaterEqual(len(graph.get_state_history("t1")), 1)
+        self.assertGreaterEqual(len(list(graph.get_state_history("t1"))), 1)
         self.assertGreaterEqual(len(saver.rows), 2)
 
     def test_saver_that_drops_metadata_falls_back_to_the_langgraph_payload(self):
@@ -120,7 +120,7 @@ class CustomSaverTest(unittest.TestCase):
         self.assertEqual(graph.invoke({"v": 0}, thread_id="lg1")["v"], 1)
         self.assertEqual(graph.get_state("lg1")["values"]["v"], 1)
         self.assertEqual(graph.invoke({"v": 10}, thread_id="lg1")["v"], 11)
-        self.assertGreaterEqual(len(graph.get_state_history("lg1")), 1)
+        self.assertGreaterEqual(len(list(graph.get_state_history("lg1"))), 1)
 
 
 if __name__ == "__main__":

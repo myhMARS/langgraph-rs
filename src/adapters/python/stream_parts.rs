@@ -49,11 +49,29 @@ pub(crate) fn chunk_to_py_v2(py: Python<'_>, chunk: &StreamChunk) -> PyResult<Py
             dict.set_item("type", "tools")?;
             dict.set_item("data", value_to_py(py, value)?)?;
         }
-        StreamChunk::Message { node, message, .. } => {
+        StreamChunk::Message {
+            node,
+            message,
+            metadata: chunk_metadata,
+        } => {
             dict.set_item("type", "messages")?;
             let data = PyList::empty(py);
             data.append(value_to_py(py, message)?)?;
             let metadata = PyDict::new(py);
+            for (key, value) in chunk_metadata {
+                let converted = value_to_py(py, value)?;
+                if key == "langgraph_triggers" || key == "langgraph_path" {
+                    if let Some(items) = value.as_array() {
+                        let items: Vec<_> = items
+                            .iter()
+                            .map(|item| value_to_py(py, item))
+                            .collect::<PyResult<Vec<_>>>()?;
+                        metadata.set_item(key, PyTuple::new(py, items)?)?;
+                    }
+                } else {
+                    metadata.set_item(key, converted)?;
+                }
+            }
             metadata.set_item("langgraph_node", node)?;
             let tags = PyList::empty(py);
             if let Some(object) = message.as_object() {
@@ -470,8 +488,26 @@ pub(crate) fn chunk_to_py(py: Python<'_>, chunk: &StreamChunk) -> PyResult<Py<Py
             Ok(data.into_any().unbind())
         }
         StreamChunk::Checkpoint { payload, .. } => value_to_py(py, payload),
-        StreamChunk::Message { node, message } => {
+        StreamChunk::Message {
+            node,
+            message,
+            metadata: chunk_metadata,
+        } => {
             let metadata = PyDict::new(py);
+            for (key, value) in chunk_metadata {
+                let converted = value_to_py(py, value)?;
+                if key == "langgraph_triggers" || key == "langgraph_path" {
+                    if let Some(items) = value.as_array() {
+                        let items: Vec<_> = items
+                            .iter()
+                            .map(|item| value_to_py(py, item))
+                            .collect::<PyResult<Vec<_>>>()?;
+                        metadata.set_item(key, PyTuple::new(py, items)?)?;
+                    }
+                } else {
+                    metadata.set_item(key, converted)?;
+                }
+            }
             metadata.set_item("langgraph_node", node)?;
             let tags = PyList::empty(py);
             if let Some(object) = message.as_object() {

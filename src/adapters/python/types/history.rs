@@ -22,6 +22,24 @@ pub(crate) trait HistorySource: Send + Sync {
         &self,
         handle: &Arc<crate::Checkpoint>,
     ) -> Result<crate::StateSnapshot<JsonState>, crate::Error>;
+
+    /// The checkpoint a `before` page boundary addresses.
+    ///
+    /// A page requested with `before` starts one row older than that checkpoint, so the page's
+    /// first row still needs the excluded boundary row for its `PregelTask.result`.
+    fn checkpoint_by_id_for(
+        &self,
+        thread_id: &str,
+        namespace: &str,
+        checkpoint_id: &str,
+    ) -> Result<Option<Arc<crate::Checkpoint>>, crate::Error> {
+        for row in self.history_handles_for(thread_id, namespace, None, None)? {
+            if row.id == checkpoint_id {
+                return Ok(Some(row));
+            }
+        }
+        Ok(None)
+    }
 }
 
 impl HistorySource for CompiledGraph<JsonState> {
@@ -72,6 +90,8 @@ struct HistoryInner {
     handles: Option<Vec<Arc<crate::Checkpoint>>>,
     /// Snapshots converted so far; index-aligned with `handles`.
     cache: Vec<Option<Py<PyAny>>>,
+    /// The checkpoint just newer than a `before` page boundary (its first row's child).
+    extra_child: Option<Arc<crate::Checkpoint>>,
     /// Filtered queries are resolved eagerly into this list instead.
     eager: Option<Vec<Py<PyAny>>>,
 }
@@ -89,6 +109,16 @@ impl HistoryInner {
                 self.limit,
             )?;
             self.cache = (0..handles.len()).map(|_| None).collect();
+            self.extra_child = match (self.before.as_deref(), &self.graph) {
+                (Some(boundary), Some(graph)) => graph
+                    .checkpoint_by_id_for(&self.thread_id, &self.namespace, boundary)
+                    .map_err(|error| {
+                        crate::Error::Checkpoint(format!(
+                            "failed to load the checkpoint before `{boundary}`: {error}"
+                        ))
+                    })?,
+                _ => None,
+            };
             self.handles = Some(handles);
         }
         Ok(())
@@ -128,18 +158,20 @@ impl HistoryInner {
             .snapshot_from_handle_for(handle)
             .map_err(|error| PyRuntimeError::new_err(error.to_string()))?;
         // A row's tasks ran in the step recorded by the row written *after* it (history is newest
-        // first), so its per-task writes — LangGraph's `PregelTask.result` — live there.
-        if index > 0
-            && let Some(child) = handles.get(index - 1)
-        {
+        // first), so its per-task writes — LangGraph's `PregelTask.result` — live there. The first
+        // row of a `before` page borrows the excluded boundary row.
+        let child = if index == 0 {
+            self.extra_child.as_deref()
+        } else {
+            handles.get(index - 1).map(|handle| handle.as_ref())
+        };
+        if let Some(child) = child {
             for task in &mut snapshot.tasks {
                 if task.result.is_none() {
                     task.result = child.task_writes.get(&task.id).cloned();
                 }
             }
         }
-        // A row's tasks ran in the step recorded by the row written *after* it (history is newest
-        // first), so its per-task writes — LangGraph's `PregelTask.result` — live there.
         let converted = crate::adapters::python::convert::snapshot_to_py(py, &snapshot)?;
         if let Some(slot) = self.cache.get_mut(index) {
             *slot = Some(converted.clone_ref(py));
@@ -179,6 +211,7 @@ impl PyStateHistory {
                 limit,
                 handles: None,
                 cache: Vec::new(),
+                extra_child: None,
                 eager: None,
             })),
         }
@@ -195,6 +228,7 @@ impl PyStateHistory {
                 limit: None,
                 handles: None,
                 cache: Vec::new(),
+                extra_child: None,
                 eager: Some(items),
             })),
         }

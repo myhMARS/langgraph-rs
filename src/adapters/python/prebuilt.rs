@@ -67,9 +67,16 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
             entries.push((name, invoke.unbind(), item.unbind(), true));
         }
     }
+    let tool_sources: std::sync::Arc<Vec<Py<PyAny>>> = std::sync::Arc::new(Python::attach(|py| {
+        entries
+            .iter()
+            .map(|(_, _, source, _)| source.clone_ref(py))
+            .collect()
+    }));
     Ok(entries
         .into_iter()
-        .map(|(name, function, source, is_tool)| {
+        .map(move |(name, function, source, is_tool)| {
+            let sources = tool_sources.clone();
             let injected = Python::attach(|py| injection_spec(py, &source.bind(py).clone()));
             // LangChain calls a plain callable with keyword arguments named after the tool's
             // parameters; the keyword names are collected here so the call site can match that
@@ -84,6 +91,7 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
             } else {
                 Python::attach(|py| keyword_names(py, &function.bind(py).clone()))
             };
+            let tool_name = name.clone();
             ToolDefinition::with_state(name, move |args, state| {
                 Python::attach(|py| -> Result<serde_json::Value> {
                     let py_args =
@@ -96,8 +104,69 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                         if error.is_instance_of::<crate::adapters::python::GraphInterrupt>(py) {
                             return pyerr_to_error(py, error);
                         }
-                        let repr = error
-                            .value(py)
+                        let value = error.value(py);
+                        let is_validation = value
+                            .get_type()
+                            .name()
+                            .map(|kind| kind == "ValidationError")
+                            .unwrap_or(false);
+                        if is_validation {
+                            // LangGraph reports argument-validation failures with the invocation
+                            // template, including the tool name and the model-provided kwargs.
+                            let kwargs = py_args
+                                .bind(py)
+                                .repr()
+                                .map(|text| text.to_string())
+                                .unwrap_or_else(|_| "{}".to_string());
+                            let details = value
+                                .call_method0("errors")
+                                .ok()
+                                .and_then(|errors| errors.try_iter().ok())
+                                .map(|errors| {
+                                    let mut parts = Vec::new();
+                                    for error in errors.flatten() {
+                                        let Ok(dict) = error.cast::<pyo3::types::PyDict>() else {
+                                            continue;
+                                        };
+                                        let location = dict
+                                            .get_item("loc")
+                                            .ok()
+                                            .flatten()
+                                            .map(|loc| match loc.try_iter() {
+                                                Ok(parts) => parts
+                                                    .flatten()
+                                                    .map(|part| {
+                                                        part.str()
+                                                            .map(|text| text.to_string())
+                                                            .unwrap_or_default()
+                                                    })
+                                                    .collect::<Vec<_>>()
+                                                    .join("."),
+                                                Err(_) => String::new(),
+                                            })
+                                            .unwrap_or_default();
+                                        let message = dict
+                                            .get_item("msg")
+                                            .ok()
+                                            .flatten()
+                                            .and_then(|msg| msg.extract::<String>().ok())
+                                            .unwrap_or_default();
+                                        parts.push(format!("{location}: {message}"));
+                                    }
+                                    parts.join("\n")
+                                })
+                                .filter(|details| !details.is_empty())
+                                .unwrap_or_else(|| value.to_string());
+                            let text = format!(
+                                "Error invoking tool '{tool_name}' with kwargs {kwargs} with error:\n {details}\n Please fix the error and try again."
+                            );
+                            let id =
+                                crate::adapters::python::convert::stash_python_error(py, &error);
+                            return crate::_internal::error::Error::other(format!(
+                                "{text}\u{1}pyerr:{id}\u{1}"
+                            ));
+                        }
+                        let repr = value
                             .repr()
                             .map(|text| text.to_string())
                             .unwrap_or_else(|_| error.to_string());
@@ -123,24 +192,67 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                         for (parameter, injection) in &injected {
                             let value = match injection {
                                 Injection::State => {
-                                    let state = serde_json::Value::Object(state.0.clone());
-                                    value_to_py(py, &state)
+                                    super::convert::state_with_messages(py, state)
                                         .map_err(|error| pyerr_to_error(py, error))?
                                 }
                                 Injection::Store => match crate::get_store() {
-                                    Some(store) => pyo3::IntoPyObjectExt::into_py_any(
-                                        super::types::PyStore::new(store),
-                                        py,
-                                    )
-                                    .map_err(|error| pyerr_to_error(py, error))?,
+                                    Some(store) => {
+                                        super::types::store_to_py(py, &store)
+                                            .map_err(|error| pyerr_to_error(py, error))?
+                                    }
                                     None => py.None(),
                                 },
                                 // LangGraph fills a `ToolRuntime` handle with what the run knows.
                                 Injection::Runtime => (|| -> PyResult<Py<PyAny>> {
                                     // Built natively: the extension owns the handle it injects.
-                                    let state = serde_json::Value::Object(state.0.clone());
+                                    let state = super::convert::state_with_messages(py, state)?;
+                                    let execution_info = super::convert::shim_hook(py, "ExecutionInfo")
+                                        .and_then(|class| {
+                                            let node = crate::runtime::context::current_node().unwrap_or_default();
+                                            let checkpoint_ns = match crate::runtime::context::current_task_id() {
+                                                Some(id) if !node.is_empty() => format!("{node}:{id}"),
+                                                Some(id) => id,
+                                                None => crate::runtime::context::current_namespace(),
+                                            };
+                                            let kwargs = pyo3::types::PyDict::new(py);
+                                            kwargs
+                                                .set_item(
+                                                    "thread_id",
+                                                    crate::runtime::context::current_thread_id(),
+                                                )
+                                                .ok()?;
+                                            kwargs
+                                                .set_item(
+                                                    "checkpoint_ns",
+                                                    checkpoint_ns,
+                                                )
+                                                .ok()?;
+                                            kwargs
+                                                .set_item(
+                                                    "task_id",
+                                                    crate::runtime::context::current_task_id(),
+                                                )
+                                                .ok()?;
+                                            kwargs
+                                                .set_item(
+                                                    "node_attempt",
+                                                    crate::runtime::context::current_attempt(),
+                                                )
+                                                .ok()?;
+                                            kwargs
+                                                .set_item(
+                                                    "node_first_attempt_time",
+                                                    crate::runtime::context::current_first_attempt_time(),
+                                                )
+                                                .ok()?;
+                                            class
+                                                .bind(py)
+                                                .call((), Some(&kwargs))
+                                                .ok()
+                                                .map(|value| value.unbind())
+                                        });
                                     let runtime = super::types::PyToolRuntime {
-                                        state: Some(value_to_py(py, &state)?),
+                                        state: Some(state),
                                         context: match crate::current_context() {
                                             Some(context) => Some(value_to_py(py, &context)?),
                                             None => None,
@@ -153,18 +265,21 @@ fn tool_definitions(tools: &Bound<'_, PyAny>) -> PyResult<Vec<ToolDefinition>> {
                                             py,
                                         )
                                         .ok(),
-                                        tool_call_id: None,
+                                        tool_call_id: crate::runtime::context::current_tool_call_id(),
                                         store: match crate::get_store() {
                                             Some(store) => {
-                                                Some(pyo3::IntoPyObjectExt::into_py_any(
-                                                    super::types::PyStore::new(store),
-                                                    py,
-                                                )?)
+                                                Some(super::types::store_to_py(py, &store)?)
                                             }
                                             None => None,
                                         },
-                                        tools: None,
-                                        execution_info: None,
+                                        tools: Some(pyo3::IntoPyObjectExt::into_py_any(
+                                            pyo3::types::PyList::new(
+                                                py,
+                                                sources.iter().map(|tool| tool.clone_ref(py)),
+                                            )?,
+                                            py,
+                                        )?),
+                                        execution_info,
                                         server_info: None,
                                     };
                                     Ok(Py::new(py, runtime)?.into_any())
@@ -295,12 +410,13 @@ pub struct PyToolNode {
 #[pymethods]
 impl PyToolNode {
     #[new]
-    #[pyo3(signature = (tools, messages_key=None, handle_tool_errors=None))]
+    #[pyo3(signature = (tools, messages_key=None, handle_tool_errors=None, store=None))]
     fn new(
         py: Python<'_>,
         tools: &Bound<'_, PyAny>,
         messages_key: Option<String>,
         handle_tool_errors: Option<&Bound<'_, PyAny>>,
+        store: Option<&Bound<'_, PyAny>>,
     ) -> PyResult<Self> {
         let mut node = ToolNode::new(tool_definitions(tools)?);
         if let Some(key) = messages_key {
@@ -308,6 +424,9 @@ impl PyToolNode {
         }
         if let Some(handler) = handle_tool_errors.filter(|value| !value.is_none()) {
             node = node.error_policy(tool_error_policy(py, handler)?);
+        }
+        if let Some(store) = super::types::store_from_py(store)? {
+            node = node.store(Some(store));
         }
         Ok(Self { node })
     }
