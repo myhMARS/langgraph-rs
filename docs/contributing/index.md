@@ -183,4 +183,3 @@ so a table cell may carry an informal phrase while a paragraph may not.
 
 - [FAQ](../faq.md) — Short answers to the questions that keep coming up
 - [License](../license.md) — MIT, plus the third-party dependency licences
-

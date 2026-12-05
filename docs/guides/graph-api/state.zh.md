@@ -379,6 +379,68 @@ print(app.invoke({"count": 41}))      # {'count': 42, 'log': []}
 `Annotated[int, operator.add]` 是 `0`。在 Rust 里，类型化状态的 `Default` 实现扮演同样的角色
 （用于检查点未携带的通道），`StateSchema::default_values()` 列出 schema 自己声明的默认值。
 
+### reducer 通道的初值从哪里来
+
+reducer 需要一个可以折叠的起点，给出它的方式有三种 —— 区别在于第一次写入之前通道是否存在。
+
+**由注解的类型播种。** `TypedDict` 里 `Annotated[list, reducer]` 从 `[]` 开始，
+`Annotated[int, reducer]` 从 `0` 开始，`Annotated[dict, reducer]` 从 `{}` 开始：通道由注解的类型构造，
+这正是 LangGraph 的 `BinaryOperatorAggregate` 的做法。没有 JSON 形态的通道（`Annotated[set, …]`）
+不会得到初值，因为引擎的状态就是 JSON。
+
+```python
+import operator
+from typing import Annotated, TypedDict
+
+import langgraph_rs as lg
+
+
+def merge_max(left, right):
+    return max(left, right)
+
+
+class State(TypedDict, total=False):
+    items: Annotated[list, operator.add]   # 从 [] 开始
+    total: Annotated[int, merge_max]       # 从 0 开始
+    note: str                              # last-value，初始不存在
+
+
+graph = lg.StateGraph(State)
+graph.add_node("noop", lambda state: {})
+graph.add_edge(lg.START, "noop")
+graph.add_edge("noop", lg.END)
+
+print(graph.compile().invoke({}))           # {'items': [], 'total': 0}
+```
+
+**由输入播种。** 提交的值会先经过 reducer，因此传 `{"total": 10}` 就是让这次运行从调用方选定的数字
+开始，而不是类型上的零。
+
+**由 schema 播种。** 内部通道形式 `{"__reducer__": fn, "__default__": value}` 就是上面 `Annotated`
+展开后的样子，构建器也直接接受它。它不是公开写法，优先用 `Annotated`。
+
+**映射 schema 里的可调用 reducer 没有初值**：`{"total": merge_max}` 在节点写入之前不会出现 `total`，
+读取它的节点必须自己兜底 —— 而 `{"total": 0}` 这样的字面量是带默认值的 *last-value* 通道，不是 reducer。
+两种行为放在一起：
+
+```python
+import langgraph_rs as lg
+
+
+def merge_max(left, right):
+    return max(left, right)
+
+
+graph = lg.StateGraph({"total": merge_max, "items": "append"})
+graph.add_node("bump", lambda state: {"total": state.get("total", 0) + 1, "items": ["x"]})
+graph.add_edge(lg.START, "bump")
+graph.add_edge("bump", lg.END)
+
+app = graph.compile()
+print(app.invoke({}))                       # {'items': ['x'], 'total': 1}
+print(app.invoke({"total": 10}))            # {'items': ['x'], 'total': 11}
+```
+
 ## 同样的规则在 Rust 里
 
 Rust 的状态是结构体，schema 是 trait 方法，节点返回 `Result<NodeOutput>`。reducer 是同样的函数，

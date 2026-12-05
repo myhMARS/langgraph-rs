@@ -399,6 +399,71 @@ value: `[]` for `append` and `messages`, `0` for an `Annotated[int, operator.add
 state's `Default` implementation plays the same role for channels that a checkpoint does not carry, and
 `StateSchema::default_values()` lists the defaults the schema itself declares.
 
+### Where a reducer channel gets its starting value
+
+A reducer needs a value to fold into, and there are three ways to give it one — they differ in whether
+the channel exists before the first write.
+
+**The annotation's type seeds it.** In a `TypedDict`, `Annotated[list, reducer]` starts at `[]`,
+`Annotated[int, reducer]` at `0`, `Annotated[dict, reducer]` at `{}`: the channel is constructed from
+the annotated type, which is what LangGraph's `BinaryOperatorAggregate` does. A channel that has no
+JSON form (`Annotated[set, …]`) gets no default, because the engine's state is JSON.
+
+```python
+import operator
+from typing import Annotated, TypedDict
+
+import langgraph_rs as lg
+
+
+def merge_max(left, right):
+    return max(left, right)
+
+
+class State(TypedDict, total=False):
+    items: Annotated[list, operator.add]   # starts at []
+    total: Annotated[int, merge_max]       # starts at 0
+    note: str                              # last value, starts absent
+
+
+graph = lg.StateGraph(State)
+graph.add_node("noop", lambda state: {})
+graph.add_edge(lg.START, "noop")
+graph.add_edge("noop", lg.END)
+
+print(graph.compile().invoke({}))           # {'items': [], 'total': 0}
+```
+
+**The input seeds it.** A submitted value folds through the reducer first, so passing `{"total": 10}`
+is how a run starts from a number the caller chose rather than the type's zero.
+
+**The schema can seed it.** The internal channel form `{"__reducer__": fn, "__default__": value}` is
+what the `Annotated` expansion above compiles to, and the builder accepts it directly. It is not the
+public spelling; prefer `Annotated`.
+
+A **callable reducer in a mapping schema has no starting value at all**: `{"total": merge_max}` leaves
+`total` absent until a node writes it, so a node that reads it must fall back — and a literal such as
+`{"total": 0}` is a *last-value* channel with a default, not a reducer. The two behaviours side by
+side:
+
+```python
+import langgraph_rs as lg
+
+
+def merge_max(left, right):
+    return max(left, right)
+
+
+graph = lg.StateGraph({"total": merge_max, "items": "append"})
+graph.add_node("bump", lambda state: {"total": state.get("total", 0) + 1, "items": ["x"]})
+graph.add_edge(lg.START, "bump")
+graph.add_edge("bump", lg.END)
+
+app = graph.compile()
+print(app.invoke({}))                       # {'items': ['x'], 'total': 1}
+print(app.invoke({"total": 10}))            # {'items': ['x'], 'total': 11}
+```
+
 ## The same rules in Rust
 
 The Rust state is a struct, the schema is a trait method, and a node returns `Result<NodeOutput>`.
