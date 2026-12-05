@@ -22,6 +22,14 @@
   font-size: 0.72rem;
 }
 
+/* Material breaks inline code anywhere, so a mode name as short as `checkpoints` can split
+   mid-word in a narrow column. Move the token to the next line first, and break inside it only
+   when it is wider than the column. */
+.md-typeset table:not([class]) code {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
 /* The Graph API and persistence families are deep; keep their section spacing tight. */
 .md-typeset h2 {
   margin-top: 2.2em;

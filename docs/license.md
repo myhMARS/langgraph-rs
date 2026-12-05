@@ -28,6 +28,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+Redistributing the crate, the extension or the wheel carries three obligations, all of them from the
+text above:
+
+| Obligation | What it means in practice |
+|---|---|
+| Carry the notice | The copyright line and the permission notice travel with every copy or substantial portion of the software |
+| No warranty | The software is provided as is, with no warranty of any kind |
+| No liability | The authors and copyright holders are not liable for any claim, damage or other liability |
+
+Nothing in the licence restricts commercial use, modification, sublicensing or redistribution; the
+notice is the only condition.
+
 ## What this means for the LangGraph comparison
 
 `langgraph_rs` re-implements behaviour observed in LangGraph (MIT licensed, © LangChain, Inc.) but

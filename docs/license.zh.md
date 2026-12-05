@@ -28,6 +28,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+分发 crate、扩展或 wheel 时有三项义务，全部来自上面的许可原文：
+
+| 义务 | 实际含义 |
+|---|---|
+| 附带声明 | 版权行与许可声明需随每一份副本或软件的实质性部分一起分发 |
+| 不提供担保 | 软件按「原样」提供，不附带任何形式的担保 |
+| 不承担责任 | 作者与版权持有人不对任何索赔、损害或其他责任负责 |
+
+许可不限制商业使用、修改、再许可或再分发；唯一的条件是保留上述声明。
+
 ## 与 LangGraph 对照意味着什么
 
 `langgraph_rs` 重新实现了在 LangGraph（MIT 许可，© LangChain, Inc.）中观察到的行为，但不包含
