@@ -4,6 +4,43 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-06
+
+A compatibility release focused on checkpoint serialization, storage extension points and join
+scheduling.
+
+### Added
+
+- **Checkpoint serializer port** — `CheckpointSerializer` / `SerializedCheckpoint`, and
+  `serde=` on `InMemorySaver`, `SqliteSaver`, `PostgresSaver` and `RedisSaver`. Native savers keep
+  their legacy JSON/msgpack encoding for existing threads and store custom encodings alongside it.
+- **Pluggable in-memory storage** — `CheckpointStorage` / `CheckpointStorageFactory`,
+  `InMemorySaver::with_storage_factory`, and Python `InMemorySaver(factory=...)` with custom
+  `defaultdict`-style containers.
+- **`checkpoint.serde.event_hooks`** — listener registration/removal and blocked/allowed serializer
+  events, including listener isolation.
+- **`NamedBarrierValueAfterFinish`** — full `seen` / `finished` state, terminal-step `finish()`,
+  checkpoint restore, and `join:<sources>:<target>` task triggers.
+- **Real join barriers for multi-source static edges** — `add_edge([sources], target)` now creates a
+  persisted join channel and schedules the target once, even when the sources finish in different
+  supersteps; sync and async builders share the behavior.
+- **Documentation chapters** — Subgraphs and Parallelism are top-level sections, with a dedicated
+  parallelism guide covering supersteps, joins, `Send` and task triggers.
+
+### Fixed
+
+- Unfinished barrier state no longer leaks into node input or `stream_mode="tasks"` task input.
+- Multi-source targets no longer run once per source superstep.
+
+### Compatibility
+
+- The independent audit in `audit/` covers **231/231 equivalent scenarios** against LangGraph
+  1.2.25, with 0 known differences and 0 failures.
+- Python suite: **866 tests passing**; `benchmarks/parity.py`: **102/102**.
+- Remaining, deliberately documented differences (cancellation timing, abandoned streams,
+  `InMemoryCache` entry shape, `trace_policy`, and the extension-only builders/options) are listed
+  on the [compatibility page](https://myhmars.github.io/langgraph-rs/compatibility/).
+
 ## [0.2.0] - 2026-12-05
 
 A compatibility-focused release: the independent differential audit now matches LangGraph 1.2.25
