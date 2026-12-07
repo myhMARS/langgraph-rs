@@ -57,7 +57,7 @@
 | 放弃流（`close()` 或 `break`） | 立即取消 | 在下一个 super-step 边界停手，已提交的 super-step 保留 | 已提交状态正确；取消延迟一个边界 |
 | `v2`、子图、root-state 流配合单元素 mode 列表时的节点内写入 | 写入即投递 | 节点返回后才收集，因此晚一个节点到达 | 改用裸 mode 字符串，或通过 `stream_live` / `stream_events` 读取运行 |
 | `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 流自身的块在运行结束前不会 resolve，superstep 块与 custom 块一起到达；传 `live_sink=` 回调则会随节点写入立即触发 | 需要回调及时触发就传 `live_sink`；需要逐块送达则用 `StateGraph` 加 `async def` 节点 |
-| 没有 JSON 形态的状态值（任意 Python 对象） | 用 msgpack 序列化进检查点 | 存成 `{"__langgraph_rs_object__": id}`，指向进程内的一张表（最多 4096 项） | 让状态保持可 JSON 序列化；活对象放 `context` 或 store，状态里只放 key |
+| 无法用 JSON 承载的状态值 —— `set`、`bytes`、`datetime`、`UUID`、枚举成员、dataclass 实例、任意对象 | 用 msgpack 编码并在读取时还原；未注册的类抛 `TypeError: Type is not msgpack serializable` | 存成 `{"__langgraph_rs_object__": id}`，指向进程内的一张表（最多 4096 项），因此重启后拿到的是这个占位符 | 需要跨进程存活的状态保持可 JSON 序列化；状态里只放 key，对象放 store 或 `context` |
 | 构造 `langgraph.pregel.Pregel()` 与 `NodeBuilder` | 构造运行时的真实类 | 名字与 `isinstance` 关系都在；构造会抛 `NotImplementedError` | 用 `StateGraph` 建图；编译后的图本身就是 `Pregel` 实例，类型判断可用 |
 | 导入 `langgraph._internal.*` | 属于该包 | 不存在 | 两边都是私有；没有受支持的程序会导入它 |
 | `InMemoryCache` 的缓存值形状 | `cache.get` 返回节点的写入序列 | `get` / `set` / `aget` / `aset` / `clear` 已实现并驱动引擎，但引擎条目以 `CachedOutput` 字典形式存放在私有命名空间下 | 缓存协议可用于自定义 key；引擎条目请视为内部实现 |
