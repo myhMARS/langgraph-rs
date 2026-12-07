@@ -67,6 +67,14 @@ fn interrupt_from_chunks(chunks: &[crate::StreamChunk]) -> Option<crate::Interru
     })
 }
 
+/// A Command resume: the resume value, channel updates, goto targets and Send payloads.
+type ResumeStart = (
+    Option<crate::Value>,
+    Option<serde_json::Map<String, crate::Value>>,
+    Vec<String>,
+    Vec<crate::Send>,
+);
+
 /// Pull-based iterator over a run's chunks (`stream_live`).
 ///
 /// The graph runs on a worker thread that pushes every chunk as it is produced — including chunks a
@@ -544,19 +552,13 @@ impl PyCompiledGraph {
         // layer dispatches. The eager path installs one unconditionally; here the caller's sink, if
         // any, is kept.
         if config.lifecycle.is_none() {
-            config = config.with_lifecycle_sink(std::sync::Arc::new(std::sync::Mutex::new(
-                Vec::new(),
-            )));
+            config =
+                config.with_lifecycle_sink(std::sync::Arc::new(std::sync::Mutex::new(Vec::new())));
         }
         // The input is either a fresh state, a `Command` (resume or steer a paused run), or nothing at
         // all, which continues the thread from its latest checkpoint. All three become a call on the
         // worker thread; only the first is `stream_modes_with`.
-        let mut resume_start: Option<(
-            Option<crate::Value>,
-            Option<serde_json::Map<String, crate::Value>>,
-            Vec<String>,
-            Vec<crate::Send>,
-        )> = None;
+        let mut resume_start: Option<ResumeStart> = None;
         let mut state: Option<_> = None;
         if let Some(obj) = input.filter(|value| !value.is_none()) {
             if let Ok(command) = obj.cast::<PyCommand>().map(|cell| cell.borrow()) {
@@ -615,7 +617,9 @@ impl PyCompiledGraph {
                     }),
                 ));
                 let outcome = if let Some((resume, updates, goto, sends)) = resume_start {
-                    let thread = thread_for_worker.as_deref().expect("command thread checked");
+                    let thread = thread_for_worker
+                        .as_deref()
+                        .expect("command thread checked");
                     graph.stream_thread_with(
                         thread,
                         resume,
@@ -629,7 +633,9 @@ impl PyCompiledGraph {
                         },
                     )
                 } else if continue_thread {
-                    let thread = thread_for_worker.as_deref().expect("continue thread checked");
+                    let thread = thread_for_worker
+                        .as_deref()
+                        .expect("continue thread checked");
                     graph.stream_thread_with(
                         thread,
                         None,
@@ -644,14 +650,9 @@ impl PyCompiledGraph {
                     )
                 } else {
                     let state = state.as_ref().expect("input state checked");
-                    graph.stream_modes_with(
-                        state,
-                        &config_for_worker,
-                        &modes_for_worker,
-                        |chunk| {
-                            let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
-                        },
-                    )
+                    graph.stream_modes_with(state, &config_for_worker, &modes_for_worker, |chunk| {
+                        let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
+                    })
                 };
                 match outcome {
                     Ok(_) | Err(crate::Error::Interrupt(_)) => {}

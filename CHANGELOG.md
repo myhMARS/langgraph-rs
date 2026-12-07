@@ -4,6 +4,54 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-07
+
+A streaming and state-fidelity release: the live stream now covers every mode LangGraph streams,
+generator nodes are accepted, and values JSON cannot carry survive a restart.
+
+### Added
+
+- **Generator nodes** — `def node(state): yield …` and `async def node(state): yield …` are accepted
+  by both builders. Yields are folded the way LangGraph's `RunnableLambda` folds them: a chunk that
+  supports `+` accumulates, anything else replaces, so a node that yields mappings ends with its
+  last mapping as the output and a `return` after the yields is ignored.
+- **Tagged value encoding** — sets, bytes, datetimes, UUIDs, enum members and dataclass instances are
+  stored as `{"__langgraph_rs_type__": kind, …}` instead of a process-local reference, so they come
+  back with their type after a restart or on another worker. A class defined inside a function has no
+  import path and keeps the reference; so does any other object.
+- **`AsyncStateGraph` schema layers** — `input_schema`, `output_schema`, `private_schema` and
+  `managed_values` are applied by the async builder, as they already were by the sync one. They had
+  been accepted and silently dropped.
+
+### Changed
+
+- **Live streaming covers one-element mode lists** — `stream_mode=["updates"]` now delivers each
+  superstep as it finishes, with the `(mode, payload)` wrapper, instead of collecting the run.
+- **Live streaming covers `Command` input** — a resume streams its chunks as they are produced, and
+  `stream(None, config)` continues a thread the same way.
+- **Live streaming covers `debug`, `tasks` and `checkpoints`** — those modes were assumed to need
+  bookkeeping the live path lacked; the engine already emits the same chunks, so they stream too.
+- **The async builder streams while a node runs** — a Python node call is wrapped in
+  `block_in_place`, so the worker hands its queued tasks on instead of parking them for the node's
+  duration. Chunks from an earlier superstep reach the consumer immediately for both coroutine and
+  blocking sync nodes.
+
+### Fixed
+
+- **Resume lifecycle event** — a `stream(Command(resume=…))` run recorded no `resume` event, so a
+  callback handler saw the original interrupt as the last event.
+- **Reducer seeds** — `empty_like` no longer manufactures `{}` (or `[]`) for a value it cannot
+  describe, which fed a reducer two different types.
+
+### Compatibility
+
+- The Python suite is **906 tests**; `benchmarks/parity.py` is **102/102 equivalent** against
+  LangGraph 1.2.25.
+- Chunk arrival for a two-node graph with 0.3 s nodes now matches LangGraph across `stream`,
+  `astream` with coroutine nodes and `astream` with blocking nodes: 0.31 s / 0.61 s.
+- The verified differences are on the [compatibility page](https://myhmars.github.io/langgraph-rs/compatibility/);
+  the pages that described the old streaming limits were corrected.
+
 ## [0.3.0] - 2026-12-06
 
 A compatibility release focused on checkpoint serialization, storage extension points and join

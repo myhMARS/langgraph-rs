@@ -842,7 +842,10 @@ mod tests {
         // A Python object with no JSON form arrives as a marker; folding it from `{}` (or `[]`)
         // would give the reducer a value of the wrong type, so there is no empty value at all.
         assert_eq!(empty_like(&json!({"__langgraph_rs_object__": 7})), None);
-        assert_eq!(empty_like(&json!({"__langgraph_rs_type__": "set", "items": []})), None);
+        assert_eq!(
+            empty_like(&json!({"__langgraph_rs_type__": "set", "items": []})),
+            None
+        );
         // A real mapping still folds from an empty one.
         assert_eq!(empty_like(&json!({"a": 1})), Some(json!({})));
     }
@@ -851,7 +854,10 @@ mod tests {
     fn a_tagged_value_starts_the_reducer_at_the_first_write() {
         let folded = std::sync::Arc::new(|left: &Value, right: &Value| {
             // `set | set` in Python: the marker never reaches the reducer as a mapping.
-            assert!(left.get("__langgraph_rs_type__").is_some(), "left was {left}");
+            assert!(
+                left.get("__langgraph_rs_type__").is_some(),
+                "left was {left}"
+            );
             let mut merged = left.as_object().cloned().unwrap_or_default();
             merged.insert("merged".to_string(), right.clone());
             Ok(Value::Object(merged))
@@ -861,7 +867,10 @@ mod tests {
         let second = json!({"__langgraph_rs_type__": "set", "items": [2]});
         let merged = channel.apply(None, &[first.clone(), second]).unwrap();
         // The first write seeds the channel, so the reducer only sees the second one.
-        assert_eq!(merged.unwrap()["merged"], json!({"__langgraph_rs_type__": "set", "items": [2]}));
+        assert_eq!(
+            merged.unwrap()["merged"],
+            json!({"__langgraph_rs_type__": "set", "items": [2]})
+        );
     }
 
     #[test]
