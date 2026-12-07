@@ -55,6 +55,14 @@
 |---|---|---|---|
 | 取消正在执行的节点 | 立即取消，在飞结果丢弃 | 节点跑完、结果丢弃，恢复时该节点重跑 | 想优雅停手请用下面的协作式停止 |
 | 放弃流（`close()` 或 `break`） | 立即取消 | 在下一个 super-step 边界停手，已提交的 super-step 保留 | 已提交状态正确；取消延迟一个边界 |
+| async generator 节点（`async def node(state): … yield …`） | 作为协程驱动；`ainvoke` 收集 yield 出的写入 | 调用返回的是 async generator 对象，不是节点输出：`InvalidUpdateError: Expected dict, got <async_generator object …>` | 用协程直接返回 dict；需要增量输出时用 `get_stream_writer()` |
+| sync generator 节点（`def node(state): … yield …`） | `invoke` 与 `ainvoke` 都能跑 | 同样被拒：`Expected dict, got <generator object …>` | 直接返回 dict，不要 yield |
+| `debug`、`tasks`、`checkpoints` 模式下的节点内写入，或单元素 mode 列表，或 `Command` 输入 | 写入即投递 | 节点返回后才收集，因此晚一个节点到达 | 用单个 mode 字符串并避开这三种模式，或改用 `stream_live` / `stream_events` 读取运行 |
+| `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 未传 `live_sink=` 时按节点缓冲 | 传 `live_sink`，或改用 `stream_events` / `stream_live` |
+| 没有 JSON 形态的状态值（任意 Python 对象） | 用 msgpack 序列化进检查点 | 存成 `{"__langgraph_rs_object__": id}`，指向进程内的一张表（最多 4096 项） | 让状态保持可 JSON 序列化；活对象放 `context` 或 store，状态里只放 key |
+| `AsyncStateGraph(input_schema=…, output_schema=…, private_schema=…, managed_values=True)` | 应用这些通道视图 | 关键字被接受但**忽略**：异步构建器只接状态 schema | 用 `StateGraph` 构建再 await 结果 —— 它编译出的图本身就有 `ainvoke` 与 `astream` |
+| 构造 `langgraph.pregel.Pregel()` 与 `NodeBuilder` | 构造运行时的真实类 | 名字与 `isinstance` 关系都在；构造会抛 `NotImplementedError` | 用 `StateGraph` 建图；编译后的图本身就是 `Pregel` 实例，类型判断可用 |
+| 导入 `langgraph._internal.*` | 属于该包 | 不存在 | 两边都是私有；没有受支持的程序会导入它 |
 | `InMemoryCache` 的缓存值形状 | `cache.get` 返回节点的写入序列 | `get` / `set` / `aget` / `aset` / `clear` 已实现并驱动引擎，但引擎条目以 `CachedOutput` 字典形式存放在私有命名空间下 | 缓存协议可用于自定义 key；引擎条目请视为内部实现 |
 | `add_node(trace_policy=...)` | 变换节点自身的 LangSmith 追踪负载（`process_inputs` / `process_outputs`） | 接受但忽略：本包没有 LangSmith 导出器 | 仅在配置 LangSmith 追踪时有意义 |
 
