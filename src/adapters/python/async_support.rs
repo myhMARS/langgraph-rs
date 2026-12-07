@@ -154,12 +154,20 @@ pub(crate) fn run_timed_awaitable<'py>(
         // that worker for the whole node. `block_in_place` tells tokio to hand the worker's queue
         // to another thread, so chunks produced by earlier supersteps still reach a consumer while
         // this node is running.
-        if tokio::runtime::Handle::try_current().is_ok() {
-            return tokio::task::block_in_place(|| {
-                loop_object.call_method1("run_until_complete", (value,))
-            });
+        let result = if tokio::runtime::Handle::try_current().is_ok() {
+            tokio::task::block_in_place(|| loop_object.call_method1("run_until_complete", (value,)))
+        } else {
+            loop_object.call_method1("run_until_complete", (value,))
+        };
+        // A task the node scheduled with `asyncio.create_task` is still sitting on this loop: give
+        // it a few turns so work that is already schedulable finishes, and report the rest instead
+        // of letting it disappear. Best effort — a settle failure must not mask the node's result.
+        if let Ok(module) = py.import("langgraph_rs.graph._node_loop")
+            && let Ok(settle) = module.getattr("settle")
+        {
+            let _ = settle.call1((loop_object,));
         }
-        loop_object.call_method1("run_until_complete", (value,))
+        result
     })
 }
 
