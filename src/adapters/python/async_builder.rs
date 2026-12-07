@@ -82,6 +82,7 @@ fn async_node_from_python(
         let name = name.clone();
         let function = function.clone();
         Box::pin(async move {
+            let run = || {
             Python::attach(|py| -> crate::Result<NodeOutput> {
                 let py_state =
                     json_state_to_py(py, &state).map_err(|error| pyerr_to_error(py, error))?;
@@ -219,6 +220,16 @@ fn async_node_from_python(
                     other => other,
                 }
             })
+            };
+            // A Python node call holds this worker for the whole node, and a sync node never
+            // yields at all. `block_in_place` hands the worker's queued tasks to another thread
+            // first, so a chunk produced by an earlier superstep still reaches the stream while
+            // this node runs.
+            if tokio::runtime::Handle::try_current().is_ok() {
+                tokio::task::block_in_place(run)
+            } else {
+                run()
+            }
         })
             as std::pin::Pin<
                 Box<

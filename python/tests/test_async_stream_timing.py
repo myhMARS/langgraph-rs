@@ -74,6 +74,32 @@ class AsyncStreamTimingTest(unittest.TestCase):
         self.assertEqual(len(seen), 1)
         self.assertLess(seen[0], 0.4)
 
+    def test_a_blocking_sync_node_does_not_stall_the_stream(self) -> None:
+        # A sync node never yields, so the only way to keep the stream flowing is to hand the
+        # worker's queue on before running it; LangGraph reaches the same result by running sync
+        # nodes off its event loop.
+        def blocking(state):
+            time.sleep(0.15)
+            return {"n": state.get("n", 0) + 1}
+
+        async def run():
+            graph = lg.AsyncStateGraph(State)
+            graph.add_node("a", blocking)
+            graph.add_node("b", blocking)
+            graph.add_edge(lg.START, "a")
+            graph.add_edge("a", "b")
+            graph.add_edge("b", lg.END)
+            app = graph.compile()
+            started = time.monotonic()
+            return [
+                (time.monotonic() - started, chunk)
+                async for chunk in app.astream({}, stream_mode="updates")
+            ]
+
+        arrivals = asyncio.run(run())
+        self.assertEqual(len(arrivals), 2)
+        self.assertLess(arrivals[0][0], arrivals[1][0] * 0.75)
+
     def test_the_sync_builder_streams_incrementally(self) -> None:
         async def slow(state):
             await asyncio.sleep(0.15)
