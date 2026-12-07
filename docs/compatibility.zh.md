@@ -56,7 +56,7 @@
 | 取消正在执行的节点 | 立即取消，在飞结果丢弃 | 节点跑完、结果丢弃，恢复时该节点重跑 | 想优雅停手请用下面的协作式停止 |
 | 放弃流（`close()` 或 `break`） | 立即取消 | 在下一个 super-step 边界停手，已提交的 super-step 保留 | 已提交状态正确；取消延迟一个边界 |
 | `debug`、`tasks`、`checkpoints` 模式下的节点内写入，或单元素 mode 列表，或 `Command` 输入 | 写入即投递 | 节点返回后才收集，因此晚一个节点到达 | 用单个 mode 字符串并避开这三种模式，或改用 `stream_live` / `stream_events` 读取运行 |
-| `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 未传 `live_sink=` 时按节点缓冲 | 传 `live_sink`，或改用 `stream_events` / `stream_live` |
+| `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 流自身的块在运行结束前不会 resolve，superstep 块与 custom 块一起到达；传 `live_sink=` 回调则会随节点写入立即触发 | 需要回调及时触发就传 `live_sink`；需要逐块送达则用 `StateGraph` 加 `async def` 节点 |
 | 没有 JSON 形态的状态值（任意 Python 对象） | 用 msgpack 序列化进检查点 | 存成 `{"__langgraph_rs_object__": id}`，指向进程内的一张表（最多 4096 项） | 让状态保持可 JSON 序列化；活对象放 `context` 或 store，状态里只放 key |
 | 构造 `langgraph.pregel.Pregel()` 与 `NodeBuilder` | 构造运行时的真实类 | 名字与 `isinstance` 关系都在；构造会抛 `NotImplementedError` | 用 `StateGraph` 建图；编译后的图本身就是 `Pregel` 实例，类型判断可用 |
 | 导入 `langgraph._internal.*` | 属于该包 | 不存在 | 两边都是私有；没有受支持的程序会导入它 |
