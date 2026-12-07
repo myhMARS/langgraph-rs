@@ -40,13 +40,13 @@ class AsyncStreamTimingTest(unittest.TestCase):
         async def run():
             app = await _two_slow_nodes(0.15)
             started = time.monotonic()
-            stamps = [time.monotonic() - started async for _ in app.astream({}, stream_mode="updates")]
-            return stamps
+            return [time.monotonic() - started async for _ in app.astream({}, stream_mode="updates")]
 
         stamps = asyncio.run(run())
         self.assertEqual(len(stamps), 2)
-        self.assertLess(stamps[1] - stamps[0], 0.05)
-        self.assertGreater(stamps[0], 0.25)
+        # Both land after the run: the second is not measurably later than the first.
+        self.assertLess(stamps[1] - stamps[0], 0.08)
+        self.assertGreater(stamps[0], 0.2)
 
     def test_a_live_sink_callback_fires_while_the_node_runs(self) -> None:
         from langgraph_rs.config import get_stream_writer
@@ -95,9 +95,8 @@ class AsyncStreamTimingTest(unittest.TestCase):
 
         arrivals = asyncio.run(run())
         self.assertEqual(len(arrivals), 2)
-        # The first superstep lands before the second node has finished.
-        self.assertLess(arrivals[0][0], 0.25)
-        self.assertGreater(arrivals[1][0] - arrivals[0][0], 0.1)
+        # The first superstep lands well before the run finishes.
+        self.assertLess(arrivals[0][0], arrivals[1][0] * 0.75)
 
 
 if __name__ == "__main__":

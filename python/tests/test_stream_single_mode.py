@@ -59,9 +59,9 @@ class SingleModeListTest(unittest.TestCase):
         started = time.monotonic()
         arrivals = [(time.monotonic() - started, chunk) for chunk in app.stream({}, stream_mode=["updates"])]
         self.assertEqual(len(arrivals), 2)
-        # The first superstep lands while the second node is still running.
-        self.assertLess(arrivals[0][0], 0.3)
-        self.assertGreater(arrivals[1][0] - arrivals[0][0], 0.1)
+        # Relative, not absolute: the first superstep lands well before the run finishes, which is
+        # the property under test and does not flake on a loaded machine.
+        self.assertLess(arrivals[0][0], arrivals[1][0] * 0.75)
 
     def test_a_bare_string_is_unchanged(self) -> None:
         self.assertEqual(

@@ -539,10 +539,55 @@ impl PyCompiledGraph {
                 py, context,
             )?);
         }
-        let state = match input.filter(|value| !value.is_none()) {
-            Some(value) => state_from_py(Some(value))?,
-            None => return Err(PyTypeError::new_err("stream_live requires an input state")),
-        };
+        // Lifecycle events (a resumed pause in particular) are recorded into this sink during the
+        // run and moved into the graph's last-run buffer afterwards, which is what the callback
+        // layer dispatches. The eager path installs one unconditionally; here the caller's sink, if
+        // any, is kept.
+        if config.lifecycle.is_none() {
+            config = config.with_lifecycle_sink(std::sync::Arc::new(std::sync::Mutex::new(
+                Vec::new(),
+            )));
+        }
+        // The input is either a fresh state, a `Command` (resume or steer a paused run), or nothing at
+        // all, which continues the thread from its latest checkpoint. All three become a call on the
+        // worker thread; only the first is `stream_modes_with`.
+        let mut resume_start: Option<(
+            Option<crate::Value>,
+            Option<serde_json::Map<String, crate::Value>>,
+            Vec<String>,
+            Vec<crate::Send>,
+        )> = None;
+        let mut state: Option<_> = None;
+        if let Some(obj) = input.filter(|value| !value.is_none()) {
+            if let Ok(command) = obj.cast::<PyCommand>().map(|cell| cell.borrow()) {
+                let thread_id = thread.as_deref().ok_or_else(|| {
+                    PyTypeError::new_err("stream_live(Command(...)) requires thread_id")
+                })?;
+                let (resume, updates) = command.to_resume_command(py)?;
+                let (goto, sends) = command.goto_parts(py)?;
+                // The resumption is recorded against the checkpoint it continues, as the eager
+                // path does, so the lifecycle (and GUI) sees the paused run resume.
+                if resume.is_some() {
+                    let snapshot = py.detach(|| self.graph.get_state(thread_id));
+                    if let Ok(Some(snapshot)) = snapshot {
+                        crate::adapters::python::graph_pause::record_resume(
+                            config.lifecycle.as_ref(),
+                            &snapshot.checkpoint_id,
+                            "",
+                        );
+                    }
+                }
+                resume_start = Some((resume, Some(updates.into_iter().collect()), goto, sends));
+            } else {
+                state = Some(state_from_py(Some(obj))?);
+            }
+        }
+        let continue_thread = resume_start.is_none() && state.is_none() && thread.is_some();
+        if resume_start.is_none() && state.is_none() && !continue_thread {
+            return Err(PyTypeError::new_err(
+                "stream_live requires an input state, a Command, or a thread to continue",
+            ));
+        }
         let graph = self.graph.clone();
         let modes_for_worker = requested.clone();
         let config_for_worker = config.clone();
@@ -550,6 +595,7 @@ impl PyCompiledGraph {
         let lifecycle_target = self.last_lifecycle.clone();
         let lifecycle_sink = config.lifecycle.clone();
         let graph_for_state = self.graph.clone();
+        let thread_for_worker = thread.clone();
         let (sender, receiver) = std::sync::mpsc::channel::<LiveItem>();
         let sink_sender = sender.clone();
         let handle = std::thread::Builder::new()
@@ -568,14 +614,45 @@ impl PyCompiledGraph {
                         let _ = sink_sender.send(LiveItem::Chunk(Box::new(chunk)));
                     }),
                 ));
-                let outcome = graph.stream_modes_with(
-                    &state,
-                    &config_for_worker,
-                    &modes_for_worker,
-                    |chunk| {
-                        let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
-                    },
-                );
+                let outcome = if let Some((resume, updates, goto, sends)) = resume_start {
+                    let thread = thread_for_worker.as_deref().expect("command thread checked");
+                    graph.stream_thread_with(
+                        thread,
+                        resume,
+                        updates,
+                        goto,
+                        sends,
+                        &config_for_worker,
+                        &modes_for_worker,
+                        |chunk| {
+                            let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
+                        },
+                    )
+                } else if continue_thread {
+                    let thread = thread_for_worker.as_deref().expect("continue thread checked");
+                    graph.stream_thread_with(
+                        thread,
+                        None,
+                        None,
+                        Vec::new(),
+                        Vec::new(),
+                        &config_for_worker,
+                        &modes_for_worker,
+                        |chunk| {
+                            let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
+                        },
+                    )
+                } else {
+                    let state = state.as_ref().expect("input state checked");
+                    graph.stream_modes_with(
+                        state,
+                        &config_for_worker,
+                        &modes_for_worker,
+                        |chunk| {
+                            let _ = sender.send(LiveItem::Chunk(Box::new(chunk)));
+                        },
+                    )
+                };
                 match outcome {
                     Ok(_) | Err(crate::Error::Interrupt(_)) => {}
                     Err(error) => {

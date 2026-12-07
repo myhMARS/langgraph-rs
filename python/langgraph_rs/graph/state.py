@@ -2275,7 +2275,6 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         # superstep, so a single-mode, non-subgraph stream can be driven live instead of collected.
         # Multi-mode, subgraph and v2 streams keep the eager path, whose shapes are covered by tests.
         live_factory = getattr(self._inner, "stream_live", None)
-        from ..types import Command as _Command
 
         modes = call.get("stream_mode")
         mode_list = modes if isinstance(modes, (list, tuple)) else ([modes] if modes else [])
@@ -2294,8 +2293,6 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         )
         live_eligible = (
             live_factory is not None
-            # A `Command` resume needs the resume plumbing, which only the eager path has.
-            and not isinstance(input, _Command)
             # `debug`/`tasks`/`checkpoints` need the fuller event bookkeeping the eager conversion
             # provides; a one-element list is fine unless another condition took it away.
             and (not single_mode_list or wrap_single_mode)
