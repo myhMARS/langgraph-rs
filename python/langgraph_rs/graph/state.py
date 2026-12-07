@@ -2272,8 +2272,8 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         v2 = call.get("version") == "v2"
         strip_v2 = v2 and not keep_v2_metadata
         # LangGraph yields each chunk as its superstep finishes. The engine already calls a sink per
-        # superstep, so a single-mode, non-subgraph stream can be driven live instead of collected.
-        # Multi-mode, subgraph and v2 streams keep the eager path, whose shapes are covered by tests.
+        # superstep, so a stream can be driven live instead of collected; the eager path stays for the
+        # shapes it owns: multi-mode lists, `subgraphs`, the root-state adapter and `tools`.
         live_factory = getattr(self._inner, "stream_live", None)
 
         modes = call.get("stream_mode")
@@ -2293,10 +2293,9 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         )
         live_eligible = (
             live_factory is not None
-            # `debug`/`tasks`/`checkpoints` need the fuller event bookkeeping the eager conversion
-            # provides; a one-element list is fine unless another condition took it away.
+            # A one-element list needs the `(mode, payload)` wrapper the conversion only adds for
+            # multi-mode requests; every other spelling streams live.
             and (not single_mode_list or wrap_single_mode)
-            and not any(mode in ("debug", "tasks", "checkpoints") for mode in mode_list)
         )
         if live_eligible:
             thread = _stream_thread(config, call.get("thread_id"))
