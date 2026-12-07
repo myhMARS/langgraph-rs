@@ -150,6 +150,15 @@ pub(crate) fn run_timed_awaitable<'py>(
             *slot = Some(loop_object.unbind());
         }
         let loop_object = slot.as_ref().expect("loop installed above").bind(py);
+        // On the async builder this runs inside a tokio worker, and `run_until_complete` parks
+        // that worker for the whole node. `block_in_place` tells tokio to hand the worker's queue
+        // to another thread, so chunks produced by earlier supersteps still reach a consumer while
+        // this node is running.
+        if tokio::runtime::Handle::try_current().is_ok() {
+            return tokio::task::block_in_place(|| {
+                loop_object.call_method1("run_until_complete", (value,))
+            });
+        }
         loop_object.call_method1("run_until_complete", (value,))
     })
 }

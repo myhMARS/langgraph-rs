@@ -56,7 +56,7 @@
 | 取消正在执行的节点 | 立即取消，在飞结果丢弃 | 节点跑完、结果丢弃，恢复时该节点重跑 | 想优雅停手请用下面的协作式停止 |
 | 放弃流（`close()` 或 `break`） | 立即取消 | 在下一个 super-step 边界停手，已提交的 super-step 保留 | 已提交状态正确；取消延迟一个边界 |
 | `v2`、子图、root-state 流配合单元素 mode 列表时的节点内写入 | 写入即投递 | 节点返回后才收集，因此晚一个节点到达 | 改用裸 mode 字符串，或通过 `stream_live` / `stream_events` 读取运行 |
-| `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 流自身的块在运行结束前不会 resolve，superstep 块与 custom 块一起到达；传 `live_sink=` 回调则会随节点写入立即触发 | 需要回调及时触发就传 `live_sink`；需要逐块送达则用 `StateGraph` 加 `async def` 节点 |
+| `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 协程节点写入即投递；**阻塞型**同步节点会占住 worker 直到该节点结束，排在它后面的块要等 | 异步构建器上优先用 `async def` 节点，或改用 `StateGraph` 加 `async def` 节点 |
 | 无法用 JSON 承载的状态值 —— `set`、`bytes`、`datetime`、`UUID`、枚举成员、dataclass 实例 | 用 msgpack 编码并在读取时还原；未注册的类抛 `TypeError: Type is not msgpack serializable` | 编码为 `{"__langgraph_rs_type__": kind, …}` 并在读取时还原。定义在函数内部的类没有导入路径，仍按进程内引用保存；其它任意对象同样如此 | 上述六类无差异；其余需要跨进程存活的状态仍应保持可 JSON 序列化 |
 | 构造 `langgraph.pregel.Pregel()` 与 `NodeBuilder` | 构造运行时的真实类 | 名字与 `isinstance` 关系都在；构造会抛 `NotImplementedError` | 用 `StateGraph` 建图；编译后的图本身就是 `Pregel` 实例，类型判断可用 |
 | 导入 `langgraph._internal.*` | 属于该包 | 不存在 | 两边都是私有；没有受支持的程序会导入它 |

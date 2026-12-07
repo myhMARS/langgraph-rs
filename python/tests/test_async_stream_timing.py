@@ -35,8 +35,10 @@ async def _two_slow_nodes(seconds: float):
 
 
 class AsyncStreamTimingTest(unittest.TestCase):
-    def test_async_astream_collects_chunks_until_the_run_ends(self) -> None:
-        # Known limitation of the extension-only builder: both supersteps arrive together.
+    def test_async_astream_delivers_each_superstep_as_it_finishes(self) -> None:
+        # A coroutine node parks its tokio worker in `run_until_complete`; `block_in_place` hands
+        # that worker's queue on, so a chunk produced by an earlier superstep still reaches the
+        # consumer while the next node runs.
         async def run():
             app = await _two_slow_nodes(0.15)
             started = time.monotonic()
@@ -44,9 +46,7 @@ class AsyncStreamTimingTest(unittest.TestCase):
 
         stamps = asyncio.run(run())
         self.assertEqual(len(stamps), 2)
-        # Both land after the run: the second is not measurably later than the first.
-        self.assertLess(stamps[1] - stamps[0], 0.08)
-        self.assertGreater(stamps[0], 0.2)
+        self.assertLess(stamps[0], stamps[1] * 0.75)
 
     def test_a_live_sink_callback_fires_while_the_node_runs(self) -> None:
         from langgraph_rs.config import get_stream_writer
