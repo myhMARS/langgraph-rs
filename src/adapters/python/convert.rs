@@ -84,6 +84,12 @@ pub(super) fn py_to_value(obj: &Bound<'_, PyAny>) -> PyResult<Value> {
     if let Some(encoded) = encode_object(obj)? {
         return Ok(encoded);
     }
+    // Types a checkpoint must keep but JSON cannot describe (sets, bytes, datetimes, UUIDs, enum
+    // members, dataclasses) are tagged by the shim, so they survive a restart instead of becoming a
+    // process-local reference.
+    if let Some(encoded) = encode_tagged(obj) {
+        return Ok(encoded);
+    }
     // LangGraph lets state hold any Python object. Anything without a JSON form travels by
     // reference: the engine sees a placeholder and `value_to_py` hands the object back unchanged.
     if let Some(stashed) = stash_python_value(obj) {
@@ -279,6 +285,53 @@ fn stash_object(value: &Bound<'_, PyAny>) -> u64 {
     id
 }
 
+/// Marker for a value the shim encoded so it survives a checkpoint (`set`, `datetime`, ...).
+const TAGGED_TYPE_KEY: &str = "__langgraph_rs_type__";
+
+/// The shim module that owns the tagged encoding.
+fn tagged_module<'py>(py: Python<'py>) -> Option<Bound<'py, PyAny>> {
+    py.import("langgraph_rs.graph._tagged")
+        .ok()
+        .map(|module| module.into_any())
+}
+
+/// Encode `obj` through the shim's tagged form, or `None` when the shim does not describe it.
+fn encode_tagged(obj: &Bound<'_, PyAny>) -> Option<Value> {
+    let py = obj.py();
+    // Callables and modules are not state; the stash path rejects them for the same reason.
+    if obj.is_callable() || obj.is_instance_of::<pyo3::types::PyModule>() {
+        return None;
+    }
+    let module = tagged_module(py)?;
+    let encoded = module.getattr("encode").ok()?.call1((obj,)).ok()?;
+    if encoded.is_none() {
+        return None;
+    }
+    match py_to_value(&encoded).ok()? {
+        Value::Object(map) => Some(Value::Object(map)),
+        _ => None,
+    }
+}
+
+/// Rebuild a tagged value, or `None` when the mapping is not one.
+fn decode_tagged(py: Python<'_>, map: &Map<String, Value>) -> PyResult<Option<Py<PyAny>>> {
+    if !map.contains_key(TAGGED_TYPE_KEY) {
+        return Ok(None);
+    }
+    let Some(module) = tagged_module(py) else {
+        return Ok(None);
+    };
+    let payload = PyDict::new(py);
+    for (key, value) in map {
+        payload.set_item(key, value_to_py(py, value)?)?;
+    }
+    let decoded = module.getattr("decode")?.call1((payload,))?;
+    if decoded.is_none() {
+        return Ok(None);
+    }
+    Ok(Some(decoded.unbind()))
+}
+
 /// Placeholder for a Python value that has no JSON form, or `None` when it has one.
 fn stash_python_value(value: &Bound<'_, PyAny>) -> Option<Value> {
     // Callables and modules are programming artefacts, not state: keep rejecting them loudly.
@@ -436,6 +489,10 @@ pub(crate) fn value_to_py(py: Python<'_>, value: &Value) -> PyResult<Py<PyAny>> 
             list.into_any().unbind()
         }
         Value::Object(map) => {
+            // A tagged value is one the shim encoded so it survives a checkpoint.
+            if let Some(decoded) = decode_tagged(py, map)? {
+                return Ok(decoded);
+            }
             let dict = PyDict::new(py);
             for (key, item) in map {
                 dict.set_item(key, value_to_py(py, item)?)?;
