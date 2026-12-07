@@ -1411,11 +1411,17 @@ def _strip_v2_metadata(chunks: Any) -> "_StrippedStream":
     return _StrippedStream(chunks)
 
 
-class _StrippedStream:
-    """Lazily strips v2 bookkeeping fields, retaining chunks like `_LiveIterator` does."""
+def _wrap_mode(chunks: Any, mode: str) -> "_StrippedStream":
+    """Prefix each chunk with its mode, the shape `stream_mode=[mode]` reports."""
+    return _StrippedStream(chunks, transform=lambda chunk: (mode, chunk))
 
-    def __init__(self, chunks: Any) -> None:
+
+class _StrippedStream:
+    """Lazily transforms chunks, retaining them like `_LiveIterator` does."""
+
+    def __init__(self, chunks: Any, transform: Any = _strip_v2_metadata_part) -> None:
         self._source = chunks
+        self._transform = transform
         self._chunks: list[Any] = []
         self._cursor = 0
         self._done = False
@@ -1433,7 +1439,7 @@ class _StrippedStream:
             except StopIteration:
                 self._done = True
                 raise
-            self._chunks.append(_strip_v2_metadata_part(chunk))
+            self._chunks.append(self._transform(chunk))
         chunk = self._chunks[self._cursor]
         self._cursor += 1
         return chunk
@@ -2263,7 +2269,8 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         keep_v2_metadata = bool(kwargs.pop("_keep_v2_metadata", False))
         input = self._coerce_state_input(input)
         call = _call_kwargs(config, durability, kwargs, _STREAM_KWARGS, getattr(self, "_context_schema", None) or getattr(self, "_builder_context_schema", None))
-        strip_v2 = call.get("version") == "v2" and not keep_v2_metadata
+        v2 = call.get("version") == "v2"
+        strip_v2 = v2 and not keep_v2_metadata
         # LangGraph yields each chunk as its superstep finishes. The engine already calls a sink per
         # superstep, so a single-mode, non-subgraph stream can be driven live instead of collected.
         # Multi-mode, subgraph and v2 streams keep the eager path, whose shapes are covered by tests.
@@ -2273,13 +2280,25 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
         modes = call.get("stream_mode")
         mode_list = modes if isinstance(modes, (list, tuple)) else ([modes] if modes else [])
         subgraphs = bool(call.get("subgraphs"))
+        # `stream_mode=["updates"]` means the same run with `(mode, payload)` wrappers. The live path
+        # can produce that wrapper itself, so the one-element list streams live too — except where the
+        # engine already wraps chunks (`subgraphs`), where the root-state adapter owns the shape, and
+        # for `tools`, which rehydrates payloads before wrapping.
+        single_mode_list = isinstance(modes, (list, tuple)) and len(modes) == 1
+        wrap_single_mode = (
+            single_mode_list
+            and not v2
+            and not subgraphs
+            and not self._root_state
+            and "tools" not in mode_list
+        )
         live_eligible = (
             live_factory is not None
             # A `Command` resume needs the resume plumbing, which only the eager path has.
             and not isinstance(input, _Command)
-            # A one-element mode list must keep the `(mode, payload)` wrapper, and `debug`/`tasks`
-            # need the fuller event bookkeeping the eager conversion provides.
-            and not (isinstance(modes, (list, tuple)) and len(modes) == 1)
+            # `debug`/`tasks`/`checkpoints` need the fuller event bookkeeping the eager conversion
+            # provides; a one-element list is fine unless another condition took it away.
+            and (not single_mode_list or wrap_single_mode)
             and not any(mode in ("debug", "tasks", "checkpoints") for mode in mode_list)
         )
         if live_eligible:
@@ -2336,6 +2355,11 @@ class CompiledStateGraph(Runnable, metaclass=_CompiledMeta):
                     chunks = _tool_chunks(iterator, modes)
                 else:
                     chunks = iterator
+                if wrap_single_mode:
+                    # `stream_mode=["updates"]` yields `(mode, payload)`, and the engine emits the
+                    # payload, so the wrapper is added here as each chunk arrives.
+                    assert isinstance(modes, (list, tuple))
+                    chunks = _wrap_mode(chunks, str(modes[0]))
                 return _strip_v2_metadata(chunks) if strip_v2 else chunks
         if self._root_state:
             from ._root import wrap_input
