@@ -14,6 +14,7 @@ import argparse
 import os
 import re
 import sys
+import unicodedata
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,8 +29,19 @@ HEADING = re.compile(r"^(?P<hashes>#{1,6})\s+(?P<title>.+?)\s*#*\s*$", re.M)
 try:
     from markdown.extensions.toc import slugify
 except ModuleNotFoundError:  # pragma: no cover - markdown ships with MkDocs
+
     def slugify(value: str, separator: str, unicode: bool = False) -> str:  # type: ignore[misc]
-        return re.sub(r"[^\w]+", separator, value.lower()).strip(separator)
+        r"""Mirror `markdown.extensions.toc.slugify` when MkDocs' dependency is not installed.
+
+        Without `unicode=True` the value is reduced to ASCII first, so a heading written in Chinese
+        slugs to an empty anchor unless it declares `{#id}`. A fallback that keeps `\w` matching
+        CJK would accept links MkDocs cannot resolve, so the CI (which installs no docs
+        requirements) and a local checkout would disagree about the same page.
+        """
+        if not unicode:
+            value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii")
+        value = re.sub(r"[^\w\s-]", "", value).strip().lower()
+        return re.sub(rf"[{re.escape(separator)}\s]+", separator, value)
 
 
 def strip_code(text: str) -> str:
