@@ -434,6 +434,10 @@ pub(crate) fn empty_like(value: &Value) -> Option<Value> {
         // A stash marker (`{"__langgraph_rs_object__": id}`, used for values with no JSON form)
         // must not be mistaken for a mapping: there is no empty value to fold from.
         Value::Object(map) if map.contains_key("__langgraph_rs_object__") => None,
+        // The same holds for a tagged Python value (`{"__langgraph_rs_type__": kind, ...}`): the
+        // object is a `set`, `datetime` or class instance, not a mapping, so folding it from `{}`
+        // would hand the reducer two different types.
+        Value::Object(map) if map.contains_key("__langgraph_rs_type__") => None,
         Value::Object(_) => Some(Value::Object(serde_json::Map::new())),
         Value::Number(number) => Some(if number.is_f64() {
             Value::from(0.0)
@@ -832,6 +836,33 @@ pub mod reducers {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_marker_object_has_no_fabricated_empty_value() {
+        // A Python object with no JSON form arrives as a marker; folding it from `{}` (or `[]`)
+        // would give the reducer a value of the wrong type, so there is no empty value at all.
+        assert_eq!(empty_like(&json!({"__langgraph_rs_object__": 7})), None);
+        assert_eq!(empty_like(&json!({"__langgraph_rs_type__": "set", "items": []})), None);
+        // A real mapping still folds from an empty one.
+        assert_eq!(empty_like(&json!({"a": 1})), Some(json!({})));
+    }
+
+    #[test]
+    fn a_tagged_value_starts_the_reducer_at_the_first_write() {
+        let folded = std::sync::Arc::new(|left: &Value, right: &Value| {
+            // `set | set` in Python: the marker never reaches the reducer as a mapping.
+            assert!(left.get("__langgraph_rs_type__").is_some(), "left was {left}");
+            let mut merged = left.as_object().cloned().unwrap_or_default();
+            merged.insert("merged".to_string(), right.clone());
+            Ok(Value::Object(merged))
+        });
+        let channel = Channel::reducer(move |left: &Value, right: &Value| folded(left, right));
+        let first = json!({"__langgraph_rs_type__": "set", "items": [1]});
+        let second = json!({"__langgraph_rs_type__": "set", "items": [2]});
+        let merged = channel.apply(None, &[first.clone(), second]).unwrap();
+        // The first write seeds the channel, so the reducer only sees the second one.
+        assert_eq!(merged.unwrap()["merged"], json!({"__langgraph_rs_type__": "set", "items": [2]}));
+    }
 
     #[test]
     fn last_value_keeps_the_latest_write() {
