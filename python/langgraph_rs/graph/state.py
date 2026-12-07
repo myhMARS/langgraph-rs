@@ -834,10 +834,25 @@ class AsyncStateGraph(_AsyncStateGraphBase):  # type: ignore[misc]  # base is ch
     ) -> "AsyncStateGraph":
         # The native constructor is `tp_new`, so normalisation has to happen here (before the
         # engine sees the schema); a subclass `__init__` would run too late.
-        from ._schema import normalize_schema
+        from ._schema import channel_names, normalize_schema
 
-        # The async builder takes the schema only; the channel views are a sync-builder feature.
-        return super().__new__(cls, normalize_schema(state_schema))
+        # The async engine runs the same pregel core as the sync one, so the channel layers and the
+        # managed values apply here as well.
+        normalized = normalize_schema(state_schema)
+        manages_values = managed_values or any(
+            spec in ("remaining_steps", "is_last_step") for spec in normalized.values()
+        )
+        instance = super().__new__(
+            cls,
+            normalized,
+            channel_names(input_schema),
+            channel_names(output_schema),
+            channel_names(private_schema),
+            manages_values,
+        )
+        instance._builder_schema = state_schema
+        instance._builder_outputs = channel_names(output_schema)
+        return instance
 
     def add_node(  # type: ignore[override]  # wraps a plain duration in TimeoutPolicy
         self, name: Any, action: Any = None, **kwargs: Any

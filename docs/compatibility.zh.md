@@ -58,7 +58,6 @@
 | `debug`、`tasks`、`checkpoints` 模式下的节点内写入，或单元素 mode 列表，或 `Command` 输入 | 写入即投递 | 节点返回后才收集，因此晚一个节点到达 | 用单个 mode 字符串并避开这三种模式，或改用 `stream_live` / `stream_events` 读取运行 |
 | `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 未传 `live_sink=` 时按节点缓冲 | 传 `live_sink`，或改用 `stream_events` / `stream_live` |
 | 没有 JSON 形态的状态值（任意 Python 对象） | 用 msgpack 序列化进检查点 | 存成 `{"__langgraph_rs_object__": id}`，指向进程内的一张表（最多 4096 项） | 让状态保持可 JSON 序列化；活对象放 `context` 或 store，状态里只放 key |
-| `AsyncStateGraph(input_schema=…, output_schema=…, private_schema=…, managed_values=True)` | 应用这些通道视图 | 关键字被接受但**忽略**：异步构建器只接状态 schema | 用 `StateGraph` 构建再 await 结果 —— 它编译出的图本身就有 `ainvoke` 与 `astream` |
 | 构造 `langgraph.pregel.Pregel()` 与 `NodeBuilder` | 构造运行时的真实类 | 名字与 `isinstance` 关系都在；构造会抛 `NotImplementedError` | 用 `StateGraph` 建图；编译后的图本身就是 `Pregel` 实例，类型判断可用 |
 | 导入 `langgraph._internal.*` | 属于该包 | 不存在 | 两边都是私有；没有受支持的程序会导入它 |
 | `InMemoryCache` 的缓存值形状 | `cache.get` 返回节点的写入序列 | `get` / `set` / `aget` / `aset` / `clear` 已实现并驱动引擎，但引擎条目以 `CachedOutput` 字典形式存放在私有命名空间下 | 缓存协议可用于自定义 key；引擎条目请视为内部实现 |
@@ -71,9 +70,9 @@
 | 场景 | langgraph_rs | LangGraph 1.2.25 | 移植说明 |
 |---|---|---|---|
 | `StateGraph({...})`（映射字面量） | 接受为无类型、宽松的 schema | `TypeError: unhashable type: 'dict'`；应传 TypedDict 类或 `dict` | 仅本包支持；需要在两个引擎上都运行时改用 TypedDict |
-| 节点是 `async def` 或 async generator 时调用 `invoke` | 在私有事件循环上驱动协程，`invoke` 与 `ainvoke` 都能跑 | `TypeError: Cannot invoke a coroutine function synchronously. Use `ainvoke` instead.` | 仅本包支持；同样的图在 LangGraph 上必须用 `ainvoke` |
+| 节点是 `async def` 或 async generator 时调用 `invoke` | 在私有事件循环上驱动协程，`invoke` 与 `ainvoke` 都能跑 | 抛 `TypeError: Cannot invoke a coroutine function synchronously`，同一张图必须用 `ainvoke` | 仅本包支持；需要在两个引擎上都运行时调用 `ainvoke` |
 | `InMemoryStore(ttl=...)` | 接受默认 TTL 并应用到所有条目 | `InMemoryStore()` 不接受 `ttl`（按 `put` 传入，内存实现不支持） | 仅本包支持 |
-| `AsyncStateGraph.astream` | 本包自有的构建器；`astream` 收集块而非逐 superstep 推送，且异步构建器尚未接入节点级 `input_schema` 与托管值 | 没有这个类 | 需要逐块送达时用 `StateGraph` 加 `async def` 节点 |
+| `AsyncStateGraph.astream` | 本包自有的构建器；`astream` 收集块而非逐 superstep 推送 | 没有这个类 | 需要逐块送达时用 `StateGraph` 加 `async def` 节点 |
 
 ## 协作式停止
 

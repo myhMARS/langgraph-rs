@@ -237,10 +237,31 @@ pub struct PyAsyncStateGraph {
 #[pymethods]
 impl PyAsyncStateGraph {
     #[new]
-    #[pyo3(signature = (schema=None))]
-    fn new(schema: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+    #[pyo3(signature = (schema=None, input_schema=None, output_schema=None, private_schema=None, managed_values=false))]
+    fn new(
+        schema: Option<&Bound<'_, PyAny>>,
+        input_schema: Option<Vec<String>>,
+        output_schema: Option<Vec<String>>,
+        private_schema: Option<Vec<String>>,
+        managed_values: bool,
+    ) -> PyResult<Self> {
+        // The same channel layers the sync builder takes: the async engine runs the same pregel
+        // core, so an input/output/private schema filters there too.
+        let mut schema = schema_from_py(schema)?;
+        if let Some(channels) = input_schema {
+            schema = schema.with_input_channels(channels);
+        }
+        if let Some(channels) = output_schema {
+            schema = schema.with_output_channels(channels);
+        }
+        if let Some(channels) = private_schema {
+            schema = schema.with_private_channels(channels);
+        }
+        if managed_values {
+            schema = schema.with_managed_values();
+        }
         Ok(Self {
-            inner: AsyncStateGraph::with_schema(schema_from_py(schema)?),
+            inner: AsyncStateGraph::with_schema(schema),
         })
     }
 

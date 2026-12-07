@@ -59,7 +59,6 @@ implemented. Most are graceful degradations rather than crashes.
 | Node-written chunks under `debug`, `tasks` or `checkpoints`, under a one-element stream-mode list, or under a `Command` input | Delivered as written | Collected when the node returns, so they arrive one node late | Use a single mode string and avoid those three modes, or read the run through `stream_live` / `stream_events` |
 | Node-written chunks from `AsyncCompiledGraph.astream()` | Delivered as written | Buffered per node unless the call passes `live_sink=` | Pass `live_sink`, or use `stream_events` / `stream_live` |
 | State values with no JSON form (an arbitrary Python object) | Serialised into the checkpoint with msgpack | Stored as `{"__langgraph_rs_object__": id}`, a reference into a process-local table (at most 4096 entries) | Keep state JSON-serialisable; keep live objects in `context` or a store and put a key in the state |
-| `AsyncStateGraph(input_schema=…, output_schema=…, private_schema=…, managed_values=True)` | Applies the channel views | The keywords are accepted and ignored: the async builder takes the state schema only | Build with `StateGraph` and await the result — `ainvoke` and `astream` exist on its compiled graph |
 | `langgraph.pregel.Pregel()` and `NodeBuilder` construction | Real classes that build the runtime | Names and the `isinstance` relationship exist; constructing either raises `NotImplementedError` | Build graphs with `StateGraph`; a compiled graph is a `Pregel` instance, so type checks pass |
 | `langgraph._internal.*` imports | Part of the package | Absent | Private in both; no supported program imports it |
 | `InMemoryCache` cached node values | `cache.get` returns the node's write sequence | `get` / `set` / `aget` / `aset` / `clear` are implemented and drive the engine, but engine entries are stored as `CachedOutput` dicts under a private namespace | Use the cache protocol for custom keys; treat engine entries as internal |
@@ -73,9 +72,9 @@ they are removed when porting in the other direction.
 | Situation | langgraph_rs | LangGraph 1.2.25 | Porting note |
 |---|---|---|---|
 | `StateGraph({...})` (a mapping literal) | Accepted as an untyped, permissive schema | `TypeError: unhashable type: 'dict'`; a `TypedDict` class or `dict` is required | Extension only; use the `TypedDict` form when the program must run on both |
-| `invoke` on a graph whose nodes are `async def` or async generators | `TypeError: Cannot invoke a coroutine function synchronously. Use `ainvoke` instead.` | Drives the coroutine on a private loop, so `invoke` and `ainvoke` both work | Extension only; on LangGraph the same graph needs `ainvoke` |
+| `invoke` on a graph whose nodes are `async def` or async generators | Drives the coroutine on a private loop, so `invoke` and `ainvoke` both work | Raises `TypeError: Cannot invoke a coroutine function synchronously`; the same graph needs `ainvoke` | Extension only; call `ainvoke` when the program must run on both |
 | `InMemoryStore(ttl=...)` | A default TTL is accepted and applies to every item | `InMemoryStore()` takes no `ttl` (it is per-`put` and unsupported in memory) | Extension only |
-| `AsyncStateGraph.astream` | Extension-only builder; `astream` collects chunks instead of streaming per super-step, and per-node `input_schema` / managed values are not wired into the async builder | No such class | Use `StateGraph` with `async def` nodes for incremental delivery |
+| `AsyncStateGraph.astream` | Extension-only builder; `astream` collects chunks instead of streaming per super-step | No such class | Use `StateGraph` with `async def` nodes for incremental delivery |
 
 ## Cooperative stop
 
