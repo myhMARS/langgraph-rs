@@ -56,8 +56,6 @@ implemented. Most are graceful degradations rather than crashes.
 |---|---|---|---|
 | Cancelling a run whose node is executing | Cancels at once; the in-flight node's result is dropped | The node finishes, its result is dropped, and it re-runs on resume | Use the cooperative stop below for a graceful stop |
 | Abandoning a stream (`close()` or `break`) | Cancels at once | Stops at the next super-step boundary, keeping committed super-steps | The committed state is correct; cancellation is delayed by one boundary |
-| An async-generator node (`async def node(state): … yield …`) | Driven as a coroutine; `ainvoke` collects the yielded writes | The call returns an async-generator object, which is not a node output: `InvalidUpdateError: Expected dict, got <async_generator object …>` | Return the dict from a coroutine; emit progress with `get_stream_writer()` |
-| A sync-generator node (`def node(state): … yield …`) | Works under `invoke` and `ainvoke` | Rejected the same way: `Expected dict, got <generator object …>` | Return the dict directly instead of yielding it |
 | Node-written chunks under `debug`, `tasks` or `checkpoints`, under a one-element stream-mode list, or under a `Command` input | Delivered as written | Collected when the node returns, so they arrive one node late | Use a single mode string and avoid those three modes, or read the run through `stream_live` / `stream_events` |
 | Node-written chunks from `AsyncCompiledGraph.astream()` | Delivered as written | Buffered per node unless the call passes `live_sink=` | Pass `live_sink`, or use `stream_events` / `stream_live` |
 | State values with no JSON form (an arbitrary Python object) | Serialised into the checkpoint with msgpack | Stored as `{"__langgraph_rs_object__": id}`, a reference into a process-local table (at most 4096 entries) | Keep state JSON-serialisable; keep live objects in `context` or a store and put a key in the state |
@@ -75,6 +73,7 @@ they are removed when porting in the other direction.
 | Situation | langgraph_rs | LangGraph 1.2.25 | Porting note |
 |---|---|---|---|
 | `StateGraph({...})` (a mapping literal) | Accepted as an untyped, permissive schema | `TypeError: unhashable type: 'dict'`; a `TypedDict` class or `dict` is required | Extension only; use the `TypedDict` form when the program must run on both |
+| `invoke` on a graph whose nodes are `async def` or async generators | `TypeError: Cannot invoke a coroutine function synchronously. Use `ainvoke` instead.` | Drives the coroutine on a private loop, so `invoke` and `ainvoke` both work | Extension only; on LangGraph the same graph needs `ainvoke` |
 | `InMemoryStore(ttl=...)` | A default TTL is accepted and applies to every item | `InMemoryStore()` takes no `ttl` (it is per-`put` and unsupported in memory) | Extension only |
 | `AsyncStateGraph.astream` | Extension-only builder; `astream` collects chunks instead of streaming per super-step, and per-node `input_schema` / managed values are not wired into the async builder | No such class | Use `StateGraph` with `async def` nodes for incremental delivery |
 

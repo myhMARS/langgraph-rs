@@ -488,6 +488,11 @@ class StateGraph(_native.StateGraph):
         names.add(key)
         self.__dict__.setdefault("_node_order", []).append(key)
         self.__dict__.setdefault("_builder_raw_actions", {})[key] = action
+        # A generator node yields its writes; the engine wants one value, so fold them the way
+        # LangGraph's RunnableLambda does before any of the wrappers below see the callable.
+        from ._generator import drive_generator
+
+        action = drive_generator(action)
         action = _with_runtime(action)
         if _is_compiled_action(action):
             self.__dict__.setdefault("_child_facades", {})[key] = action
@@ -841,6 +846,11 @@ class AsyncStateGraph(_AsyncStateGraphBase):  # type: ignore[misc]  # base is ch
         timeout = kwargs.get("timeout")
         if timeout is not None and not isinstance(timeout, _native.TimeoutPolicy):
             kwargs["timeout"] = _native.TimeoutPolicy(run_timeout=timeout)
+        # The async builder takes the callable straight to the engine, so a generator node is
+        # folded here as well; an async generator becomes a coroutine the engine can await.
+        from ._generator import drive_generator
+
+        action = drive_generator(action)
         return super().add_node(name, action, **kwargs)
 
     def add_edge(self, start_key: Any, end_key: Any) -> Any:

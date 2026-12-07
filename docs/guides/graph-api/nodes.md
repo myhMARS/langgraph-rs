@@ -55,6 +55,35 @@ In Rust the same contract is `Fn(&S) -> Result<NodeOutput>`, and the writes are 
 `NodeOutput::new().set("value", ...)`. `set` takes anything serializable and panics if serialization
 fails; `try_set` returns the error instead, which is the right choice for library code.
 
+### Generator nodes
+
+A generator function is accepted as a node. Its yields are folded the way LangGraph folds them: a yield
+is added to the running value with `+` when it supports addition, and replaces it otherwise. A mapping
+does not add to a mapping, so **the last mapping a node yields is the node's output** — a `return` value
+after the yields is ignored.
+
+```python
+import langgraph_rs as lg
+
+
+def draft(state):
+    yield {"trace": ["drafting"]}
+    yield {"value": state["value"] + 1, "trace": ["drafted"]}
+
+
+graph = lg.StateGraph({"value": "last_value", "trace": "append"})
+graph.add_node("draft", draft)
+graph.add_edge(lg.START, "draft")
+graph.add_edge("draft", lg.END)
+
+print(graph.compile().invoke({"value": 0, "trace": []}))
+# {'trace': ['drafted'], 'value': 1}
+```
+
+The intermediate yields do not reach the state; they are streamed as the node runs and the engine keeps
+only the folded result, exactly as LangGraph does. `async def node(...): yield ...` works too, under
+`ainvoke` or `astream`. For progress that is not state, `get_stream_writer()` is the direct route.
+
 ## Runtime context and `RunConfig`
 
 A node that needs something other than the state takes a second parameter, the runtime context of the

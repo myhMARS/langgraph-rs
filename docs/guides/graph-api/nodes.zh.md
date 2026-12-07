@@ -46,6 +46,34 @@ print(graph.compile().invoke({"value": 0, "trace": []}))
 Rust 里同样的契约是 `Fn(&S) -> Result<NodeOutput>`，写入用 `NodeOutput::new().set("value", ...)`
 构建。`set` 接受任何可序列化的值，序列化失败会 panic；`try_set` 改为返回错误，库代码里应当用它。
 
+### generator 节点
+
+生成器函数也可以注册为节点。它 yield 出的值按 LangGraph 的规则折叠：能相加的用 `+` 累加，不能相加的替换
+掉当前值。映射不能与映射相加，所以**节点 yield 的最后一个映射就是节点的输出** —— yield 之后 `return` 的值
+会被忽略。
+
+```python
+import langgraph_rs as lg
+
+
+def draft(state):
+    yield {"trace": ["drafting"]}
+    yield {"value": state["value"] + 1, "trace": ["drafted"]}
+
+
+graph = lg.StateGraph({"value": "last_value", "trace": "append"})
+graph.add_node("draft", draft)
+graph.add_edge(lg.START, "draft")
+graph.add_edge("draft", lg.END)
+
+print(graph.compile().invoke({"value": 0, "trace": []}))
+# {'trace': ['drafted'], 'value': 1}
+```
+
+中间的 yield 不会进入状态：它们在节点运行时被流式发出，引擎只保留折叠后的结果，与 LangGraph 一致。
+`async def node(...): yield ...` 同样可用，走 `ainvoke` 或 `astream`。如果进度本身不该进状态，
+`get_stream_writer()` 是更直接的通道。
+
 ## 运行时上下文与 `RunConfig`
 
 除了状态还需要别的东西的节点接受第二个参数：这次调用的运行时上下文。

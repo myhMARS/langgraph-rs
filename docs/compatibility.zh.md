@@ -55,8 +55,6 @@
 |---|---|---|---|
 | 取消正在执行的节点 | 立即取消，在飞结果丢弃 | 节点跑完、结果丢弃，恢复时该节点重跑 | 想优雅停手请用下面的协作式停止 |
 | 放弃流（`close()` 或 `break`） | 立即取消 | 在下一个 super-step 边界停手，已提交的 super-step 保留 | 已提交状态正确；取消延迟一个边界 |
-| async generator 节点（`async def node(state): … yield …`） | 作为协程驱动；`ainvoke` 收集 yield 出的写入 | 调用返回的是 async generator 对象，不是节点输出：`InvalidUpdateError: Expected dict, got <async_generator object …>` | 用协程直接返回 dict；需要增量输出时用 `get_stream_writer()` |
-| sync generator 节点（`def node(state): … yield …`） | `invoke` 与 `ainvoke` 都能跑 | 同样被拒：`Expected dict, got <generator object …>` | 直接返回 dict，不要 yield |
 | `debug`、`tasks`、`checkpoints` 模式下的节点内写入，或单元素 mode 列表，或 `Command` 输入 | 写入即投递 | 节点返回后才收集，因此晚一个节点到达 | 用单个 mode 字符串并避开这三种模式，或改用 `stream_live` / `stream_events` 读取运行 |
 | `AsyncCompiledGraph.astream()` 的节点内写入 | 写入即投递 | 未传 `live_sink=` 时按节点缓冲 | 传 `live_sink`，或改用 `stream_events` / `stream_live` |
 | 没有 JSON 形态的状态值（任意 Python 对象） | 用 msgpack 序列化进检查点 | 存成 `{"__langgraph_rs_object__": id}`，指向进程内的一张表（最多 4096 项） | 让状态保持可 JSON 序列化；活对象放 `context` 或 store，状态里只放 key |
@@ -73,6 +71,7 @@
 | 场景 | langgraph_rs | LangGraph 1.2.25 | 移植说明 |
 |---|---|---|---|
 | `StateGraph({...})`（映射字面量） | 接受为无类型、宽松的 schema | `TypeError: unhashable type: 'dict'`；应传 TypedDict 类或 `dict` | 仅本包支持；需要在两个引擎上都运行时改用 TypedDict |
+| 节点是 `async def` 或 async generator 时调用 `invoke` | 在私有事件循环上驱动协程，`invoke` 与 `ainvoke` 都能跑 | `TypeError: Cannot invoke a coroutine function synchronously. Use `ainvoke` instead.` | 仅本包支持；同样的图在 LangGraph 上必须用 `ainvoke` |
 | `InMemoryStore(ttl=...)` | 接受默认 TTL 并应用到所有条目 | `InMemoryStore()` 不接受 `ttl`（按 `put` 传入，内存实现不支持） | 仅本包支持 |
 | `AsyncStateGraph.astream` | 本包自有的构建器；`astream` 收集块而非逐 superstep 推送，且异步构建器尚未接入节点级 `input_schema` 与托管值 | 没有这个类 | 需要逐块送达时用 `StateGraph` 加 `async def` 节点 |
 
